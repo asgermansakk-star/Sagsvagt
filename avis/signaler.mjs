@@ -230,14 +230,15 @@ async function bygRapport({ fil, titel, segment = "signaler", kommuner: slugs, e
 async function bygIndeks(aabne) {
   const setFil = join(ROD, "data", "erhverv-foerst-set.json");
   let set = null;
-  try { set = JSON.parse(await readFile(setFil, "utf8")); } catch {}
+  // Linjeskift fjernes før læsning, så en fil med linjeskift midt i en nøgle (fejlen 1/12-2026) stadig kan læses
+  try { set = JSON.parse((await readFile(setFil, "utf8")).replace(/\n/g, "")); } catch {}
   const foersteGang = !set; set ||= {};
   // Projektkortene (avis/erhverv-fakta.mjs) og kommunernes EU-udbud (avis/udbud.mjs), hvis de findes
   let fakta = {}, udbud = { udbud: [], grupper: [] };
   try { fakta = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-fakta.json"), "utf8")); } catch {}
   try { udbud = JSON.parse(await readFile(join(ROD, "data", "udbud.json"), "utf8")); } catch {}
   let steder = {};
-  try { steder = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-steder.json"), "utf8")); } catch {}
+  try { steder = JSON.parse((await readFile(join(import.meta.dirname, "erhverv-steder.json"), "utf8")).replace(/\n/g, "")); } catch {}
   // Claude Haiku 5.5's bedømmelse af relevans 1–3 (avis/erhverv-relevans.mjs); mangler den, vises signalet som hidtil
   let relevans = {};
   try { relevans = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-relevans.json"), "utf8")); } catch {}
@@ -272,7 +273,7 @@ async function bygIndeks(aabne) {
     udbud: udbud.udbud, udbudGrupper: udbud.grupper, udbudHentet: udbud.hentet || null,
   };
   await writeFile(join(ROD, "api", "_erhverv-signaler.json"), JSON.stringify(indeks));
-  await writeFile(setFil, JSON.stringify(set, null, 0).replace(/,"/g, ',\n"') + "\n");
+  await writeFile(setFil, "{\n" + Object.entries(set).map(([k, v]) => JSON.stringify(k) + ":" + JSON.stringify(v)).join(",\n") + "\n}\n");
   console.log(`Signalindeks: ${indeks.signaler.length} signaler i ${aabne.length} kommuner, ${indeks.signaler.filter((x) => x.f?.hvad).length} med projektkort, ${indeks.udbud.length} udbud`);
 }
 

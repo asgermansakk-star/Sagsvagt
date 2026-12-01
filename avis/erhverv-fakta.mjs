@@ -123,7 +123,8 @@ function rensKort(k) {
 const STEDFIL = join(import.meta.dirname, "erhverv-steder.json");
 async function stedfaest(fakta, indeks, maks = 150) {
   let steder = {};
-  try { steder = JSON.parse(await readFile(STEDFIL, "utf8")); } catch {}
+  // Ældre udgaver af filen kan have linjeskift midt i en nøgle; JSON har ingen rå linjeskift, så de kan fjernes før læsning
+  try { steder = JSON.parse((await readFile(STEDFIL, "utf8")).replace(/\n/g, "")); } catch {}
   const midte = JSON.parse(await readFile(join(import.meta.dirname, "natkort-steder.json"), "utf8"));
   const afstand = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 63);
   let n = 0;
@@ -150,7 +151,9 @@ async function stedfaest(fakta, indeks, maks = 150) {
     steder[noegle] = p;
     n++;
   }
-  await writeFile(STEDFIL, JSON.stringify(steder, null, 0).replace(/,"/g, ',\n"') + "\n");
+  // Én post pr. linje. Linjeskiftene sættes mellem posterne, ikke med en erstatning af ',"', der også rammer steder med komma
+  // og anførselstegn i navnet og gjorde filen ugyldig (1/12-2026)
+  await writeFile(STEDFIL, "{\n" + Object.entries(steder).map(([k, v]) => JSON.stringify(k) + ":" + JSON.stringify(v)).join(",\n") + "\n}\n");
   const fundet = Object.values(steder).filter(Boolean).length;
   console.log(`Steder: ${n} nye opslag, ${fundet} af ${Object.keys(steder).length} steder fundet`);
 }
