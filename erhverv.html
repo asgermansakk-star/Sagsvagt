@@ -141,14 +141,62 @@
   .ok::before { content: "✓"; }
   .fod { font-size: .8125rem; color: var(--muted); }
 
-  .funk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-  .funk div { padding: 18px 20px; border-radius: var(--r-kort); background: var(--kalk-lys); border: 1px solid var(--rule); font-size: .9375rem; color: var(--muted); }
-  .funk b { display: block; color: var(--nat); font-size: 1.0625rem; margin-bottom: 4px; }
-  .komvalg { display: block; }
-  .valgte { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; margin-top: -6px; }
-  .valgte button { border: 0; border-radius: 999px; min-height: 44px; padding: 4px 14px; background: var(--nat); color: var(--kalk); font: 700 .8125rem var(--sans); cursor: pointer; }
-  label.tjek { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: .875rem; }
-  label.tjek input { width: auto; min-height: 0; margin-top: 4px; }
+  /* Samme luft under overskriften som afsnit med intro (36 px), samme gitter og indre luft som produkterne (24 px) */
+  .funk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+  .funk div { padding: 22px 24px 24px; border-radius: var(--r-kort); background: var(--kalk-lys); border: 1px solid var(--rule); font-size: .9375rem; color: var(--muted); }
+  .funk b { display: block; color: var(--nat); font-size: 1.0625rem; margin-bottom: 6px; }
+  /* Prøven: bygget som avisens opskrivning (vagt.html#tilmeld og assets/forside.css): mørk top med mærkat og et kæmpe ord,
+     et revet papirark under, ét felt pr. linje med store overskrifter og en streg under feltet, og en kvittering bagefter */
+  .proeve { width: min(100%, 38rem); margin: 0 auto; border-radius: 22px 6px; overflow: hidden; box-shadow: 0 1px 2px rgba(14,15,20,.12), 0 30px 60px -30px rgba(14,15,20,.6); }
+  .proeve-top { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 32px 40px 70px; color: var(--kalk); background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; }
+  .proeve-top::before { content: ""; position: absolute; z-index: -1; right: -110px; top: -70px; width: 260px; aspect-ratio: 1; background: url(assets/nyt/skive-indigo.webp) center / contain no-repeat; pointer-events: none; }
+  .proeve-maerke { position: relative; display: block; width: 150px; margin-left: -8px; }
+  .proeve-maerke img { display: block; width: 100%; height: auto; }
+  .proeve-maerke b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .75rem; letter-spacing: .14em; color: var(--kalk-lys); }
+  .proeve-top .kaempe { font: 800 clamp(3.25rem, 1.6rem + 7vw, 6.5rem)/.86 var(--sans); letter-spacing: -.06em; color: var(--rosen); margin: 6px 0 0 -4px; user-select: none; }
+  .proeve-top h2 { color: var(--kalk); font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.125rem); line-height: 1.14; margin-top: 8px; }
+  .proeve-ark { position: relative; background: var(--kalk-lys) url(assets/nyt/papir.webp) 0 0 / 640px repeat; color: var(--nat); padding: 4px 40px 40px; }
+  .proeve-ark .kant { position: absolute; left: 0; right: 0; top: -44px; width: 100%; height: 64px; object-fit: cover; object-position: top left; pointer-events: none; }
+  .proeve-kort { position: relative; }
+  .proeve form { display: grid; gap: 22px; }
+  .proeve .felt label { display: block; font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; }
+  .proeve .felt label small { font-size: .875rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+  .proeve .felt input, .proeve .felt select { width: 100%; min-height: 52px; padding: 8px 0 10px; border: 0; border-radius: 0; background-color: transparent; font: 700 1.375rem/1.3 var(--sans); letter-spacing: -.01em; color: var(--nat); box-shadow: inset 0 -2.5px 0 var(--nat); appearance: none; }
+  .proeve .felt select { padding-right: 32px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2356535A' stroke-width='2'/%3E%3C/svg%3E") right 4px center no-repeat; }
+  .proeve .felt input::placeholder { color: #6F6A66; font-weight: 600; }
+  .proeve .felt input:focus, .proeve .felt select:focus { outline: 0; box-shadow: inset 0 -4px 0 var(--indigo); }
+  .proeve .felt.bad input { box-shadow: inset 0 -4px 0 var(--vin); }
+  .felt-note { margin: 10px 0 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
+  .felt-note a, .flueben a, .form-note a { color: var(--nat); }
+  .valgte { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .valgte:empty { display: none; }
+  .valgte button { border: 0; border-radius: 8px; min-height: 44px; padding: 4px 14px; background: var(--nat); color: var(--kalk); font: 700 .875rem var(--sans); cursor: pointer; }
+  .valgte button:hover { background: var(--grafit); }
+  .flueben { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 4px 0; font-size: .9375rem; font-weight: 500; line-height: 1.45; cursor: pointer; }
+  .flueben input { flex: none; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; accent-color: var(--indigo); cursor: pointer; }
+  @media (max-width: 600px) {
+    .proeve-top { padding: 26px 22px 64px; }
+    .proeve-ark { padding: 4px 22px 32px; }
+    .proeve .felt label { font-size: 1.3125rem; }
+    .proeve .felt input, .proeve .felt select { font-size: 1.1875rem; }
+  }
+  .flueben.bad span { color: var(--vin); }
+  .proeve .send { width: 100%; min-height: 58px; font-weight: 800; }
+  .form-msg { min-height: 1.5em; margin-top: -8px; font-weight: 700; font-size: .9375rem; color: var(--vin); }
+  .form-msg:empty { display: none; }
+  .form-note { margin-top: -8px; font-size: .875rem; color: var(--muted); }
+  .proeve .done { display: none; gap: 12px; padding-top: 12px; }
+  .proeve .done h3 { font: 800 clamp(2rem, 1.4rem + 2.4vw, 3rem)/1.1 var(--sans); letter-spacing: -.02em; outline-offset: 6px; }
+  .proeve .done:focus { outline: 0; }
+  .proeve .done p { color: #3E3B40; }
+  .proeve .done .tjek { font-size: .875rem; color: var(--muted); }
+  .proeve.sendt form { display: none; } .proeve.sendt .done { display: grid; }
+  .proeve.sendt .proeve-top h2, .proeve.sendt .proeve-maerke { display: none; }
+  .henvis { margin-top: 20px; padding-top: 24px; border-top: 1px solid #BDB3A4; }
+  .henvis-titel { font-weight: 700; color: var(--nat); }
+  .henvis-rad { display: flex; gap: 8px; margin-top: 12px; }
+  .henvis-rad input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; font: 500 .9375rem var(--sans); color: var(--nat); background: var(--kalk-lys); border: 0; border-radius: var(--r-felt); box-shadow: inset 0 0 0 1.5px #7E7A76; }
+  .henvis-svar { margin-top: 8px; font-size: .875rem; min-height: 1em; color: var(--indigo); font-weight: 600; }
   footer { background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; color: rgba(230,223,211,.72); font-size: .875rem; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-top: 32px; padding-bottom: 36px; }
   footer img { height: 28px; }
@@ -303,30 +351,44 @@
   </section>
 
   <section class="afsnit" id="proeve">
-    <div class="wrap book">
-      <div>
-        <p class="kicker">Prøv gratis</p>
-        <h2>30 dage med jeres egen rapport</h2>
+    <!-- Opskrivningen er bygget som avisens (vagt.html#tilmeld): mørk top med mærkat, papirark med ét felt pr. linje og en
+         kvittering bagefter. Her ligger den fast på siden, så den har intet luk-kryds (avisens er en dialog over hele skærmen). -->
+    <div class="wrap">
+      <div class="proeve">
+        <div class="proeve-top">
+          <span class="proeve-maerke"><img src="assets/nyt/label-vin.webp" alt="" width="460" height="154" loading="lazy"><b>PRØV GRATIS</b></span>
+          <div class="kaempe" aria-hidden="true">30 DAGE</div>
+          <h2 id="proeve-h">Få jeres egen rapport</h2>
+        </div>
+        <div class="proeve-ark"><img class="kant" src="assets/nyt/kant-kalk.webp" alt="" width="1440" height="120" loading="lazy">
+          <div class="proeve-kort">
+            <form id="f-proeve" novalidate aria-labelledby="proeve-h"><div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Lad dette felt være tomt <input name="sv_felt" type="text" tabindex="-1" autocomplete="off" value=""></label></div>
+              <div class="felt"><label for="p-firma">Virksomhed</label><input id="p-firma" autocomplete="organization" maxlength="120" placeholder="Fx Vejle Byg A/S"></div>
+              <div class="felt"><label for="p-navn">Dit navn</label><input id="p-navn" autocomplete="name" maxlength="100" placeholder="Fornavn og efternavn"></div>
+              <div class="felt"><label for="p-email">Din arbejdsmail</label><input id="p-email" type="email" autocomplete="email" maxlength="254" placeholder="navn@firma.dk"></div>
+              <div class="felt"><label for="p-produkt">Produkt</label><select id="p-produkt"><option value="signaler">Tidlige signaler</option><option value="energi">Energiradar</option><option value="begge">Begge</option></select></div>
+              <div class="felt" id="p-kommunefelt"><label for="p-kommune">Jeres kommuner <small>(op til fem)</small></label><input id="p-kommune" list="p-kommuner" placeholder="Fx Vejle, og tryk Enter" autocomplete="off" aria-describedby="p-kommune-note"><datalist id="p-kommuner"></datalist>
+                <p class="valgte" id="p-valgte" aria-live="polite"></p>
+                <p class="felt-note" id="p-kommune-note">Prøven gælder op til fem kommuner. Vil I følge en region eller hele landet, så <a href="#produkter">se produkterne</a>.</p></div>
+              <div class="felt"><label for="p-ord">Egne søgeord <small>(valgfrit)</small></label><input id="p-ord" maxlength="600" placeholder="Fx en vej eller et projekt"></div>
+              <label class="flueben"><input id="p-samtykke" type="checkbox"> <span>Ja tak, Sagsvagt må sende mig rapportlinket og mails om nye sager og udbud i prøveperioden. Prøven stopper af sig selv.</span></label>
+              <button class="btn send" type="submit">Skriv mig op</button>
+              <p class="form-msg" role="alert" aria-live="polite"></p>
+              <p class="form-note">Læs <a href="privatliv.html">hvordan vi behandler jeres oplysninger</a>.</p>
+            </form>
+            <div class="done" tabindex="-1">
+              <h3>Du er skrevet op.</h3>
+              <p class="done-tekst">Vi har sendt en mail til <b id="p-done-mail"></b>. Tryk på knappen i mailen for at starte de 30 dages gratis prøve; så får I med det samme linket til jeres rapport. Prøven stopper af sig selv, og der kommer ingen regning.</p>
+              <p class="tjek">Kan du ikke finde mailen? Tjek også mappen med uønsket mail, og markér den som "Ikke uønsket".</p>
+              <div class="henvis">
+                <p class="henvis-titel">Kender du en kollega eller samarbejdspartner, der også bør se sagerne tidligt?</p>
+                <div class="henvis-rad"><input id="p-henvis" type="text" readonly value="https://sagsvagt.dk/erhverv.html" aria-label="Link til Sagsvagt Erhverv"><button type="button" class="btn" id="p-henvis-knap">Kopiér</button></div>
+                <p class="henvis-svar" role="status"></p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <form id="f-proeve" novalidate><div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Lad dette felt være tomt <input name="sv_felt" type="text" tabindex="-1" autocomplete="off" value=""></label></div>
-        <div class="to">
-          <label>Virksomhed<input id="p-firma" autocomplete="organization" maxlength="120"></label>
-          <label>Dit navn<input id="p-navn" autocomplete="name" maxlength="100"></label>
-        </div>
-        <div class="to">
-          <label>Arbejdsmail<input id="p-email" type="email" autocomplete="email" maxlength="254"></label>
-          <label>Produkt<select id="p-produkt"><option value="signaler">Tidlige signaler</option><option value="energi">Energiradar</option><option value="begge">Begge</option></select></label>
-        </div>
-        <label>Kommuner (op til fem)
-          <span class="komvalg"><input id="p-kommune" list="p-kommuner" placeholder="Skriv en kommune, og tryk Enter" autocomplete="off"><datalist id="p-kommuner"></datalist></span>
-        </label>
-        <p class="valgte" id="p-valgte" aria-live="polite"></p>
-        <label><span>Egne søgeord <span style="font-weight:500;color:var(--muted)">(valgfrit, adskilt med komma)</span></span><input id="p-ord" maxlength="600" placeholder="Fx en vej, et projekt eller et firmanavn"></label>
-        <label class="tjek"><input id="p-samtykke" type="checkbox"><span>Sagsvagt må sende mig rapportlinket og mails om nye sager i prøveperioden. Læs <a href="privatliv.html">hvordan vi behandler oplysningerne</a>.</span></label>
-        <button class="btn" type="submit">Start prøven</button>
-        <p class="fejl" role="alert" hidden></p>
-        <p class="ok" role="status" hidden></p>
-      </form>
     </div>
   </section>
 
@@ -374,18 +436,37 @@
   $p("p-kommune").addEventListener("change", tilfoej);
   $p("p-kommune").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); tilfoej(); } });
   $p("p-valgte").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { valgte.delete(b.dataset.slug); visValgte(); } });
-  $p("f-proeve").addEventListener("submit", (e) => {
+  // Som avisens opskrivning: et felt med fejl får .bad (og aria-invalid), beskeden står under knappen, og efter tilmeldingen
+  // vises kvitteringen i samme boks. Serveren tjekker det samme igen (api/erhverv-proeve.php).
+  const fProeve = $p("f-proeve"), msg = fProeve.querySelector(".form-msg"), knap = fProeve.querySelector(".send");
+  msg.id = "p-msg";
+  const markér = (el, fejl) => { el.classList.toggle("bad", fejl); const i = el.querySelector("input, select"); if (fejl) { i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", "p-msg"); } else i.removeAttribute("aria-invalid"); };
+  fProeve.addEventListener("input", (e) => { const f = e.target.closest(".felt, .flueben"); if (f && f.classList.contains("bad")) { markér(f, false); msg.textContent = ""; } });
+  fProeve.addEventListener("submit", (e) => {
     e.preventDefault();
-    const fejl = e.target.querySelector(".fejl"), ok = e.target.querySelector(".ok"), knap = e.target.querySelector("button[type=submit]");
-    fejl.hidden = ok.hidden = true;
-    knap.disabled = true; knap.textContent = "Sender …";
     tilfoej();
+    const stop = (tekst, id) => { msg.textContent = tekst; const f = $p(id).closest(".felt, .flueben"); markér(f, true); $p(id).focus(); };
+    msg.textContent = "";
+    if (!$p("p-firma").value.trim()) return stop("Skriv navnet på virksomheden.", "p-firma");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($p("p-email").value.trim())) return stop("Skriv en gyldig e-mail, så vi kan sende linket.", "p-email");
+    if (!valgte.size) return stop("Vælg mindst én kommune (højst fem i prøven).", "p-kommune");
+    if (!$p("p-samtykke").checked) return stop("Sæt kryds, så vi må sende rapporten og mails om nye sager i prøveperioden.", "p-samtykke");
+    knap.disabled = true; knap.textContent = "Sender …";
     fetch("api/erhverv-proeve.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
       body: JSON.stringify({ firma: $p("p-firma").value, navn: $p("p-navn").value, email: $p("p-email").value, produkt: $p("p-produkt").value,
-        kommuner: [...valgte.keys()], ord: $p("p-ord").value, samtykke: $p("p-samtykke").checked, sv_felt: e.target.sv_felt.value }) })
+        kommuner: [...valgte.keys()], ord: $p("p-ord").value, samtykke: $p("p-samtykke").checked, sv_felt: fProeve.sv_felt.value }) })
       .then((r) => r.json().catch(() => ({})).then((j) => { if (!r.ok) throw new Error(j.fejl || "Det lykkedes ikke. Prøv igen om lidt."); }))
-      .then(() => { ok.textContent = `Tjek din mail (${$p("p-email").value.trim()}), og tryk på knappen for at starte prøven.`; ok.hidden = false; knap.textContent = "Sendt"; })
-      .catch((err) => { fejl.textContent = err.message; fejl.hidden = false; knap.disabled = false; knap.textContent = "Start prøven"; });
+      .then(() => {
+        $p("p-done-mail").textContent = $p("p-email").value.trim();
+        const boks = fProeve.closest(".proeve"); boks.classList.add("sendt");
+        const done = boks.querySelector(".done"); done.focus({ preventScroll: true }); boks.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      })
+      .catch((err) => { msg.textContent = err.message; knap.disabled = false; knap.textContent = "Skriv mig op"; });
+  });
+  // "Kender du nogen …": kopiér linket til salgssiden
+  $p("p-henvis-knap").addEventListener("click", () => {
+    const felt = $p("p-henvis"), svar = document.querySelector(".henvis-svar");
+    (navigator.clipboard ? navigator.clipboard.writeText(felt.value) : Promise.reject()).then(() => { svar.textContent = "Linket er kopieret."; }, () => { felt.select(); svar.textContent = "Markeret: tryk Kopiér i menuen."; });
   });
   // Bookingen gemmes på serveren (api/erhverv-book.php), som sender den til redaktionen
   document.getElementById("f-book").addEventListener("submit", (e) => {

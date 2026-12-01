@@ -199,13 +199,17 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
   var kr = function (x) { return x >= 1e9 ? (x / 1e9).toLocaleString("da-DK", { maximumFractionDigits: 1 }) + " mia. kr." : x >= 1e6 ? (x / 1e6).toLocaleString("da-DK", { maximumFractionDigits: 1 }) + " mio. kr." : Math.round(x).toLocaleString("da-DK") + " kr."; };
   var idag = new Date().toISOString().slice(0, 10);
   var noegle = (location.hash.match(/k=([0-9a-f-]+)/) || [])[1] || "";
+  // Eksemplet (erhverv/eksempel.html, bygget af avis/signaler.mjs --eksempel) har sine data i siden og gemmer intet på
+  // serveren: statusser, noter og fulgte sager lever kun, til siden lukkes
+  var EKS = window.SV_EKSEMPEL;
   var api = function (data) {
+    if (EKS) return Promise.resolve(data.handling === "rapport" ? EKS : data.handling === "mail" ? { ok: true, mail: data.til ? 1 : 0 } : { ok: true });
     data.k = noegle;
     return fetch("../api/erhverv.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.fejl || "Rapporten kunne ikke hentes. Prøv igen om lidt."); return j; }); });
   };
   function visFejl(t) { $("#fejl-tekst").textContent = t; $("#fejl").hidden = false; $("#indhold").hidden = true; $("#rapport-skelet").hidden = true; }
-  if (!noegle) return visFejl("Linket mangler sin nøgle. Brug linket fra jeres mail, eller skriv til mansa@sagsvagt.dk.");
+  if (!noegle && !EKS) return visFejl("Linket mangler sin nøgle. Brug linket fra jeres mail, eller skriv til mansa@sagsvagt.dk.");
 
   var D, alle = [], udbud = [], vurd = {}, foelg = {}, pipe = {}, fane = "alle", vis = 40, nyGraense = "";
   var SAERLIGE = { pipeline: 1, overblik: 1 };
@@ -221,7 +225,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
     var forrige = k.forrige ? k.forrige.slice(0, 10) : "";
     nyGraense = forrige && forrige > new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10) ? forrige : syv;
     $("#nye-tekst").textContent = nyGraense === forrige ? "nye siden " + dato(forrige) : "nye de sidste 7 dage";
-    document.title = k.firma + " – Sagsvagt Erhverv";
+    if (!EKS) document.title = k.firma + " – Sagsvagt Erhverv";
     $("#firma").textContent = k.firma;
     $("#produkt").textContent = k.produktnavn;
     var navne = k.kommuner.map(function (x) { return x.navn; });
@@ -229,7 +233,8 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
     $("#under").textContent = (navne.length > 3 ? navne.join(", ").replace(/, ([^,]*)$/, " og $1") + ". " : "")
       + "Sager fra byråd og udvalg de seneste " + m.dage + " dage og kommende møder" + (k.ord.length ? ", alt med jeres søgeord (" + k.ord.join(", ") + ")" : "") + " og kommunernes EU-udbud."
       + (m.genereret ? " Opdateret " + dato(m.genereret.slice(0, 10)) + "." : "");
-    if (k.status === "proeve") { $("#pilot").hidden = false; $("#pilot").textContent = "Gratis prøve" + (k.proeve_slut ? " til " + dato(k.proeve_slut) : ""); }
+    if (EKS) { $("#pilot").hidden = false; $("#pilot").textContent = "Eksempel"; }
+    else if (k.status === "proeve") { $("#pilot").hidden = false; $("#pilot").textContent = "Gratis prøve" + (k.proeve_slut ? " til " + dato(k.proeve_slut) : ""); }
     $("#feedback").href = "mailto:mansa@sagsvagt.dk?subject=" + encodeURIComponent("Rapporten til " + k.firma);
     fyldFiltre();
     visMail(k);
@@ -271,7 +276,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
 
   function visMail(k) {
     $("#mail-tekst").textContent = k.mail
-      ? (k.varsel ? "Så snart der er nyt, får " + k.modtagere.join(", ") + " en mail med de nye signaler, nye punkter på dagsordenen, nye udbud og de sager, I følger."
+      ? (k.varsel ? "Så snart der er nyt, får " + (EKS ? "I" : k.modtagere.join(", ")) + " en mail med de nye signaler, nye punkter på dagsordenen, nye udbud og de sager, I følger."
         : "Hver mandag kl. 7 får " + k.modtagere.join(", ") + " en mail med ugens nye signaler, kommende møder, nye udbud og de sager, I følger.")
       : "Mailene er slået fra. Rapporten her opdateres stadig hver dag.";
     $("#mail-knap").textContent = k.mail ? "Slå mailen fra" : "Slå mailen til";
@@ -433,7 +438,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
   function tegnPipeline() {
     var st = D.pipelineStatus, l = Object.keys(pipe).map(function (r) { return pipe[r]; });
     var kol = function (k) { var x = l.filter(function (p) { return p.status === k; }); return '<div class="kolonne"><h2>' + esc(st[k]) + " <span>" + x.length + "</span></h2>" + (x.map(plKort).join("") || '<p class="meta">Ingen endnu.</p>') + "</div>"; };
-    $("#vist").textContent = l.length ? "Jeres pipeline: " + l.length + (l.length === 1 ? " sag" : " sager") + ". Noter og ansvarlig gemmes automatisk og kan ses af alle med linket." : "";
+    $("#vist").textContent = l.length ? "Jeres pipeline: " + l.length + (l.length === 1 ? " sag" : " sager") + (EKS ? ". I eksemplet gemmes det, du skriver, ikke." : ". Noter og ansvarlig gemmes automatisk og kan ses af alle med linket.") : "";
     $("#liste").innerHTML = l.length
       ? '<div class="kolonner">' + kol("undersoeger") + kol("kontakt") + kol("byder") + '</div><div class="kolonner" style="margin-top:28px">' + kol("vundet") + kol("tabt") + kol("droppet") + "</div>"
       : '<p class="ingen">Pipelinen er tom. Vælg "Til pipeline" ved et signal eller et udbud for at holde styr på, hvad I arbejder med. Sager i pipelinen følges automatisk.</p>';

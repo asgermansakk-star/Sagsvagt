@@ -4,7 +4,8 @@
 // Kør:  node avis/signaler.mjs                         alle rapporter i plan/erhverv/kunder.json
 //       node avis/signaler.mjs koebenhavn vejle greve  én demorapport pr. kommune (tidlige signaler)
 //       node avis/signaler.mjs --energi aabenraa vejen én energiradar for de kommuner
-//       node avis/signaler.mjs --eksempel vejle          den offentlige eksempelrapport til erhverv.html (erhverv/eksempel.html)
+//       node avis/signaler.mjs --eksempel vejle          det offentlige eksempel til erhverv.html: kundens rapportside med
+//                                                        Vejles rigtige signaler (erhverv/eksempel.html, se bygEksempel)
 //       node avis/signaler.mjs --indeks                  signalindekset for alle åbne kommuner til kundernes rapportside og
 //                                                        erhvervsmailen (api/_erhverv-signaler.json, se api/_erhverv.php)
 //
@@ -227,7 +228,8 @@ async function bygRapport({ fil, titel, segment = "signaler", kommuner: slugs, e
 // Alle signaler fra alle åbne kommuner, begge segmenter, i én fil, som api/_erhverv.php filtrerer pr. kunde. Filen ligger i
 // api/ med _ foran, så den ikke kan hentes udefra (api/.htaccess), og er i .gitignore, så den ikke kommer i det offentlige repo.
 // "set" er den dag, robotten første gang så signalet (data/erhverv-foerst-set.json); den afgør, hvad der er nyt i ugens mail.
-async function bygIndeks(aabne) {
+// Med gem = false skrives intet (eksemplet bruger indekset for én kommune uden at røre "først set").
+async function bygIndeks(aabne, { gem = true } = {}) {
   const setFil = join(ROD, "data", "erhverv-foerst-set.json");
   let set = null;
   try { set = JSON.parse(await readFile(setFil, "utf8")); } catch {}
@@ -237,7 +239,7 @@ async function bygIndeks(aabne) {
   try { fakta = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-fakta.json"), "utf8")); } catch {}
   try { udbud = JSON.parse(await readFile(join(ROD, "data", "udbud.json"), "utf8")); } catch {}
   let steder = {};
-  try { steder = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-steder.json"), "utf8")); } catch {}
+  try { steder = JSON.parse((await readFile(join(import.meta.dirname, "erhverv-steder.json"), "utf8")).replace(/\n/g, "")); } catch {}
   // Claude Haiku 5.5's bedømmelse af relevans 1–3 (avis/erhverv-relevans.mjs); mangler den, vises signalet som hidtil
   let relevans = {};
   try { relevans = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-relevans.json"), "utf8")); } catch {}
@@ -271,9 +273,47 @@ async function bygIndeks(aabne) {
     signaler: [...signalerUd.values()].sort((a, b) => b.dato.localeCompare(a.dato)),
     udbud: udbud.udbud, udbudGrupper: udbud.grupper, udbudHentet: udbud.hentet || null,
   };
+  if (!gem) return indeks;
   await writeFile(join(ROD, "api", "_erhverv-signaler.json"), JSON.stringify(indeks));
-  await writeFile(setFil, JSON.stringify(set, null, 0).replace(/,"/g, ',\n"') + "\n");
+  await writeFile(setFil, "{\n" + Object.entries(set).map(([k, v]) => JSON.stringify(k) + ":" + JSON.stringify(v)).join(",\n") + "\n}\n");
   console.log(`Signalindeks: ${indeks.signaler.length} signaler i ${aabne.length} kommuner, ${indeks.signaler.filter((x) => x.f?.hvad).length} med projektkort, ${indeks.udbud.length} udbud`);
+  return indeks;
+}
+
+// ---------- Eksemplet til erhverv.html ----------
+// Den offentlige eksempelside er kundens egen rapportside (erhverv/rapport.html) med én kommunes rigtige signaler, udbud og
+// projektkort lagt ind i siden, så den viser præcis det, en kunde får: signaler, projektkort, pipeline, udbud, overblik og kort.
+// Data har samme form som api/erhverv.php's svar på "rapport" for en kunde med Tidlige signaler i den kommune. Intet gemmes:
+// statusser og fulgte sager i eksemplet lever kun, til siden lukkes. Kør: node avis/signaler.mjs --eksempel vejle
+const PIPELINE = { undersoeger: "Undersøger", kontakt: "I kontakt", byder: "Byder", vundet: "Vundet", tabt: "Tabt", droppet: "Droppet" }; // = ER_PIPELINE i api/_erhverv.php
+async function bygEksempel(slug, navn) {
+  const i = await bygIndeks([{ slug, navn }], { gem: false });
+  const signalerne = i.signaler.filter((s) => s.ty.signaler).map((s) => ({ ...s, ty: { signaler: s.ty.signaler } }));
+  const udbud = (i.udbud || []).filter((u) => u.k.includes(slug));
+  const typer = { ord: "Dine søgeord" };
+  for (const [seg, l] of Object.entries(i.typer)) for (const t of l) typer[`${seg}:${t.id}`] = t.navn;
+  // To signaler i pipelinen, så fanen viser, hvordan den bruges: de vigtigste med projektkort, der stadig er tidligt i forløbet
+  const vigtige = signalerne.filter((s) => s.rv === 3 && s.f?.hvad).sort((a, b) => RAEKKE.indexOf(a.sd) - RAEKKE.indexOf(b.sd) || b.dato.localeCompare(a.dato));
+  const pipeline = vigtige.slice(0, 2).map((s, n) => ({ ref: `s:${s.n}`, titel: s.t, status: n ? "kontakt" : "undersoeger", note: "", ansvarlig: "", opdateret: i.genereret }));
+  const data = {
+    kunde: { firma: `Eksempel: ${navn}`, produkt: "signaler", produktnavn: "Tidlige signaler", kommuner: [{ slug, navn }], ord: [], brancher: [],
+      status: "eksempel", proeve_slut: null, mail: 1, varsel: 1, modtagere: [], forrige: null },
+    meta: { genereret: i.genereret, dage: i.dage, raekke: i.raekke, stadier: i.stadier, typer },
+    signaler: signalerne, foelger: pipeline.map((p) => ({ noegle: p.ref.slice(2), titel: p.titel, dato: signalerne.find((s) => `s:${s.n}` === p.ref).dato, ny: 0 })),
+    udbud, pipeline, pipelineStatus: PIPELINE,
+    udbudGrupper: { alle: i.udbudGrupper || [], produkt: ["bygge", "raadgivning", "ejendom"], hentet: i.udbudHentet },
+    vurderinger: {},
+  };
+  // Siden er rapport.html med data, titel og tekster til eksemplet; < escapes, så data aldrig kan lukke script-tagget
+  let html = await readFile(join(ROD, "erhverv", "rapport.html"), "utf8");
+  const skift = (fra, til) => { if (!html.includes(fra)) throw new Error(`rapport.html har ændret sig: fandt ikke ${fra.slice(0, 60)}`); html = html.replace(fra, til); };
+  skift("<title>Din rapport – Sagsvagt Erhverv</title>", `<title>Eksempel: ${esc(navn)} – Sagsvagt Erhverv</title>\n<meta name="description" content="Sådan ser Sagsvagt Erhverv ud for en kunde: tidlige signaler, projektkort, pipeline og udbud i ${esc(navn)}, bygget af kommunens rigtige sager.">\n<link rel="canonical" href="${SITE}erhverv/eksempel.html">`);
+  skift(/<!-- Kundens private rapport[\s\S]*?-->/.exec(html)?.[0] || "<!-- Kundens private rapport", `<!-- Eksemplet til erhverv.html. Bygget af avis/signaler.mjs --eksempel ${slug} ${IDAG}; ret i erhverv/rapport.html og signaler.mjs, ikke her. -->`);
+  skift(/<p class="note">[\s\S]*?<\/p>/.exec(html)[0], `<p class="note">Eksempel på Sagsvagt Erhverv, bygget ${esc(dato(IDAG))} af de rigtige sager fra ${esc(navn)} Kommune. Pipeline og fulgte sager er udfyldt som eksempel, og det, du ændrer, gemmes ikke. Signalerne er fundet automatisk i kommunens egne dagsordener og referater; tal, datoer og navne står i kommunens dokument, som hvert signal linker til. Bilag er ikke gengivet. Typer og stadier er Sagsvagts læsning, ikke kommunens betegnelse. Udbuddene kommer fra EU's udbudsdatabase TED. <a href="../erhverv.html">Se produkterne og priserne</a>.</p>`);
+  skift("Linket er personligt; del det kun i jeres egen virksomhed.", `<a href="../erhverv.html#proeve">Prøv det gratis i 30 dage</a>`);
+  skift("<script>\n(function () {", `<script>window.SV_EKSEMPEL = ${JSON.stringify(data).replace(/</g, "\\u003c")};</script>\n<script>\n(function () {`);
+  await writeFile(join(ROD, "erhverv", "eksempel.html"), html);
+  console.log(`erhverv/eksempel.html: ${signalerne.length} signaler, ${udbud.length} udbud, ${(html.length / 1024).toFixed(0)} KB`);
 }
 
 async function main() {
@@ -282,13 +322,16 @@ async function main() {
   if (process.argv.includes("--indeks")) return bygIndeks(aabne);
   const args = process.argv.slice(2), energi = args.includes("--energi"), eksempel = args.includes("--eksempel"), slugs = args.filter((a) => !a.startsWith("--"));
   // Eksemplet er reklame og må gerne ligge offentligt; de rigtige kunderapporter bliver i plan/
-  if (eksempel) { if (slugs.length !== 1) throw new Error("--eksempel tager én kommune"); UD = join(ROD, "erhverv"); }
+  if (eksempel) {
+    if (slugs.length !== 1 || !navne[slugs[0]]) throw new Error("--eksempel tager én åben kommune");
+    return bygEksempel(slugs[0], navne[slugs[0]]);
+  }
   let rapporter;
   if (slugs.length) {
     const ukendte = slugs.filter((s) => !navne[s]);
     if (ukendte.length) throw new Error(`ukendte eller lukkede kommuner: ${ukendte.join(", ")}`);
     rapporter = energi ? [{ fil: `energiradar-${slugs.join("-")}.html`, segment: "energi", kommuner: slugs }]
-      : slugs.map((s) => ({ fil: eksempel ? "eksempel.html" : `signaler-${s}.html`, segment: "signaler", kommuner: [s], titel: navne[s], eksempel }));
+      : slugs.map((s) => ({ fil: `signaler-${s}.html`, segment: "signaler", kommuner: [s], titel: navne[s] }));
   } else {
     rapporter = JSON.parse(await readFile(join(ROD, "plan", "erhverv", "kunder.json"), "utf8")).rapporter;
   }
