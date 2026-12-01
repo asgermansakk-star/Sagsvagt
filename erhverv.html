@@ -156,9 +156,12 @@
   /* Prøven og bookingen: én helskærmsside med ét felt ad gangen. Kopieret fra avisens opskrivning (vagt.html: .tilmeld-side og
      form.trinvis; assets/forside.css: papirarket og felterne) og tilpasset. Uden JavaScript står alle felter som før. */
   .tilmeld-side { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; isolation: isolate;
-    color: var(--kalk); background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; animation: tak-ind .4s ease both; }
+    color: var(--kalk); background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; }
+  /* Kun indholdet toner frem, ikke selve laget: står en animation stille (set i Chromium, når dialogen åbnes med klik), dækker
+     den mørke flade stadig siden bagved */
+  .tilmeld-side > * { animation: tak-ind .4s ease both; }
   .tilmeld-side[hidden] { display: none; }
-  .tilmeld-side.straks { animation: none; } /* åbnet fra et link: vis den med det samme */
+  .tilmeld-side.straks > * { animation: none; } /* åbnet fra et link: vis den med det samme */
   @keyframes tak-ind { from { opacity: 0; } }
   body.tak-aaben { overflow: hidden; }
   .tilmeld-side .bar { border-bottom: 0; }
@@ -230,7 +233,7 @@
     50% { box-shadow: 0 0 0 6px rgba(14,15,20,.12), 0 0 30px 8px rgba(176,74,80,.45); } }
   @keyframes trin-ryst { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
   @media (prefers-reduced-motion: reduce) {
-    .tilmeld-side { animation: none; }
+    .tilmeld-side > * { animation: none; }
     .trinvis .felt, .trinvis .flueben { transition: none; }
     .trinvis.klar .send, .trinvis .aktiv.bad { animation: none; }
   }
@@ -496,9 +499,14 @@
     if (side.hidden) {
       aabner = document.activeElement;
       side.classList.toggle("straks", straks); side.hidden = false;
-      setTimeout(() => side.getAnimations?.().forEach((x) => x.finish()), 600); // står fade-ind stille, vises siden alligevel
-      [...document.body.children].forEach((el) => { if (el !== side && el.tagName !== "SCRIPT") el.inert = true; });
-      document.body.classList.add("tak-aaben");
+      void side.offsetHeight; // tving layout, så laget tegnes, før resten af siden låses
+      setTimeout(() => side.getAnimations?.({ subtree: true }).forEach((x) => x.finish()), 600); // står fade-ind stille, vises siden alligevel
+      // Siden bagved låses i næste billede, efter dialogen er tegnet (inert og overflow i samme billede kunne efterlade et gammelt billede)
+      requestAnimationFrame(() => {
+        if (side.hidden) return;
+        [...document.body.children].forEach((el) => { if (el !== side && el.tagName !== "SCRIPT") el.inert = true; });
+        document.body.classList.add("tak-aaben");
+      });
     }
     side.scrollTop = 0;
     const k = kort(navn);
