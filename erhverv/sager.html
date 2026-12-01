@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E0F14">
+<title>Sager – Sagsvagt Erhverv</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts/montserrat.css">
+<!-- Kundens sager i Sagsvagt Erhverv: signaler, pipeline, udbud og overblik. Knappen "Se alle signaler, pipeline og udbud" i
+     overblik.html fører hertil. Tre tilstande: med #k=<nøgle> hentes data med POST til ../api/erhverv.php (som rapport.html);
+     med window.SV_EKSEMPEL bruges den; ellers hentes overblik-eksempel.json. I de to eksempeltilstande gemmes intet.
+     Linkaftale: sager.html#k=&fane=&kommune=&type=&stadie=&vis=&uge=&q=&id= (se laesHash/tilHash). Filtrene skrives tilbage i
+     adressen med history.replaceState; faner og spring fra overblikket lægger et nyt punkt i historikken. -->
+<style>
+:root{--nat:#0E0F14;--blaek:#0C1430;--indigo:#28377A;--indigo-lys:#5D6BA8;--vin:#8A2430;--rubin:#B04A50;--rosen:#DCA9A5;--lyng:#B7BBD8;--kalk:#E6DFD3;--kalk-lys:#EEE8DE;--kalk-mork:#D9D1C3;--rule:#CFC6B8;--muted:#56535A;--sans:Montserrat,system-ui,sans-serif;
+  --r-knap:8px;--r-blad:22px 6px;--papir:var(--kalk-lys) url(../assets/nyt/papir.webp) 0 0/640px repeat;
+  --skygge:0 1px 0 rgba(255,255,255,.5) inset,0 18px 40px -22px rgba(14,15,20,.5),0 2px 6px rgba(14,15,20,.14)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--kalk);color:var(--nat);font:500 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.ik{width:16px;height:16px;flex:none}
+.spring{position:absolute;left:16px;top:-64px;z-index:60;padding:10px 16px;border-radius:var(--r-knap);background:var(--kalk);color:var(--nat);font-weight:700;text-decoration:none}
+.spring:focus{top:12px}
+
+/* ---------- Toppen: natten med korn, kortet svagt bagved og den revne kant ---------- */
+.top{position:relative;isolation:isolate;background:var(--nat);color:var(--kalk);padding:18px 0 34px;margin-bottom:40px}
+.top-kort{position:absolute;inset:0;z-index:-2;background:center/cover no-repeat;opacity:.32;filter:brightness(1.4) contrast(1.1);-webkit-mask:linear-gradient(90deg,transparent,#000 45%);mask:linear-gradient(90deg,transparent,#000 45%)}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/nyt/korn.webp) center top/720px auto repeat;opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
+.top::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 6px);height:60px;background:url(../assets/nyt/kant-nat.webp) center top/1440px 120px repeat-x;transform:scaleY(-1);pointer-events:none}
+.top :focus-visible{outline-color:var(--rosen)}
+.bar{display:flex;align-items:center;gap:16px;min-height:44px}
+.bar>a{display:flex;align-items:center;min-height:44px}.bar img{height:22px;display:block}
+.prod{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--rosen)}
+.bar .hoejre{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.glas{background:rgba(14,15,20,.58);border:1px solid rgba(230,223,211,.16);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.tilbage{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:var(--r-knap);color:var(--kalk);font:700 13px var(--sans);text-decoration:none}
+.tilbage:hover{background:rgba(230,223,211,.12)}
+.firma{font:700 13px var(--sans);color:rgba(230,223,211,.86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font:800 clamp(26px,1.1rem + 2vw,40px)/1.1 var(--sans);letter-spacing:-.02em;margin:40px 0 0;max-width:22em;text-wrap:balance}
+.eks{display:inline-block;margin-top:14px;border-radius:var(--r-knap);padding:7px 12px;font:600 12.5px/1.4 var(--sans);color:rgba(230,223,211,.9)}
+.tal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.tal button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;padding:14px 16px;border-radius:var(--r-knap);color:var(--kalk);cursor:pointer;text-align:left;transition:background .2s,color .2s}
+.tal button:hover{background:rgba(40,55,122,.55)}
+.tal b{font:800 30px/1 var(--sans);letter-spacing:-.02em}
+.tal span{font:600 12.5px/1.35 var(--sans);color:rgba(230,223,211,.82)}
+.tal button[aria-pressed=true]{background:var(--lyng);color:var(--nat);border-color:var(--lyng)}
+.tal button[aria-pressed=true] span{color:var(--blaek)}
+
+/* ---------- Værktøjslinjen med fanerne ---------- */
+.vaerk{position:sticky;top:0;z-index:15;background:rgba(230,223,211,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.vaerk .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.faner{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.faner::-webkit-scrollbar{display:none}
+.faner button{flex:none;min-height:40px;border:0;background:none;padding:0 14px;border-radius:var(--r-knap);font:700 14px var(--sans);color:var(--muted);cursor:pointer}
+.faner button:hover{color:var(--nat);background:rgba(14,15,20,.06)}
+.faner button[aria-pressed=true]{background:var(--nat);color:var(--kalk)}
+.faner button span{font-weight:600;margin-left:5px;opacity:.8}
+.vaerk .hoejre{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:var(--r-knap);border:1.5px solid var(--rule);background:var(--kalk-lys);font:700 13.5px var(--sans);color:var(--nat);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--nat)}
+.btn.moerk{background:var(--nat);border-color:var(--nat);color:var(--kalk)}
+.btn.moerk:hover{background:var(--blaek)}
+.btn[aria-pressed=true]{background:var(--indigo);border-color:var(--indigo);color:var(--kalk)}
+.btn.nej[aria-pressed=true]{background:var(--kalk-mork);border-color:var(--muted);color:var(--nat)}
+
+/* ---------- Filtrene over listen ---------- */
+main{padding:22px 0 64px}
+.filtre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.felt{position:relative;flex:2 1 260px;min-width:0}
+.felt .ik{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.felt input{width:100%;min-height:44px;border:1.5px solid var(--rule);border-radius:var(--r-knap);background:var(--kalk-lys);padding:0 12px 0 36px;font:600 14px var(--sans)}
+.filtre select{flex:1 1 140px;min-width:0;max-width:240px;min-height:44px;border:1.5px solid var(--rule);border-radius:var(--r-knap);background:var(--kalk-lys);padding:0 10px;font:600 14px var(--sans);color:var(--nat);cursor:pointer}
+.filtre select:hover,.felt input:hover{border-color:var(--muted)}
+.filtre .btn{min-height:44px}
+.raekke2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sortering{margin-left:auto;min-height:40px;border:1.5px solid var(--rule);border-radius:var(--r-knap);background:transparent;padding:0 10px;font:600 13.5px var(--sans);color:var(--nat);cursor:pointer;max-width:100%}
+.raekke2 .lbl{font:700 12px var(--sans);color:var(--muted);margin-right:2px}
+.slags{display:flex;flex-wrap:wrap;gap:6px}
+.slags button{min-height:40px;padding:0 12px;border-radius:var(--r-knap);border:1.5px solid var(--rule);background:transparent;font:700 13px var(--sans);color:var(--muted);cursor:pointer}
+.slags button:hover{border-color:var(--nat);color:var(--nat)}
+.slags button[aria-pressed=true]{background:var(--nat);border-color:var(--nat);color:var(--kalk)}
+.slags button span{font-weight:600;margin-left:4px;opacity:.85}
+.aktive{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;min-height:0}
+.aktive:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 11px;border-radius:var(--r-knap);border:0;background:var(--blaek);color:var(--kalk);font:700 12.5px var(--sans);cursor:pointer}
+.chip:hover{background:var(--indigo)}
+.chip .ik{width:14px;height:14px}
+.nulstil{min-height:34px;border:0;background:none;padding:0 8px;font:700 12.5px var(--sans);color:var(--vin);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vist{margin:16px 0 10px;font:600 13px var(--sans);color:var(--muted)}
+.ingen{padding:28px 24px;border-radius:var(--r-blad);background:var(--papir);box-shadow:var(--skygge);color:var(--muted);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ---------- Listen: samlede celler, kun det usædvanlige, Næste skridt og "…" ---------- */
+.liste{border-radius:var(--r-blad);background:var(--papir);box-shadow:var(--skygge)}
+.hoved,.raekke{display:grid;grid-template-columns:minmax(0,1fr) 128px 148px 176px 44px;gap:0 18px;align-items:center;padding:14px 14px 14px 20px}
+.hoved{padding-top:12px;padding-bottom:10px;font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.raekke{position:relative;border-top:1px solid var(--rule);scroll-margin-top:96px}
+.raekke.fremhaevet{background:rgba(183,187,216,.34);box-shadow:inset 4px 0 0 var(--indigo)}
+.raekke:last-child{border-radius:0 0 22px 6px}
+.c-sag{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;min-width:0}
+.ini{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:800 11.5px var(--sans);font-style:normal;background:var(--c,var(--kalk-mork));color:var(--nat);margin-top:2px}
+.ini.tidlig{--c:var(--lyng)}.ini.sen{--c:var(--rosen)}.ini.udb{--c:var(--kalk-mork)}
+.maerker{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.m{display:inline-block;padding:1px 6px;border-radius:4px;font:800 10.5px/1.6 var(--sans);letter-spacing:.05em;text-transform:uppercase;background:var(--kalk-mork);color:var(--nat)}
+.m-jer{background:var(--indigo);color:var(--kalk)}.m-ny{background:var(--vin);color:var(--kalk)}.m-frist{background:var(--rosen);color:#3E0E14}.m-vigtig{background:var(--blaek);color:var(--kalk)}
+.titel{display:block;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:700 15.5px/1.35 var(--sans);color:var(--nat);overflow-wrap:anywhere}
+.titel:hover{text-decoration:underline;text-underline-offset:3px}
+.titel .ik{width:14px;height:14px;vertical-align:-2px;margin-left:4px;color:var(--muted);transition:transform .2s}
+.titel[aria-expanded=true] .ik{transform:rotate(180deg)}
+.raekke.fravalgt .titel{color:var(--muted);font-weight:600}
+.graa{margin-top:3px;font:600 12.5px/1.45 var(--sans);color:var(--muted);overflow-wrap:anywhere}
+.graa .jer{color:var(--indigo);font-weight:800}.graa .st{color:var(--indigo)}.graa .st.sen{color:var(--vin)}
+.c-tal b,.c-dato b{display:block;font:800 14.5px/1.3 var(--sans)}
+.c-tal small,.c-dato small{display:block;font:600 12px/1.35 var(--sans);color:var(--muted);overflow-wrap:anywhere}
+.c-dato.kommer b{color:var(--indigo)}
+.c-naeste{min-width:0}
+.c-naeste .btn{width:100%}
+select.pl{width:100%;min-height:40px;border:1.5px solid var(--lyng);border-radius:var(--r-knap);background:var(--lyng);padding:0 8px;font:700 13px var(--sans);color:var(--blaek);cursor:pointer}
+select.pl.tom{background:transparent;border-color:var(--rule);color:var(--nat)}
+.c-mere{position:relative;justify-self:end}
+.prik{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:var(--r-knap);background:transparent;color:var(--nat);cursor:pointer}
+.prik:hover,.prik[aria-expanded=true]{background:rgba(14,15,20,.08)}
+.menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:240px;padding:6px;border-radius:var(--r-knap);background:var(--kalk-lys);box-shadow:0 20px 44px -16px rgba(14,15,20,.55),0 0 0 1px rgba(14,15,20,.08);display:grid}
+.menu a,.menu button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;text-align:left;font:600 14px var(--sans);color:var(--nat);text-decoration:none;cursor:pointer;white-space:nowrap}
+.menu a:hover,.menu button:hover,.menu a:focus-visible,.menu button:focus-visible{background:var(--kalk-mork);outline:0}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:6px 4px;width:calc(100% - 8px)}
+.menu .fare{color:var(--vin)}
+.detaljer{grid-column:1/-1;margin:14px 0 4px 48px;padding:16px 18px;border-radius:14px 4px;background:rgba(230,223,211,.7);box-shadow:inset 0 0 0 1px rgba(207,198,184,.9)}
+.dek{font-size:14.5px;max-width:62em}
+.pk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;font-size:13.5px}
+.pk dt{font-weight:700;color:var(--muted)}.pk dd{margin:0;overflow-wrap:anywhere}
+.vej{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 0}
+.vej li{position:relative;display:flex;flex-direction:column;padding:0 18px 0 16px;font:600 12.5px/1.35 var(--sans)}
+.vej li::before{content:"";position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:var(--lyng);box-shadow:0 0 0 2px var(--kalk-lys)}
+.vej li.kommer::before{background:var(--indigo)}
+.vej li:not(:last-child)::after{content:"";position:absolute;right:4px;top:8px;width:10px;height:1.5px;background:var(--muted)}
+.vej a{color:var(--nat)}.vej small{font:600 11.5px var(--sans);color:var(--muted)}
+.vej-h{margin-top:16px;font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vej-h + .vej{margin-top:6px}
+.handl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.handl .pl{width:auto;min-width:170px}
+.handl .skil{flex:1 1 0}
+.udfald{margin-top:10px;font-size:13.5px}
+
+/* ---------- Pipeline ---------- */
+.kolonner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.kolonner+.kolonner{margin-top:26px}
+.kolonne h2{display:flex;align-items:baseline;gap:8px;font:800 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--nat);padding-bottom:6px;margin-bottom:10px}
+.kolonne h2 b{color:var(--nat);font-size:15px}
+.kolonner.lukket .kolonne h2{border-bottom-color:var(--rule)}
+.plkort{background:var(--papir);border-radius:var(--r-blad);box-shadow:var(--skygge);padding:14px 16px 16px;margin-bottom:12px;scroll-margin-top:96px}
+.plkort .kick{font:700 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.plkort h3{font:700 15px/1.3 var(--sans);margin:4px 0 10px;overflow-wrap:anywhere}
+.plkort h3 a{color:var(--nat);text-decoration:none}.plkort h3 a:hover{text-decoration:underline}
+.plkort label{display:block;margin-top:8px;font:700 11.5px var(--sans);color:var(--muted)}
+.plkort textarea,.plkort input{display:block;width:100%;margin-top:4px;border:1.5px solid var(--rule);border-radius:var(--r-knap);background:#fff;padding:8px 10px;font:500 13.5px/1.4 var(--sans);color:var(--nat)}
+.plkort textarea{min-height:60px;resize:vertical}
+.kolonne .tom{padding:14px 2px;font-size:13px;color:var(--muted)}
+.pl-tom{margin-bottom:18px}
+
+/* ---------- Overblikket ---------- */
+.ob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.papir{background:var(--papir);border-radius:var(--r-blad);box-shadow:var(--skygge);padding:18px 20px 20px;min-width:0}
+.papir h2{font:800 17px/1.25 var(--sans);margin-bottom:12px}
+.papir .note2{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.ob .bred{grid-column:1/-1}
+.post{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:10px 6px;margin:0 -6px;border-top:1px solid var(--rule);color:var(--nat);text-decoration:none;border-radius:6px}
+.post:first-of-type{border-top:0}
+.post:hover{background:rgba(14,15,20,.05)}
+.post b{font:800 14px/1.3 var(--sans)}
+.post span{font:700 13.5px/1.35 var(--sans);overflow-wrap:anywhere}
+.post small{display:block;font:600 12px var(--sans);color:var(--muted)}
+.bjaelke{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:7px 6px;margin:0 -6px;border-radius:6px;color:var(--nat);text-decoration:none;font-size:13.5px}
+.bjaelke:hover{background:rgba(14,15,20,.05)}
+.bjaelke b{font-weight:700;overflow-wrap:break-word;min-width:0}.bjaelke span{color:var(--muted);white-space:nowrap;font-weight:600}
+.bjaelke i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--indigo)}
+.bjaelke.v i{background:var(--vin)}
+.uger{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:170px}
+.uger a{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;text-decoration:none;color:var(--muted);border-radius:6px;padding-top:4px}
+.uger a:hover{background:rgba(14,15,20,.05)}
+.uger a i{display:block;width:100%;max-width:30px;border-radius:4px 4px 2px 2px;background:#7C7F99;min-height:2px}
+.uger a.nu i{background:var(--indigo)}
+.uger a b{font:800 12px var(--sans);color:var(--nat)}
+.uger a small{font:600 11px var(--sans)}
+
+/* ---------- Bokse nederst ---------- */
+.bokse{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:44px}
+.bokse h2{font:800 17px var(--sans);margin-bottom:6px}
+.bokse p{font-size:14px;color:var(--muted)}
+.bokse .knapper{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--rubin);padding:4px 0 4px 12px;margin-top:36px;max-width:72em}
+.mere-knap{display:flex;justify-content:center;padding-top:18px}
+footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:28px 0}footer a{color:var(--kalk)}
+.fejlside{max-width:520px;margin:40px auto;padding:28px 24px;background:var(--papir);border-radius:var(--r-blad);box-shadow:var(--skygge)}
+.fejlside h2{font:800 22px var(--sans);margin-bottom:10px}
+.hent{padding:40px 0;color:var(--muted);font-weight:600}
+.toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;max-width:calc(100% - 32px);border-radius:var(--r-knap);padding:12px 18px;background:var(--nat);color:var(--kalk);font:600 13.5px/1.4 var(--sans);box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
+[hidden]{display:none!important}
+
+/* ---------- Smallere skærme ---------- */
+@media (max-width:1020px){
+  .hoved,.raekke{grid-template-columns:minmax(0,1fr) 112px 132px 150px 44px;gap:0 12px}
+}
+@media (max-width:860px){
+  .wrap{padding:0 16px}
+  .tal{grid-template-columns:1fr 1fr}
+  .vaerk .hoejre{display:none}
+  .kolonner,.ob,.bokse{grid-template-columns:1fr}
+  /* Rækkerne bliver til kort */
+  .liste{background:none;box-shadow:none;border-radius:0}
+  .hoved{display:none}
+  .raekke{grid-template-columns:auto minmax(0,1fr) 44px;grid-template-areas:"sag sag mere" "tal dato dato" "naeste naeste naeste" "det det det";gap:12px 12px;padding:16px 10px 16px 16px;margin-bottom:12px;border-top:0;border-radius:var(--r-blad);background:var(--papir);box-shadow:var(--skygge)}
+  .raekke:last-child{border-radius:var(--r-blad)}
+  .c-sag{grid-area:sag}.c-tal{grid-area:tal}.c-dato{grid-area:dato}.c-naeste{grid-area:naeste;padding-right:6px}.c-mere{grid-area:mere;align-self:start}.detaljer{grid-area:det}
+  .c-tal:empty{display:none}.c-tal:empty + .c-dato{grid-column:1/3}
+  .c-tal{padding-left:48px;padding-right:8px}.c-tal:empty + .c-dato{padding-left:48px}
+  .detaljer{margin:0 6px 0 0}
+}
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .top{padding-bottom:28px}
+  .top h1{margin-top:28px}
+  .bar .prod{display:none}
+  .tal b{font-size:26px}
+  .tal button{padding:12px 14px}
+  .vaerk{position:sticky}
+  .vaerk .wrap{gap:8px}
+  .faner button{min-height:44px;padding:0 9px;font-size:13.5px}
+  .faner button span{margin-left:3px}
+  .vaerk .wrap{padding-left:12px;padding-right:12px}
+  .btn,.prik,.slags button,select.pl,.chip,.nulstil,.tilbage,.sortering{min-height:44px}
+  .prik{width:44px;height:44px}
+  .menu a,.menu button{min-height:44px}
+  .filtre select{flex:1 1 calc(50% - 4px);max-width:none}
+  .felt{flex:1 1 100%}
+  .titel{min-height:44px;padding:2px 0;font-size:15px}
+  .handl .btn,.handl .pl{flex:1 1 calc(50% - 4px)}
+  .handl .skil{display:none}
+  .pk{grid-template-columns:1fr}.pk dt{margin-top:6px}
+  .post{grid-template-columns:62px minmax(0,1fr);min-height:44px}
+  .bjaelke{min-height:44px;grid-template-columns:minmax(0,1fr)}.bjaelke span{white-space:normal;font-size:12.5px}
+  .uger{height:150px;gap:4px}
+  .uger a small{font-size:10px}
+  .plkort textarea,.plkort input{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{
+  .vaerk,.filtre,.aktive,.c-naeste,.c-mere,.bokse,.mere-knap,.spring,.toast,.tal,.handl,.tilbage{display:none!important}
+  body{background:#fff}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-bottom:16px}
+  .liste,.papir,.plkort{box-shadow:none;background:#fff}
+  .hoved,.raekke{grid-template-columns:minmax(0,1fr) 120px 140px}
+  .raekke{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="spring" href="#indhold">Spring til sagerne</a>
+<header class="top">
+  <div class="top-kort" id="top-kort" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="bar">
+      <a href="../erhverv.html"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"></a>
+      <span class="prod" id="prod"></span>
+      <div class="hoejre">
+        <span class="firma" id="firma"></span>
+        <a class="tilbage glas" id="til-overblik" href="overblik.html"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Overblik</a>
+      </div>
+    </div>
+    <h1 id="titel">Signaler, pipeline og udbud</h1>
+    <p class="eks glas" id="eks" hidden></p>
+    <div class="tal" id="tal" role="group" aria-label="Hurtige filtre" hidden>
+      <button type="button" class="glas" data-vis="nye" aria-pressed="false"><b id="n-nye">0</b><span id="t-nye">nye de sidste 7 dage</span></button>
+      <button type="button" class="glas" data-vis="kommende" aria-pressed="false"><b id="n-kommende">0</b><span>på møder de næste 14 dage</span></button>
+      <button type="button" class="glas" data-vis="beloeb" aria-pressed="false"><b id="n-beloeb">0</b><span id="t-beloeb">med et beløb</span></button>
+      <button type="button" class="glas" data-vis="tidlig" aria-pressed="false"><b id="n-tidlig">0</b><span>før vedtagelse</span></button>
+    </div>
+  </div>
+</header>
+
+<nav class="vaerk" aria-label="Faner"><div class="wrap">
+  <div class="faner" role="group" aria-label="Vis">
+    <button type="button" data-fane="signaler" aria-pressed="true">Signaler<span id="f-n-signaler"></span></button>
+    <button type="button" data-fane="pipeline" aria-pressed="false">Pipeline<span id="f-n-pipeline"></span></button>
+    <button type="button" data-fane="udbud" aria-pressed="false">Udbud<span id="f-n-udbud"></span></button>
+    <button type="button" data-fane="overblik" aria-pressed="false">Overblik</button>
+  </div>
+  <div class="hoejre">
+    <button type="button" class="btn" id="eksport" data-eksport title="Hent det, der vises, som regneark (CSV, åbner i Excel)"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Regneark</span></button>
+    <button type="button" class="btn" id="udskriv" data-udskriv title="Udskriv det, der vises"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg><span>Udskriv</span></button>
+  </div>
+</div></nav>
+
+<main id="indhold" tabindex="-1"><div class="wrap">
+  <section id="sig-filtre" aria-label="Filtre for signalerne" hidden>
+    <div class="filtre">
+      <div class="felt"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <label class="sr" for="s-q">Søg i sagerne og jeres søgeord</label><input id="s-q" type="search" placeholder="Søg i sager og søgeord" autocomplete="off"></div>
+      <label class="sr" for="s-kommune">Kommune</label><select id="s-kommune" data-f="kommune"></select>
+      <label class="sr" for="s-type">Emne</label><select id="s-type" data-f="type"></select>
+      <label class="sr" for="s-stadie">Stadie</label><select id="s-stadie" data-f="stadie"></select>
+      <label class="sr" for="s-rel">Relevans</label><select id="s-rel" data-f="rel"></select>
+    </div>
+    <div class="raekke2"><div class="raekke2" id="s-hurtig" style="margin:0"></div><label class="sr" for="s-sort">Sortering</label><select id="s-sort" class="sortering" data-f="sort"></select></div>
+  </section>
+  <section id="udb-filtre" aria-label="Filtre for udbuddene" hidden>
+    <div class="filtre">
+      <div class="felt"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <label class="sr" for="u-q">Søg i udbuddene</label><input id="u-q" type="search" placeholder="Søg i udbud, ordregivere og vindere" autocomplete="off"></div>
+      <label class="sr" for="u-kommune">Kommune</label><select id="u-kommune" data-f="kommune"></select>
+      <label class="sr" for="u-gruppe">Branche</label><select id="u-gruppe" data-f="gruppe"></select>
+    </div>
+    <div class="raekke2"><div class="slags" id="u-art" role="group" aria-label="Slags udbud"></div><label class="sr" for="u-sort">Sortering</label><select id="u-sort" class="sortering" data-f="sort"></select></div>
+  </section>
+  <div class="aktive" id="aktive" aria-label="Aktive filtre"></div>
+  <p class="vist" id="vist" aria-live="polite"></p>
+  <div id="liste"><p class="hent" role="status">Henter sagerne …</p></div>
+  <div class="mere-knap"><button class="btn" type="button" id="vis-flere" hidden>Vis flere</button></div>
+
+  <div class="bokse" id="bokse" hidden>
+    <section class="papir" aria-labelledby="mail-h">
+      <h2 id="mail-h">Mails om nye sager</h2>
+      <p id="mail-tekst"></p>
+      <div class="knapper"><button class="btn moerk" type="button" id="mail-knap"></button></div>
+    </section>
+    <section class="papir" aria-labelledby="brug-h">
+      <h2 id="brug-h">Brug listen</h2>
+      <p>Hent det, I ser, som regneark (åbner i Excel), eller udskriv det. Mangler en sag, eller er et beløb forkert, så skriv til os.</p>
+      <div class="knapper"><button type="button" class="btn" data-eksport>Hent som regneark</button><button type="button" class="btn" data-udskriv>Udskriv</button><a class="btn moerk" id="skriv" href="mailto:mansa@sagsvagt.dk"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg>Skriv til os</a></div>
+    </section>
+  </div>
+  <p class="note" id="note" hidden>Sagerne er fundet automatisk i kommunernes dagsordener og referater og opdateres hver dag. Projektkortene (beløb, boliger, tidsplan, aktører og næste skridt) er Sagsvagts læsning af sagsfremstillingen. Tal og datoer står i kommunens dokument, som hver sag linker til. Udbuddene kommer fra EU's udbudsdatabase TED og omfatter udbud over EU's tærskelværdier.</p>
+</div></main>
+<footer><div class="wrap">Sagsvagt Erhverv · CVR 46841514 · <a href="mailto:mansa@sagsvagt.dk">mansa@sagsvagt.dk</a> · Linket er personligt. Del det kun i jeres egen virksomhed.</div></footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var MDR = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+  var MDR_L = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
+  var ER_PIPELINE = { undersoeger: "Undersøger", kontakt: "I kontakt", byder: "Byder", vundet: "Vundet", tabt: "Tabt", droppet: "Droppet" };
+  var AKTIV = ["undersoeger", "kontakt", "byder"], LUKKET = ["vundet", "tabt", "droppet"];
+  var TIDLIG = { ide: 1, forslag: 1, hoering: 1, endelig: 1 }; // før vedtagelse, som overblikket
+  var ARTER = { kommer: "Udbud på vej", aaben: "Åbent udbud", vundet: "Tildelt" };
+  var GRUPPENAVNE = { bygge: "Byggeri og anlæg", raadgivning: "Rådgivning", ejendom: "Ejendomme", energi: "Energi" };
+  var FANER = ["signaler", "pipeline", "udbud", "overblik"];
+  var SIDE = 40;
+  var rolig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Datoer og tal ----------
+  var dt = function (d) { return new Date(String(d).slice(0, 10) + "T12:00:00"); };
+  var iso = function (x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  var plus = function (d, n) { var x = dt(d); x.setDate(x.getDate() + n); return iso(x); };
+  var mandag = function (d) { var x = dt(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return iso(x); };
+  var ugenr = function (d) { var x = dt(d); x.setDate(x.getDate() + 3 - ((x.getDay() + 6) % 7)); var j = new Date(x.getFullYear(), 0, 4); return 1 + Math.round(((x - j) / 864e5 - 3 + ((j.getDay() + 6) % 7)) / 7); };
+  var dato = function (d) { var x = dt(d); return x.getDate() + ". " + MDR[x.getMonth()]; };
+  var datoL = function (d) { var x = dt(d); return x.getDate() + ". " + MDR_L[x.getMonth()] + " " + x.getFullYear(); };
+  var kr = function (x) { return x >= 1e9 ? (x / 1e9).toLocaleString("da-DK", { maximumFractionDigits: 1 }) + " mia. kr." : x >= 1e6 ? (x / 1e6).toLocaleString("da-DK", { maximumFractionDigits: 1 }) + " mio. kr." : Math.round(x).toLocaleString("da-DK") + " kr."; };
+  var stort = function (s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); };
+  var ini = function (s) { return String(s || "").replace(/[^A-Za-zÆØÅæøå]/g, "").slice(0, 2).toUpperCase(); };
+
+  // ---------- Ikoner (Lucide) ----------
+  var IK = {
+    oeje: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    mere: '<circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/><circle cx="5" cy="12" r="1.2"/>',
+    ud: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    ned: '<path d="m6 9 6 6 6-6"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    tjek: '<path d="M20 6 9 17l-5-5"/>',
+    dok: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+    fjern: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'
+  };
+  var ik = function (n) { return '<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IK[n] + "</svg>"; };
+
+  // ---------- Adressen: #k=…&fane=…&kommune=… ----------
+  function laesHash() {
+    var p = {};
+    location.hash.replace(/^#/, "").split("&").forEach(function (kv) {
+      if (!kv) return; var i = kv.indexOf("="), k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? "" : kv.slice(i + 1);
+      try { p[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, " ")); } catch (e) { /* ugyldig kodning springes over */ }
+    });
+    return p;
+  }
+  var noegle = (/^[0-9a-f-]+$/i.test(laesHash().k || "") ? laesHash().k : "");
+  var tomSig = function () { return { kommune: "", type: "", stadie: "", vis: "", uge: "", q: "", rel: "", jer: "", sort: "" }; };
+  var tomUdb = function () { return { kommune: "", q: "", art: "", gruppe: "", sort: "" }; };
+  var S = { fane: "signaler", sig: tomSig(), udb: tomUdb(), id: "", side: SIDE, rul: false };
+
+  // ---------- Data ----------
+  var D, EKS = false, alle = [], udbud = [], vurd = {}, foelg = {}, pipe = {}, PST = ER_PIPELINE, TYPER = {}, STADIER = {}, RAEKKE = [], GR = { alle: [], produkt: [] };
+  var idag = iso(new Date()), nyGraense = "", kommuner = [], komNavn = {};
+
+  var api = function (data) {
+    if (EKS) return Promise.resolve({ ok: true, mail: data.til ? 1 : 0 });
+    data.k = noegle;
+    return fetch("../api/erhverv.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.fejl || "Det kunne ikke gemmes. Prøv igen om lidt."); return j; }); });
+  };
+  function visFejl(t) {
+    $("#liste").innerHTML = '<div class="fejlside"><h2>Siden kunne ikke åbnes</h2><p>' + esc(t) + '</p><p style="margin-top:14px"><a href="../erhverv.html">Om Sagsvagt Erhverv</a></p></div>';
+    $("#vist").textContent = "";
+  }
+
+  // meta.typer kommer enten som {"segment:id": navn} (api) eller som indeks {segment: [{id, navn}]} (eksemplet)
+  function typeNavne(t) {
+    var o = { ord: "Jeres søgeord" };
+    Object.keys(t || {}).forEach(function (k) {
+      var v = t[k];
+      if (Array.isArray(v)) v.forEach(function (x) { if (x && x.id) o[k + ":" + x.id] = x.navn || x.id; });
+      else if (typeof v === "string") o[k] = v;
+    });
+    return o;
+  }
+
+  function start(j, eks) {
+    D = j || {}; EKS = !!eks || !!D.eksempel;
+    var m = D.meta || {}, k = D.kunde || {};
+    if (m.genereret) idag = String(m.genereret).slice(0, 10); // som overblik.html: "i dag" er den dag, robotten lavede data
+    alle = (D.signaler || []).filter(function (s) { s.ty = s.ty || {}; return s && s.id; });
+    udbud = (D.udbud || []).map(function (u) { u.g = u.g || []; u.k = u.k || []; u.vinder = u.vinder || []; u.ordregivere = u.ordregivere || []; return u; });
+    vurd = D.vurderinger && !Array.isArray(D.vurderinger) ? D.vurderinger : {};
+    (D.foelger || []).forEach(function (f) { foelg[f.noegle] = f; });
+    (D.pipeline || []).forEach(function (p) { pipe[p.ref] = p; });
+    PST = D.pipelineStatus && Object.keys(D.pipelineStatus).length ? D.pipelineStatus : ER_PIPELINE;
+    TYPER = typeNavne(m.typer);
+    (m.stadier || []).forEach(function (x) { STADIER[x.id] = x.navn; });
+    if (m.stadier && !Array.isArray(m.stadier)) STADIER = m.stadier;
+    RAEKKE = m.raekke || Object.keys(STADIER);
+    var ug = D.udbudGrupper || {}, gs = {};
+    udbud.forEach(function (u) { u.g.forEach(function (g) { gs[g] = 1; }); });
+    GR.alle = ug.alle && ug.alle.length ? ug.alle : Object.keys(gs).map(function (g) { return { id: g, navn: GRUPPENAVNE[g] || stort(g) }; });
+    GR.produkt = ug.produkt || ({ energi: ["energi"], begge: ["bygge", "raadgivning", "ejendom", "energi"] }[k.produkt] || ["bygge", "raadgivning", "ejendom"]);
+    GR.hentet = ug.hentet || null;
+    kommuner = (k.kommuner || []).map(function (x) { return { slug: x.slug, navn: stort(x.navn || x.slug) }; });
+    kommuner.forEach(function (x) { komNavn[x.slug] = x.navn; });
+    // "Nyt": siden forrige besøg, hvis det er under 14 dage siden, ellers de sidste 7 dage (som rapport.html)
+    var syv = plus(idag, -7), forrige = k.forrige ? String(k.forrige).slice(0, 10) : "";
+    nyGraense = forrige && forrige > plus(idag, -14) ? forrige : syv;
+
+    document.title = (k.firma ? k.firma + ": sager" : "Sager") + " – Sagsvagt Erhverv";
+    $("#prod").textContent = k.produktnavn || "";
+    $("#firma").textContent = k.firma || "";
+    var navne = kommuner.map(function (x) { return x.navn; });
+    $("#titel").textContent = "Signaler, pipeline og udbud i " + (navne.length > 4 ? navne.length + " kommuner" : navne.length ? navne.join(", ").replace(/, ([^,]*)$/, " og $1") : "jeres kommuner");
+    if (EKS) { $("#eks").hidden = false; $("#eks").textContent = "Eksempel med rigtige sager fra " + datoL(idag) + ". Det, I markerer her, gemmes ikke."; }
+    if (D.kort && D.kort.fil) $("#top-kort").style.backgroundImage = "url(" + D.kort.fil + ")";
+    $("#til-overblik").href = "overblik.html" + (noegle ? "#k=" + noegle : "");
+    $("#skriv").href = "mailto:mansa@sagsvagt.dk?subject=" + encodeURIComponent("Sagsvagt Erhverv" + (k.firma && !EKS ? " til " + k.firma : ""));
+    $("#tal").hidden = false; $("#bokse").hidden = false; $("#note").hidden = false;
+    fyldFiltre(); visMail();
+    fraHash(laesHash()); S.rul = !!S.id; sidst = location.hash;
+    tegn();
+  }
+
+  // ---------- Hjælpere om sagerne ----------
+  function tyNoegler(s) { return Object.keys(s.ty || {}).map(function (seg) { return seg === "ord" ? "ord" : seg + ":" + s.ty[seg]; }); }
+  function tyNavn(t) { return TYPER[t] || t.split(":").pop(); }
+  function tyNavne(s) { return tyNoegler(s).map(function (t) { return t === "ord" ? "Søgeord: " + s.ty.ord : tyNavn(t); }).filter(function (t, i, a) { return a.indexOf(t) === i; }); }
+  function tilJer(s) { var kb = (D.kunde && D.kunde.brancher) || []; return ((s.f && s.f.muligheder) || []).some(function (x) { return kb.indexOf(x) >= 0; }); }
+  // Tallene følger overblik.html (tegn()), så et tryk på et tal der giver præcis de sager, tallet dækker:
+  //   nye: behandlet de sidste 7 dage (dato > i dag - 7 og <= i dag); kommende: møde de næste 14 dage (dato > i dag og <= i dag + 14)
+  //   sidst: set første gang siden forrige besøg (eller de sidste 7 dage), som "nyt" i rapport.html
+  var erNy = function (s) { return s.dato > plus(idag, -7) && s.dato <= idag; };
+  var erSidst = function (s) { return !!s.set && s.set >= nyGraense; };
+  var erFremtid = function (s) { return s.dato > idag; };
+  var erKommende = function (s) { return s.dato > idag && s.dato <= plus(idag, 14); };
+  var VIS = { nye: erNy, kommende: erKommende, beloeb: function (s) { return !!(s.f && s.f.beloeb_kr); }, tidlig: function (s) { return !!TIDLIG[s.sd]; }, sidst: erSidst };
+  var VIS_NAVN = { nye: "Nye de sidste 7 dage", kommende: "Møder de næste 14 dage", beloeb: "Med beløb", tidlig: "Før vedtagelse", sidst: "Nye siden sidst" };
+  var REL = {
+    "2": function (s) { return !!s.ty.ord || !s.rv || s.rv >= 2; },
+    "3": function (s) { return !!s.ty.ord || s.rv >= 3; },
+    ja: function (s) { return vurd[s.id] === "ja"; },
+    foelger: function (s) { return !!(s.n && (foelg[s.n] || pipe["s:" + s.n])); },
+    skjul: function (s) { return vurd[s.id] !== "nej"; }
+  };
+  var REL_NAVN = { "2": "Relevante ifølge Sagsvagt", "3": "Vigtigste ifølge Sagsvagt", ja: "Markeret relevant af jer", foelger: "Dem, I følger", skjul: "Skjul ikke relevante" };
+  var SORT_SIG = { relevans: "Mest relevante først", nyeste: "Nyeste først", beloeb: "Største beløb først", tidligst: "Tidligste stadie først", moede: "Næste møde først" };
+  var SORT_UDB = { frist: "Nærmeste frist først", vaerdi: "Største værdi først", nyeste: "Nyeste først" };
+  var for45 = function () { return plus(idag, -45); };
+  var aabentUdbud = function (u) { return u.art === "kommer" || (u.art === "aaben" && (u.frist ? u.frist >= idag : u.dato >= for45())); };
+  var ART = { "": aabentUdbud, aaben: function (u) { return u.art === "aaben" && aabentUdbud(u); }, kommer: function (u) { return u.art === "kommer"; }, vundet: function (u) { return u.art === "vundet"; }, alle: function () { return true; } };
+  var ART_NAVN = { "": "Åbne og på vej", aaben: "Åbne", kommer: "På vej", vundet: "Tildelt", alle: "Alle" };
+  function egneGrupper() { return GR.produkt.filter(function (g) { return GR.alle.some(function (x) { return x.id === g; }) || udbud.some(function (u) { return u.g.indexOf(g) > -1; }); }); }
+  function iGruppe(u, gr) { if (gr === "alle") return true; if (!gr) { var e = GR.produkt; return u.g.some(function (g) { return e.indexOf(g) > -1; }); } return u.g.indexOf(gr) > -1; }
+  // Typen i adressen er id'et (plan); "signaler:" foretrækkes, ellers det første segment, der har id'et
+  function typeFraHash(v) {
+    if (!v) return ""; if (TYPER[v]) return v; if (TYPER["signaler:" + v]) return "signaler:" + v;
+    return Object.keys(TYPER).filter(function (x) { return x.split(":")[1] === v; })[0] || v;
+  }
+  var typeTilHash = function (k) { return k.indexOf("signaler:") === 0 ? k.slice(9) : k; };
+  function sortSig() { var f = S.sig; return SORT_SIG[f.sort] ? f.sort : f.vis === "kommende" ? "moede" : alle.some(function (s) { return s.rv; }) ? "relevans" : "nyeste"; }
+  function sortUdb() { var f = S.udb; return SORT_UDB[f.sort] ? f.sort : f.art === "vundet" || f.art === "alle" ? "nyeste" : "frist"; }
+
+  function fraHash(p) {
+    S.fane = FANER.indexOf(p.fane) > -1 ? p.fane : "signaler";
+    S.id = p.id || ""; S.side = SIDE;
+    if (S.fane === "udbud") { S.udb = tomUdb(); Object.keys(S.udb).forEach(function (k) { if (p[k] != null) S.udb[k] = String(p[k]); }); if (!ART[S.udb.art]) S.udb.art = ""; }
+    else if (S.fane === "signaler") {
+      S.sig = tomSig(); Object.keys(S.sig).forEach(function (k) { if (p[k] != null) S.sig[k] = String(p[k]); });
+      S.sig.type = typeFraHash(S.sig.type);
+      if (S.sig.vis && !VIS[S.sig.vis]) S.sig.vis = "";
+      if (S.sig.rel && !REL[S.sig.rel]) S.sig.rel = "";
+      if (S.sig.uge) S.sig.uge = /^\d{4}-\d{2}-\d{2}$/.test(S.sig.uge) ? mandag(S.sig.uge) : "";
+      S.sig.jer = S.sig.jer ? "1" : "";
+    }
+  }
+  function tilHash(fane, sig, udb, id) {
+    var a = [];
+    if (noegle) a.push("k=" + noegle);
+    if (fane !== "signaler") a.push("fane=" + fane);
+    var m = fane === "signaler" ? sig : fane === "udbud" ? udb : null;
+    if (m) Object.keys(m).forEach(function (k) { var v = m[k]; if (k === "type" && v) v = typeTilHash(v); if (v) a.push(k + "=" + encodeURIComponent(v)); });
+    if (id && (fane === "signaler" || fane === "udbud")) a.push("id=" + encodeURIComponent(id));
+    return "#" + a.join("&");
+  }
+  // Et link til et andet udsnit; bruges i overblikket og "Kopiér link"
+  function lav(fane, o, id) {
+    var sig = tomSig(), udb = tomUdb(); o = o || {};
+    Object.keys(o).forEach(function (k) { if (fane === "udbud") udb[k] = o[k]; else sig[k] = o[k]; });
+    return tilHash(fane, sig, udb, id);
+  }
+  var sidst = "";
+  function skriv(nyt) {
+    var h = tilHash(S.fane, S.sig, S.udb, S.id), url = h === "#" ? location.pathname + location.search : h;
+    try { history[nyt ? "pushState" : "replaceState"](null, "", url); } catch (e) { /* fx file:// */ }
+    sidst = location.hash;
+  }
+  function udefra() { if (!D || location.hash === sidst) return; sidst = location.hash; fraHash(laesHash()); S.rul = true; tegn(); if (!S.id) rulTil(); }
+  window.addEventListener("hashchange", udefra);
+  window.addEventListener("popstate", udefra);
+
+  // ---------- Filtrene ----------
+  function fyldFiltre() {
+    var opt = function (v, t) { return '<option value="' + esc(v) + '">' + esc(t) + "</option>"; };
+    var ko = '<option value="">Alle kommuner</option>' + kommuner.map(function (x) { return opt(x.slug, x.navn); }).join("");
+    $("#s-kommune").innerHTML = ko; $("#u-kommune").innerHTML = ko;
+    var tt = {}; alle.forEach(function (s) { tyNoegler(s).forEach(function (t) { tt[t] = (tt[t] || 0) + 1; }); });
+    $("#s-type").innerHTML = '<option value="">Alle emner</option>' + Object.keys(tt).sort(function (a, b) { return a === "ord" ? -1 : b === "ord" ? 1 : tyNavn(a).localeCompare(tyNavn(b), "da"); })
+      .map(function (t) { return opt(t, tyNavn(t) + " (" + tt[t] + ")"); }).join("");
+    var st = {}; alle.forEach(function (s) { st[s.sd] = (st[s.sd] || 0) + 1; });
+    $("#s-stadie").innerHTML = '<option value="">Alle stadier</option>' + RAEKKE.filter(function (id) { return STADIER[id]; }).map(function (id) { return opt(id, STADIER[id] + (st[id] ? " (" + st[id] + ")" : "")); }).join("");
+    var harRv = alle.some(function (s) { return s.rv; });
+    $("#s-rel").innerHTML = '<option value="">Alle sager</option>' + Object.keys(REL_NAVN).filter(function (k) { return harRv || (k !== "2" && k !== "3"); }).map(function (k) { return opt(k, REL_NAVN[k]); }).join("");
+    $("#s-sort").innerHTML = Object.keys(SORT_SIG).filter(function (k) { return harRv || k !== "relevans"; }).map(function (k) { return opt(k, SORT_SIG[k]); }).join("");
+    var eg = egneGrupper();
+    $("#u-gruppe").innerHTML = (eg.length ? opt("", "Jeres brancher") : "") + opt("alle", "Alle brancher") + GR.alle.map(function (x) { return opt(x.id, x.navn); }).join("");
+    if (!eg.length) GR.produkt = [];
+    $("#u-sort").innerHTML = Object.keys(SORT_UDB).map(function (k) { return opt(k, SORT_UDB[k]); }).join("");
+  }
+  function saetVaerdi(sel, v) {
+    if (v && !$$("option", sel).some(function (o) { return o.value === v; })) { var o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); }
+    sel.value = v;
+  }
+  function synk() {
+    var f = S.sig, u = S.udb;
+    saetVaerdi($("#s-kommune"), f.kommune); saetVaerdi($("#s-type"), f.type); saetVaerdi($("#s-stadie"), f.stadie); saetVaerdi($("#s-rel"), f.rel); $("#s-sort").value = sortSig();
+    if (document.activeElement !== $("#s-q")) $("#s-q").value = f.q;
+    saetVaerdi($("#u-kommune"), u.kommune); $("#u-gruppe").value = u.gruppe === "" && !GR.produkt.length ? "alle" : u.gruppe; $("#u-sort").value = sortUdb();
+    if (document.activeElement !== $("#u-q")) $("#u-q").value = u.q;
+    $("#s-kommune").hidden = $("#u-kommune").hidden = kommuner.length < 2;
+    // Hurtigfiltre over signalerne: Til jer og jeres egne søgeord
+    var ord = (D.kunde && D.kunde.ord) || [], kb = (D.kunde && D.kunde.brancher) || [], h = "";
+    if (kb.length) h += '<div class="slags"><button type="button" data-hurtig="jer" aria-pressed="' + (f.jer === "1") + '" title="Projektkortet siger, at ' + esc(kb.join(" og ")) + ' kan få arbejde ud af sagen">Til jer<span>' + alle.filter(tilJer).length + "</span></button></div>";
+    if (ord.length) h += '<span class="lbl">Jeres søgeord:</span><div class="slags">' + ord.map(function (o) { return '<button type="button" data-ord="' + esc(o) + '" aria-pressed="' + (f.q.toLowerCase() === String(o).toLowerCase()) + '">' + esc(o) + "</button>"; }).join("") + "</div>";
+    $("#s-hurtig").innerHTML = h; $("#s-hurtig").hidden = !h;
+    // Slags udbud med tal (efter branche, kommune og søgning)
+    var base = udbListe(true);
+    $("#u-art").innerHTML = Object.keys(ART_NAVN).map(function (a) { return '<button type="button" data-art="' + a + '" aria-pressed="' + (u.art === a) + '">' + ART_NAVN[a] + "<span>" + base.filter(ART[a]).length + "</span></button>"; }).join("");
+  }
+
+  function hay(s) {
+    if (s._hay) return s._hay; var f = s.f || {};
+    return (s._hay = [s.t, s.d, s.u, s.kn, s.ud, s.ty.ord, f.hvad, f.hvor, f.naeste, f.tidsplan, f.beloeb_tekst, (f.aktoerer || []).join(" "), (f.muligheder || []).join(" "), tyNavne(s).join(" ")].join(" ").toLowerCase());
+  }
+  function sigListe() {
+    var f = S.sig, q = f.q.trim().toLowerCase(), slut = f.uge ? plus(f.uge, 7) : "";
+    var l = alle.filter(function (s) {
+      if (f.kommune && s.k !== f.kommune) return false;
+      if (f.type && tyNoegler(s).indexOf(f.type) < 0) return false;
+      if (f.stadie && s.sd !== f.stadie) return false;
+      if (f.vis && VIS[f.vis] && !VIS[f.vis](s)) return false;
+      if (f.uge && !(s.dato >= f.uge && s.dato < slut && s.dato <= idag)) return false;
+      if (f.jer && !tilJer(s)) return false;
+      if (f.rel && REL[f.rel] && !REL[f.rel](s)) return false;
+      if (q && hay(s).indexOf(q) < 0) return false;
+      return true;
+    });
+    var sort = sortSig(), r = RAEKKE, bel = function (s) { return (s.f && s.f.beloeb_kr) || 0; };
+    var rel = function (s) { return (s.ty.ord ? 3 : s.rv || 2) + (tilJer(s) ? 0.5 : 0) + (vurd[s.id] === "ja" ? 1 : vurd[s.id] === "nej" ? -3 : 0); };
+    var nyest = function (a, b) { return b.dato.localeCompare(a.dato); };
+    l.sort(sort === "relevans" ? function (a, b) { return rel(b) - rel(a) || (erFremtid(b) - erFremtid(a)) || nyest(a, b); }
+      : sort === "tidligst" ? function (a, b) { return (r.indexOf(a.sd) + 1 || 9) - (r.indexOf(b.sd) + 1 || 9) || nyest(a, b); }
+      : sort === "beloeb" ? function (a, b) { return bel(b) - bel(a) || nyest(a, b); }
+      : sort === "moede" ? function (a, b) { return (erFremtid(b) - erFremtid(a)) || (erFremtid(a) ? a.dato.localeCompare(b.dato) : nyest(a, b)); }
+      : nyest);
+    return l;
+  }
+  function udbListe(udenArt) {
+    var f = S.udb, q = f.q.trim().toLowerCase();
+    var l = udbud.filter(function (u) {
+      if (!iGruppe(u, f.gruppe === "" && !GR.produkt.length ? "alle" : f.gruppe)) return false;
+      if (f.kommune && u.k.indexOf(f.kommune) < 0) return false;
+      if (q && (u.titel + " " + u.kategori + " " + u.d + " " + u.ordregivere.join(" ") + " " + u.vinder.join(" ")).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    if (udenArt) return l;
+    l = l.filter(ART[f.art] || ART[""]);
+    var sort = sortUdb(), nyest = function (a, b) { return b.dato.localeCompare(a.dato); };
+    l.sort(sort === "frist" ? function (a, b) { var fa = a.frist && a.frist >= idag ? a.frist : "9999", fb = b.frist && b.frist >= idag ? b.frist : "9999"; return fa.localeCompare(fb) || nyest(a, b); }
+      : sort === "vaerdi" ? function (a, b) { return (b.vaerdi || 0) - (a.vaerdi || 0) || nyest(a, b); } : nyest);
+    return l;
+  }
+
+  // Aktive filtre som chips, der kan fjernes
+  function chips() {
+    var c = [];
+    if (S.fane === "signaler") {
+      var f = S.sig;
+      if (f.vis) c.push(["vis", VIS_NAVN[f.vis]]);
+      if (f.uge) c.push(["uge", "Uge " + ugenr(f.uge) + ", " + dato(f.uge) + " til " + dato(plus(f.uge, 6) < idag ? plus(f.uge, 6) : idag)]);
+      if (f.kommune) c.push(["kommune", komNavn[f.kommune] || f.kommune]);
+      if (f.type) c.push(["type", tyNavn(f.type)]);
+      if (f.stadie) c.push(["stadie", STADIER[f.stadie] || f.stadie]);
+      if (f.jer) c.push(["jer", "Til jer"]);
+      if (f.rel) c.push(["rel", REL_NAVN[f.rel]]);
+      if (f.q) c.push(["q", "“" + f.q + "”"]);
+    } else if (S.fane === "udbud") {
+      var u = S.udb;
+      if (u.art) c.push(["art", ART_NAVN[u.art]]);
+      if (u.gruppe) c.push(["gruppe", u.gruppe === "alle" ? "Alle brancher" : (GR.alle.filter(function (x) { return x.id === u.gruppe; })[0] || { navn: u.gruppe }).navn]);
+      if (u.kommune) c.push(["kommune", komNavn[u.kommune] || u.kommune]);
+      if (u.q) c.push(["q", "“" + u.q + "”"]);
+    }
+    $("#aktive").innerHTML = c.length ? c.map(function (x) { return '<button type="button" class="chip" data-fjern="' + x[0] + '" aria-label="Fjern filteret ' + esc(x[1]) + '">' + esc(x[1]) + ik("x") + "</button>"; }).join("")
+      + '<button type="button" class="nulstil" id="nulstil">Nulstil</button>' : "";
+  }
+
+  // ---------- Tegn siden ----------
+  function tegn() {
+    if (!D) return;
+    $$(".faner button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fane === S.fane)); });
+    var fb = $('.faner [aria-pressed="true"]'), fr = $(".faner"); if (fb && fr.scrollWidth > fr.clientWidth) fr.scrollLeft = Math.max(0, fb.offsetLeft - 12);
+    $$("#tal button").forEach(function (b) { b.setAttribute("aria-pressed", String(S.fane === "signaler" && S.sig.vis === b.dataset.vis)); });
+    $("#sig-filtre").hidden = S.fane !== "signaler"; $("#udb-filtre").hidden = S.fane !== "udbud";
+    taelOp(); synk(); chips();
+    $("#vis-flere").hidden = true;
+    if (S.fane === "pipeline") tegnPipeline();
+    else if (S.fane === "overblik") tegnOverblik();
+    else if (S.fane === "udbud") tegnUdbud();
+    else tegnSignaler();
+    $("#eksport").hidden = false;
+    if (S.rul) { S.rul = false; var el = S.id && document.getElementById(radId(S.fane === "udbud" ? "u" : "s", S.id)); if (el) { el.scrollIntoView({ block: "center", behavior: rolig ? "auto" : "smooth" }); var t = $(".titel", el); if (t) t.focus({ preventScroll: true }); } }
+  }
+  function taelOp() {
+    $("#n-nye").textContent = alle.filter(erNy).length;
+    $("#n-kommende").textContent = alle.filter(erKommende).length;
+    var bel = alle.filter(VIS.beloeb), sum = bel.reduce(function (n, s) { return n + s.f.beloeb_kr; }, 0);
+    $("#n-beloeb").textContent = bel.length; $("#t-beloeb").textContent = bel.length ? "med et beløb, i alt " + kr(sum) : "med et beløb";
+    $("#n-tidlig").textContent = alle.filter(VIS.tidlig).length;
+    $("#f-n-signaler").textContent = alle.length;
+    var np = Object.keys(pipe).filter(function (r) { return AKTIV.indexOf(pipe[r].status) > -1; }).length;
+    $("#f-n-pipeline").textContent = np || Object.keys(pipe).length || "";
+    $("#f-n-udbud").textContent = udbud.filter(function (u) { return aabentUdbud(u) && iGruppe(u, GR.produkt.length ? "" : "alle"); }).length;
+  }
+  var radId = function (p, id) { return p + "-" + String(id).replace(/[^A-Za-z0-9_-]/g, "_"); };
+
+  function plVaelger(ref, titel, k, ekstraKlasse) {
+    var p = pipe[ref];
+    return '<select class="pl' + (p ? "" : " tom") + (ekstraKlasse || "") + '" data-ref="' + esc(ref) + '" data-titel="' + esc(titel) + '" data-k="' + esc(k) + '" aria-label="Status i pipelinen: ' + esc(titel) + '">'
+      + '<option value="">' + (p ? "Fjern fra pipeline" : "Til pipeline …") + "</option>"
+      + Object.keys(PST).map(function (s) { return '<option value="' + s + '"' + (p && p.status === s ? " selected" : "") + ">" + esc(PST[s]) + "</option>"; }).join("") + "</select>";
+  }
+
+  // ---------- Signalerne ----------
+  function tegnSignaler() {
+    var l = sigListe(), pin = null, s0 = S.id && alle.filter(function (x) { return x.id === S.id; })[0];
+    if (s0) { var i = l.indexOf(s0); if (i < 0) pin = s0; else if (i >= S.side) S.side = Math.ceil((i + 1) / SIDE) * SIDE; }
+    $("#vist").textContent = l.length === alle.length ? "Alle " + l.length + " sager · " + SORT_SIG[sortSig()].toLowerCase() : l.length + " af " + alle.length + " sager · " + SORT_SIG[sortSig()].toLowerCase();
+    var html = "";
+    if (pin) html += '<p class="vist">Sagen fra linket passer ikke til filtrene, så den står øverst.</p><div class="liste">' + sigRaekke(pin, 0) + "</div><p class=\"vist\" style=\"margin-top:20px\">De " + l.length + " sager, der passer til filtrene</p>";
+    html += l.length ? '<div class="liste"><div class="hoved" aria-hidden="true"><span>Sag</span><span>Beløb</span><span>Dato</span><span>Næste skridt</span><span></span></div>'
+      + l.slice(0, S.side).map(function (s, i) { return sigRaekke(s, i + 1); }).join("") + "</div>"
+      : '<div class="ingen"><span>Ingen sager passer til filtrene.</span><button type="button" class="btn" data-h="nulstil">Nulstil filtrene</button></div>';
+    $("#liste").innerHTML = html;
+    $("#vis-flere").hidden = l.length <= S.side;
+    $("#vis-flere").textContent = "Vis flere (" + (l.length - S.side) + " mere)";
+  }
+  function sigRaekke(s, nr) {
+    var f = s.f || {}, v = vurd[s.id] || "", fl = s.n && foelg[s.n], ref = s.n ? "s:" + s.n : "", p = ref && pipe[ref], aaben = S.id === s.id, id = radId("s", s.id), st = STADIER[s.sd] || "";
+    var m = [];
+    if (fl && fl.dato && s.dato > fl.dato) m.push('<span class="m m-ny">Ny behandling</span>'); else if (erSidst(s)) m.push('<span class="m m-ny">Ny</span>');
+    if (f.frist && f.frist >= idag) m.push('<span class="m m-frist">Frist ' + dato(f.frist) + "</span>");
+    if (s.ty.ord) m.push('<span class="m m-vigtig">Søgeord: ' + esc(s.ty.ord) + "</span>");
+    if (v === "ja") m.push('<span class="m">Relevant for jer</span>');
+    if (v === "nej") m.push('<span class="m">Ikke relevant</span>');
+    if (fl && !p) m.push('<span class="m">Følger</span>');
+    var ty = tyNavne(s).filter(function (t) { return !/^Søgeord/.test(t); })[0] || "";
+    var kom = erFremtid(s);
+    var bel = f.beloeb_kr ? "<b>" + kr(f.beloeb_kr) + "</b>" + (f.boliger ? "<small>" + Math.round(f.boliger).toLocaleString("da-DK") + " boliger</small>" : f.areal_m2 ? "<small>" + Math.round(f.areal_m2).toLocaleString("da-DK") + " m²</small>" : "")
+      : f.boliger ? "<b>" + Math.round(f.boliger).toLocaleString("da-DK") + " boliger</b>" : "";
+    var naeste = !s.n ? "" : p ? plVaelger(ref, s.t, "naeste|" + s.id)
+      : !fl ? '<button type="button" class="btn" data-h="foelg" data-id="' + esc(s.id) + '" data-k="naeste|' + esc(s.id) + '" aria-describedby="t' + id + '">' + ik("oeje") + "Følg</button>"
+      : '<button type="button" class="btn" data-h="pipe" data-id="' + esc(s.id) + '" data-k="naeste|' + esc(s.id) + '" aria-describedby="t' + id + '">' + ik("plus") + "Til pipeline</button>";
+    return '<article class="raekke' + (v === "nej" ? " fravalgt" : "") + (aaben ? " fremhaevet" : "") + '" id="' + id + '" data-id="' + esc(s.id) + '" data-slags="s">'
+      + '<div class="c-sag"><i class="ini ' + (TIDLIG[s.sd] ? "tidlig" : "sen") + '" aria-hidden="true">' + esc(ini(s.kn)) + "</i><div>"
+      + (m.length ? '<p class="maerker">' + m.join("") + "</p>" : "")
+      + '<h3><button type="button" class="titel" id="t' + id + '" data-h="aaben" data-k="titel|' + esc(s.id) + '" aria-expanded="' + aaben + '" aria-controls="d' + id + '"><span>' + esc(s.t) + "</span>" + ik("ned") + "</button></h3>"
+      + '<p class="graa">' + (tilJer(s) ? '<span class="jer">Til jer</span> · ' : "") + esc(s.kn) + (ty ? " · " + esc(ty) : "") + (st ? ' · <span class="st' + (TIDLIG[s.sd] ? "" : " sen") + '">' + esc(st) + "</span>" : "") + "</p></div></div>"
+      + '<div class="c-tal">' + bel + "</div>"
+      + '<div class="c-dato' + (kom ? " kommer" : "") + '"><b>' + dato(s.dato) + "</b><small>" + (kom ? "Møde i " : "") + esc(s.u) + "</small></div>"
+      + '<div class="c-naeste">' + naeste + "</div>"
+      + '<div class="c-mere"><button type="button" class="prik" data-h="menu" data-id="' + esc(s.id) + '" data-k="menu|' + esc(s.id) + '" aria-haspopup="true" aria-expanded="false" aria-label="Flere handlinger: ' + esc(s.t) + '">' + ik("mere") + "</button></div>"
+      + (aaben ? sigDetaljer(s, id) : "")
+      + "</article>";
+  }
+  function sigDetaljer(s, id) {
+    var f = s.f || {}, v = vurd[s.id] || "", fl = s.n && foelg[s.n], ref = s.n ? "s:" + s.n : "";
+    var r = [["Hvor", f.hvor], ["Beløb", f.beloeb_tekst], ["Tidsplan", f.tidsplan], ["Frist", f.frist ? datoL(f.frist) : ""], ["Næste skridt", f.naeste], ["Aktører", (f.aktoerer || []).join(", ")], ["Kan bruges af", (f.muligheder || []).join(", ")], ["Emne", tyNavne(s).join(" / ")]].filter(function (x) { return x[1]; });
+    var vej = (s.vej || []).slice(); if (!vej.length || vej[vej.length - 1][1] !== s.dato) vej.push([s.u, s.dato, s.url]);
+    return '<div class="detaljer" id="d' + id + '">'
+      + '<p class="dek">' + esc(f.hvad || s.d) + "</p>"
+      + (r.length ? '<dl class="pk">' + r.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>" : "")
+      + (s.ud ? '<p class="udfald"><b>Udfald:</b> ' + esc(s.ud) + "</p>" : "")
+      + '<p class="vej-h" id="v' + id + '">Sagens vej</p><ol class="vej" aria-labelledby="v' + id + '">' + vej.map(function (b) { return '<li class="' + (b[1] > idag ? "kommer" : "gjort") + '"><a href="../' + esc(b[2]) + '">' + esc(b[0]) + "</a><small>" + (b[1] > idag ? "møde " : "") + dato(b[1]) + "</small></li>"; }).join("") + "</ol>"
+      + '<div class="handl" role="group" aria-label="Følg og vurdér">'
+      + (s.n ? '<button type="button" class="btn" data-h="foelg" data-id="' + esc(s.id) + '" data-k="d-foelg|' + esc(s.id) + '" aria-pressed="' + !!fl + '">' + ik(fl ? "tjek" : "oeje") + (fl ? "Følger" : "Følg sagen") + "</button>" : "")
+      + '<button type="button" class="btn" data-h="ja" data-id="' + esc(s.id) + '" data-k="d-ja|' + esc(s.id) + '" aria-pressed="' + (v === "ja") + '">Relevant</button>'
+      + '<button type="button" class="btn nej" data-h="nej" data-id="' + esc(s.id) + '" data-k="d-nej|' + esc(s.id) + '" aria-pressed="' + (v === "nej") + '">Ikke relevant</button>'
+      + (ref ? plVaelger(ref, s.t, "d-pl|" + s.id) : "")
+      + '<span class="skil"></span>'
+      + '<a class="btn" href="../' + esc(s.url) + '">' + ik("dok") + "Sagen på Sagsvagt</a>"
+      + (s.kl ? '<a class="btn" href="' + esc(s.kl) + '" target="_blank" rel="nofollow noopener">' + ik("ud") + "Kommunens dokument</a>" : "")
+      + "</div></div>";
+  }
+
+  // ---------- Udbuddene ----------
+  function tegnUdbud() {
+    var l = udbListe(), pin = null, u0 = S.id && udbud.filter(function (x) { return x.id === S.id; })[0];
+    if (u0) { var i = l.indexOf(u0); if (i < 0) pin = u0; else if (i >= S.side) S.side = Math.ceil((i + 1) / SIDE) * SIDE; }
+    $("#vist").textContent = l.length + " af " + udbud.length + " udbud" + (S.udb.gruppe === "" && GR.produkt.length ? " i jeres brancher" : "") + " · " + SORT_UDB[sortUdb()].toLowerCase() + (GR.hentet ? " · hentet fra TED " + dato(GR.hentet) : "");
+    var html = "";
+    if (pin) html += '<p class="vist">Udbuddet fra linket passer ikke til filtrene, så det står øverst.</p><div class="liste">' + udbRaekke(pin) + '</div><p class="vist" style="margin-top:20px">De ' + l.length + " udbud, der passer til filtrene</p>";
+    html += l.length ? '<div class="liste"><div class="hoved" aria-hidden="true"><span>Udbud</span><span>Værdi</span><span>Dato</span><span>Næste skridt</span><span></span></div>' + l.slice(0, S.side).map(udbRaekke).join("") + "</div>"
+      : '<div class="ingen"><span>Ingen udbud passer til filtrene.' + (S.udb.gruppe === "" && GR.produkt.length ? " Prøv alle brancher." : "") + '</span><button type="button" class="btn" data-h="nulstil">Nulstil filtrene</button>' + (S.udb.gruppe === "" && GR.produkt.length ? '<button type="button" class="btn" data-h="allebrancher">Vis alle brancher</button>' : "") + "</div>";
+    $("#liste").innerHTML = html;
+    $("#vis-flere").hidden = l.length <= S.side;
+    $("#vis-flere").textContent = "Vis flere (" + (l.length - S.side) + " mere)";
+  }
+  function udbRaekke(u) {
+    var ref = "u:" + u.id, p = pipe[ref], id = radId("u", u.id), aaben = S.id === u.id, m = [];
+    if (u.art === "aaben" && u.frist && u.frist >= idag && u.frist <= plus(idag, 14)) m.push('<span class="m m-frist">Frist om ' + Math.round((dt(u.frist) - dt(idag)) / 864e5) + " dage</span>");
+    if (u.art === "kommer") m.push('<span class="m m-jer">På vej</span>');
+    var og = u.ordregivere.slice(0, 2).join(", ") + (u.ordregivere.length > 2 ? " m.fl." : "");
+    var datoCelle = u.art === "aaben" && u.frist ? "<b>" + dato(u.frist) + "</b><small>" + (u.frist >= idag ? "Tilbudsfrist" : "Fristen er overskredet") + "</small>"
+      : u.art === "vundet" ? "<b>" + dato(u.dato) + "</b><small>Tildelt</small>" : "<b>" + dato(u.dato) + "</b><small>" + (u.art === "kommer" ? "Varslet" : "Offentliggjort") + "</small>";
+    var naeste = p ? plVaelger(ref, u.titel, "naeste|" + u.id) : '<button type="button" class="btn" data-h="udbfoelg" data-id="' + esc(u.id) + '" data-k="naeste|' + esc(u.id) + '" aria-describedby="t' + id + '" title="Lægges i pipelinen som Undersøger">' + ik("plus") + "Følg</button>";
+    return '<article class="raekke' + (aaben ? " fremhaevet" : "") + '" id="' + id + '" data-id="' + esc(u.id) + '" data-slags="u">'
+      + '<div class="c-sag"><i class="ini udb" aria-hidden="true">' + esc(ini(u.ordregivere[0] || "EU")) + "</i><div>"
+      + (m.length ? '<p class="maerker">' + m.join("") + "</p>" : "")
+      + '<h3><button type="button" class="titel" id="t' + id + '" data-h="aaben" data-k="titel|' + esc(u.id) + '" aria-expanded="' + aaben + '" aria-controls="d' + id + '"><span>' + esc(u.titel) + "</span>" + ik("ned") + "</button></h3>"
+      + '<p class="graa">' + esc(og) + " · " + ARTER[u.art] + (u.vinder.length ? " · vundet af " + esc(u.vinder.join(", ")) : "") + "</p></div></div>"
+      + '<div class="c-tal">' + (u.vaerdi ? "<b>" + kr(u.vaerdi) + "</b>" : "") + "</div>"
+      + '<div class="c-dato' + (u.art === "aaben" && u.frist >= idag ? " kommer" : "") + '">' + datoCelle + "</div>"
+      + '<div class="c-naeste">' + naeste + "</div>"
+      + '<div class="c-mere"><button type="button" class="prik" data-h="menu" data-id="' + esc(u.id) + '" data-k="menu|' + esc(u.id) + '" aria-haspopup="true" aria-expanded="false" aria-label="Flere handlinger: ' + esc(u.titel) + '">' + ik("mere") + "</button></div>"
+      + (aaben ? '<div class="detaljer" id="d' + id + '">' + (u.d ? '<p class="dek">' + esc(u.d) + "</p>" : "")
+        + '<dl class="pk">' + [["Ordregiver", u.ordregivere.join(", ")], ["Kategori", u.kategori], ["Slags", ARTER[u.art]], ["Offentliggjort", datoL(u.dato)], ["Tilbudsfrist", u.frist ? datoL(u.frist) : ""], ["Værdi", u.vaerdi ? kr(u.vaerdi) : ""], ["Vinder", u.vinder.join(", ")]]
+          .filter(function (x) { return x[1]; }).map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>"
+        + '<div class="handl">' + plVaelger(ref, u.titel, "d-pl|" + u.id) + '<span class="skil"></span><a class="btn" href="' + esc(u.url) + '" target="_blank" rel="noopener">' + ik("ud") + "Udbuddet i TED</a></div></div>" : "")
+      + "</article>";
+  }
+
+  // ---------- Pipeline ----------
+  function plLink(ref) {
+    if (ref.slice(0, 2) === "u:") { var u = udbud.filter(function (x) { return "u:" + x.id === ref; })[0]; return u ? [u.url, true, u] : ["", false, null]; }
+    var s = alle.filter(function (x) { return "s:" + x.n === ref; }).sort(function (a, b) { return b.dato.localeCompare(a.dato); })[0];
+    return s ? ["../" + s.url, false, s] : ["", false, null];
+  }
+  function plKort(p) {
+    var l = plLink(p.ref), u = p.ref.slice(0, 2) === "u:", x = l[2], id = radId("p", p.ref);
+    var hvor = x ? (u ? x.ordregivere.slice(0, 1).join("") : x.kn) : "";
+    return '<div class="plkort" id="' + id + '" data-ref="' + esc(p.ref) + '">'
+      + '<p class="kick">' + (u ? "Udbud" : "Signal") + (hvor ? " · " + esc(hvor) : "") + (p.opdateret ? " · opdateret " + dato(p.opdateret) : "") + "</p>"
+      + "<h3>" + (l[0] ? '<a href="' + esc(l[0]) + '"' + (l[1] ? ' target="_blank" rel="noopener"' : "") + ">" + esc(p.titel) + "</a>" : esc(p.titel)) + "</h3>"
+      + plVaelger(p.ref, p.titel, "pl|" + p.ref)
+      + '<label for="n' + id + '">Note</label><textarea id="n' + id + '" data-felt="note" data-k="note|' + esc(p.ref) + '" placeholder="Fx hvem I har talt med">' + esc(p.note || "") + "</textarea>"
+      + '<label for="a' + id + '">Ansvarlig</label><input id="a' + id + '" data-felt="ansvarlig" data-k="ansv|' + esc(p.ref) + '" placeholder="Navn" value="' + esc(p.ansvarlig || "") + '" autocomplete="off">'
+      + "</div>";
+  }
+  function tegnPipeline() {
+    var l = Object.keys(pipe).map(function (r) { return pipe[r]; }).sort(function (a, b) { return String(b.opdateret || "").localeCompare(String(a.opdateret || "")); });
+    var kol = function (k) { var x = l.filter(function (p) { return p.status === k; }); return '<section class="kolonne" aria-labelledby="k-' + k + '"><h2 id="k-' + k + '">' + esc(PST[k] || k) + " <b>" + x.length + "</b></h2>" + (x.map(plKort).join("") || '<p class="tom">Ingen endnu.</p>') + "</section>"; };
+    $("#vist").textContent = l.length ? "Jeres pipeline: " + l.length + (l.length === 1 ? " sag" : " sager") + ". Status, note og ansvarlig gemmes " + (EKS ? "ikke i eksemplet." : "med det samme og kan ses af alle med linket.") : "";
+    $("#liste").innerHTML = (l.length ? "" : '<div class="ingen pl-tom"><span>Pipelinen er tom. Tryk Følg eller Til pipeline ved en sag eller et udbud for at holde styr på det, I arbejder med.</span><button type="button" class="btn" data-gaa="signaler">Gå til signalerne</button><button type="button" class="btn" data-gaa="udbud">Gå til udbuddene</button></div>')
+      + '<div class="kolonner">' + AKTIV.map(kol).join("") + '</div><div class="kolonner lukket">' + LUKKET.map(kol).join("") + "</div>";
+  }
+
+  // ---------- Overblik ----------
+  function bjaelker(l, max, klasse) {
+    return l.map(function (x) { return '<a class="bjaelke ' + (klasse || "") + '" href="' + esc(x[3]) + '"><b>' + esc(x[0]) + "</b><span>" + esc(x[2]) + '</span><i style="width:' + Math.max(2, Math.round(100 * x[1] / (max || 1))) + '%" aria-hidden="true"></i></a>'; }).join("");
+  }
+  function tegnOverblik() {
+    var egne = GR.produkt, iEgne = function (u) { return !egne.length || u.g.some(function (g) { return egne.indexOf(g) > -1; }); };
+    // Kommende frister de næste 45 dage: tilbudsfrister og frister fra sagerne
+    var om45 = plus(idag, 45), fr = [];
+    udbud.forEach(function (u) { if (u.art === "aaben" && u.frist && u.frist >= idag && u.frist <= om45 && iEgne(u)) fr.push([u.frist, u.titel, "Tilbudsfrist · " + (u.ordregivere[0] || ""), lav("udbud", { art: "aaben" }, u.id)]); });
+    alle.forEach(function (s) { if (s.f && s.f.frist && s.f.frist >= idag && s.f.frist <= om45) fr.push([s.f.frist, s.t, "Frist i sagen · " + s.kn, lav("signaler", {}, s.id)]); });
+    var medFrist = {}; alle.forEach(function (s) { if (s.f && s.f.frist) medFrist[s.id] = 1; });
+    alle.filter(function (s) { return !medFrist[s.id] && erKommende(s) && s.dato <= plus(idag, 14) && s.rv >= 3 && tilJer(s); })
+      .sort(function (a, b) { return a.dato.localeCompare(b.dato) || ((b.f || {}).beloeb_kr || 0) - ((a.f || {}).beloeb_kr || 0); }).slice(0, 4)
+      .forEach(function (s) { fr.push([s.dato, s.t, "Møde i " + s.u + " · " + s.kn, lav("signaler", { vis: "kommende" }, s.id)]); });
+    fr.sort(function (a, b) { return a[0].localeCompare(b[0]); });
+    // Hvem vinder: tildelinger efter samlet kontraktværdi
+    var v = {};
+    udbud.filter(function (u) { return u.art === "vundet" && iEgne(u); }).forEach(function (u) {
+      u.vinder.forEach(function (w) { var x = v[w] = v[w] || { n: 0, kr: 0 }; x.n++; x.kr += (u.vaerdi || 0) / u.vinder.length; });
+    });
+    var vindere = Object.keys(v).sort(function (a, b) { return v[b].kr - v[a].kr || v[b].n - v[a].n; }).slice(0, 8);
+    // Hvor er pengene: beløb fra projektkortene pr. kommune og pr. type
+    var pk = {}, pt = {}, med = 0, boliger = 0;
+    alle.forEach(function (s) {
+      var f = s.f || {}; if (f.boliger) boliger += f.boliger;
+      if (!f.beloeb_kr) return; med++;
+      pk[s.k] = (pk[s.k] || 0) + f.beloeb_kr;
+      tyNoegler(s).forEach(function (t) { if (t !== "ord") pt[t] = (pt[t] || 0) + f.beloeb_kr; });
+    });
+    var sorter = function (o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); };
+    var ko = sorter(pk).map(function (k) { return [komNavn[k] || k, pk[k], kr(pk[k]), lav("signaler", { kommune: k, vis: "beloeb", sort: "beloeb" })]; });
+    var ty = sorter(pt).slice(0, 8).map(function (t) { return [tyNavn(t), pt[t], kr(pt[t]), lav("signaler", { type: t, vis: "beloeb", sort: "beloeb" })]; });
+    // Sager pr. uge, 12 uger tilbage
+    var uger = []; for (var i = 11; i >= 0; i--) uger.push(mandag(plus(idag, -7 * i)));
+    var pr = uger.map(function (m) { var e = plus(m, 7); return alle.filter(function (s) { return s.dato >= m && s.dato < e && s.dato <= idag; }).length; }), pm = Math.max.apply(null, pr) || 1;
+
+    $("#vist").textContent = "Overblik over " + alle.length + " sager og " + udbud.length + " udbud. Tryk på en linje for at se sagerne bag.";
+    $("#liste").innerHTML = '<div class="ob">'
+      + '<section class="papir" aria-labelledby="ob-fr"><h2 id="ob-fr">Kommende frister og møder</h2>'
+      + (fr.length ? fr.slice(0, 10).map(function (x) { return '<a class="post" href="' + esc(x[3]) + '"><b>' + dato(x[0]) + "</b><span>" + esc(x[1]) + "<small>" + esc(x[2]) + "</small></span></a>"; }).join("") : '<p class="note2">Ingen frister de næste 45 dage.</p>')
+      + '<p class="note2">Tilbudsfrister' + (egne.length ? " i jeres brancher" : "") + " og frister i sagerne de næste 45 dage, og de vigtigste møder for jer de næste 14 dage.</p></section>"
+      + '<section class="papir" aria-labelledby="ob-v"><h2 id="ob-v">Hvem vinder udbuddene' + (egne.length ? " i jeres brancher" : "") + "</h2>"
+      + (vindere.length ? bjaelker(vindere.map(function (w) { return [w, v[w].kr, (v[w].kr ? kr(v[w].kr) + " · " : "") + v[w].n + (v[w].n === 1 ? " kontrakt" : " kontrakter"), lav("udbud", { art: "vundet", gruppe: egne.length ? "" : "alle", q: w })]; }), v[vindere[0]].kr || 1, "v") : '<p class="note2">Ingen tildelinger i perioden.</p>')
+      + "</section>"
+      + '<section class="papir" aria-labelledby="ob-k"><h2 id="ob-k">Hvor er pengene</h2>' + (ko.length ? bjaelker(ko, ko[0][1]) : '<p class="note2">Ingen beløb endnu.</p>')
+      + '<p class="note2">Beløb fra projektkortene. ' + med + " af " + alle.length + " sager har et beløb" + (boliger ? ", og " + Math.round(boliger).toLocaleString("da-DK") + " boliger er nævnt" : "") + ".</p></section>"
+      + '<section class="papir" aria-labelledby="ob-t"><h2 id="ob-t">Pengene pr. type</h2>' + (ty.length ? bjaelker(ty, ty[0][1]) : '<p class="note2">Ingen beløb endnu.</p>') + "</section>"
+      + '<section class="papir bred" aria-labelledby="ob-u"><h2 id="ob-u">Sager pr. uge</h2><div class="uger">'
+      + uger.map(function (m, i) { return '<a href="' + esc(lav("signaler", { uge: m })) + '"' + (i === 11 ? ' class="nu"' : "") + ' aria-label="Uge ' + ugenr(m) + ": " + pr[i] + (pr[i] === 1 ? " sag" : " sager") + '"><b>' + pr[i] + '</b><i style="height:' + Math.round(pr[i] / pm * 110) + 'px"></i><small>' + ugenr(m) + "</small></a>"; }).join("")
+      + "</div></section></div>";
+  }
+
+  // ---------- Handlinger ----------
+  var eksSagt = false;
+  function toast(t) {
+    $$(".toast").forEach(function (e) { e.remove(); });
+    var e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = t + (EKS && !eksSagt ? " I eksemplet gemmes intet." : ""); if (EKS) eksSagt = true;
+    document.body.appendChild(e); setTimeout(function () { e.remove(); }, 3200);
+  }
+  function fejlBesked(e) { toast(e && e.message ? e.message : "Det kunne ikke gemmes. Prøv igen om lidt."); }
+  function bevar(fn) {
+    var a = document.activeElement, k = a && a.dataset && a.dataset.k, id = k && k.split("|").slice(1).join("|");
+    fn();
+    if (!k) return;
+    var e = $$("[data-k]").filter(function (x) { return x.dataset.k === k; })[0] || $$("[data-k]").filter(function (x) { return x.dataset.k === "naeste|" + id; })[0];
+    if (e) e.focus({ preventScroll: true });
+  }
+  function sig(id) { return alle.filter(function (x) { return x.id === id; })[0]; }
+  function udb(id) { return udbud.filter(function (x) { return x.id === id; })[0]; }
+  function foelgSag(s, til) {
+    if (!s || !s.n) return;
+    if (til == null) til = !foelg[s.n];
+    if (til) foelg[s.n] = { noegle: s.n, dato: s.dato }; else delete foelg[s.n];
+    bevar(tegn);
+    toast(til ? "I følger sagen. Den kommer i mandagsmailen, når den er på en ny dagsorden." : "I følger ikke længere sagen.");
+    api({ handling: "foelg", id: s.id, til: til }).catch(function (e) { if (til) delete foelg[s.n]; else foelg[s.n] = { noegle: s.n, dato: s.dato }; bevar(tegn); fejlBesked(e); });
+  }
+  function vurder(s, val) {
+    var foer = vurd[s.id] || "", v = foer === val ? "" : val;
+    if (v) vurd[s.id] = v; else delete vurd[s.id];
+    bevar(tegn);
+    toast(v === "ja" ? "Markeret som relevant." : v === "nej" ? "Markeret som ikke relevant." : "Markeringen er fjernet.");
+    api({ handling: "vurder", id: s.id, v: v }).catch(function (e) { if (foer) vurd[s.id] = foer; else delete vurd[s.id]; bevar(tegn); fejlBesked(e); });
+  }
+  function gemPipeline(ref, ekstra, stille) {
+    var p = pipe[ref] || {}, foer = pipe[ref] ? JSON.parse(JSON.stringify(pipe[ref])) : null;
+    var data = { handling: "pipeline", ref: ref, status: ekstra.status != null ? ekstra.status : p.status, titel: ekstra.titel || p.titel || ref, note: ekstra.note != null ? ekstra.note : p.note || "", ansvarlig: ekstra.ansvarlig != null ? ekstra.ansvarlig : p.ansvarlig || "" };
+    if (data.status) pipe[ref] = { ref: ref, titel: data.titel, status: data.status, note: data.note, ansvarlig: data.ansvarlig, opdateret: EKS ? idag : new Date().toISOString() };
+    else delete pipe[ref];
+    // Et signal i pipelinen følges automatisk (som på serveren)
+    if (ref.slice(0, 2) === "s:" && AKTIV.indexOf(data.status) > -1 && !foelg[ref.slice(2)]) {
+      var s = plLink(ref)[2]; if (s) foelg[s.n] = { noegle: s.n, dato: s.dato };
+    }
+    if (!stille) { bevar(tegn); toast(data.status ? "Status i pipelinen: " + PST[data.status] + "." : "Fjernet fra pipelinen."); }
+    else toast("Gemt.");
+    return api(data).catch(function (e) { if (foer) pipe[ref] = foer; else delete pipe[ref]; bevar(tegn); fejlBesked(e); });
+  }
+
+  // "…"-menuen: kun én åben ad gangen, Escape lukker, pilene flytter
+  var menu = null;
+  function lukMenu(fokus) { if (!menu) return; var b = menu.knap; menu.el.remove(); b.setAttribute("aria-expanded", "false"); menu = null; if (fokus) b.focus(); }
+  function aabnMenu(b) {
+    var r = b.closest(".raekke"), id = r.dataset.id, u = r.dataset.slags === "u", h = "";
+    if (menu && menu.knap === b) return lukMenu(true);
+    lukMenu(false);
+    var punkt = function (handling, tekst, ikon, kl) { return '<button type="button" role="menuitem" data-mh="' + handling + '"' + (kl ? ' class="' + kl + '"' : "") + ">" + ik(ikon) + tekst + "</button>"; };
+    if (u) {
+      var x = udb(id), p = pipe["u:" + id];
+      h = '<a role="menuitem" href="' + esc(x.url) + '" target="_blank" rel="noopener">' + ik("ud") + "Udbuddet i TED</a>"
+        + punkt("kopier", "Kopiér link hertil", "link")
+        + (p ? "<hr>" + punkt("fjernpipe", "Fjern fra pipelinen", "fjern", "fare") : punkt("udbfoelg", "Følg i pipelinen", "plus"));
+    } else {
+      var s = sig(id), v = vurd[id], fl = s.n && foelg[s.n], ps = s.n && pipe["s:" + s.n];
+      h = '<a role="menuitem" href="../' + esc(s.url) + '">' + ik("dok") + "Sagen på Sagsvagt</a>"
+        + (s.kl ? '<a role="menuitem" href="' + esc(s.kl) + '" target="_blank" rel="nofollow noopener">' + ik("ud") + "Kommunens dokument</a>" : "")
+        + punkt("kopier", "Kopiér link hertil", "link")
+        + (s.n ? punkt("foelg", fl ? "Følg ikke længere" : "Følg sagen", fl ? "x" : "oeje") : "")
+        + (s.n && !ps ? punkt("pipe", "Til pipelinen", "plus") : "")
+        + "<hr>" + punkt("ja", v === "ja" ? "Fjern Relevant" : "Relevant", "tjek")
+        + punkt("nej", v === "nej" ? "Fjern Ikke relevant" : "Ikke relevant", "x", "fare")
+        + (ps ? punkt("fjernpipe", "Fjern fra pipelinen", "fjern", "fare") : "");
+    }
+    var el = document.createElement("div"); el.className = "menu"; el.setAttribute("role", "menu"); el.setAttribute("aria-label", b.getAttribute("aria-label")); el.innerHTML = h;
+    b.parentNode.appendChild(el); b.setAttribute("aria-expanded", "true");
+    menu = { el: el, knap: b, id: id, u: u };
+    var f = $("a,button", el); if (f) f.focus();
+  }
+  function menuHandling(h) {
+    var id = menu.id, u = menu.u; lukMenu(true);
+    if (h === "kopier") return kopier(location.href.split("#")[0] + lav(u ? "udbud" : "signaler", u ? { art: "alle", gruppe: "alle" } : {}, id));
+    if (u) { var x = udb(id); if (h === "udbfoelg") gemPipeline("u:" + id, { status: "undersoeger", titel: x.titel }); if (h === "fjernpipe") gemPipeline("u:" + id, { status: "" }); return; }
+    var s = sig(id);
+    if (h === "foelg") foelgSag(s); else if (h === "ja" || h === "nej") vurder(s, h);
+    else if (h === "pipe") gemPipeline("s:" + s.n, { status: "undersoeger", titel: s.t });
+    else if (h === "fjernpipe") gemPipeline("s:" + s.n, { status: "" });
+  }
+  function kopier(t) {
+    var ok = function () { toast("Linket er kopieret." + (noegle ? " Det åbner jeres side, så del det kun internt." : "")); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, function () { gammel(t) ? ok() : toast("Linket kunne ikke kopieres."); });
+    else gammel(t) ? ok() : toast("Linket kunne ikke kopieres.");
+    function gammel(x) { var a = document.createElement("textarea"); a.value = x; a.setAttribute("readonly", ""); a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand("copy"); } catch (e) { r = false; } a.remove(); return r; }
+  }
+
+  document.addEventListener("click", function (e) {
+    var mh = e.target.closest("[data-mh]"); if (mh && menu) return menuHandling(mh.dataset.mh);
+    if (menu && !e.target.closest(".menu") && !e.target.closest('[data-h="menu"]')) lukMenu(false);
+    var g = e.target.closest("[data-gaa]"); if (g) { skiftFane(g.dataset.gaa); return; }
+    var b = e.target.closest("[data-h]"); if (!b) return;
+    var h = b.dataset.h, r = b.closest(".raekke"), id = b.dataset.id || (r && r.dataset.id);
+    if (h === "menu") return aabnMenu(b);
+    if (h === "nulstil") return nulstil();
+    if (h === "allebrancher") { S.udb.gruppe = "alle"; aendret(); return; }
+    if (h === "aaben") { S.id = S.id === id ? "" : id; skriv(false); bevar(tegn); return; }
+    if (h === "udbfoelg") { var x = udb(id); return gemPipeline("u:" + id, { status: "undersoeger", titel: x.titel }); }
+    var s = sig(id); if (!s) return;
+    if (h === "foelg") foelgSag(s);
+    else if (h === "pipe") gemPipeline("s:" + s.n, { status: "undersoeger", titel: s.t });
+    else if (h === "ja" || h === "nej") vurder(s, h);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!menu) return;
+    var items = $$("a,button", menu.el), i = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); lukMenu(true); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+    else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+    else if (e.key === "Tab") lukMenu(false);
+  });
+  document.addEventListener("change", function (e) {
+    var sel = e.target.closest("select.pl"); if (!sel) return;
+    gemPipeline(sel.dataset.ref, { status: sel.value, titel: sel.dataset.titel });
+  });
+  document.addEventListener("focusout", function (e) {
+    var f = e.target.dataset && e.target.dataset.felt, k = e.target.closest(".plkort"); if (!f || !k) return;
+    var ref = k.dataset.ref, ekstra = {}; ekstra[f] = e.target.value;
+    if (pipe[ref] && (pipe[ref][f] || "") !== e.target.value) gemPipeline(ref, ekstra, true);
+  });
+
+  // Faner, hurtigfiltre og filtre
+  function skiftFane(f) { if (f === S.fane) return; lukMenu(false); S.fane = f; S.id = ""; S.side = SIDE; skriv(true); tegn(); }
+  $$(".faner button").forEach(function (b) { b.addEventListener("click", function () { skiftFane(b.dataset.fane); }); });
+  function aendret() { S.id = ""; S.side = SIDE; skriv(false); tegn(); }
+  $("#tal").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-vis]"); if (!b) return;
+    var v = b.dataset.vis, ny = S.fane !== "signaler";
+    S.fane = "signaler"; S.sig.vis = S.sig.vis === v && !ny ? "" : v; S.id = ""; S.side = SIDE; skriv(ny); tegn();
+    $(".vaerk").scrollIntoView({ behavior: rolig ? "auto" : "smooth" });
+  });
+  $$("#sig-filtre select").forEach(function (sel) { sel.addEventListener("change", function () { var k = sel.dataset.f; S.sig[k] = sel.value; if (k === "sort") { S.sig.sort = ""; S.sig.sort = sel.value === sortSig() ? "" : sel.value; } aendret(); }); });
+  $$("#udb-filtre select").forEach(function (sel) { sel.addEventListener("change", function () { var k = sel.dataset.f; S.udb[k] = sel.value; if (k === "sort") { S.udb.sort = ""; S.udb.sort = sel.value === sortUdb() ? "" : sel.value; } if (k === "gruppe" && sel.value === "alle" && !GR.produkt.length) S.udb.gruppe = ""; aendret(); }); });
+  var tid = 0;
+  $("#s-q").addEventListener("input", function () { clearTimeout(tid); tid = setTimeout(function () { S.sig.q = $("#s-q").value.trim() ? $("#s-q").value : ""; aendret(); }, 160); });
+  $("#u-q").addEventListener("input", function () { clearTimeout(tid); tid = setTimeout(function () { S.udb.q = $("#u-q").value.trim() ? $("#u-q").value : ""; aendret(); }, 160); });
+  $("#s-hurtig").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.hurtig === "jer") S.sig.jer = S.sig.jer ? "" : "1";
+    if (b.dataset.ord != null) S.sig.q = S.sig.q.toLowerCase() === b.dataset.ord.toLowerCase() ? "" : b.dataset.ord;
+    bevar(aendret);
+  });
+  $("#u-art").addEventListener("click", function (e) { var b = e.target.closest("button[data-art]"); if (!b) return; S.udb.art = b.dataset.art; S.udb.sort = ""; bevar(aendret); });
+  $("#aktive").addEventListener("click", function (e) {
+    if (e.target.closest("#nulstil")) return nulstil();
+    var b = e.target.closest("[data-fjern]"); if (!b) return;
+    var m = S.fane === "udbud" ? S.udb : S.sig; m[b.dataset.fjern] = "";
+    aendret();
+    var c = $(".chip") || $("#" + (S.fane === "udbud" ? "u" : "s") + "-q"); if (c) c.focus();
+  });
+  function nulstil() { if (S.fane === "udbud") S.udb = tomUdb(); else S.sig = tomSig(); aendret(); var q = $("#" + (S.fane === "udbud" ? "u" : "s") + "-q"); if (q) q.focus(); }
+  $("#vis-flere").addEventListener("click", function () { S.side += SIDE; tegn(); });
+  function rulTil() { if (window.scrollY > $(".vaerk").offsetTop) $(".vaerk").scrollIntoView({ behavior: rolig ? "auto" : "smooth" }); }
+
+  // ---------- Mails om nye sager ----------
+  function visMail() {
+    var k = D.kunde || {}, hvem = (k.modtagere || []).length ? k.modtagere.join(", ") : "I";
+    $("#mail-tekst").textContent = k.mail
+      ? (k.varsel ? "Så snart der er nyt, får " + hvem + " en mail med nye sager, nye punkter på dagsordenen, nye udbud og de sager, I følger."
+        : "Hver mandag kl. 7 får " + hvem + " en mail med ugens nye sager, kommende møder, nye udbud og de sager, I følger.")
+      : "Mailene er slået fra. Siden her opdateres stadig hver dag.";
+    $("#mail-knap").textContent = k.mail ? "Slå mailene fra" : "Slå mailene til";
+  }
+  $("#mail-knap").addEventListener("click", function () {
+    var til = !D.kunde.mail;
+    api({ handling: "mail", til: til }).then(function (j) { D.kunde.mail = j.mail != null ? +j.mail : til ? 1 : 0; visMail(); toast(D.kunde.mail ? "Mailene er slået til." : "Mailene er slået fra."); }).catch(fejlBesked);
+  });
+
+  // ---------- Regneark og udskrift ----------
+  $$("[data-udskriv]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+  $$("[data-eksport]").forEach(function (b) { b.addEventListener("click", eksporter); });
+  function eksporter() {
+    var celle = function (x) {
+      if (typeof x === "number") return String(x);
+      x = String(x == null ? "" : x);
+      if (/^[=+@]|^-\D/.test(x)) x = "'" + x; // så Excel ikke læser en titel som en formel
+      return /[";\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+    };
+    var rk, navn = S.fane;
+    if (S.fane === "udbud") {
+      rk = [["Ordregiver", "Slags", "Titel", "Kategori", "Offentliggjort", "Tilbudsfrist", "Værdi (kr.)", "Vinder", "Pipeline", "Beskrivelse", "Link"]];
+      udbListe().forEach(function (u) { var p = pipe["u:" + u.id]; rk.push([u.ordregivere.join(", "), ARTER[u.art], u.titel, u.kategori, u.dato, u.frist || "", u.vaerdi || "", u.vinder.join(", "), p ? PST[p.status] : "", u.d, u.url]); });
+    } else if (S.fane === "pipeline") {
+      rk = [["Status", "Titel", "Slags", "Note", "Ansvarlig", "Opdateret", "Link"]];
+      Object.keys(pipe).forEach(function (r) { var p = pipe[r], l = plLink(r); rk.push([PST[p.status] || p.status, p.titel, r.slice(0, 2) === "u:" ? "Udbud" : "Signal", p.note || "", p.ansvarlig || "", String(p.opdateret || "").slice(0, 10), l[0] ? new URL(l[0], location.href).href : ""]); });
+    } else {
+      navn = "signaler";
+      rk = [["Kommune", "Emne", "Stadie", "Titel", "Udvalg", "Dato", "Kommende møde", "Projektet", "Hvor", "Beløb (kr.)", "Boliger", "Areal m²", "Tidsplan", "Frist", "Næste skridt", "Aktører", "Til jer", "Udfald", "Sagens vej", "Sagsvagt", "Kommunens dokument", "Relevant", "Følger", "Pipeline"]];
+      sigListe().forEach(function (s) {
+        var f = s.f || {}, p = s.n && pipe["s:" + s.n];
+        rk.push([s.kn, tyNavne(s).join(" / "), STADIER[s.sd] || "", s.t, s.u, s.dato, erFremtid(s) ? "ja" : "", f.hvad || s.d, f.hvor || "", f.beloeb_kr || "", f.boliger || "", f.areal_m2 || "",
+          f.tidsplan || "", f.frist || "", f.naeste || "", (f.aktoerer || []).join(", "), tilJer(s) ? "ja" : "", s.ud || "", (s.vej || []).map(function (b) { return b[0] + " " + b[1]; }).join(" > "),
+          new URL("../" + s.url, location.href).href, s.kl || "", vurd[s.id] === "ja" ? "ja" : vurd[s.id] === "nej" ? "nej" : "", s.n && foelg[s.n] ? "ja" : "", p ? PST[p.status] : ""]);
+      });
+    }
+    var blob = new Blob(["﻿" + rk.map(function (r) { return r.map(celle).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "sagsvagt-erhverv-" + navn + "-" + idag + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    toast((rk.length - 1) + (rk.length === 2 ? " række" : " rækker") + " hentet som regneark.");
+  }
+
+  // ---------- Hent data: nøgle, SV_EKSEMPEL eller eksempelfilen (til sidst, så alt ovenfor er sat op) ----------
+  if (noegle) api({ handling: "rapport" }).then(function (j) { start(j, false); }).catch(function (e) { visFejl(e.message); });
+  else if (window.SV_EKSEMPEL) start(window.SV_EKSEMPEL, true);
+  else fetch("overblik-eksempel.json").then(function (r) { if (!r.ok) throw new Error("Eksemplet kunne ikke hentes."); return r.json(); })
+    .then(function (j) { start(j, true); }).catch(function (e) { visFejl(e.message || "Eksemplet kunne ikke hentes."); });
+})();
+</script>
+</body>
+</html>

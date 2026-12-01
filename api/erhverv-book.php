@@ -7,7 +7,7 @@ declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_erhverv.php';
 
-const ER_BOOK_PRODUKTER = ['Tidlige signaler', 'Energiradar', 'Åbner snart', 'Organisation', 'Pro'];
+const ER_BOOK_PRODUKTER = ['Tidlige signaler', 'Energiradar', 'Pro'];
 
 $d = kraev_post();
 begraens('erhverv-book:' . ip(), 5, 3600);

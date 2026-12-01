@@ -172,6 +172,108 @@ function er_navne(): array {
     return ['typer' => $typer, 'stadier' => array_column($i['stadier'], 'navn', 'id')];
 }
 
+// ---------- Overblikket (rapportens forside) ----------
+// Reglerne fra skitserne (lav-data.mjs), her for én kundes egne kommuner, produkt og brancher. Alle fire tager kundens
+// signaler fra er_signaler_til(), så kundens egne søgeord er med.
+const ER_TIDLIG = ['ide', 'forslag', 'hoering', 'endelig'];
+// Ord i titlen, der plejer at betyde byggeri eller anlæg (point og ordet, siden viser), og ord, der plejer at betyde drift
+const ER_MAASKE_ORD = [
+    ['/skema a\b/iu', 3, 'skema A'], ['/byggekredit/iu', 3, 'byggekredit'], ['/lokalplan[^,]*bolig|bolig[^,]*lokalplan/iu', 3, 'lokalplan for boliger'],
+    ['/forslag til lokalplan|igangsætning af lokalplan/iu', 2, 'nyt lokalplanforslag'], ['/anlægsbevilling/iu', 2, 'anlægsbevilling'], ['/helhedsplan/iu', 2, 'helhedsplan'],
+    ['/plejehjem|plejecent|ældrebolig|daginstitution|skole/iu', 1, 'institution'], ['/udvidelse|nybyggeri|ombygning|renovering/iu', 1, 'udvidelse eller ombygning'],
+    ['/solcelleanlæg|vindmølle|fjernvarme/iu', 2, 'energianlæg'], ['/byggemodning|grundsalg|salg af grund/iu', 2, 'byggemodning eller grundsalg'],
+];
+const ER_MAASKE_MINUS = '/ophævelse|ejerstrategi|bidrag|kommunegaranti|principper|takst|budgetopfølgning|regnskab|status/iu';
+function er_plus(string $dato, int $dage): string { return (new DateTimeImmutable($dato))->modify("$dage days")->format('Y-m-d'); }
+function er_tidlig(array $s): bool { return in_array($s['sd'] ?? '', ER_TIDLIG, true); }
+// Kommende: mødet er efter i dag (som skitserne; indeksets "kom" kan være en dag gammelt)
+function er_kommer(array $s, string $idag): bool { return $s['dato'] > $idag; }
+
+// "Til jer": højst tre sager. Både Haiku (rv) og projektkortet siger relevans 3, sagen passer til kundens brancher, og den er
+// tidlig eller på et møde inden for 21 dage. Én pr. sag (kommune + titel uden "Forslag til" o.l.). Kommende møder først
+// (nærmeste først), derefter det største beløb og de tidlige stadier. Svarer [{id, udsagn}].
+function er_til_jer_liste(array $kunde, array $signaler): array {
+    $idag = er_idag(); $til21 = er_plus($idag, 21);
+    $kand = array_values(array_filter($signaler, fn($s) => (int)($s['rv'] ?? 0) === 3 && (string)($s['f']['relevans'] ?? '') === '3'
+        && er_til_jer($kunde, $s) && (er_tidlig($s) || (er_kommer($s, $idag) && $s['dato'] <= $til21))));
+    // Skitsernes vægt: dage til mødet for kommende, ellers 1e6; minus beløb i mia. og en halv for tidligt stadie. Lavest først.
+    $vaegt = fn($s) => (er_kommer($s, $idag) ? (new DateTimeImmutable($idag))->diff(new DateTimeImmutable($s['dato']))->days : 1e6)
+        - (float)($s['f']['beloeb_kr'] ?? 0) / 1e9 - (er_tidlig($s) ? 0.5 : 0);
+    usort($kand, fn($a, $b) => $vaegt($a) <=> $vaegt($b));
+    $set = []; $ud = [];
+    foreach ($kand as $s) {
+        $n = $s['k'] . '|' . preg_replace('/^(forslag til|endelig vedtagelse af|vedtagelse af)\s+/u', '', mb_strtolower(trim($s['t'])));
+        if (isset($set[$n])) continue;
+        $set[$n] = true;
+        $udsagn = preg_match('/udbud|licitation|kontrakt|entreprise/iu', (string)($s['f']['naeste'] ?? '')) ? 'Se efter udbuddet' : (er_kommer($s, $idag) ? 'Læs før mødet' : 'Følg sagen');
+        $ud[] = ['id' => $s['id'], 'udsagn' => $udsagn];
+        if (count($ud) === 3) break;
+    }
+    return $ud;
+}
+
+// "Måske til jer": kommende sager de næste 14 dage uden projektkort (robotten har kun titlen). Titlen vægtes med ordene
+// ovenfor, minus 4 for driftsord og plus 1 for tidligt stadie, og skal give mindst 3 point. Helst én pr. kommune, så kunden
+// ser bredden, derefter de næstbedste; højst tre. $tilJer er listen fra er_til_jer_liste (de står ikke to gange).
+function er_maaske(array $kunde, array $signaler, array $tilJer): array {
+    $idag = er_idag(); $til14 = er_plus($idag, 14);
+    $ude = array_flip(array_map(fn($x) => is_array($x) ? $x['id'] : $x, $tilJer));
+    $l = [];
+    foreach ($signaler as $s) {
+        if (!er_kommer($s, $idag) || $s['dato'] > $til14 || !empty($s['f']['hvad']) || isset($ude[$s['id']])) continue;
+        $hit = array_values(array_filter(ER_MAASKE_ORD, fn($o) => preg_match($o[0], $s['t'])));
+        $p = array_sum(array_column($hit, 1)) - (preg_match(ER_MAASKE_MINUS, $s['t']) ? 4 : 0) + (er_tidlig($s) ? 1 : 0);
+        if ($p >= 3) $l[] = ['s' => $s, 'p' => $p, 'grund' => implode(' og ', array_slice(array_column($hit, 2), 0, 2))];
+    }
+    usort($l, fn($a, $b) => ($b['p'] <=> $a['p']) ?: strcmp($a['s']['dato'], $b['s']['dato']));
+    $foerst = []; $siden = []; $kom = [];
+    foreach ($l as $x) { if (isset($kom[$x['s']['k']])) $siden[] = $x; else { $kom[$x['s']['k']] = true; $foerst[] = $x; } }
+    return array_map(fn($x) => ['id' => $x['s']['id'], 'grund' => 'Titlen nævner ' . $x['grund']], array_slice(array_merge($foerst, $siden), 0, 3));
+}
+
+// "Åbent for jer": tidlige sager i kundens brancher med beløb fra projektkortet. Beløb fundet med tekstsøgning (kilde regex)
+// og byggeregnskaber (skema C) tæller ikke. tidlige = alle kundens sager på et tidligt stadie.
+function er_aaben(array $kunde, array $signaler): array {
+    $aabne = array_values(array_filter($signaler, fn($s) => er_tidlig($s) && er_til_jer($kunde, $s) && !empty($s['f']['beloeb_kr'])
+        && ($s['f']['kilde'] ?? '') !== 'regex' && !preg_match('/skema c/iu', $s['t'])));
+    return ['antal' => count($aabne), 'kr' => array_sum(array_map(fn($s) => (float)$s['f']['beloeb_kr'], $aabne)),
+        'ids' => array_column($aabne, 'id'), 'tidlige' => count(array_filter($signaler, 'er_tidlig'))];
+}
+
+// Dækningen: én række pr. kommune i kundens liste. "laest" er, hvornår robotten sidst lagde kommunens sager op:
+// data/<kommune>.json (med "opdateret") kommer ikke på serveren, så det er sager.json's tid (samme fil som mm_hent_kommune).
+// En kommune, robotten ikke læser (ikke i indeksets kommuneliste), får laest null. Næste møde er det første kommende møde;
+// råd uden for byrådet (ældreråd, handicapråd o.l.) springes over.
+function er_kommune_fil(string $slug): string {
+    $rod = dirname(__DIR__);
+    return $slug === 'koebenhavn' ? "$rod/assets/sager.json" : "$rod/kommune/" . preg_replace('/[^a-z0-9-]/', '', $slug) . '/sager.json';
+}
+function er_daekning(array $kunde, array $signaler): array {
+    $idag = er_idag();
+    $navne = array_column(er_indeks()['kommuner'] ?? [], 'navn', 'slug');
+    $ud = [];
+    foreach (er_liste((string)$kunde['kommuner']) as $slug) {
+        $laest = null; $naeste = null;
+        if (isset($navne[$slug])) {
+            $m = mm_hent_kommune($slug);
+            $tid = isset($m['opdateret']) ? strtotime((string)$m['opdateret']) : @filemtime(er_kommune_fil($slug));
+            if ($tid) $laest = (new DateTimeImmutable("@$tid"))->setTimezone(new DateTimeZone('Europe/Copenhagen'))->format('Y-m-d');
+            $moeder = array_values(array_filter($m['moeder'] ?? [], fn($x) => ($x['dato'] ?? '') > $idag
+                && (!preg_match('/r[åa]d(et)?$/iu', (string)($x['u'] ?? '')) || preg_match('/byr[åa]d/iu', (string)($x['u'] ?? '')))));
+            usort($moeder, fn($a, $b) => strcmp($a['dato'], $b['dato']));
+            if ($moeder) $naeste = ['dato' => $moeder[0]['dato'], 'udvalg' => (string)($moeder[0]['u'] ?? '')];
+        }
+        $mine = array_values(array_filter($signaler, fn($s) => $s['k'] === $slug));
+        $ud[] = ['slug' => $slug, 'navn' => $navne[$slug] ?? $slug, 'laest' => $laest, 'naesteMoede' => $naeste,
+            'antal' => count($mine), 'tidlige' => count(array_filter($mine, 'er_tidlig')),
+            'besluttet' => count(array_filter($mine, fn($s) => in_array($s['sd'] ?? '', ['vedtaget', 'igang'], true))),
+            'behandlet' => count(array_filter($mine, fn($s) => ($s['sd'] ?? '') === 'behandlet')),
+            'kommer' => count(array_filter($mine, fn($s) => er_kommer($s, $idag))),
+            'tilJer' => count(array_filter($mine, fn($s) => er_til_jer($kunde, $s)))];
+    }
+    return $ud;
+}
+
 // ---------- Mailen ----------
 function er_kr(float $kr): string {
     if ($kr >= 1e9) return str_replace('.', ',', (string)round($kr / 1e9, 1)) . ' mia. kr.';

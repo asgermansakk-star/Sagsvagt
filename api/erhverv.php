@@ -1,8 +1,10 @@
 <?php
 // Sagsvagt Erhverv: kundens rapportside (erhverv/rapport.html) henter sine signaler her med nøglen fra linket.
 //   rapport: kunden, signalerne og kundens vurderinger. Tæller besøget (sidst set og forrige besøg, så siden kan vise "nyt").
+//            Plus overblikket: tilJer, maaske, aaben og kommuner (api/_erhverv.php, "Overblikket").
 //   vurder:  kunden markerer et signal som relevant (ja), ikke relevant (nej) eller fjerner markeringen ('').
 //   mail:    kunden slår den ugentlige mail til eller fra.
+//   fortsaet: kunden i prøve trykker "Vi vil gerne fortsætte". Asger får en mail med svar-til kunden.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_erhverv.php';
@@ -62,6 +64,25 @@ if ($handling === 'mail') {
     svar(200, ['ok' => true, 'mail' => empty($d['til']) ? 0 : 1]);
 }
 
+if ($handling === 'fortsaet') {
+    // "Vi vil gerne fortsætte" i prøven. Asger får en mail med kundens adresse som svar-til og tager kontakten om pris og vilkår.
+    // Prøven, prisen og status ændres ikke her: det beslutter Asger. Højst én mail pr. kunde pr. døgn; trykker de igen, er svaret bare ok.
+    if ($kunde['status'] !== 'proeve') fejl(400, 'I er allerede kunde. Skriv til mansa@sagsvagt.dk, hvis noget skal ændres.');
+    $n = 'erhverv-fortsaet:' . $id;
+    if (!for_mange($n, 1, 86400)) {
+        $navne = array_column(er_indeks()['kommuner'], 'navn', 'slug');
+        $t = "{$kunde['firma']} vil gerne fortsætte efter prøven.\n\nKontakt: " . ($kunde['kontakt'] ?: '-') . " <{$kunde['email']}>\nProdukt: " . (ER_PRODUKTER[$kunde['produkt']] ?? $kunde['produkt'])
+           . "\nKommuner: " . implode(', ', array_map(fn($s) => $navne[$s] ?? $s, er_liste((string)$kunde['kommuner'])))
+           . "\nPrøven slutter: " . ($kunde['proeve_slut'] ? mm_dato((string)$kunde['proeve_slut']) : '-') . "\nBesøg på rapporten: " . (int)$kunde['besoeg']
+           . "\n\nKunden har fået at vide, at du skriver eller ringer inden for én hverdag om pris og vilkår. Tryk svar for at skrive til kunden.\n";
+        if (!send_mail(TILMELDINGER_TIL, "Erhverv: {$kunde['firma']} vil gerne fortsætte", '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</pre>', $t, (string)$kunde['email']))
+            fejl(502, 'Beskeden kom ikke frem. Skriv til mansa@sagsvagt.dk, så svarer vi inden for én hverdag.');
+        noter_forsoeg($n);
+        $db->prepare('UPDATE erhverv_kunder SET noter = ? WHERE id = ?')->execute([trim((string)($kunde['noter'] ?? '') . "\n" . nu() . ': vil gerne fortsætte (knappen i rapporten)'), $id]);
+    }
+    svar(200, ['ok' => true]);
+}
+
 // Et besøg tæller, når der er gået over en halv time siden sidst; "forrige" er det besøg før, så nyt siden sidst giver mening
 $forrige = $kunde['sidst_set'];
 if (!$forrige || strtotime($forrige) < time() - 1800) {
@@ -74,16 +95,23 @@ $p = $db->prepare('SELECT ref, titel, status, note, ansvarlig, opdateret FROM er
 $q = $db->prepare('SELECT signal_id, vurdering FROM erhverv_vurderinger WHERE kunde_id = ?'); $q->execute([$id]);
 $i = er_indeks();
 $navne = array_column($i['kommuner'], 'navn', 'slug');
+$signaler = er_signaler_til($kunde);
+// Overblikket (skitse D): op til tre sager til jer, måske til jer, beløb i tidlige sager og dækningen pr. kommune
+$tilJer = er_til_jer_liste($kunde, $signaler);
 svar(200, [
     'kunde' => ['firma' => $kunde['firma'], 'produkt' => $kunde['produkt'], 'produktnavn' => ER_PRODUKTER[$kunde['produkt']] ?? '',
         'kommuner' => array_map(fn($s) => ['slug' => $s, 'navn' => $navne[$s] ?? $s], er_liste((string)$kunde['kommuner'])),
         'ord' => er_liste((string)$kunde['ord']), 'brancher' => er_brancher($kunde), 'status' => $kunde['status'], 'proeve_slut' => $kunde['proeve_slut'], 'mail' => (int)$kunde['mail'], 'varsel' => (int)($kunde['varsel'] ?? 1),
         'modtagere' => er_modtagere($kunde), 'forrige' => $forrige],
     'meta' => ['genereret' => $i['genereret'] ?? null, 'dage' => $i['dage'] ?? 90, 'raekke' => $i['raekke'], 'stadier' => $i['stadier'], 'typer' => er_navne()['typer']],
-    'signaler' => $signaler = er_signaler_til($kunde),
+    'signaler' => $signaler,
     'foelger' => er_foelger($db, $kunde, $signaler),
     'udbud' => er_udbud_til($kunde),
     'pipeline' => $p->fetchAll(), 'pipelineStatus' => ER_PIPELINE,
     'udbudGrupper' => ['alle' => $i['udbudGrupper'] ?? [], 'produkt' => er_udbud_grupper((string)$kunde['produkt']), 'hentet' => $i['udbudHentet'] ?? null],
     'vurderinger' => array_column($q->fetchAll(), 'vurdering', 'signal_id'),
+    'tilJer' => $tilJer,
+    'maaske' => er_maaske($kunde, $signaler, $tilJer),
+    'aaben' => er_aaben($kunde, $signaler),
+    'kommuner' => er_daekning($kunde, $signaler),
 ]);

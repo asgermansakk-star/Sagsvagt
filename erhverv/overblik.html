@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Overblik – Sagsvagt Erhverv</title>
+<link rel="stylesheet" href="../assets/fonts/montserrat.css">
+<style>
+/* Kundens overblik: natkortet over kundens kommuner er scenen; sagerne står som nåle på kortet, og tallene ligger som papirkort ovenpå.
+   Skitse: data kommer fra overblik-eksempel.json i samme form som api/erhverv.php. */
+:root{--nat:#0E0F14;--blaek:#0C1430;--indigo:#28377A;--indigo-lys:#5D6BA8;--vin:#8A2430;--rubin:#B04A50;--rosen:#DCA9A5;--lyng:#B7BBD8;--kalk:#E6DFD3;--kalk-lys:#EEE8DE;--kalk-mork:#D9D1C3;--rule:#CFC6B8;--muted:#56535A;--sans:Montserrat,system-ui,sans-serif;--r:18px;--skygge:0 1px 0 rgba(255,255,255,.5) inset,0 18px 40px -18px rgba(14,15,20,.55),0 2px 6px rgba(14,15,20,.18)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--kalk);color:var(--nat);font:500 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Scenen: natkortet ---------- */
+.scene{position:relative;isolation:isolate;background:var(--nat);color:var(--kalk);overflow:hidden;min-height:min(820px,92vh)}
+.kortflade-ramme{position:absolute;inset:0}
+.kortflade{position:absolute;inset:0;z-index:-2;background:var(--nat) center/cover no-repeat}
+.kortflade:not(.klar){filter:brightness(1.45) contrast(1.1)}
+/* Leaflet: natkortet som billedlag i forhåndsvisningen, OpenStreetMaps fliser gjort mørke, når man har valgt at zoome */
+.kortflade.leaflet-container{background:var(--nat);font:inherit}
+.kortflade.leaflet-container:focus-visible{outline:3px solid var(--rosen);outline-offset:-3px}
+.kortflade .leaflet-billede-pane{filter:brightness(1.45) contrast(1.1)}
+.kortflade .leaflet-tile-pane{filter:invert(1) hue-rotate(195deg) saturate(.5) brightness(.8) contrast(1.12)}
+.scene::after{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/nyt/korn.webp) center top/720px auto repeat;opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
+.bar{position:relative;z-index:3;display:flex;align-items:center;gap:16px;padding:18px 24px}
+.bar img{height:22px;display:block}
+.bar .prod{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--rosen)}
+.bar .hoejre{margin-left:auto;display:flex;align-items:center;gap:12px}
+.glas{background:rgba(14,15,20,.58);border:1px solid rgba(230,223,211,.14);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+.mrk{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px 7px 8px;font:600 12.5px var(--sans)}
+.mrk i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lyng);color:var(--nat);font:800 12px var(--sans);font-style:normal}
+.mrk small{display:block;font:500 11px var(--sans);color:rgba(230,223,211,.7)}
+.eks{border-radius:999px;padding:6px 12px;font:600 11.5px var(--sans);color:rgba(230,223,211,.85)}
+
+/* Lagene på kortet */
+.lag{position:absolute;z-index:3;left:24px;top:76px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 48px - 400px)}
+.lag button{border:0;border-radius:999px;padding:9px 15px;font:600 13px var(--sans);cursor:pointer;color:var(--kalk);background:rgba(14,15,20,.58);box-shadow:inset 0 0 0 1px rgba(230,223,211,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .2s,color .2s}
+.lag button span{opacity:.65;margin-left:4px;font-weight:500}
+.lag button[aria-pressed=true]{background:var(--lyng);color:var(--nat);box-shadow:0 6px 18px -6px rgba(183,187,216,.7)}
+.lag button:focus-visible,.nal:focus-visible,.btn:focus-visible,.klynge:focus-visible,.etiket button:focus-visible,.kortstyr button:focus-visible,.kilde a:focus-visible{outline:3px solid var(--rosen);outline-offset:2px}
+.lag .vis-et{border-radius:8px}
+
+/* Nålene */
+.naale{position:absolute;inset:0;z-index:1;pointer-events:none}
+.nal,.klynge,.etiket{pointer-events:auto}
+.nal{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;width:34px;height:34px;display:grid;place-items:center}
+.nal::before{content:"";width:var(--s,12px);height:var(--s,12px);border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(14,15,20,.55),0 0 22px 4px color-mix(in srgb,var(--c) 55%,transparent);transition:transform .2s}
+.nal:hover::before,.nal.lys::before,.nal[aria-expanded=true]::before{transform:scale(1.35)}
+.nal.tidlig{--c:var(--lyng)}.nal.sen{--c:var(--rosen)}
+.nal.skjult,.nal.samlet{display:none}
+/* Flere sager tæt på hinanden: ét tal; ringen viser andelen af tidlige (lyng) og sene (rosen) */
+.klynge{position:absolute;transform:translate(-50%,-50%);width:var(--d,36px);height:var(--d,36px);border:0;padding:3px;border-radius:50%;cursor:pointer;background:conic-gradient(var(--lyng) 0 var(--a,50%),var(--rosen) 0);box-shadow:0 0 0 3px rgba(14,15,20,.55),0 10px 24px -8px rgba(14,15,20,.9);color:var(--kalk);font:800 13px/1 var(--sans)}
+.klynge span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--nat);transition:background .2s}
+.klynge:hover span{background:var(--indigo)}
+.naale.anim .nal,.naale.anim .klynge,.naale.anim .etiket{transition:left .25s cubic-bezier(0,0,.25,1),top .25s cubic-bezier(0,0,.25,1)}
+/* Etiketten: tryk åbner sagen, × skjuler den (huskes) */
+.etiket{position:absolute;z-index:2;left:0;top:0;display:flex;align-items:center;white-space:nowrap;border-radius:999px;font:600 12px var(--sans);color:var(--kalk);background:rgba(14,15,20,.74)}
+.etiket button{border:0;margin:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:32px}
+.etiket .et-aabn{display:flex;align-items:center;gap:6px;padding:0 2px 0 11px;border-radius:999px 0 0 999px}
+.etiket .et-aabn::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.etiket b{font-weight:700}.etiket .et-aabn span{color:rgba(230,223,211,.8)}
+.etiket .et-aabn:hover b{text-decoration:underline;text-underline-offset:3px}
+.etiket .et-x{position:relative;flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border-radius:8px;font-size:17px;line-height:1;color:rgba(230,223,211,.85)}
+.etiket .et-x::before{content:"";position:absolute;inset:4px;border-radius:8px;background:transparent;transition:background .2s}
+.etiket .et-x:hover::before{background:rgba(230,223,211,.14)}
+.etiket .et-x span{position:relative}
+.etiket.skjult{display:none}
+/* Zoomknapperne */
+.kortstyr{position:absolute;z-index:3;right:424px;bottom:96px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.kortstyr [hidden]{display:none!important}
+.kortstyr .zoomknap{display:flex;flex-direction:column;gap:6px}
+.kortstyr button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:40px;height:40px;padding:0;border:0;border-radius:8px;cursor:pointer;color:var(--kalk);background:rgba(14,15,20,.74);box-shadow:inset 0 0 0 1px rgba(230,223,211,.18);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:700 13px var(--sans);transition:background .2s}
+.kortstyr button:hover{background:rgba(40,55,122,.9)}
+.kortstyr button svg{width:18px;height:18px;flex:none}
+.kortstyr .zoom-ind{padding:0 16px 0 13px;background:var(--lyng);color:var(--nat);box-shadow:0 10px 24px -10px rgba(183,187,216,.9)}
+.kortstyr .zoom-ind:hover{background:var(--kalk)}
+.korthint{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 48px);border-radius:12px;padding:10px 16px;font:600 13px var(--sans);color:var(--kalk);text-align:center;pointer-events:none}
+.korthint:empty{display:none}
+.forklaring{position:absolute;z-index:2;left:24px;bottom:96px;display:flex;gap:16px;font:600 12px var(--sans);color:rgba(230,223,211,.8);border-radius:999px;padding:8px 14px}
+.forklaring span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c);vertical-align:0}
+.kilde{position:absolute;z-index:2;left:24px;bottom:72px;font-size:11px;color:rgba(230,223,211,.82);text-shadow:0 1px 2px var(--nat),0 0 8px var(--nat)}
+.kilde a{color:inherit}
+@media (min-width:901px) and (max-width:1180px){.kortstyr{bottom:140px}}
+
+/* Sagen, man har trykket på */
+.pop{position:absolute;z-index:4;width:300px;border-radius:var(--r);background:var(--kalk-lys);color:var(--nat);box-shadow:var(--skygge);padding:16px 18px 16px;transform-origin:left top;animation:ind .22s ease-out}
+@keyframes ind{from{opacity:0;transform:translateY(6px) scale(.97)}}
+.pop .luk{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:20px;line-height:1;color:var(--muted)}
+.kick{font:700 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kick .st{color:var(--indigo)}.kick .st.sen{color:var(--vin)}
+.pop h3{font:800 16px/1.3 var(--sans);margin:6px 26px 8px 0}
+.pop p{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border-radius:999px;background:var(--kalk-mork);padding:4px 10px;font:700 12px var(--sans)}
+.knapper{display:flex;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border:0;border-radius:999px;padding:0 16px;font:700 13px var(--sans);cursor:pointer;text-decoration:none;background:var(--nat);color:var(--kalk)}
+.btn.lys{background:transparent;color:var(--nat);box-shadow:inset 0 0 0 1.5px var(--nat)}
+
+/* ---------- Kortene ovenpå ---------- */
+.side{position:absolute;z-index:3;right:24px;top:76px;width:380px;display:grid;gap:14px}
+.kort{background:var(--kalk-lys);color:var(--nat);border-radius:var(--r);box-shadow:var(--skygge);padding:18px}
+.kort-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.kort-h h1,.kort-h h2{font:800 19px/1.2 var(--sans);letter-spacing:-.01em}
+.rund{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;background:var(--kalk);box-shadow:inset 0 0 0 1px var(--rule);text-decoration:none;color:var(--nat);transition:background .18s,color .18s}
+.rund svg{width:16px;height:16px;transition:transform .18s}
+.rund:hover{background:var(--indigo);color:var(--kalk);box-shadow:none}.rund:hover svg{transform:translate(1px,-1px)}
+/* Alt på papirkortene, der kan trykkes på: samme fokusring som lag-knapperne, men indigo, så den kan ses på papiret */
+.side a:focus-visible,.under a:focus-visible,.under button:focus-visible,.alle a:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.pil{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:8px;background:var(--kalk-lys);box-shadow:inset 0 0 0 1px var(--rule);color:var(--nat);transition:background .18s,color .18s}
+.pil svg,.tal .pil svg{display:block;width:12px;height:12px;margin:0;transition:transform .18s}
+.side{grid-template-columns:minmax(0,1fr)}
+.fire{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tal{background:var(--kalk);border-radius:14px;padding:12px 12px 10px;box-shadow:inset 0 0 0 1px rgba(207,198,184,.7);min-width:0;display:flex;flex-direction:column;color:inherit;text-decoration:none;transition:background .18s,box-shadow .18s}
+a.tal:hover{background:var(--kalk-mork);box-shadow:inset 0 0 0 1px var(--rule),0 10px 20px -14px rgba(14,15,20,.55)}
+a.tal:hover .pil,a.tal:focus-visible .pil{background:var(--indigo);color:var(--kalk);box-shadow:none}
+a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
+.tal .t{display:flex;justify-content:space-between;align-items:center;gap:6px;font:600 12px/1.3 var(--sans);color:var(--muted)}
+.tal b{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:800 28px/1.1 var(--sans);letter-spacing:-.02em;margin:6px 0 2px}
+.tal b small{flex:1}
+.tal b small{font:700 13px var(--sans);margin-left:3px;color:var(--muted)}
+.maerke{border-radius:999px;background:var(--kalk-mork);padding:3px 8px;font:700 11px var(--sans);color:var(--nat);white-space:nowrap}
+.maerke.blaa{background:var(--indigo);color:var(--kalk)}
+.tal svg{display:block;width:100%;height:46px;margin-top:auto}
+
+/* Næste møde: sagens vej som trin */
+.trin{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:6px;margin-top:12px}
+.trin span{height:22px;border-radius:9px;background:var(--kalk-mork);position:relative}
+.trin span.gjort{background:var(--lyng)}
+.trin span.nu{background:var(--indigo);box-shadow:0 6px 16px -6px rgba(40,55,122,.8)}
+.trin span.nu::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:0 0 0 0 rgba(40,55,122,.5);animation:puls 2.4s infinite}
+@keyframes puls{70%{box-shadow:0 0 0 8px rgba(40,55,122,0)}100%{box-shadow:0 0 0 0 rgba(40,55,122,0)}}
+.trin-tekst{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font:600 12px var(--sans);color:var(--muted);margin-top:8px}
+.moede h3{font:800 16px/1.3 var(--sans);margin-top:4px}
+.moede .hvem{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 13px/1.3 var(--sans)}
+.moede .hvem i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--indigo);color:var(--kalk);font:800 12px var(--sans);font-style:normal}
+.moede .hvem small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+
+/* ---------- Under kortet ---------- */
+.under{position:relative;z-index:4;max-width:1400px;margin:-64px auto 0;padding:0 24px 64px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.under .kort h2{font:800 17px/1.2 var(--sans)}
+.under .kort-h p{font-size:12.5px;color:var(--muted);margin-top:2px}
+/* Sager pr. uge: søjlerne er knapper; boblen ligger i et bånd over hele diagrammet, så den aldrig dækker en søjle */
+.soejler{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;height:252px;padding-top:56px}
+.akse{display:flex;flex-direction:column;justify-content:space-between;font:600 10.5px/1 var(--sans);color:var(--muted);text-align:right;padding-bottom:22px}
+.ugerne{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:100%}
+.uge{appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.uge .spor{width:100%;max-width:26px;flex:1;border-radius:8px 8px 3px 3px;background:rgba(217,209,195,.6);position:relative;overflow:hidden;transition:background .18s}
+.uge .fyld{position:absolute;left:0;right:0;bottom:0;min-height:10px;border-radius:6px 6px 2px 2px;background:linear-gradient(#9DA0BA,#7C7F99);transition:filter .18s}
+.uge.nul .fyld{min-height:0;height:3px!important;border-radius:2px;background:var(--muted);opacity:.6}
+.uge.nul .spor::after{content:"0";position:absolute;left:0;right:0;bottom:7px;text-align:center;font:700 10.5px/1 var(--sans);color:var(--muted)}
+.uge:hover .spor{background:var(--kalk-mork)}.uge:hover .fyld{filter:brightness(.9)}
+.uge[aria-pressed=true] .spor{background:rgba(183,187,216,.45)}
+.uge[aria-pressed=true] .spor::before{content:"";position:absolute;left:50%;top:0;bottom:var(--hp);border-left:1.5px dashed rgba(40,55,122,.55)}
+.uge.nul[aria-pressed=true] .spor::before{bottom:22px}
+.uge[aria-pressed=true] .fyld{background:linear-gradient(var(--indigo-lys),var(--indigo))}
+.uge small{display:block;font:600 10.5px/16px var(--sans);color:var(--muted)}
+.uge[aria-pressed=true] small{color:var(--nat);font-weight:800}
+.boble{position:absolute;top:0;left:0;z-index:1;display:flex;align-items:center;gap:10px;max-width:100%;border-radius:10px;background:var(--indigo);color:var(--kalk);padding:5px 5px 5px 12px;font:600 12px/1.2 var(--sans);white-space:nowrap;box-shadow:0 8px 18px -8px rgba(40,55,122,.8);transition:left .2s ease-out}
+.boble b{font-weight:800}
+.boble::after{content:"";position:absolute;top:100%;left:var(--px,50%);width:12px;height:7px;margin-left:-6px;background:var(--indigo);clip-path:polygon(0 0,100% 0,50% 100%)}
+.boble a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:8px;background:rgba(238,232,222,.16);color:var(--kalk);font:700 12px var(--sans);text-decoration:none;transition:background .18s}
+.boble a:hover{background:rgba(238,232,222,.3)}
+.boble a svg{width:12px;height:12px}
+.under .boble a:focus-visible{outline-color:var(--kalk)}
+/* Fælles "videre"-link på papirkortene */
+.videre{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:10px;font:700 13px var(--sans);color:var(--indigo);text-decoration:none;border-radius:8px}
+.videre:hover span:first-child{text-decoration:underline;text-decoration-thickness:2px}
+.videre:hover .pil,.videre:focus-visible .pil{background:var(--indigo);color:var(--kalk);box-shadow:none}
+.ring{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+.ring svg{width:120px;height:120px}
+.ring ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0}
+.emne{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;width:calc(100% + 16px);min-height:34px;margin:0 -8px;padding:5px 8px;border:0;border-radius:8px;background:none;color:var(--nat);cursor:pointer;text-align:left;font:600 12.5px/1.25 var(--sans);transition:background .18s}
+.emne i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.emne b{font-weight:800}
+.emne:hover{background:var(--kalk)}
+.emne[aria-pressed=true]{background:var(--lyng);box-shadow:0 6px 16px -8px rgba(40,55,122,.6)}
+.emne[aria-pressed=true] i{box-shadow:0 0 0 2px var(--kalk-lys)}
+#donut .seg{transition:opacity .2s}#donut.valgt .seg:not(.paa){opacity:.22}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 22px;gap:10px;align-items:center;margin:0 -8px;padding:10px 8px;border-top:1px solid var(--rule);border-radius:10px;transition:background .18s}
+.feed li:first-child{border-top:0}
+.feed li:hover{background:var(--kalk)}
+.feed li:hover .pil{background:var(--indigo);color:var(--kalk);box-shadow:none}
+.feed i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:800 11.5px var(--sans);font-style:normal;background:var(--c);color:var(--nat)}
+.feed .sag{color:var(--nat);text-decoration:none;font:700 13.5px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feed .sag::after{content:"";position:absolute;inset:0;border-radius:10px}
+.feed li:hover .sag{text-decoration:underline}
+.feed .under-link{position:relative;z-index:1;color:var(--indigo);font-weight:700;text-decoration:underline;text-decoration-thickness:1px}
+.feed small{display:block;margin-top:2px;font:600 11.5px var(--sans);color:var(--muted)}
+/* Næste møde: mødets punkter */
+.moede h3 a{color:inherit;text-decoration:none}.moede h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.maerke-link{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:30px;padding:0 4px 0 10px;border-radius:8px;background:var(--kalk-mork);color:var(--nat);font:700 12px var(--sans);text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}
+.maerke-link .pil{width:22px;height:22px;background:transparent;box-shadow:none;color:inherit}
+.maerke-link:hover,.maerke-link:focus-visible{background:var(--indigo);color:var(--kalk)}
+.punkter{list-style:none;margin:10px 0 0;padding:0}
+.punkter a{display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 0;border-top:1px solid var(--rule);color:var(--nat);text-decoration:none;font:600 13px/1.3 var(--sans)}
+.punkter a>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.punkter a:hover>span:first-child{text-decoration:underline}
+.punkter a:hover .pil{background:var(--indigo);color:var(--kalk);box-shadow:none}
+.moede .videre{margin-top:6px}
+.under .feed .sag:focus-visible{outline:0}
+.feed li:has(.sag:focus-visible){outline:3px solid var(--indigo);outline-offset:1px}
+@media (max-width:560px){
+  .soejler{grid-template-columns:20px minmax(0,1fr);gap:4px}
+  .ugerne{gap:4px}
+  .ring{grid-template-columns:104px minmax(0,1fr);gap:12px}.ring svg{width:104px;height:104px}
+}
+.alle{display:flex;justify-content:center;padding:0 24px 72px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;border-radius:999px;padding:11px 18px;background:var(--nat);color:var(--kalk);font:600 13px var(--sans);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+
+/* ---------- Telefon og smalle skærme ---------- */
+@media (max-width:1100px){
+  .under{grid-template-columns:1fr 1fr}.under .soejle-kort{grid-column:1/-1}
+}
+@media (max-width:900px){
+  .scene{min-height:0;overflow:visible;background:var(--kalk)}.scene::after{display:none}
+  .kortflade-ramme{position:relative;height:420px;overflow:hidden;background:var(--nat);isolation:isolate}
+  .bar .prod{display:none}
+  .lag{max-width:none;top:64px;left:16px;right:0;flex-wrap:nowrap;overflow-x:auto;padding-right:16px;scrollbar-width:none}
+  .lag::-webkit-scrollbar{display:none}.lag button{flex:none}
+  .bar{padding:14px 16px}.bar .eks{display:none}.mrk small{display:none}
+  .forklaring{left:16px;bottom:34px}.kilde{left:16px;bottom:12px}
+  .side{position:relative;right:auto;top:auto;width:auto;margin:-28px 16px 0;z-index:4}
+  .pop{left:16px!important;right:16px;width:auto;top:auto!important;bottom:16px}
+  .under{margin:14px auto 0;padding:0 16px 48px;grid-template-columns:1fr}
+  .etiket{font-size:11.5px}
+  .kortstyr{right:16px;bottom:72px}
+  .kilde{right:16px}.kilde-note{display:none}
+  .alle{padding:0 16px 56px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="kortflade-ramme">
+    <div class="kortflade" id="kortflade" role="img" aria-label="Kort over jeres kommuner"></div>
+    <div class="bar">
+      <a href="../erhverv.html"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"></a>
+      <span class="prod" id="prod"></span>
+      <div class="hoejre">
+        <span class="eks glas" id="eks" hidden></span>
+        <span class="mrk glas"><i id="ini"></i><span><span id="firma"></span><small id="kom-n"></small></span></span>
+      </div>
+    </div>
+    <div class="lag" id="lag" role="group" aria-label="Vis på kortet"></div>
+    <div class="naale" id="naale"></div>
+    <div class="kortstyr" id="kortstyr"></div>
+    <p class="korthint glas" id="korthint" aria-live="polite"></p>
+    <div class="forklaring glas"><span style="--c:var(--lyng)">Før vedtagelse</span><span style="--c:var(--rosen)">Vedtaget eller i gang</span></div>
+    <p class="kilde" id="kilde"></p>
+  </div>
+
+  <div class="side">
+    <section class="kort" aria-labelledby="ugen">
+      <div class="kort-h"><h1 id="ugen">Ugen i jeres kommuner</h1><a class="rund" id="ugen-alle" href="sager.html" aria-label="Se alle signaler, pipeline og udbud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+      <div class="fire">
+        <a class="tal" id="til-nye" href="sager.html"><span class="t">Nye sager <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><b><span id="nye"></span><span class="maerke blaa" id="nye-m"></span></b><svg id="spark" viewBox="0 0 160 46" preserveAspectRatio="none" aria-hidden="true"></svg></a>
+        <a class="tal" id="til-moeder" href="sager.html"><span class="t">På møder <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><b><span id="moeder"></span><span class="maerke" id="moeder-m"></span></b><svg id="pinde" viewBox="0 0 160 46" preserveAspectRatio="none" aria-hidden="true"></svg></a>
+        <a class="tal" id="til-beloeb" href="sager.html"><span class="t">Beløb nævnt <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><b id="beloeb"></b><svg id="prik" viewBox="0 0 160 46" preserveAspectRatio="none" aria-hidden="true"></svg></a>
+        <a class="tal" id="til-tidlig" href="sager.html"><span class="t">Fanget tidligt <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><svg id="maaler" viewBox="0 0 160 92" style="height:auto" aria-hidden="true"></svg></a>
+      </div>
+    </section>
+    <section class="kort moede" id="moede" aria-labelledby="moede-h"></section>
+  </div>
+</div>
+
+<div class="under">
+  <section class="kort soejle-kort" aria-labelledby="uger-h">
+    <div class="kort-h"><div><h2 id="uger-h">Sager pr. uge</h2><p>Behandlinger i jeres kommuner de sidste 12 uger. Tryk på en uge.</p></div></div>
+    <div class="soejler" id="soejler"><div class="boble" id="boble" aria-live="polite"></div><div class="akse" id="akse" aria-hidden="true"></div><div class="ugerne" id="ugerne" role="group" aria-labelledby="uger-h"></div></div>
+  </section>
+  <section class="kort" aria-labelledby="typer-h">
+    <div class="kort-h"><div><h2 id="typer-h">Hvad sagerne handler om</h2><p>Tryk på et emne for at vise det på kortet.</p></div></div>
+    <div class="ring"><svg id="donut" viewBox="0 0 120 120" role="img"></svg><ul id="typer"></ul></div>
+    <a class="videre" id="typer-alle" href="sager.html"><span>Se dem alle</span><span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+  </section>
+  <section class="kort" aria-labelledby="feed-h">
+    <div class="kort-h"><h2 id="feed-h">Senest behandlet</h2></div>
+    <ul class="feed" id="feed"></ul>
+  </section>
+</div>
+<div class="alle"><a class="btn" id="alle-link" href="sager.html">Se alle signaler, pipeline og udbud</a></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var TIDLIG = { ide: 1, forslag: 1, hoering: 1, endelig: 1 };
+  var MDR = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+  var DAGE = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
+  var dt = function (d) { return new Date(d + "T12:00:00"); };
+  var dato = function (d) { var x = dt(d); return x.getDate() + ". " + MDR[x.getMonth()]; };
+  var plus = function (d, n) { var x = dt(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  var mandag = function (d) { var x = dt(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
+  var ugenr = function (d) { var x = dt(d); x.setDate(x.getDate() + 3 - ((x.getDay() + 6) % 7)); var j = new Date(x.getFullYear(), 0, 4); return 1 + Math.round(((x - j) / 864e5 - 3 + ((j.getDay() + 6) % 7)) / 7); };
+  var kr = function (n) { return n >= 1e9 ? [(n / 1e9).toLocaleString("da-DK", { maximumFractionDigits: 1 }), "mia. kr."] : n >= 1e6 ? [Math.round(n / 1e6).toLocaleString("da-DK"), "mio. kr."] : [Math.round(n / 1e3).toLocaleString("da-DK"), "t. kr."]; };
+  var px = function (lon, lat, z) { var s = 256 * Math.pow(2, z), r = lat * Math.PI / 180; return [(lon + 180) / 360 * s, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s]; };
+  var toast = function (t) { var e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = t; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2600); };
+
+  // Kortets greb til widgets: svKort.filtrer(v) og svKort.vis(id). Kald, før data er hentet, gemmes, til kortet er klar.
+  var kortKoe = [];
+  window.svKort = { filtrer: function (v) { kortKoe.push(["filtrer", v]); return true; }, vis: function (id) { kortKoe.push(["vis", id]); return true; } };
+
+  fetch("overblik-eksempel.json").then(function (r) { return r.json(); }).then(tegn);
+
+  function tegn(d) {
+    var k = d.kunde, S = d.signaler, idag = d.meta.genereret.slice(0, 10);
+    var typer = {}; (d.meta.typer.signaler || []).forEach(function (t) { typer[t.id] = t.navn; });
+    var stadier = {}; d.meta.stadier.forEach(function (s) { stadier[s.id] = s.navn; });
+    $("#prod").textContent = k.produktnavn;
+    $("#firma").textContent = k.firma;
+    $("#ini").textContent = k.firma.slice(0, 2).toUpperCase();
+    $("#kom-n").textContent = k.kommuner.map(function (x) { return x.navn; }).join(", ");
+    if (d.eksempel) { $("#eks").hidden = false; $("#eks").textContent = "Eksempel med rigtige sager fra " + dato(idag); }
+
+    // ---- Kortet og nålene ----
+    // Forhåndsvisningen er det statiske natkort fra repoet. Leaflet (også fra repoet) lægger billedet som et lag, så nålene kan følge zoom.
+    // Fliser fra OpenStreetMap hentes først, når man trykker "Zoom ind på kortet" eller på et tal; indtil da sender kortet intet til andre.
+    // Alt til kortet ligger i sin egen funktion, så navnene ikke støder ind i widgets. Udadtil: window.svKort.
+    (function () {
+    var K = d.kort, flade = $("#kortflade"), naale = $("#naale"), styr = $("#kortstyr"), ramme = $(".kortflade-ramme"), hintEl = $("#korthint");
+    var lk = null, graense = null, aktiv = false, engageret = false, aaben = null, los = null, klynger = [], animZ = null, trukket = 0;
+    var KMAX = 15, RAD = 28; // under zoom 15 samles nåle tættere end 28 px i et tal
+    var roligt = matchMedia("(prefers-reduced-motion: reduce)").matches, grov = matchMedia("(pointer: coarse)").matches;
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    var vigtig = function (a, b) { return (b.rv || 0) - (a.rv || 0) || ((b.f || {}).beloeb_kr || 0) - ((a.f || {}).beloeb_kr || 0); };
+    flade.style.backgroundImage = "url(" + K.fil + ")";
+    // Uden Leaflet dækker billedet fladen (cover): regn ud, hvor en lat/lon lander i fladens pixels
+    function sted(g) {
+      var w = flade.clientWidth, h = flade.clientHeight, sk = Math.max(w / K.W, h / K.H);
+      var p = px(g[1], g[0], K.z);
+      return [(p[0] - K.ox) * sk + (w - K.W * sk) / 2, (p[1] - K.oy) * sk + (h - K.H * sk) / 2];
+    }
+    function zoomNu() { return lk ? lk.getZoom() : K.z + Math.log(Math.max(flade.clientWidth / K.W, flade.clientHeight / K.H)) / Math.LN2; }
+    function pkt(g) { if (!lk) return sted(g); var p = lk.latLngToContainerPoint(g); return [p.x, p.y]; }
+    // Hvor et punkt lander, når en zoom-animation er færdig
+    function pktMaal(g, z, c) { var a = lk.project(g, z), b = lk.project(c, z), s = lk.getSize(); return [a.x - b.x + s.x / 2, a.y - b.y + s.y / 2]; }
+    // Den del af kortet, som lag-knapper, forklaring og panelet til højre ikke dækker (i rammens pixels)
+    function fri() {
+      var r = ramme.getBoundingClientRect(), o = { l: 12, t: 12, r: r.width - 12, b: r.height - 12 };
+      var lg = $("#lag").getBoundingClientRect(), fk = $(".forklaring").getBoundingClientRect(), sd = $(".side"), st = styr.getBoundingClientRect();
+      if (lg.height) o.t = Math.max(o.t, lg.bottom - r.top + 10);
+      if (fk.height) o.b = Math.min(o.b, fk.top - r.top - 10);
+      if (sd && getComputedStyle(sd).position === "absolute") o.r = Math.min(o.r, sd.getBoundingClientRect().left - r.left - 12);
+      o.hind = st.height ? [[st.left - r.left - 6, st.top - r.top - 6, st.width + 12, st.height + 12]] : [];
+      return o;
+    }
+
+    var medSted = S.filter(function (s) { return s.geo; });
+    // Højst tre etiketter, én pr. kommune: de vigtigste sager. En skjult etiket erstattes ikke af en ny.
+    var set = {}, etiketter = medSted.slice().sort(vigtig).filter(function (s) { if (set[s.kn]) return false; set[s.kn] = 1; return true; }).slice(0, 3);
+    var NOEGLE = "sv-etiket-skjult", skjulte = {};
+    try { (JSON.parse(localStorage.getItem(NOEGLE) || "[]") || []).forEach(function (id) { skjulte[id] = 1; }); } catch (e) {}
+    function gem() { try { localStorage.setItem(NOEGLE, JSON.stringify(Object.keys(skjulte).slice(-200))); } catch (e) {} }
+    medSted.forEach(function (s) {
+      var f = s.f || {}, b = document.createElement("button");
+      b.type = "button"; b.className = "nal " + (TIDLIG[s.sd] ? "tidlig" : "sen");
+      b.style.setProperty("--s", (f.beloeb_kr > 5e7 ? 16 : f.beloeb_kr > 5e6 ? 13 : 10) + "px");
+      b.setAttribute("aria-label", s.t + ", " + s.kn); b.setAttribute("aria-expanded", "false");
+      b.addEventListener("click", function (e) { e.stopPropagation(); vis(s, b); });
+      s._nal = b; naale.appendChild(b);
+    });
+    etiketter.forEach(function (s) {
+      var l = document.createElement("div"), st = stadier[s.sd] || "";
+      l.className = "etiket glas skjult"; l.style.setProperty("--c", TIDLIG[s.sd] ? "var(--lyng)" : "var(--rosen)");
+      l.innerHTML = '<button type="button" class="et-aabn" aria-expanded="false" aria-label="' + esc(s.kn + " · " + st + ": " + s.t) + '"><b>' + esc(s.kn) + "</b><span>· " + esc(st) + "</span></button>"
+        + '<button type="button" class="et-x" aria-label="Skjul etiketten om ' + esc(s.t) + '" title="Skjul etiketten"><span aria-hidden="true">×</span></button>';
+      var a = l.firstChild;
+      a.addEventListener("click", function (e) { e.stopPropagation(); vis(s, a); });
+      l.addEventListener("mouseenter", function () { s._nal.classList.add("lys"); });
+      l.addEventListener("mouseleave", function () { s._nal.classList.remove("lys"); });
+      l.lastChild.addEventListener("click", function (e) {
+        e.stopPropagation(); skjulte[s.id] = 1; gem(); s._nal.classList.remove("lys");
+        if (aaben && aaben.s === s) luk();
+        visEtKnap(); grupper(zoomNu()); placer();
+        (s._nal.offsetParent && !s._nal.style.visibility ? s._nal : $("#lag .vis-et")).focus({ preventScroll: true });
+      });
+      s._et = l; naale.appendChild(l);
+    });
+
+    // Nåle, tal og etiketter følger kortet. maal = Leaflets zoomanim (centrum og zoom, når animationen er færdig).
+    function saet(el, p, w, h) { el.style.left = p[0].toFixed(1) + "px"; el.style.top = p[1].toFixed(1) + "px"; el.style.visibility = p[0] < -20 || p[1] < -20 || p[0] > w + 20 || p[1] > h + 20 ? "hidden" : ""; }
+    function placer(maal) {
+      var P = maal ? function (g) { return pktMaal(g, maal.zoom, maal.center); } : pkt, w = ramme.clientWidth, h = ramme.clientHeight;
+      medSted.forEach(function (s) { s._p = P(s.geo); if (s._off) { s._p[0] += s._off[0]; s._p[1] += s._off[1]; } if (!s._k) saet(s._nal, s._p, w, h); });
+      klynger.forEach(function (c) { c.p = P(c.ll); saet(c.el, c.p, w, h); });
+      var o = fri(), R;
+      if (aaben) { placerPop(o); R = ramme.getBoundingClientRect(); var pr = aaben.el.getBoundingClientRect(); o.hind.push([pr.left - R.left - 6, pr.top - R.top - 6, pr.width + 12, pr.height + 12]); }
+      placerEtiketter(o, w);
+    }
+    function inde(p, x, y, w, h, m) { return p && p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m; }
+    // Etiketten står ved siden af sin nål (højre, venstre, over, under), inden for kortet og helst uden at dække andre nåle
+    function placerEtiketter(o, W) {
+      var lagt = [], maks = W < 600 ? 1 : 3;
+      etiketter.forEach(function (s) {
+        var l = s._et, p = s._p, ok = !skjulte[s.id] && !s._k && !s._nal.classList.contains("skjult") && !(aaben && aaben.s === s) && lagt.length < maks
+          && p[0] > o.l && p[0] < o.r && p[1] > o.t && p[1] < o.b;
+        if (ok) {
+          l.classList.remove("skjult");
+          if (!s._ew) { s._ew = l.offsetWidth; s._eh = l.offsetHeight; }
+          var w = s._ew, h = s._eh, G = 21, bedst = null, score = 1e9;
+          [[p[0] + G, p[1] - h / 2], [p[0] - G - w, p[1] - h / 2], [p[0] - w / 2, p[1] - G - h], [p[0] - w / 2, p[1] + G]].forEach(function (c, i) {
+            if (c[0] < o.l || c[1] < o.t || c[0] + w > o.r || c[1] + h > o.b) return;
+            var sc = i;
+            lagt.concat(o.hind).forEach(function (r) { if (c[0] < r[0] + r[2] && c[0] + w > r[0] && c[1] < r[1] + r[3] && c[1] + h > r[1]) sc += 100; });
+            medSted.forEach(function (q) { if (q !== s && !q._k && !q._nal.classList.contains("skjult") && inde(q._p, c[0], c[1], w, h, 6)) sc += 15; });
+            klynger.forEach(function (k) { if (inde(k.p, c[0], c[1], w, h, 18)) sc += 100; }); // et tal må aldrig dækkes
+            if (sc < score) { score = sc; bedst = c; }
+          });
+          if (bedst && score < 100) { l.style.left = bedst[0].toFixed(1) + "px"; l.style.top = bedst[1].toFixed(1) + "px"; lagt.push([bedst[0], bedst[1], w, h]); } else ok = false;
+        }
+        if (!ok) l.classList.add("skjult");
+      });
+    }
+
+    // Klynger: nåle tættere end RAD px samles i ét tal. Helt inde (zoom 15+) lægges nåle på samme sted i en lille ring.
+    function grupper(z) {
+      klynger.forEach(function (c) { c.el.remove(); }); klynger = [];
+      // Nåle med en synlig etiket holdes ude af tallene, til man zoomer langt ud (under 8,5); så samles de og etiketten skjules
+      var etFri = z >= 8.5 ? etiketter.filter(function (s) { return !skjulte[s.id] && !s._nal.classList.contains("skjult"); }) : [];
+      var alene = function (s) { return s === los || (aaben && aaben.s === s) || etFri.indexOf(s) >= 0; }, grp = [];
+      medSted.filter(function (s) { s._k = null; s._off = null; return !s._nal.classList.contains("skjult"); }).sort(vigtig).forEach(function (s) {
+        var p = px(s.geo[1], s.geo[0], z), g = null, r = z < KMAX ? RAD : 20;
+        if (!alene(s)) for (var i = 0; i < grp.length && !g; i++) { var q = grp[i]; if (!q.fast && Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < r) g = q; }
+        if (g) g.m.push(s); else grp.push({ p: p, m: [s], fast: alene(s) });
+      });
+      grp.forEach(function (g) {
+        var n = g.m.length; if (n < 2) return;
+        if (z >= KMAX) { var r = 16 + 3 * n; g.m.forEach(function (s, i) { var a = i / n * 2 * Math.PI - Math.PI / 2; s._off = [r * Math.cos(a), r * Math.sin(a)]; }); return; }
+        var la = 0, lo = 0, tid = 0, kn = [], b = document.createElement("button"), c = { m: g.m, el: b };
+        g.m.forEach(function (s) { la += s.geo[0]; lo += s.geo[1]; if (TIDLIG[s.sd]) tid++; if (kn.indexOf(s.kn) < 0) kn.push(s.kn); s._k = c; });
+        c.ll = [la / n, lo / n];
+        b.type = "button"; b.className = "klynge";
+        b.style.setProperty("--d", Math.min(50, 34 + 2 * n) + "px"); b.style.setProperty("--a", Math.round(tid / n * 100) + "%");
+        b.innerHTML = '<span aria-hidden="true">' + n + "</span>";
+        b.setAttribute("aria-label", n + " sager samlet i " + kn.join(" og ") + ". Zoom ind for at se dem");
+        b.addEventListener("click", function (e) { e.stopPropagation(); zoomTil(c); });
+        klynger.push(c); naale.appendChild(b);
+      });
+      medSted.forEach(function (s) { s._nal.classList.toggle("samlet", !!s._k); });
+    }
+    // Ved zoom: grupper til den nye zoom, og lad nålene glide ud af (eller ind i) deres tal sammen med kortet
+    function omgrupper(e) {
+      var foer = {}, varSamlet = {};
+      medSted.forEach(function (s) { foer[s.id] = s._k ? s._k.p : s._p; varSamlet[s.id] = !!s._k; });
+      grupper(e.zoom);
+      naale.classList.remove("anim");
+      medSted.forEach(function (s) { var p = foer[s.id]; if (!s._k && varSamlet[s.id] && p) { s._nal.style.left = p[0] + "px"; s._nal.style.top = p[1] + "px"; } });
+      klynger.forEach(function (c) {
+        var x = 0, y = 0, n = 0; c.m.forEach(function (s) { var p = foer[s.id]; if (p) { x += p[0]; y += p[1]; n++; } });
+        if (n) { c.el.style.left = x / n + "px"; c.el.style.top = y / n + "px"; }
+      });
+      void naale.offsetWidth;
+      naale.classList.add("anim");
+      placer(e);
+    }
+
+    function luk() {
+      if (!aaben) return;
+      aaben.b.setAttribute("aria-expanded", "false"); aaben.s._nal.setAttribute("aria-expanded", "false"); aaben.el.remove(); aaben = null; los = null; placer();
+    }
+    function vis(s, b) {
+      if (aaben && aaben.s === s) return luk();
+      if (aaben) { aaben.b.setAttribute("aria-expanded", "false"); aaben.s._nal.setAttribute("aria-expanded", "false"); aaben.el.remove(); aaben = null; }
+      var f = s.f || {}, el = document.createElement("div");
+      el.className = "pop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", s.t);
+      el.innerHTML = '<button class="luk" type="button" aria-label="Luk">×</button>'
+        + '<p class="kick">' + esc(s.kn) + ' · <span class="st' + (TIDLIG[s.sd] ? "" : " sen") + '">' + esc(stadier[s.sd] || "") + "</span> · " + esc(dato(s.dato)) + "</p>"
+        + "<h3>" + esc(s.t) + "</h3>" + (f.hvad || s.d ? "<p>" + esc(f.hvad || s.d) + "</p>" : "")
+        + '<div class="chips">' + (f.beloeb_kr ? '<span class="chip">' + kr(f.beloeb_kr).join(" ") + "</span>" : "") + (f.boliger ? '<span class="chip">' + Math.round(f.boliger) + " boliger</span>" : "") + (s.ty && s.ty.signaler ? '<span class="chip">' + esc(typer[s.ty.signaler] || "") + "</span>" : "") + "</div>"
+        + '<div class="knapper"><a class="btn" href="../' + esc(s.url) + '">Læs sagen</a><button class="btn lys" type="button" data-foelg>Følg sagen</button></div>';
+      el.querySelector(".luk").addEventListener("click", luk);
+      el.querySelector("[data-foelg]").addEventListener("click", function () { toast(d.eksempel ? "I eksemplet gemmes intet. Hos jer kommer sagen i mandagsmailen, når den rykker." : "Følger"); });
+      el.addEventListener("click", function (e) { e.stopPropagation(); });
+      ramme.appendChild(el);
+      b.setAttribute("aria-expanded", "true"); s._nal.setAttribute("aria-expanded", "true"); aaben = { s: s, b: b, el: el };
+      if (s._k) grupper(zoomNu()); // sagen skal stå for sig selv, mens den er åben
+      placer(); skubFri();
+      el.querySelector(".luk").focus({ preventScroll: true });
+    }
+    // Ligger nålen under pop-op'en (på telefonen sidder den fast forneden), flyttes kortet, så nålen står lige over den
+    function skubFri() {
+      if (!lk || !aaben) return;
+      var r = aaben.el.getBoundingClientRect(), R = ramme.getBoundingClientRect(), p = aaben.s._p, top = r.top - R.top;
+      if (p[0] < r.left - R.left - 14 || p[0] > r.right - R.left + 14 || p[1] < top - 14 || p[1] > r.bottom - R.top + 14) return;
+      var y = Math.max(fri().t + 4, top - 30);
+      if (y < top - 6) lk.panBy([0, p[1] - y], { animate: !roligt });
+    }
+    function placerPop(o) {
+      var el = aaben.el, p = aaben.s._p, W = el.offsetWidth, H = el.offsetHeight;
+      var x = p[0] + 22; if (x + W > o.r) x = p[0] - 22 - W;
+      x = Math.max(o.l, Math.min(x, o.r - W));
+      var y = Math.max(Math.min(o.t, 76), Math.min(p[1] - 30, o.b - H));
+      el.style.left = x + "px"; el.style.top = Math.max(8, y) + "px";
+    }
+    document.addEventListener("click", function () { if (Date.now() - trukket > 400) luk(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !aaben) return;
+      var b = aaben.b, s = aaben.s; luk();
+      (b.offsetParent ? b : s._k ? s._k.el : s._nal).focus({ preventScroll: true });
+    });
+
+    // Lagene: alle, og hver type, der findes i kundens sager. Knappen bagefter henter skjulte etiketter tilbage.
+    var tael = {}; medSted.forEach(function (s) { var t = s.ty.signaler; tael[t] = (tael[t] || 0) + 1; });
+    var lag = [["", "Alle", medSted.length]].concat(Object.keys(tael).sort(function (a, b) { return tael[b] - tael[a]; }).map(function (t) { return [t, (typer[t] || t).replace(/ og .*/, ""), tael[t]]; }));
+    lag.push(["tidlig", "Kun tidlige", medSted.filter(function (s) { return TIDLIG[s.sd]; }).length]);
+    $("#lag").innerHTML = lag.map(function (l, i) { return '<button type="button" data-l="' + l[0] + '" aria-pressed="' + (i === 0) + '">' + esc(l[1]) + "<span>" + l[2] + "</span></button>"; }).join("")
+      + '<button type="button" class="vis-et" hidden></button>';
+    function visEtKnap() {
+      var n = etiketter.filter(function (s) { return skjulte[s.id]; }).length, b = $("#lag .vis-et");
+      b.hidden = !n; b.textContent = "Vis etiketter (" + n + " skjult)";
+    }
+    function saetLag(v) {
+      var knap = null;
+      document.querySelectorAll("#lag button[data-l]").forEach(function (x) { if (x.dataset.l === v) knap = x; });
+      if (!knap) return false;
+      luk();
+      document.querySelectorAll("#lag button[data-l]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === knap)); });
+      medSted.forEach(function (s) { var ok = !v || (v === "tidlig" ? TIDLIG[s.sd] : s.ty.signaler === v); s._nal.classList.toggle("skjult", !ok); });
+      grupper(zoomNu()); placer();
+      return true;
+    }
+    $("#lag").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return; e.stopPropagation();
+      if (b.classList.contains("vis-et")) {
+        etiketter.forEach(function (s) { delete skjulte[s.id]; }); gem(); visEtKnap(); grupper(zoomNu()); placer();
+        var f = naale.querySelector(".etiket:not(.skjult) .et-aabn"); (f || $("#lag button[data-l]")).focus({ preventScroll: true });
+        return;
+      }
+      if (b.dataset.l != null) saetLag(b.dataset.l);
+    });
+    visEtKnap();
+
+    // ---- Zoom: knapper, hjul, to fingre, tastatur ----
+    var IKON = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    styr.innerHTML = '<button type="button" class="zoom-ind" data-k="aktiver">' + IKON("M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM21 21l-5.2-5.2M10.5 7.5v6M7.5 10.5h6") + "Zoom ind på kortet</button>"
+      + '<div class="zoomknap" role="group" aria-label="Zoom på kortet" hidden>'
+      + '<button type="button" data-k="ind" aria-label="Zoom ind" title="Zoom ind">' + IKON("M12 5v14M5 12h14") + "</button>"
+      + '<button type="button" data-k="ud" aria-label="Zoom ud" title="Zoom ud">' + IKON("M5 12h14") + "</button>"
+      + '<button type="button" data-k="alle" aria-label="Vis alle jeres kommuner" title="Vis alle jeres kommuner">' + IKON("M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2") + "</button></div>";
+    function kilde() {
+      $("#kilde").innerHTML = 'Kort: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragydere'
+        + (aktiv ? "" : '<span class="kilde-note"> · Kortet hentes fra OpenStreetMap, når du zoomer ind</span>');
+    }
+    kilde();
+    var ingenKort = function () { toast("Kortet kunne ikke hentes. Prøv igen om lidt."); };
+    function midtFri() { var o = fri(); return L.point((o.l + o.r) / 2, (o.t + o.b) / 2); }
+    // Kortets centrum, der lægger punktet g midt i det frie område ved zoom z
+    function midtFor(g, z) { var o = fri(), fc = L.point((o.l + o.r) / 2, (o.t + o.b) / 2); return lk.unproject(lk.project(g, z).add(lk.getSize().divideBy(2)).subtract(fc), z); }
+    // Ingen flyTo: den henter fliser på alle mellemliggende zoomtrin. Store spring sker uden animation.
+    function gaaTil(c, z) { lk.setView(c, z, { animate: !roligt && Math.abs(z - lk.getZoom()) <= 3.5 }); }
+    function trin(op) { var z = lk.getZoom(); lk.setZoomAround(midtFri(), op > 0 ? Math.floor(z + 1e-6) + 1 : Math.ceil(z - 1e-6) - 1, { animate: !roligt }); }
+    function alle() {
+      if (!medSted.length) return daek();
+      var o = fri(), w = ramme.clientWidth, h = ramme.clientHeight;
+      lk.fitBounds(medSted.map(function (s) { return s.geo; }), { paddingTopLeft: [o.l + 24, o.t + 24], paddingBottomRight: [w - o.r + 24, h - o.b + 24], maxZoom: 13, animate: !roligt });
+    }
+    function aktiver() {
+      if (!lk || aktiv) return;
+      aktiv = true; engageret = true;
+      lk.options.zoomSnap = 1; // hele zoomtrin, så fliserne er skarpe
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, bounds: graense, className: "fliser", updateWhenZooming: false, keepBuffer: 1 }).addTo(lk);
+      lk.doubleClickZoom.enable(); lk.touchZoom.enable(); lk.keyboard.enable();
+      if (!grov) lk.dragging.enable(); // på touch flyttes kortet med to fingre, så siden kan scrolle med én
+      flade.setAttribute("role", "region");
+      flade.setAttribute("aria-label", "Kort over jeres kommuner. Piletasterne flytter kortet, plus og minus zoomer.");
+      styr.querySelector(".zoom-ind").hidden = true; styr.querySelector(".zoomknap").hidden = false;
+      ramme.classList.add("aktiv"); kilde();
+    }
+    styr.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return; e.stopPropagation();
+      if (!lk) return ingenKort();
+      var k = b.dataset.k;
+      if (k === "aktiver") { aktiver(); trin(1); styr.querySelector('[data-k="ind"]').focus({ preventScroll: true }); }
+      else if (k === "ind") trin(1);
+      else if (k === "ud") trin(-1);
+      else if (k === "alle") alle();
+    });
+    // Et tryk på et tal: zoom ind, så sagerne i klyngen spredes
+    function zoomTil(c) {
+      if (!lk) return ingenKort();
+      aktiver();
+      var bb = L.latLngBounds(c.m.map(function (s) { return s.geo; })), o = fri(), w = ramme.clientWidth, h = ramme.clientHeight;
+      var pad = L.point(o.l + 40 + w - o.r + 40, o.t + 40 + h - o.b + 40);
+      var z = Math.min(KMAX, Math.max(Math.floor(lk.getZoom() + 1e-6) + 1, lk.getBoundsZoom(bb, false, pad)));
+      gaaTil(midtFor(bb.getCenter(), z), z);
+    }
+    function hint(t) { clearTimeout(hint.t); hintEl.textContent = t; hint.t = setTimeout(function () { hintEl.textContent = ""; }, 1800); }
+    ramme.addEventListener("pointerdown", function () { if (aktiv) engageret = true; }, true);
+    ramme.addEventListener("mouseleave", function () { engageret = false; });
+    // Hjulet zoomer, når man har trykket på kortet, eller med Ctrl/⌘ (og knib på touchpad). Ellers scroller siden videre.
+    ramme.addEventListener("wheel", function (e) {
+      if (!lk || !aktiv) return;
+      if (engageret || e.ctrlKey || e.metaKey) lk.scrollWheelZoom.enable();
+      else { lk.scrollWheelZoom.disable(); if (flade.contains(e.target)) hint(mac ? "Tryk på kortet, eller hold ⌘ nede, for at zoome med scroll" : "Tryk på kortet, eller hold Ctrl nede, for at zoome med scroll"); }
+    }, { capture: true, passive: true });
+    var t1 = null;
+    flade.addEventListener("touchstart", function (e) { t1 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    flade.addEventListener("touchmove", function (e) {
+      if (!aktiv || !grov || !t1 || e.touches.length !== 1) return;
+      if (Math.abs(e.touches[0].clientX - t1[0]) + Math.abs(e.touches[0].clientY - t1[1]) > 14) { hint("Brug to fingre for at flytte kortet"); t1 = null; }
+    }, { passive: true });
+
+    // Forhåndsvisningen: billedet dækker fladen som før (cover)
+    function daek() {
+      var w = flade.clientWidth, h = flade.clientHeight;
+      lk.setView(lk.unproject([K.ox + K.W / 2, K.oy + K.H / 2], K.z), K.z + Math.log(Math.max(w / K.W, h / K.H)) / Math.LN2, { animate: false });
+    }
+    function start() {
+      lk = L.map(flade, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false,
+        zoomSnap: 0, minZoom: 7, maxZoom: 18, inertia: !roligt, zoomAnimation: !roligt, fadeAnimation: !roligt, markerZoomAnimation: false });
+      var bb = L.latLngBounds(lk.unproject([K.ox, K.oy], K.z), lk.unproject([K.ox + K.W, K.oy + K.H], K.z));
+      graense = bb.pad(.6); lk.setMaxBounds(graense);
+      lk.createPane("billede").style.zIndex = 150;
+      L.imageOverlay(K.fil, bb, { pane: "billede" }).on("load", function () { flade.classList.add("klar"); flade.style.backgroundImage = "none"; }).addTo(lk);
+      daek();
+      lk.on("zoomanim", function (e) { animZ = e.zoom; omgrupper(e); });
+      lk.on("zoomend", function () { naale.classList.remove("anim"); if (animZ !== lk.getZoom()) grupper(lk.getZoom()); animZ = null; placer(); });
+      lk.on("move zoom", function () { if (animZ === null) placer(); });
+      lk.on("resize", function () { if (!aktiv) daek(); etiketter.forEach(function (s) { s._ew = 0; }); grupper(lk.getZoom()); placer(); });
+      lk.on("dragend", function () { trukket = Date.now(); });
+      grupper(lk.getZoom()); placer();
+    }
+    addEventListener("resize", function () { if (!lk) { etiketter.forEach(function (s) { s._ew = 0; }); grupper(zoomNu()); placer(); } });
+    grupper(zoomNu()); placer();
+    // Leaflet ligger i repoet; det henter ingenting udefra, før man zoomer
+    new Promise(function (ok, fejl) {
+      if (window.L) return ok();
+      var c = document.createElement("link"), j = document.createElement("script"), n = 0, et = function () { if (++n === 2) ok(); };
+      c.rel = "stylesheet"; c.href = "../assets/leaflet/leaflet.css"; c.onload = et; c.onerror = fejl; document.head.appendChild(c);
+      j.src = "../assets/leaflet/leaflet.js"; j.onload = et; j.onerror = fejl; document.head.appendChild(j);
+    }).then(start).catch(function () { /* uden Leaflet bliver det statiske billede stående */ });
+
+    // ---- Til widgets ----
+    function visId(id) {
+      var s = null; medSted.forEach(function (x) { if (x.id === id) s = x; });
+      if (!s) return false;
+      if (s._nal.classList.contains("skjult")) saetLag("");
+      var r = ramme.getBoundingClientRect(), synlig = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+      if (synlig < Math.min(r.height, innerHeight) * .6) ramme.scrollIntoView({ behavior: roligt ? "auto" : "smooth", block: "start" });
+      los = s;
+      var aabn = function () { if (!aaben || aaben.s !== s) vis(s, s._nal); };
+      if (lk && aktiv) {
+        var z = Math.max(Math.round(lk.getZoom()), 14);
+        lk.once("moveend", function () { setTimeout(aabn, 0); });
+        gaaTil(midtFor(L.latLng(s.geo), z), z);
+      } else { grupper(zoomNu()); placer(); aabn(); }
+      return true;
+    }
+    var koe = kortKoe.splice(0);
+    window.svKort = { filtrer: function (v) { return saetLag(v == null ? "" : String(v)); }, vis: visId };
+    koe.forEach(function (x) { window.svKort[x[0]](x[1]); });
+    })();
+
+    // ---- Widgets: links til sager.html og hop til kortet ----
+    // Fælles linkaftale: sager.html#k=…&fane=…&kommune=…&type=…&stadie=…&vis=…&uge=…&q=…&id=…
+    var noegle = (location.hash.match(/(?:^#|&)k=([^&]+)/) || [])[1] || "";
+    function sagerLink(p) {
+      p = p || {}; var o = noegle ? ["k=" + noegle] : [];
+      ["fane", "kommune", "type", "stadie", "vis", "uge", "q", "id"].forEach(function (n) { if (p[n] != null && p[n] !== "") o.push(n + "=" + encodeURIComponent(p[n])); });
+      return "sager.html" + (o.length ? "#" + o.join("&") : "");
+    }
+    var stille = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Ruller kun op til kortet, hvis under 40 % af skærmen viser det (på telefonen ligger kortet langt oppe)
+    function tilKortet() { var r = $(".kortflade-ramme"); if (!r) return; var b = r.getBoundingClientRect(), synlig = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); if (synlig < innerHeight * .4) r.scrollIntoView({ behavior: stille ? "auto" : "smooth", block: "start" }); }
+    // Kortets egne funktioner, hvis de findes; ellers et klik på lag-knappen
+    function filtrerKort(v) {
+      if (window.svKort && typeof window.svKort.filtrer === "function") { window.svKort.filtrer(v); return true; }
+      var b = document.querySelector('#lag button[data-l="' + v + '"]'); if (b) { b.click(); return true; }
+      return false;
+    }
+    function visPaaKort(id) { if (window.svKort && typeof window.svKort.vis === "function") { window.svKort.vis(id); return true; } return false; }
+    var PIL = '<span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>';
+    var NAAL = '<span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span>';
+    $("#ugen-alle").href = sagerLink(); $("#alle-link").href = sagerLink();
+
+    // ---- Ugen i tal ----
+    var uger = []; for (var u = 11; u >= 0; u--) uger.push(mandag(plus(idag, -7 * u)));
+    var pr = uger.map(function (m) { var slut = plus(m, 7); return S.filter(function (s) { return s.dato >= m && s.dato < slut && s.dato <= idag; }).length; });
+    var nye = S.filter(function (s) { return s.dato > plus(idag, -7) && s.dato <= idag; }).length;
+    $("#nye").textContent = nye; $("#nye-m").textContent = "7 dage";
+    var tilTal = function (id, vis, tekst) { var a = $(id); a.href = sagerLink({ fane: "signaler", vis: vis }); a.setAttribute("aria-label", tekst); };
+    tilTal("#til-nye", "nye", "Nye sager: " + nye + " de sidste 7 dage. Se dem");
+    var sp = pr.slice(-8), mx = Math.max.apply(null, sp) || 1;
+    var pts = sp.map(function (v, i) { return [i * (160 / 7), 42 - v / mx * 34]; });
+    var linje = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    $("#spark").innerHTML = '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5D6BA8" stop-opacity=".35"/><stop offset="1" stop-color="#5D6BA8" stop-opacity="0"/></linearGradient></defs><path d="' + linje + ' L160 46 L0 46Z" fill="url(#g1)"/><path d="' + linje + '" fill="none" stroke="#28377A" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+
+    var kom = S.filter(function (s) { return s.dato > idag && s.dato <= plus(idag, 14); });
+    $("#moeder").textContent = kom.length; $("#moeder-m").textContent = "14 dage";
+    tilTal("#til-moeder", "kommende", "På møder: " + kom.length + " sager de næste 14 dage. Se dem");
+    var dage = []; for (var i = 1; i <= 14; i++) { var dd = plus(idag, i); dage.push(kom.filter(function (s) { return s.dato === dd; }).length); }
+    var dm = Math.max.apply(null, dage) || 1, naeste = dage.findIndex(function (v) { return v > 0; });
+    $("#pinde").innerHTML = '<line x1="0" x2="160" y1="10" y2="10" stroke="#56535A" stroke-dasharray="2 3" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".5"/>' + dage.map(function (v, i) {
+      var x = 6 + i * (148 / 13), y = 44 - (v ? 8 + v / dm * 26 : 3);
+      return '<line x1="' + x + '" x2="' + x + '" y1="44" y2="' + y + '" stroke="' + (i === naeste ? "#28377A" : "#9DA0BA") + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>' + (v ? '<circle cx="' + x + '" cy="' + y + '" r="3.2" fill="' + (i === naeste ? "#28377A" : "#EEE8DE") + '" stroke="' + (i === naeste ? "#28377A" : "#7C7F99") + '" stroke-width="1.6" vector-effect="non-scaling-stroke"/>' : "");
+    }).join("");
+
+    var bel = S.filter(function (s) { return s.f && s.f.beloeb_kr; }), sum = bel.reduce(function (n, s) { return n + s.f.beloeb_kr; }, 0), kk = kr(sum);
+    $("#beloeb").innerHTML = esc(kk[0]) + "<small>" + esc(kk[1]) + "</small>";
+    var prik = ""; for (var r = 0; r < 4; r++) for (var c = 0; c < 20; c++) prik += '<circle cx="' + (4 + c * 8) + '" cy="' + (8 + r * 10) + '" r="1" fill="#56535A" opacity=".28"/>';
+    var bsort = bel.map(function (s) { return s.f.beloeb_kr; }).sort(function (a, b) { return a - b; }), bm = bsort[bsort.length - 1] || 1;
+    var bl = bsort.map(function (v, i) { return (i ? "L" : "M") + (4 + i * (152 / Math.max(1, bsort.length - 1))).toFixed(1) + " " + (40 - Math.sqrt(v / bm) * 32).toFixed(1); }).join(" ");
+    $("#prik").innerHTML = prik + '<path d="' + bl + '" fill="none" stroke="#28377A" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+    tilTal("#til-beloeb", "beloeb", "Beløb nævnt: " + kk.join(" ") + " i " + bel.length + " sager. Se dem");
+
+    var tid = S.filter(function (s) { return TIDLIG[s.sd]; }).length, pct = Math.round(tid / (S.length || 1) * 100);
+    var bue = function (fra, til, rr) { var a = Math.PI * (1 + fra), b2 = Math.PI * (1 + til); return "M" + (80 + rr * Math.cos(a)).toFixed(1) + " " + (80 + rr * Math.sin(a)).toFixed(1) + " A" + rr + " " + rr + " 0 0 1 " + (80 + rr * Math.cos(b2)).toFixed(1) + " " + (80 + rr * Math.sin(b2)).toFixed(1); };
+    var streger = ""; for (var t2 = 0; t2 <= 30; t2++) { var a2 = Math.PI * (1 + t2 / 30); streger += '<line x1="' + (80 + 66 * Math.cos(a2)).toFixed(1) + '" y1="' + (80 + 66 * Math.sin(a2)).toFixed(1) + '" x2="' + (80 + 71 * Math.cos(a2)).toFixed(1) + '" y2="' + (80 + 71 * Math.sin(a2)).toFixed(1) + '" stroke="#56535A" stroke-width="1.2" opacity="' + (t2 / 30 <= pct / 100 ? ".7" : ".25") + '"/>'; }
+    $("#maaler").innerHTML = '<defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#B7BBD8"/><stop offset="1" stop-color="#28377A"/></linearGradient></defs>' + streger
+      + '<path d="' + bue(0, 1, 56) + '" fill="none" stroke="#D9D1C3" stroke-width="11" stroke-linecap="round"/><path d="' + bue(0, pct / 100, 56) + '" fill="none" stroke="url(#g2)" stroke-width="11" stroke-linecap="round"/>'
+      + '<text x="80" y="74" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="25" fill="#0E0F14">' + pct + '%</text><text x="80" y="90" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="8.5" letter-spacing=".8" fill="#56535A">FØR VEDTAGELSE</text>';
+    tilTal("#til-tidlig", "tidlig", "Fanget tidligt: " + pct + " procent af sagerne er fanget før vedtagelse. Se dem");
+
+    // ---- Næste møde: den vigtigste sag på det første kommende møde, med sagens vej som trin ----
+    var naestDag = kom.length ? kom.map(function (s) { return s.dato; }).sort()[0] : null;
+    var nm = naestDag && kom.filter(function (s) { return s.dato === naestDag; }).sort(function (a, b) { return (b.rv || 0) - (a.rv || 0) || ((b.f || {}).beloeb_kr || 0) - ((a.f || {}).beloeb_kr || 0); })[0];
+    if (nm) {
+      var vej = (nm.vej || []).slice(); if (!vej.length || vej[vej.length - 1][1] !== nm.dato) vej.push([nm.u, nm.dato, nm.url]);
+      // Mødets punkter: jeres sager på samme møde (samme kommune, udvalg og dag)
+      var punkter = kom.filter(function (s) { return s.dato === naestDag && s.k === nm.k && s.u === nm.u; }).sort(function (a, b) { return (b.rv || 0) - (a.rv || 0) || ((b.f || {}).beloeb_kr || 0) - ((a.f || {}).beloeb_kr || 0); });
+      var paa = punkter.length, andre = punkter.filter(function (s) { return s !== nm; }).slice(0, 2);
+      var mLink = sagerLink({ fane: "signaler", vis: "kommende", kommune: nm.k, q: nm.u });
+      $("#moede").innerHTML = '<div class="kort-h" style="margin-bottom:6px"><p class="kick">Næste møde · ' + esc(DAGE[dt(nm.dato).getDay()]) + " " + esc(dato(nm.dato)) + '</p><a class="maerke-link" href="' + esc(mLink) + '" aria-label="' + (paa > 1 ? "Se alle " + paa + " sager på mødet" : "Se mødet") + '">' + paa + (paa === 1 ? " sag" : " sager") + PIL + "</a></div>"
+        + '<h3 id="moede-h"><a href="' + esc(sagerLink({ id: nm.id })) + '">' + esc(nm.t) + "</a></h3>"
+        + '<div class="hvem"><i>' + esc(nm.kn.slice(0, 2).toUpperCase()) + "</i><span>" + esc(nm.u) + "<small>" + esc(nm.kn) + " Kommune</small></span></div>"
+        + '<div class="trin" style="--n:' + vej.length + '">' + vej.map(function (v) { return '<span class="' + (v[1] > idag ? "nu" : "gjort") + '" title="' + esc(v[0] + ", " + dato(v[1])) + '"></span>'; }).join("") + "</div>"
+        + '<div class="trin-tekst"><span>Behandling ' + vej.length + " af " + vej.length + "</span><span>" + esc(vej.map(function (v) { return v[0].replace(/udvalget$/i, "udv.").replace(/^Økonomi- og Erhvervsudv\./, "ØU"); }).join(" → ")) + "</span></div>"
+        + (andre.length ? '<ul class="punkter" aria-label="Flere af jeres sager på mødet">' + andre.map(function (s) { return '<li><a href="' + esc(sagerLink({ id: s.id })) + '"><span>' + esc(s.t) + "</span>" + PIL + "</a></li>"; }).join("") + "</ul>" : "");
+    } else $("#moede").innerHTML = '<p class="kick">Næste møde</p><h3 id="moede-h">Ingen af jeres sager er på et møde de næste 14 dage.</h3>';
+
+    // ---- Sager pr. uge ----
+    var pm = Math.max.apply(null, pr) || 1, loft = Math.ceil(pm / 3) * 3;
+    $("#akse").innerHTML = [loft, loft * 2 / 3, loft / 3, 0].map(function (v) { return "<span>" + Math.round(v) + "</span>"; }).join("");
+    $("#ugerne").innerHTML = uger.map(function (m, i) {
+      var h = pr[i] / loft * 100, nu = i === uger.length - 1;
+      return '<button type="button" class="uge' + (pr[i] ? "" : " nul") + '" data-i="' + i + '" aria-pressed="' + nu + '" aria-label="Uge ' + ugenr(m) + (nu ? ", denne uge" : "") + ": " + pr[i] + (pr[i] === 1 ? " sag" : " sager") + '">'
+        + '<span class="spor" style="--hp:' + h.toFixed(1) + '%"><span class="fyld" style="height:' + h.toFixed(1) + '%"></span></span><small aria-hidden="true">' + ugenr(m) + "</small></button>";
+    }).join("");
+    // Boblen: ugens tal og et link til ugens sager. Den ligger i båndet over søjlerne og flyttes ind, så den bliver i kortet.
+    var boble = $("#boble"), ugeValgt = uger.length - 1;
+    function placerBoble() {
+      var b = $("#ugerne").children[ugeValgt]; if (!b) return;
+      var r = $("#soejler").getBoundingClientRect(), s = b.querySelector(".spor").getBoundingClientRect();
+      var cx = s.left + s.width / 2 - r.left, w = boble.offsetWidth, x = Math.max(0, Math.min(cx - w / 2, r.width - w));
+      boble.style.left = x.toFixed(1) + "px"; boble.style.setProperty("--px", Math.max(12, Math.min(cx - x, w - 12)).toFixed(1) + "px");
+    }
+    function vaelgUge(i) {
+      ugeValgt = i;
+      [].forEach.call($("#ugerne").children, function (b, j) { b.setAttribute("aria-pressed", String(j === i)); });
+      boble.innerHTML = "<span><b>Uge " + ugenr(uger[i]) + "</b> · " + pr[i] + (pr[i] === 1 ? " sag" : " sager") + "</span>"
+        + '<a href="' + esc(sagerLink({ fane: "signaler", uge: uger[i] })) + '">Se ugens sager<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>';
+      placerBoble();
+    }
+    $("#ugerne").addEventListener("click", function (e) { var b = e.target.closest(".uge"); if (b) vaelgUge(+b.dataset.i); });
+    $("#ugerne").addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, b = e.target.closest(".uge"); if (!d || !b) return;
+      var i = Math.max(0, Math.min(uger.length - 1, +b.dataset.i + d)); e.preventDefault(); vaelgUge(i); $("#ugerne").children[i].focus();
+    });
+    vaelgUge(ugeValgt);
+    addEventListener("resize", placerBoble);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placerBoble);
+
+    // ---- Typerne som ring ----
+    var tt = {}; S.forEach(function (s) { var t = s.ty.signaler; tt[t] = (tt[t] || 0) + 1; });
+    var FARVER = ["#28377A", "#B7BBD8", "#8A2430", "#DCA9A5", "#56535A", "#5D6BA8"];
+    var liste = Object.keys(tt).sort(function (a, b) { return tt[b] - tt[a]; }), om = 2 * Math.PI * 46, acc = 0;
+    $("#donut").innerHTML = '<circle cx="60" cy="60" r="46" fill="none" stroke="#D9D1C3" stroke-width="14"/>' + liste.map(function (t, i) {
+      var l = tt[t] / S.length * om, s2 = '<circle class="seg" data-t="' + esc(t) + '" cx="60" cy="60" r="46" fill="none" stroke="' + FARVER[i % 6] + '" stroke-width="14" stroke-dasharray="' + Math.max(0, l - 2).toFixed(1) + " " + om.toFixed(1) + '" stroke-dashoffset="' + (-acc).toFixed(1) + '" transform="rotate(-90 60 60)"/>'; acc += l; return s2;
+    }).join("") + '<text id="donut-n" x="60" y="62" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="22" fill="#0E0F14">' + S.length + '</text><text x="60" y="76" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="8" letter-spacing=".6" fill="#56535A">SAGER</text>';
+    $("#donut").setAttribute("aria-label", liste.map(function (t) { return (typer[t] || t) + " " + tt[t]; }).join(", "));
+    $("#typer").innerHTML = liste.map(function (t, i) { return '<li><button type="button" class="emne" data-t="' + esc(t) + '" aria-pressed="false" style="--c:' + FARVER[i % 6] + '"><i></i><span>' + esc(typer[t] || t) + "</span><b>" + Math.round(tt[t] / S.length * 100) + "%</b></button></li>"; }).join("");
+    // Et tryk på et emne filtrerer kortet; et nyt tryk nulstiller. Linket under følger med.
+    var emneValgt = "";
+    function markerEmne(t) {
+      emneValgt = tt[t] ? t : "";
+      [].forEach.call(document.querySelectorAll("#typer .emne"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === emneValgt)); });
+      $("#donut").classList.toggle("valgt", !!emneValgt);
+      [].forEach.call(document.querySelectorAll("#donut .seg"), function (c) { c.classList.toggle("paa", c.dataset.t === emneValgt); });
+      $("#donut-n").textContent = emneValgt ? tt[emneValgt] : S.length;
+      var a = $("#typer-alle"), navn = typer[emneValgt] || emneValgt;
+      a.href = sagerLink(emneValgt ? { fane: "signaler", type: emneValgt } : { fane: "signaler" });
+      a.firstChild.textContent = emneValgt ? "Se dem alle (" + tt[emneValgt] + ")" : "Se alle sager";
+      a.setAttribute("aria-label", emneValgt ? "Se alle " + tt[emneValgt] + " sager om " + navn : "Se alle sager");
+    }
+    markerEmne("");
+    $("#typer").addEventListener("click", function (e) {
+      var b = e.target.closest(".emne"); if (!b) return;
+      var t = b.dataset.t === emneValgt ? "" : b.dataset.t;
+      markerEmne(t);
+      var paaKort = !t || S.some(function (s) { return s.geo && s.ty.signaler === t; });
+      if (!paaKort) { filtrerKort(""); toast("Ingen af sagerne om " + (typer[t] || t).toLowerCase() + " har et sted på kortet. Se dem i listen."); return; }
+      if (filtrerKort(t) && t) tilKortet();
+    });
+    // Trykker man på lagene på kortet, følger emnet med
+    document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#lag button[data-l]"); if (b) markerEmne(b.dataset.l); }, true);
+
+    // ---- Senest behandlet ----
+    var sen = S.filter(function (s) { return s.dato <= idag; }).sort(function (a, b) { return b.dato < a.dato ? -1 : b.dato > a.dato ? 1 : (b.rv || 0) - (a.rv || 0); }).slice(0, 4);
+    // Hver linje åbner sagen: på kortet, hvis den har et sted, ellers i sager.html. Linjer på kortet får også et link til signalet.
+    var harKort = !!(window.svKort && typeof window.svKort.vis === "function");
+    $("#feed").innerHTML = sen.map(function (s) {
+      var kort = harKort && !!s.geo, til = esc(sagerLink({ id: s.id }));
+      return '<li><i aria-hidden="true" style="--c:' + (TIDLIG[s.sd] ? "var(--lyng)" : "var(--rosen)") + '">' + esc(s.kn.slice(0, 2).toUpperCase()) + "</i><div>"
+        + '<a class="sag" href="' + til + '"' + (kort ? ' data-kort="' + esc(s.id) + '" aria-label="' + esc(s.t) + ', vis på kortet"' : "") + ">" + esc(s.t) + "</a>"
+        + "<small>" + esc(s.kn + " · " + (stadier[s.sd] || "") + " · " + dato(s.dato)) + (kort ? ' · <a class="under-link" href="' + til + '">Åbn signalet</a>' : "") + "</small></div>"
+        + (kort ? NAAL : PIL) + "</li>";
+    }).join("");
+    $("#feed").addEventListener("click", function (e) {
+      var a = e.target.closest("a.sag[data-kort]"); if (!a || !(window.svKort && typeof window.svKort.vis === "function")) return;
+      e.preventDefault(); e.stopPropagation(); tilKortet(); visPaaKort(a.dataset.kort);
+    });
+  }
+})();
+</script>
+</body>
+</html>

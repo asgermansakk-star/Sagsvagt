@@ -1,0 +1,186 @@
+// Sagsvagt Erhverv, kundens overblik (skitse D): api/erhverv.php's rapport har tilJer, maaske, aaben og kommuner ud over de
+// gamle nøgler. Kører på en kopi af api/ med sin egen SQLite-database, sit eget lille signalindeks og to kommuners sager.json.
+// Det rigtige api/_erhverv-signaler.json kopieres ikke med og røres ikke. Kræver php på stien.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync, readdirSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createServer } from "node:net";
+
+const ROD = join(import.meta.dirname, "..", "..");
+const PORT = await new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+const URL_ = `http://127.0.0.1:${PORT}/`;
+const SITE = mkdtempSync(join(tmpdir(), "sagsvagt-overblik-"));
+let php, noegle;
+
+const kaldPhp = (kode) => execFileSync("php", ["-r", kode], { cwd: join(SITE, "api") }).toString();
+const PHP = "require '_bootstrap.php'; require '_erhverv.php'; er_tabeller(db());";
+const post = (data) => fetch(URL_ + "api/erhverv.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data) });
+
+// Datoerne regnes fra i dag i dansk tid, som serveren (er_idag)
+const IDAG = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+const dag = (n) => { const d = new Date(IDAG + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const NAVNE = { vejle: "Vejle", kolding: "Kolding" };
+const signal = (id, k, t, dato, mere = {}) => ({
+  id, k, kn: NAVNE[k], t, u: "Teknisk Udvalg", dato, kom: dato > IDAG ? 1 : 0, d: "", ud: "", url: `sag/${id}.html`, kl: "https://example.test/",
+  b: "assets/emner/generel.svg", sd: "forslag", ty: { signaler: "anlaeg" }, n: `${k}|${t.toLowerCase()}`, vej: [], set: dato > IDAG ? IDAG : dato, ...mere,
+});
+const kort = (f) => ({ hvad: "Et projekt", relevans: 3, muligheder: ["rådgiver"], kilde: "claude-haiku-5-5", beloeb_kr: null, naeste: "", ...f });
+
+const SIGNALER = [
+  // Skal blive "til jer": relevans 3 begge steder, rådgiver, forslag, og næste skridt er et udbud
+  signal("til-jer", "vejle", "Forslag til lokalplan 1234 for Havnen", dag(-5), { rv: 3, f: kort({ beloeb_kr: 40e6, naeste: "Udbud af totalrådgivning i foråret" }) }),
+  // Samme sag ved endelig vedtagelse: kun én pr. sag
+  signal("til-jer-igen", "vejle", "Lokalplan 1234 for Havnen", dag(-2), { rv: 3, sd: "endelig", f: kort({}) }),
+  // Relevans 3, men kun for energi: ikke til en rådgiver
+  signal("forkert-branche", "kolding", "Solcellepark ved Vonsild", dag(-8), { rv: 3, sd: "ide", f: kort({ muligheder: ["energi"], beloeb_kr: 10e6 }) }),
+  // Beløbet er fundet med tekstsøgning: tæller ikke i "Åbent for jer"
+  signal("regex-beloeb", "vejle", "Ny skole i Bredballe", dag(-10), { rv: 2, f: kort({ relevans: 2, beloeb_kr: 500e6, kilde: "regex" }) }),
+  // Kommende uden projektkort med skema A i titlen: måske til jer
+  signal("skema-a", "vejle", "Godkendelse af skema A for 24 almene familieboliger", dag(5), { rv: 2 }),
+  // Kommende med "ophævelse": lokalplan for boliger (3) minus 4 for ophævelse, plus 1 for forslag, er under 3
+  signal("ophaevelse", "kolding", "Ophævelse af lokalplan for boliger ved Skovvej", dag(7), { rv: 2 }),
+  // Kommende med anlægsbevilling og institution (3 point) i Kolding: kommer før Vejles anden sag (én pr. kommune først)
+  signal("kolding-bevilling", "kolding", "Anlægsbevilling til daginstitution i Bramdrup", dag(6), { sd: "" }),
+  // Skema A, men mødet er om mere end 14 dage
+  signal("skema-a-senere", "vejle", "Skema A for ældreboliger i Jelling", dag(20), { rv: 2 }),
+];
+const INDEKS = {
+  genereret: new Date().toISOString(), dage: 90,
+  typer: { signaler: [{ id: "anlaeg", navn: "Anlæg og byggeri" }] },
+  raekke: ["ide", "forslag", "hoering", "endelig", "vedtaget", "igang", "behandlet"],
+  stadier: ["ide", "forslag", "hoering", "endelig", "vedtaget", "igang", "behandlet"].map((id) => ({ id, navn: id })),
+  kommuner: [{ slug: "vejle", navn: "Vejle" }, { slug: "kolding", navn: "Kolding" }],
+  signaler: SIGNALER, udbud: [], udbudGrupper: {}, udbudHentet: null,
+};
+// Kommunernes sager.json (som robotten lægger dem på siden): møderne og en sag med kundens søgeord, der ikke er i indekset
+const SAGER = {
+  vejle: {
+    emner: {},
+    sager: [{ id: "vejle-ord", t: "Skema A og helhedsplan for havnebadet", d: "Havnebadet ved Kanalbyen.", u: "Teknisk Udvalg", dato: dag(4), st: "kommer", url: "sag/vejle-ord.html", k: "https://example.test/", b: "assets/emner/generel.svg" }],
+    moeder: [{ dato: dag(1), u: "Ældrerådet" }, { dato: dag(3), u: "Teknisk Udvalg" }, { dato: dag(2), u: "Handicaprådet" }, { dato: dag(-3), u: "Byrådet" }],
+  },
+  kolding: { emner: {}, sager: [], moeder: [{ dato: dag(9), u: "Byrådet" }, { dato: dag(-1), u: "Teknik- og Miljøudvalget" }] },
+};
+
+before(async () => {
+  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|ord-[^/]*|loft|fotos|erhverv-signaler\.json)$/.test(f) });
+  writeFileSync(join(SITE, "api", "_erhverv-signaler.json"), JSON.stringify(INDEKS));
+  for (const [k, s] of Object.entries(SAGER)) {
+    mkdirSync(join(SITE, "kommune", k), { recursive: true });
+    writeFileSync(join(SITE, "kommune", k, "sager.json"), JSON.stringify(s));
+  }
+  // Robotten lagde Vejles sager op 28/11 kl. 12 dansk tid: det er "laest"
+  utimesSync(join(SITE, "kommune", "vejle", "sager.json"), new Date("2026-11-28T11:00:00Z"), new Date("2026-11-28T11:00:00Z"));
+  writeFileSync(join(SITE, "kommune", "aabne.json"), JSON.stringify([{ navn: "Vejle", slug: "vejle" }, { navn: "Kolding", slug: "kolding" }]));
+  writeFileSync(join(SITE, "api", "_konfig.php"), `<?php return ['site_url' => '${URL_}', 'admins' => ['a@example.test'], 'tilmeldinger_til' => 'a@example.test', 'db' => ['driver' => 'sqlite', 'fil' => __DIR__ . '/../db.sqlite'], 'mail' => ['metode' => 'fil', 'mappe' => __DIR__ . '/../mails', 'fra' => 'post@example.test', 'fra_navn' => 'Test', 'svar_til' => 'a@example.test']];`);
+  // Testkunden: rådgiver og entreprenør i Vejle, Kolding og Læsø (som robotten ikke læser), med søgeordet "havnebad"
+  noegle = kaldPhp(`${PHP} db()->exec("INSERT INTO erhverv_kunder (firma, email, produkt, kommuner, ord, status, brancher, oprettet) VALUES ('Testfirma', 'kunde@example.test', 'signaler', 'vejle,kolding,laesoe', 'havnebad', 'aktiv', 'rådgiver,entreprenør', '2026-11-01T00:00:00Z')");
+    echo er_noegle(db()->query('SELECT * FROM erhverv_kunder ORDER BY id DESC LIMIT 1')->fetch());`).trim();
+  php = spawn("php", ["-S", `127.0.0.1:${PORT}`, "-t", SITE], { stdio: "ignore" });
+  for (let i = 0; i < 50; i++) {
+    try { await fetch(URL_ + "api/"); return; } catch { await new Promise((r) => setTimeout(r, 100)); }
+  }
+  throw new Error("php -S startede ikke");
+});
+after(() => { php?.kill(); rmSync(SITE, { recursive: true, force: true }); });
+
+let rapport;
+const hent = async () => {
+  if (rapport) return rapport;
+  const r = await post({ k: noegle, handling: "rapport" });
+  assert.equal(r.status, 200);
+  return (rapport = await r.json());
+};
+
+test("de gamle nøgler er der stadig, så erhverv/rapport.html virker som før", async () => {
+  const d = await hent();
+  for (const n of ["kunde", "meta", "signaler", "foelger", "udbud", "pipeline", "pipelineStatus", "udbudGrupper", "vurderinger"]) assert.ok(n in d, n);
+  assert.deepEqual(d.kunde.kommuner.map((k) => k.slug), ["vejle", "kolding", "laesoe"]);
+  // Søgeordssagen fra sager.json er med i signalerne
+  assert.ok(d.signaler.some((s) => s.id === "vejle-ord" && s.ty.ord === "havnebad"));
+});
+
+test("tilJer: højst tre, kun den rigtige sag og kun én gang pr. sag", async () => {
+  const d = await hent();
+  assert.ok(d.tilJer.length <= 3);
+  assert.deepEqual(d.tilJer, [{ id: "til-jer", udsagn: "Se efter udbuddet" }]);
+});
+
+test("maaske: skema A og søgeordssagen, ikke ophævelsen, ikke efter 14 dage, helst én pr. kommune", async () => {
+  const d = await hent();
+  const ids = d.maaske.map((m) => m.id);
+  assert.ok(ids.includes("skema-a"));
+  assert.ok(!ids.includes("ophaevelse"));
+  assert.ok(!ids.includes("skema-a-senere"));
+  // Vejles bedste (søgeordssagen, 5 point), så Koldings bedste (3), så Vejles næstbedste (skema A, 4)
+  assert.deepEqual(ids, ["vejle-ord", "kolding-bevilling", "skema-a"]);
+  assert.equal(d.maaske[0].grund, "Titlen nævner skema A og helhedsplan");
+  assert.equal(d.maaske[2].grund, "Titlen nævner skema A");
+});
+
+test("aaben: kun beløb fra projektkortet i kundens brancher, ikke tekstsøgningens", async () => {
+  const d = await hent();
+  assert.deepEqual(d.aaben.ids, ["til-jer"]);
+  assert.equal(d.aaben.antal, 1);
+  assert.equal(d.aaben.kr, 40e6);
+  // Alle kundens sager på et tidligt stadie (søgeordssagen og Koldings bevilling har intet stadie)
+  assert.equal(d.aaben.tidlige, 7);
+});
+
+test("kommuner: én række pr. kommune med læst, næste møde og stadier; ukendt kommune får laest null", async () => {
+  const d = await hent();
+  assert.deepEqual(d.kommuner.map((k) => k.slug), ["vejle", "kolding", "laesoe"]);
+  const [vejle, kolding, laesoe] = d.kommuner;
+  assert.equal(vejle.navn, "Vejle");
+  assert.equal(vejle.laest, "2026-11-28");
+  // Ældrerådet og Handicaprådet springes over
+  assert.deepEqual(vejle.naesteMoede, { dato: dag(3), udvalg: "Teknisk Udvalg" });
+  // Byrådet tæller
+  assert.deepEqual(kolding.naesteMoede, { dato: dag(9), udvalg: "Byrådet" });
+  assert.match(kolding.laest, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(vejle.antal, 6); assert.equal(vejle.tidlige, 5); assert.equal(vejle.besluttet, 0); assert.equal(vejle.behandlet, 0);
+  assert.equal(kolding.antal, 3); assert.equal(kolding.tidlige, 2);
+  assert.deepEqual(laesoe, { slug: "laesoe", navn: "laesoe", laest: null, naesteMoede: null, antal: 0, tidlige: 0, besluttet: 0, behandlet: 0, kommer: 0, tilJer: 0 });
+});
+
+test("er_til_jer_liste: højst tre, kommende møder først og nærmest først, ikke efter 21 dage", () => {
+  const s = (id, dato, sd) => signal(id, "vejle", "Sag " + id, dato, { rv: 3, sd, f: kort({}) });
+  const liste = [s("om25", dag(25), "vedtaget"), s("om10", dag(10), "vedtaget"), s("tidlig", dag(-4), "forslag"), s("om3", dag(3), "vedtaget"),
+    s("om15", dag(15), "vedtaget"), s("vedtaget", dag(-4), "vedtaget")];
+  const ud = JSON.parse(kaldPhp(`${PHP} $k = ['brancher' => 'rådgiver']; echo json_encode(er_til_jer_liste($k, json_decode(${JSON.stringify(JSON.stringify(liste))}, true)));`));
+  assert.deepEqual(ud, [{ id: "om3", udsagn: "Læs før mødet" }, { id: "om10", udsagn: "Læs før mødet" }, { id: "om15", udsagn: "Læs før mødet" }]);
+});
+
+// "Vi vil gerne fortsætte" i prøven: Asger får én mail med kunden som svar-til; prøven, prisen og status røres ikke
+test("fortsaet: én mail til Asger pr. døgn, kun i prøven, og prøven ændres ikke", async () => {
+  const mails = () => (existsSync(join(SITE, "mails")) ? readdirSync(join(SITE, "mails")).filter((f) => f.endsWith(".eml")) : []);
+  const proeve = kaldPhp(`${PHP} db()->exec("INSERT INTO erhverv_kunder (firma, kontakt, email, produkt, kommuner, status, proeve_slut, oprettet) VALUES ('Prøvefirma', 'Pia Prøve', 'pia@example.test', 'signaler', 'vejle,kolding', 'proeve', '${dag(5)}', '2026-11-25T00:00:00Z')");
+    echo er_noegle(db()->query('SELECT * FROM erhverv_kunder ORDER BY id DESC LIMIT 1')->fetch());`).trim();
+  const foer = mails().length;
+  const r = await post({ k: proeve, handling: "fortsaet" });
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { ok: true });
+  const nye = mails().slice(foer);
+  assert.equal(nye.length, 1);
+  const eml = readFileSync(join(SITE, "mails", nye[0]), "utf8");
+  assert.match(eml, /^To: mansa@sagsvagt\.dk/m);
+  assert.match(eml, /^Reply-To: pia@example\.test/m);
+  const tekst = Buffer.from(eml.split("Content-Transfer-Encoding: base64\r\n\r\n")[1].split("--")[0].replace(/\s/g, ""), "base64").toString("utf8");
+  assert.match(tekst, /Prøvefirma vil gerne fortsætte/);
+  assert.match(tekst, /Kommuner: Vejle, Kolding/);
+  // Trykker de igen samme dag: ok, men ingen ny mail
+  const igen = await post({ k: proeve, handling: "fortsaet" });
+  assert.equal(igen.status, 200);
+  assert.equal(mails().length, foer + 1);
+  // Prøven og status er uændrede, og ønsket står i noterne
+  const k = JSON.parse(kaldPhp(`${PHP} echo json_encode(db()->query("SELECT status, proeve_slut, pris, noter FROM erhverv_kunder WHERE firma = 'Prøvefirma'")->fetch());`));
+  assert.equal(k.status, "proeve"); assert.equal(k.proeve_slut, dag(5)); assert.equal(k.pris, null);
+  assert.match(k.noter, /vil gerne fortsætte/);
+  // En aktiv kunde kan ikke bruge knappen
+  const aktiv = await post({ k: noegle, handling: "fortsaet" });
+  assert.equal(aktiv.status, 400);
+  assert.equal(mails().length, foer + 1);
+});
