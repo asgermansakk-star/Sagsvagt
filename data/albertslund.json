@@ -782,6 +782,32 @@
    "dato": "2026-12-01",
    "punkter": 30,
    "parser": 3
+  },
+  "1fbc3e5c-f66a-4b6a-abf3-45694e9f889d": {
+   "lastmod": "2026-12-01",
+   "type": "dagsorden",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-01",
+   "punkter": 30,
+   "parser": 3
+  },
+  "2b57d447-bf74-4300-af17-94947f6f66c2": {
+   "lastmod": "2026-12-01",
+   "type": "referat",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-01",
+   "punkter": 0,
+   "parser": 3,
+   "tomFra": "2026-12-01",
+   "tegn": 10941
+  },
+  "4b1695cb-de6c-4fc5-846a-c512195b7d83": {
+   "lastmod": "2026-12-01",
+   "type": "referat",
+   "udvalg": "Plan- og Byudviklingsudvalget",
+   "dato": "2026-12-01",
+   "punkter": 1,
+   "parser": 3
   }
  },
  "sager": {
@@ -13020,10 +13046,10 @@
    "kommune": "Albertslund",
    "udvalg": "Plan- og Byudviklingsudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=38758044-73fc-4d63-af47-7198bc0830ff",
-   "hentet": "2026-11-26T23:17:07.595Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=4b1695cb-de6c-4fc5-846a-c512195b7d83",
+   "hentet": "2026-12-01T22:54:00.594Z",
    "titel": "PBU - Godkendelse af dagsorden",
    "afsnit": [
     {
@@ -13033,6 +13059,10 @@
     {
      "titel": "Sagsfremstilling",
      "tekst": "Godkendelse af dagsorden."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Tiltrådte indstillingen.\nPaw Østergaard Jensen (A) og Mikkel Skovby (L) deltog ikke under punktet."
     }
    ],
    "bilag": []
@@ -13062,8 +13092,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 1,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "Godkendelse af dagsorden",
    "afsnit": [
     {
@@ -13080,8 +13110,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 2,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU - Tema om budgetproces og økonomisk politik",
    "afsnit": [
     {
@@ -13106,8 +13136,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 3,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om Fællesskabs- og antiracismepolitik (efter høring)",
    "afsnit": [
     {
@@ -13140,8 +13170,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 4,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om Erhvervspolitik (efter høring)",
    "afsnit": [
     {
@@ -13174,8 +13204,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 5,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om godkendelse af Budget 2027 for Humlehusene 1, 5 og 7",
    "afsnit": [
     {
@@ -13208,8 +13238,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 6,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om godkendelse af Budget 2027 for Albertshøj 1+2 og 3",
    "afsnit": [
     {
@@ -13242,8 +13272,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 7,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om administrationsanalyse",
    "afsnit": [
     {
@@ -13276,8 +13306,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 8,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om godkendelse af bevillingsmæssige ændringer 4. kvartal 2026",
    "afsnit": [
     {
@@ -13310,8 +13340,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 9,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om politisk deltagelse i ansættelsesprocesser",
    "afsnit": [
     {
@@ -13344,8 +13374,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 12,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om stiftelsesdokumenter for IT29 A/S",
    "afsnit": [
     {
@@ -13378,8 +13408,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 13,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ØU/KB - Beslutning om godkendelse af takster for vand og spildevand 2027",
    "afsnit": [
     {
@@ -13412,8 +13442,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 14,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "MNBU/ØU/KB - Beslutning om deltagelse i projektet Solar on Rooftops (Bevilling)",
    "afsnit": [
     {
@@ -13446,8 +13476,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 16,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "MNBU/ØU/KB - Beslutning om godkendelse af Herstedøster Vandværks takster for vand 2027",
    "afsnit": [
     {
@@ -13480,8 +13510,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 17,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "MNBU/ØU/KB - Beslutning om godkendelse af projektforslag for Roholmparken",
    "afsnit": [
     {
@@ -13514,8 +13544,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 18,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "MNBU/ØU/KB - Beslutning om principper for opsætning af kameraer",
    "afsnit": [
     {
@@ -13548,8 +13578,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 19,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "MNBU/ØU/KB - Beslutning om opsætning af tryghedskameraer på tre lokaliteter",
    "afsnit": [
     {
@@ -13582,8 +13612,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 20,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "PBU/ØU/KB - Beslutning om at igangsætte lokalplan på Smedeland 12 og 16",
    "afsnit": [
     {
@@ -13616,8 +13646,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 21,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "PBU/ØU/KB - Beslutning om øget finansiering til Børnehuset Troldehøj (bevilling)",
    "afsnit": [
     {
@@ -13650,8 +13680,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 22,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "SBU/ØU/KB - Beslutning om Social- og handicappolitik (efter høring)",
    "afsnit": [
     {
@@ -13684,8 +13714,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 23,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "SBU/ØU/KB - Beslutning om Beskæftigelsespolitik (efter høring)",
    "afsnit": [
     {
@@ -13718,8 +13748,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 24,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "KFU/ØU/KB - Beslutning om Kulturpolitik (efter høring)",
    "afsnit": [
     {
@@ -13752,8 +13782,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 25,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "KFU/ØU/KB - Beslutning om Idrætspolitik 2027-2030 (efter høring)",
    "afsnit": [
     {
@@ -13786,8 +13816,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 27,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "KFU/ØU/KB - Beslutning om foodtruckspladser og udvidet sæson på Badesøen",
    "afsnit": [
     {
@@ -13820,8 +13850,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 28,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "BSU/ØU/KB - Beslutning om Skole-, Fritids- og Uddannelsespolitikken (efter høring)",
    "afsnit": [
     {
@@ -13854,8 +13884,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 29,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "BSU/ØU/KB - Beslutning om Dagtilbudspolitik (efter høring)",
    "afsnit": [
     {
@@ -13888,8 +13918,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 30,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "BSU/ØU/KB - Beslutning om den sammenhængende børne- og ungepolitik (efter høring)",
    "afsnit": [
     {
@@ -13922,8 +13952,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 31,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "BSU/ØU/KB - Beslutning om Børnesagsbarometret 2026",
    "afsnit": [
     {
@@ -13956,8 +13986,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 33,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ÆSU/ØU/KB - Beslutning om Ældrepolitik (efter høring)",
    "afsnit": [
     {
@@ -13990,8 +14020,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 34,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ÆSU/ØU/KB - Beslutning Forebyggelses- og Sundhedspolitik (efter høring)",
    "afsnit": [
     {
@@ -14024,8 +14054,8 @@
    "dato": "2026-12-01",
    "type": "dagsorden",
    "nr": 35,
-   "kilde": "https://dagsordner.albertslund.dk/vis?id=9af42d52-a90f-452a-aff8-6dfa232c349b",
-   "hentet": "2026-12-01T05:01:42.736Z",
+   "kilde": "https://dagsordner.albertslund.dk/vis?id=1fbc3e5c-f66a-4b6a-abf3-45694e9f889d",
+   "hentet": "2026-12-01T22:53:49.105Z",
    "titel": "ÆSU/ØU/KB - Beslutning om godkendelse af kvalitetsstandard for genoptræning og træning",
    "afsnit": [
     {
@@ -14042,7 +14072,7 @@
     },
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Om kvalitetsstandarder\nKvalitetsstander beskriver det serviceniveau, som Kommunalbestyrelsen har fastsat for en\nrække tilbud og indsatser på området. Kvalitetsstandarderne skal give borgere, pårørende og\nmedarbejdere et klart billede af, hvilke ydelser kommunen tilbyder, og hvilke overordnede\nrammer, der gælder for hjælpen.\nKvalitetsstandarderne udarbejdes inden for rammerne af den gældende lovgivning. De kan\nikke begrænse borgernes lovbestemte rettigheder, men de kan beskrive det generelle\nserviceniveau og de principper, som administrationen lægger til grund ved visitation og\ntilrettelæggelse af indsatser.\nUdvalget behandler løbende kvalitetsstandarder på sit område. Nogle kvalitetsstandarder skal\n\nefter lovgivningen revideres med faste intervaller, typisk hvert år eller hvert andet år, mens\nandre ajourføres efter behov, eksempelvis ved lovændringer, ændringer i serviceniveau eller\norganisatoriske forhold. Kvalitetsstandarderne forelægges derfor løbende til politisk\nbehandling.\nNår udvalget behandler en kvalitetsstandard, er der som udgangspunkt tale om en stillingtagen\ntil de overordnede rammer og det politisk fastsatte serviceniveau. Den konkrete visitation og\ntildeling af hjælp til den enkelte borger sker efter en individuel og konkret vurdering inden for de\nrammer, som lovgivningen og kvalitetsstandarden fastlægger.\nEt samlet overblik over kommunens kvalitetsstandarder kan findes på kommunens\nhjemmeside: albertslund.dk/kvalitetsstandarder\nÆndringsforslag\nKvalitetstandarden for genoptræning og træning skal politisk behandles årligt jf.\nbekendtgørelse om kommunal genoptræning og vedligeholdelsestræning efter servicelovens §\nForvaltningen anbefaler, at kvalitetsstandarden om genoptræning og træning i Albertslund\nKommune videreføres med mindre ændringer.\nStørstedelen af ændringerne er af sproglig karakter. Ændringerne kan opsummeres til, at to\nafsnit er blevet opskrevet, ca. 19 afsnit har fået tilføjet små sproglige nuancer eller justeringer\naf teksten og fire afsnit har fået tilføjet en ny del- eller helsætning. Samtidig ændres navnet\nGenoptræning til Genoptræningscenter.\nDer er blevet tilføjet et afsnit om borgerrådgiver inkl. kontaktoplysninger i afsnittet ”Rådgivning\nog klagemuligheder”.\nHenvisningen til indsatskataloget fjernes, da kataloget er målrettet behandlere og ikke er\nudformet som information til borgerne. Henvisningen til borgerens genoptræningsplan\nfastholdes, da borgeren her kan orientere sig om indholdet i sit eget forløb.\nAdressen på Trænings- og Aktivitetscenteret ændres, da den er ny.\nForordet ændres, da der er kommet ny udvalgsformand og borgmester. Manchetteksten i\nforordet er tilpasset med afsæt i værdier fra kommunens vision (en by i balance) samt ældreog værdighedspolitik (selvstændigt og meningsfuldt liv). Brødteksten er blevet skrevet om, men\nfølger formatet fra det tidligere forord.\nÆndringerne medfører ikke en ændring i serviceniveauet.\n\nKommunens vision og politikker\nKvalitetsstandarderne understøtter Albertslund Kommunes vision om den bæredygtige by med\nfokus på fællesskaber og ansvarlig ressourceanvendelse.\nStandarderne omsætter relevante politikker på social-, sundheds- og ældreområdet til konkrete\nrammer for serviceniveau og prioritering.\n\nA. Borgmestermøde den 18. november 2026.\nB. Bestyrelsesseminar i Ressourceindsamling den 18. november 2026.\nC. Kredsråd politiet 4. kvartal den 19. november 2026.\nD. Møde i KKR Hovedstaden den 20. november 2026.\nE. Seminar hos Komponent: Samarbejdet mellem borgmester og kommunaldirektør, nyt\nmakkerpar den 23.-24. november 2026.\nF. Bestyrelsesmøde i Hovedstadens Beredskab den 25. november 2026.\nG. Politisk invitation til at deltage i følgegruppe for forundersøgelse af stormflodssikring og\nlandindvinding ved Avedøre Holme.\n\nØU - Orientering fra Kommunaldirektøren\n\nA. Evt. opfølgning på spørgsmål stillet til forvaltningen - se punkterne N., O. & P. under ØU i\nFirst Agendamappen \"Svar på politiker spørgsmål og øvrige henvendelser\".\nB. Orientering om økonomien i Toftens helhedsplan.\nC. Udpegning af en repræsentant til TV 2 Kosmopols repræsentantskab.\nD. Opfølgning på befolkningsprognose 2026 4. kvartal.\nE. AI-storskalaprojekt om byggesagsbehandling.\nF. Status på Budgetaftalen 2026.\nG. Tilmelding til KL delegeret topmøde, 18.-19. marts 2027. Der åbnes for tilmelding den 10.\ndecember.\nFølgende er valgt til at deltage jfr. konst. dagsordenen; Lars Gravgaard Hansen (C), Signe\nHagel Andersen (A), Helge Bo Jensen (Ø) og Hediye Temiz (B).\nFølgende er valgt som stedfortrædere: Nils Jul Gjerlev (C), Steen Christiansen (A), Tina\nMessaoudi (F) og Vivi Nør Jacobsen (F).\nH. Opsigelse af driftsaftale. Bilaget er lukket af hensyn til forhandling.\nI. Beskrivelse af opfølgning på politikker 2027 - 2030.\nJ. KommuneMED referater, oktober og november 2026.\n\nØU - Eventuelt\n\nEventuelt.\n\nUnderskriftsblad\n\nDer godkendes digitalt ved mødets afslutning."
+     "tekst": "Om kvalitetsstandarder\nKvalitetsstander beskriver det serviceniveau, som Kommunalbestyrelsen har fastsat for en\nrække tilbud og indsatser på området. Kvalitetsstandarderne skal give borgere, pårørende og\nmedarbejdere et klart billede af, hvilke ydelser kommunen tilbyder, og hvilke overordnede\nrammer, der gælder for hjælpen.\nKvalitetsstandarderne udarbejdes inden for rammerne af den gældende lovgivning. De kan\nikke begrænse borgernes lovbestemte rettigheder, men de kan beskrive det generelle\nserviceniveau og de principper, som administrationen lægger til grund ved visitation og\ntilrettelæggelse af indsatser.\nUdvalget behandler løbende kvalitetsstandarder på sit område. Nogle kvalitetsstandarder skal\n\nefter lovgivningen revideres med faste intervaller, typisk hvert år eller hvert andet år, mens\nandre ajourføres efter behov, eksempelvis ved lovændringer, ændringer i serviceniveau eller\norganisatoriske forhold. Kvalitetsstandarderne forelægges derfor løbende til politisk\nbehandling.\nNår udvalget behandler en kvalitetsstandard, er der som udgangspunkt tale om en stillingtagen\ntil de overordnede rammer og det politisk fastsatte serviceniveau. Den konkrete visitation og\ntildeling af hjælp til den enkelte borger sker efter en individuel og konkret vurdering inden for de\nrammer, som lovgivningen og kvalitetsstandarden fastlægger.\nEt samlet overblik over kommunens kvalitetsstandarder kan findes på kommunens\nhjemmeside: albertslund.dk/kvalitetsstandarder\nÆndringsforslag\nKvalitetstandarden for genoptræning og træning skal politisk behandles årligt jf.\nbekendtgørelse om kommunal genoptræning og vedligeholdelsestræning efter servicelovens §\nForvaltningen anbefaler, at kvalitetsstandarden om genoptræning og træning i Albertslund\nKommune videreføres med mindre ændringer.\nStørstedelen af ændringerne er af sproglig karakter. Ændringerne kan opsummeres til, at to\nafsnit er blevet opskrevet, ca. 19 afsnit har fået tilføjet små sproglige nuancer eller justeringer\naf teksten og fire afsnit har fået tilføjet en ny del- eller helsætning. Samtidig ændres navnet\nGenoptræning til Genoptræningscenter.\nDer er blevet tilføjet et afsnit om borgerrådgiver inkl. kontaktoplysninger i afsnittet ”Rådgivning\nog klagemuligheder”.\nHenvisningen til indsatskataloget fjernes, da kataloget er målrettet behandlere og ikke er\nudformet som information til borgerne. Henvisningen til borgerens genoptræningsplan\nfastholdes, da borgeren her kan orientere sig om indholdet i sit eget forløb.\nAdressen på Trænings- og Aktivitetscenteret ændres, da den er ny.\nForordet ændres, da der er kommet ny udvalgsformand og borgmester. Manchetteksten i\nforordet er tilpasset med afsæt i værdier fra kommunens vision (en by i balance) samt ældreog værdighedspolitik (selvstændigt og meningsfuldt liv). Brødteksten er blevet skrevet om, men\nfølger formatet fra det tidligere forord.\nÆndringerne medfører ikke en ændring i serviceniveauet.\n\nKommunens vision og politikker\nKvalitetsstandarderne understøtter Albertslund Kommunes vision om den bæredygtige by med\nfokus på fællesskaber og ansvarlig ressourceanvendelse.\nStandarderne omsætter relevante politikker på social-, sundheds- og ældreområdet til konkrete\nrammer for serviceniveau og prioritering.\n\nA. Borgmestermøde den 18. november 2026.\nB. Bestyrelsesseminar i Ressourceindsamling den 18. november 2026.\nC. Kredsråd politiet 4. kvartal den 19. november 2026.\nD. Møde i KKR Hovedstaden den 20. november 2026.\nE. Seminar hos Komponent: Samarbejdet mellem borgmester og kommunaldirektør, nyt\nmakkerpar den 23.-24. november 2026.\nF. Bestyrelsesmøde i Hovedstadens Beredskab den 25. november 2026.\nG. Politisk invitation til at deltage i følgegruppe for forundersøgelse af stormflodssikring og\nlandindvinding ved Avedøre Holme.\n\nØU - Orientering fra Kommunaldirektøren\n\nA. Evt. opfølgning på spørgsmål stillet til forvaltningen - (I First Agendamappen \"Svar på\npolitiker spørgsmål og øvrige henvendelser/ ØU)\n- Svar til kommunalbestyrelsesmedlem Dogan Polat (A) om den kommunale boliganvisning.\n- Svar til kommunalbestyrelsesmedlem Paw Østergaard Jensen (A) om beboerdemokrati i\nprivate udlejningsboliger.\n- Svar til kommunalbestyrelsesmedlem Nicolaj Brasgaard (Ø) om vinterberedskab.\nB. Orientering om økonomien i Toftens helhedsplan.\nC. Udpegning af en repræsentant til TV 2 Kosmopols repræsentantskab.\nD. Opfølgning på befolkningsprognose 2026 4. kvartal.\nE. AI-storskalaprojekt om byggesagsbehandling.\nF. Status på Budgetaftalen 2026.\nG. Tilmelding til KL delegeret topmøde, 18.-19. marts 2027. Der åbnes for tilmelding den 10.\ndecember.\nFølgende er valgt til at deltage jfr. konst. dagsordenen; Lars Gravgaard Hansen (C), Signe\nHagel Andersen (A), Helge Bo Jensen (Ø) og Hediye Temiz (B).\nFølgende er valgt som stedfortrædere: Nils Jul Gjerlev (C), Steen Christiansen (A), Tina\nMessaoudi (F) og Vivi Nør Jacobsen (F).\nH. Opsigelse af driftsaftale. Bilaget er lukket af hensyn til forhandling.\nI. Beskrivelse af opfølgning på politikker 2027 - 2030.\nJ. KommuneMED referater, oktober og november 2026.\n\nØU - Eventuelt\n\nEventuelt.\n\nUnderskriftsblad\n\nDer godkendes digitalt ved mødets afslutning."
     },
     {
      "titel": "Økonomi",
@@ -14062,7 +14092,7 @@
    "tjekket": "2026-12-01"
   },
   "https://dagsordner.albertslund.dk/Sitemap/ForCommittee?committeeId=503fa81d-6624-456d-aec6-0ba4669a9343": {
-   "senest": "2026-11-30",
+   "senest": "2026-12-01",
    "tjekket": "2026-12-01"
   },
   "https://dagsordner.albertslund.dk/Sitemap/ForCommittee?committeeId=06d069eb-df00-4e4e-bf44-ea533c1d54d9": {
@@ -14114,7 +14144,7 @@
    "tjekket": "2026-11-11"
   },
   "https://dagsordner.albertslund.dk/Sitemap/ForCommittee?committeeId=79c15739-b067-4234-951a-a97dc48b96de": {
-   "senest": "2026-11-26",
+   "senest": "2026-12-01",
    "tjekket": "2026-12-01"
   },
   "https://dagsordner.albertslund.dk/Sitemap/ForCommittee?committeeId=ac5d2ad9-ff9f-454a-9edd-b39a7ae2998b": {
@@ -14250,7 +14280,7 @@
    "tjekket": "2026-11-11"
   }
  },
- "opdateret": "2026-12-01T05:01:42.738Z",
+ "opdateret": "2026-12-01T22:54:00.595Z",
  "kommune": "Albertslund",
  "parser": 3
 }
