@@ -25,7 +25,9 @@
   .st.proeve { background: var(--lyng); color: var(--blaek); } .st.aktiv { background: var(--ok-flade); color: var(--ok); } .st.pause, .st.stoppet { background: var(--rule); color: var(--muted); }
   .advar { color: var(--vin); font-weight: 700; }
   .lille { color: var(--muted); font-size: .8125rem; }
-  .handl { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  /* Knapperne i en tabelrække: to faste kolonner, så de står på linje og aldrig knækker midt i et ord */
+  .handl { display: grid; grid-template-columns: repeat(2, max-content); gap: 7px 16px; }
+  .handl .mini-knap { white-space: nowrap; text-align: left; }
   .mini-knap { font: 600 .78rem var(--sans); background: none; border: 0; color: var(--indigo); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
   .mini-knap.farlig { color: var(--vin); }
   .tabel-wrap { overflow-x: auto; }
