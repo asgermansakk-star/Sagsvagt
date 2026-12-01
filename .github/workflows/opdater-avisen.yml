@@ -90,6 +90,11 @@ jobs:
         continue-on-error: true
         run: node avis/natkort.mjs
 
+      # Kort over hele kommunen med kommunegrænsen til toppen af mandagsmailen. Laver kun de kort, der mangler.
+      - name: Kommunekort til nye kommuner
+        continue-on-error: true
+        run: node avis/kommunekort.mjs
+
       # Kommunerne hentes ti ad gangen (hver server får stadig kun én forespørgsel ad gangen).
       # DAGE: hvor langt tilbage en ny kommune hentes første gang.
       - name: Hent nye sager fra andre kommuner (FirstAgenda)

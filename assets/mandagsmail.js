@@ -15,22 +15,22 @@
 // Giver { emne, preheader, html, tekst, antal }.
 
 const C = {
-  nat: "#0E0F14", kalk: "#E6DFD3", kalkLys: "#EEE8DE", muted: "#56535A", rule: "#CFC6B8", brod: "#3E3B40",
-  vin: "#8A2430", bordeaux: "#3E0E14", rosen: "#DCA9A5", indigo: "#28377A", blaek: "#0C1430", lyng: "#B7BBD8", sten: "#8D8A86", rubin: "#B04A50",
+  nat: "#0E0F14", kalk: "#E6DFD3", kalkLys: "#EEE8DE", kalkMoerk: "#D9D1C3", muted: "#56535A", rule: "#CFC6B8", brod: "#3E3B40",
+  vin: "#8A2430", bordeaux: "#3E0E14", rosen: "#DCA9A5", indigo: "#28377A", blaek: "#0C1430", lyng: "#B7BBD8", sten: "#8D8A86", rubin: "#B04A50", grafit: "#2A2B33",
 };
 const SANS = "Montserrat, 'Segoe UI', Arial, sans-serif";
 const SERIF = SANS; // Montserrat er Sagsvagts eneste skrift
 // Mørk tilstand: mailprogrammer i mørk tilstand (Apple Mail, Outlook-apps) viser mailen med disse farver i stedet for at farve
 // om på egen hånd. moerk() giver hvert element en klasse ud fra dets egne farver; [data-ogsb]/[data-ogsc] er Outlooks markering
 // af elementer, den har farvet om. Samme tekst og regler som i api/_mandagsmail_lav.php.
-const MOERK_CSS = '<style>:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){.mm-bg{background:#16171D!important}.mm-kort{background:#23242C!important}.mm-streg{background:#3A3B44!important}.mm-lys{background:#E6DFD3!important}.mm-knap{background:#E6DFD3!important;color:#0E0F14!important}.mm-tx{color:#E6DFD3!important}.mm-tx2{color:#CFC7BA!important}.mm-mu{color:#A29CA3!important}.mm-vin{color:#DCA9A5!important}.mm-ind{color:#B7BBD8!important}.mm-vinkant{border-color:#DCA9A5!important}.mm-dag{display:none!important}.mm-nat{display:block!important}}[data-ogsb] .mm-bg{background:#16171D!important}[data-ogsb] .mm-kort{background:#23242C!important}[data-ogsb] .mm-streg{background:#3A3B44!important}[data-ogsb] .mm-lys{background:#E6DFD3!important}[data-ogsb] .mm-knap{background:#E6DFD3!important}[data-ogsc] .mm-knap{color:#0E0F14!important}[data-ogsc] .mm-tx{color:#E6DFD3!important}[data-ogsc] .mm-tx2{color:#CFC7BA!important}[data-ogsc] .mm-mu{color:#A29CA3!important}[data-ogsc] .mm-vin{color:#DCA9A5!important}[data-ogsc] .mm-ind{color:#B7BBD8!important}[data-ogsc] .mm-vinkant{border-color:#DCA9A5!important}</style>';
+const MOERK_CSS = '<style>:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){.mm-bg{background:#16171D!important}.mm-kort{background:#23242C!important}.mm-kort2{background:#1D1E25!important}.mm-streg{background:#3A3B44!important}.mm-lys{background:#E6DFD3!important}.mm-knap{background:#E6DFD3!important;color:#0E0F14!important}.mm-tx{color:#E6DFD3!important}.mm-tx2{color:#CFC7BA!important}.mm-mu{color:#A29CA3!important}.mm-vin{color:#DCA9A5!important}.mm-ind{color:#B7BBD8!important}.mm-vinkant{border-color:#DCA9A5!important}.mm-dag{display:none!important}.mm-nat{display:block!important}}[data-ogsb] .mm-bg{background:#16171D!important}[data-ogsb] .mm-kort{background:#23242C!important}[data-ogsb] .mm-kort2{background:#1D1E25!important}[data-ogsb] .mm-streg{background:#3A3B44!important}[data-ogsb] .mm-lys{background:#E6DFD3!important}[data-ogsb] .mm-knap{background:#E6DFD3!important}[data-ogsc] .mm-knap{color:#0E0F14!important}[data-ogsc] .mm-tx{color:#E6DFD3!important}[data-ogsc] .mm-tx2{color:#CFC7BA!important}[data-ogsc] .mm-mu{color:#A29CA3!important}[data-ogsc] .mm-vin{color:#DCA9A5!important}[data-ogsc] .mm-ind{color:#B7BBD8!important}[data-ogsc] .mm-vinkant{border-color:#DCA9A5!important}</style>';
 const moerk = (html) => html.replace(/ style="([^"]*)"/g, (m, s) => {
   const k = [];
   const bg = (s.match(/(?:^|;)background(?:-color)?:(#[0-9A-F]{6})/) || [])[1] || "";
   const fg = (s.match(/(?:^|;)color:(#[0-9A-F]{6})/) || [])[1] || "";
   const knap = bg === C.nat && fg === C.kalk;
   if (bg && !s.includes("background-image")) {
-    const b = { [C.kalk]: "mm-bg", [C.kalkLys]: "mm-kort", [C.rule]: "mm-streg", [C.nat]: knap ? "mm-knap" : "mm-lys" }[bg] || "";
+    const b = { [C.kalk]: "mm-bg", [C.kalkLys]: "mm-kort", [C.kalkMoerk]: "mm-kort2", [C.rule]: "mm-streg", [C.nat]: knap ? "mm-knap" : "mm-lys" }[bg] || "";
     if (b) k.push(b);
   }
   if (fg && !knap) {
@@ -42,7 +42,7 @@ const moerk = (html) => html.replace(/ style="([^"]*)"/g, (m, s) => {
 });
 const SITE = "https://sagsvagt.dk/";
 const REDAKTION = "mansa@sagsvagt.dk";
-// Mailens billeder (logoet, bølgerne, skillestregerne og symbolet i bunden). Mailen skal give mening uden dem.
+// Mailens billeder (logoet og symbolet i bunden). Mailen skal give mening uden dem.
 const MAIL = `${SITE}assets/mail/`;
 
 const esc = (s = "") => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -56,8 +56,10 @@ const klip = (t = "", n) => (t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "")
 const hvor = (u) => (/Lokaludvalg$/.test(u) ? u.replace(/\s*Lokaludvalg$/, "") + " Lokaludvalg" : u);
 
 // ---------- Udvælgelse ----------
-// Fire sager pr. sektion: den vigtigste fuldt ud, de næste tre kort (overskrift og beslutning). Resten ligger i Min avis.
-const VIS = 4;
+// Tre sager pr. sektion: den vigtigste fuldt ud, de næste to kort (kun overskriften). Resten ligger i Min avis.
+// (Asger 1/12: "for meget tekst".) Faste punkter som "Spørgsmål fra borgere" springes over i bydelen.
+const VIS = 3;
+const RUTINE = /^(?:spørgsmål fra borgere|borgerhenvendelser|godkendelse af (?:dagsorden|referat)|meddelelser|eventuelt|evt\.|valg af ordstyrer|næste møde)/i;
 export function vaelgSager({ data, profil, idag }) {
   const ord = (profil.ord || []).map((o) => o.trim()).filter(Boolean);
   const emner = (profil.emner || []).filter((id) => data.emner[id]);
@@ -80,30 +82,46 @@ export function vaelgSager({ data, profil, idag }) {
     .sort((a, b) => orient(a) - orient(b) || a.dato.localeCompare(b.dato) || b.score - a.score);
   const brugt = new Set([...sket.slice(0, VIS), ...kommer.slice(0, VIS)].map((s) => s.id));
   const bydel = profil.bydel
-    ? data.sager.filter((s) => s.u === profil.bydel && !s.r && !brugt.has(s.id) && Math.abs(alder(idag, s.dato)) <= 14).map(vurder).slice(0, 2)
+    ? data.sager.filter((s) => s.u === profil.bydel && !s.r && !RUTINE.test(s.t) && !brugt.has(s.id) && Math.abs(alder(idag, s.dato)) <= 14).map(vurder).slice(0, 2)
     : [];
-  return { besluttet: sket.slice(0, VIS), flereBesluttet: Math.max(0, sket.length - VIS), kommer: kommer.slice(0, VIS), flereKommer: Math.max(0, kommer.length - VIS), alleKommer: kommer, bydel, dage, emner, ord: profil.ord || [] };
+  return { besluttet: sket.slice(0, VIS), flereBesluttet: Math.max(0, sket.length - VIS), alleSket: sket, kommer: kommer.slice(0, VIS), flereKommer: Math.max(0, kommer.length - VIS), alleKommer: kommer, bydel, dage, emner, ord: profil.ord || [] };
 }
 
-// Mailens top (logo, uge og dato) og bund (afsender, afmelding), fælles for mandagsmailen og ventelistemailen
-// Toppen: logoet og ugen på kalk med god luft, som i Apples mails. I mørk tilstand skifter logoet til den lyse udgave (mm-nat).
-const mailTop = ({ emne, preheader, uge, idag, logo }) => `<!doctype html>
+// Mailens top (logo, uge og dato) og bund (afsender, afmelding), fælles for mandagsmailen og ventelistemailen.
+// Designet er farveblokke (Asger 30/11: "pænere opdelinger, eventuelt med blokfarver"): et hoved i Blæk, hver sektion som sin
+// egen blok med et farvet bånd (Vin for besluttet, Indigo for det, der kommer, Grafit for bydelen) og lige hårstreger mellem sagerne.
+// Toppen: det lyse logo og ugen på Blæk. Blæk, Vin, Indigo og Grafit farves ikke om i mørk tilstand.
+const mailTop = ({ emne, preheader, uge, idag }) => `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no, date=no, address=no"><title>${esc(emne)}</title>${MOERK_CSS}</head>
 <body style="margin:0;padding:0;background:${C.kalk};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.kalk}" style="background:${C.kalk};"><tr><td align="center" style="padding:24px 12px 40px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:${C.kalk};border-radius:10px;overflow:hidden;">
-<tr><td align="center" style="padding:36px 24px 0;">
-  <a href="${SITE}" style="text-decoration:none;"><img class="mm-dag" src="${esc(logo)}" width="132" height="42" alt="Sagsvagt" style="display:block;margin:0 auto;border:0;"><!--[if !mso]><!--><img class="mm-nat" src="${MAIL}logo-moerk.png" width="132" height="42" alt="" style="display:none;margin:0 auto;border:0;"><!--<![endif]--></a>
-  <p style="margin:22px 0 0;font:600 13px/1.4 ${SANS};color:${C.muted};">Uge ${uge} · ${esc(stor(dato(idag, { weekday: "long", day: "numeric", month: "long" })))}</p>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+<tr><td bgcolor="${C.blaek}" style="background:${C.blaek};border-radius:16px 16px 0 0;padding:28px 28px 0;">
+  <a href="${SITE}" style="text-decoration:none;"><img src="${MAIL}logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a>
+  <p style="margin:22px 0 0;font:600 13px/1.4 ${SANS};color:${C.lyng};">Uge ${uge}, ${esc(dato(idag, { weekday: "long", day: "numeric", month: "long" }))}</p>
 </td></tr>
 `;
-// Bunden: en Rosen-bølge og den samme tekst centreret
-const mailBund = (modtager, afmeld = "") => `<tr><td style="padding:34px 0 0;font-size:0;line-height:0;"><img src="${MAIL}boelge-rosen.png" width="600" height="70" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
-<tr><td align="center" style="padding:18px 32px 30px;font:12px/1.6 ${SANS};color:${C.muted};">
+// Resten af hovedet: hilsenen og det, der står under den, på samme Blæk-flade med runde hjørner forneden
+const mailHoved = (navn, under = "") => `<tr><td bgcolor="${C.blaek}" style="background:${C.blaek};border-radius:0 0 16px 16px;padding:10px 28px 28px;">
+  <h1 style="margin:0;font:800 32px/1.15 ${SANS};color:${C.kalk};">God morgen${navn ? `, ${esc(navn)}` : ""}.</h1>${under}
+</td></tr>
+`;
+// En sektion som blok: farvet bånd med titel og antal, lys flade under. indhold er rækker (<tr>) til fladen.
+const blok = (farve, titel, antal, indhold) => `<tr><td style="padding:16px 0 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.kalkLys}" style="background:${C.kalkLys};border-radius:16px;overflow:hidden;">
+<tr><td bgcolor="${farve}" style="background:${farve};padding:16px 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="font:800 19px/1.25 ${SANS};color:${C.kalk};">${esc(titel)}</td>${antal ? `<td align="right" style="font:600 13px/1.25 ${SANS};color:${C.kalk};white-space:nowrap;">${esc(antal)}</td>` : ""}</tr></table></td></tr>
+${indhold}</table>
+</td></tr>
+`;
+// Lige hårstreg mellem to sager i en blok (Rule; i mørk tilstand mm-streg)
+const haarstreg = `<tr><td style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="${C.rule}" style="background:${C.rule};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
+`;
+// Bunden: logosymbolet og den samme tekst centreret på kalk
+const mailBund = (modtager, afmeld = "") => `<tr><td align="center" style="padding:30px 32px 30px;font:12px/1.6 ${SANS};color:${C.muted};">
   <img src="${MAIL}symbol.png" width="23" height="28" alt="" style="display:block;border:0;margin:0 auto 14px;">
-  Sagsvagt er partineutral og bygger på kommunens egne dagsordener og referater. Læs altid den originale sag, før du handler på den.<br><br>
-  Du får denne mail, fordi du har skrevet dig op til Sagsvagt${modtager ? ` med ${esc(modtager)}` : ""}.
+  Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>
+  Sendt til ${modtager ? esc(modtager) : "dig"}, fordi du er skrevet op til Sagsvagt.
   <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->
   <br><a href="mailto:${REDAKTION}?subject=${encodeURIComponent("Ret mine emner")}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.indigo};">Ret dine emner</a><a href="${afmeld ? esc(afmeld) : `mailto:${REDAKTION}?subject=${encodeURIComponent("Afmeld Sagsvagt")}`}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.indigo};">Afmeld</a><a href="${SITE}privatliv.html" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.indigo};">Privatliv</a>
 </td></tr>
@@ -124,6 +142,75 @@ const tekstBund = (afmeld, ret = true) => afmeld
   ? `\n\n--\nDu får denne mail, fordi du har skrevet dig op til Sagsvagt.\nAfmeld: ${afmeld}${ret ? `\nRet dine emner: ${REDAKTION}` : ""}\n`
   : `\n\n--\nDu får denne mail, fordi du har skrevet dig op til Sagsvagt. ${ret ? "Afmeld eller ret dine emner: " : "Afmeld: "}${REDAKTION}\n`;
 
+// ---------- Den mørke mail ----------
+// Asger 30/11: mørk mail med tynde overskrifter, inspireret af et nyhedsbrev, han fandt på Pinterest. Nat som bund, Mødet-fladen
+// i toppen, én lys blok (det besluttede) og mørke blokke til det, der kommer, og bydelen. En mørk mail bliver sjældent farvet om
+// (Asgers problem var den lyse mail i mørk tilstand). nat() giver hvert element en klasse ud fra dets egne farver, og NAT_CSS
+// sætter de samme farver igen i mørk tilstand og der, hvor Outlook har farvet om ([data-ogsb]/[data-ogsc]).
+// Samme tekst og regler som i api/_mandagsmail_lav.php. mailTop, mailBund og moerk() ovenfor bruges stadig af tipslisten.
+const N = { flade: "#16171E", flade2: "#1D1E26", haar: "#2E2F38", tx2: "#C9C4BC", mu: "#A29CA3" };
+const NAT_CSS = '<style>@font-face{font-family:Montserrat;font-style:normal;font-weight:300 800;src:url(https://sagsvagt.dk/assets/fonts/montserrat-latin.woff2) format("woff2")}:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){.mn-bg{background-color:#0E0F14!important}.mn-f{background-color:#16171E!important}.mn-f2{background-color:#1D1E26!important}.mn-h{background-color:#2E2F38!important}.mn-l{background-color:#EEE8DE!important}.mn-r{background-color:#CFC6B8!important}.mn-ly{background-color:#B7BBD8!important}.mn-ro{background-color:#DCA9A5!important}.mn-v{background-color:#8A2430!important}.mn-tn{color:#0E0F14!important}.mn-tb{color:#3E3B40!important}.mn-tm{color:#56535A!important}.mn-tv{color:#8A2430!important}.mn-ti{color:#28377A!important}.mn-tk{color:#EEE8DE!important}.mn-t2{color:#C9C4BC!important}.mn-tu{color:#A29CA3!important}.mn-tr{color:#DCA9A5!important}.mn-tl{color:#B7BBD8!important}.mn-tbl{color:#0C1430!important}.mn-kn{border-color:#0E0F14!important}.mn-kk{border-color:#EEE8DE!important}}[data-ogsb] .mn-bg{background-color:#0E0F14!important}[data-ogsb] .mn-f{background-color:#16171E!important}[data-ogsb] .mn-f2{background-color:#1D1E26!important}[data-ogsb] .mn-h{background-color:#2E2F38!important}[data-ogsb] .mn-l{background-color:#EEE8DE!important}[data-ogsb] .mn-r{background-color:#CFC6B8!important}[data-ogsb] .mn-ly{background-color:#B7BBD8!important}[data-ogsb] .mn-ro{background-color:#DCA9A5!important}[data-ogsb] .mn-v{background-color:#8A2430!important}[data-ogsc] .mn-tn{color:#0E0F14!important}[data-ogsc] .mn-tb{color:#3E3B40!important}[data-ogsc] .mn-tm{color:#56535A!important}[data-ogsc] .mn-tv{color:#8A2430!important}[data-ogsc] .mn-ti{color:#28377A!important}[data-ogsc] .mn-tk{color:#EEE8DE!important}[data-ogsc] .mn-t2{color:#C9C4BC!important}[data-ogsc] .mn-tu{color:#A29CA3!important}[data-ogsc] .mn-tr{color:#DCA9A5!important}[data-ogsc] .mn-tl{color:#B7BBD8!important}[data-ogsc] .mn-tbl{color:#0C1430!important}[data-ogsc] .mn-kn{border-color:#0E0F14!important}[data-ogsc] .mn-kk{border-color:#EEE8DE!important}</style>';
+const NAT_BG = { [C.nat]: "mn-bg", [N.flade]: "mn-f", [N.flade2]: "mn-f2", [N.haar]: "mn-h", [C.kalkLys]: "mn-l", [C.rule]: "mn-r", [C.lyng]: "mn-ly", [C.rosen]: "mn-ro", [C.vin]: "mn-v" };
+const NAT_FG = { [C.nat]: "mn-tn", [C.brod]: "mn-tb", [C.muted]: "mn-tm", [C.vin]: "mn-tv", [C.indigo]: "mn-ti", [C.kalkLys]: "mn-tk", [N.tx2]: "mn-t2", [N.mu]: "mn-tu", [C.rosen]: "mn-tr", [C.lyng]: "mn-tl", [C.blaek]: "mn-tbl" };
+const NAT_KANT = { [C.nat]: "mn-kn", [C.kalkLys]: "mn-kk" };
+const nat = (html) => html.replace(/ style="([^"]*)"/g, (m, s) => {
+  const bg = (s.match(/(?:^|;)background(?:-color)?:(#[0-9A-F]{6})/) || [])[1] || "";
+  const fg = (s.match(/(?:^|;)color:(#[0-9A-F]{6})/) || [])[1] || "";
+  const kant = (s.match(/(?:^|;)border:[^;]*(#[0-9A-F]{6})/) || [])[1] || "";
+  const k = [NAT_BG[bg], NAT_FG[fg], NAT_KANT[kant]].filter(Boolean);
+  return (k.length ? ` class="${k.join(" ")}"` : "") + m;
+});
+// Farverne i en lys og en mørk blok
+const LYS = { tx: C.nat, t2: C.brod, mu: C.muted, besl: C.vin, kom: C.indigo, link: C.indigo, for: C.nat, undl: C.rule };
+const MRK = { tx: C.kalkLys, t2: N.tx2, mu: N.mu, besl: C.rosen, kom: C.lyng, link: C.rosen, for: C.kalkLys, undl: N.haar };
+// Toppen: Mødet-fladen (Blæk, hvis billedet ikke vises) med logoet og ugen og derunder modtagerens kommune om natten som et
+// billede over hele kommunen med kommunegrænsen (avis/kommunekort.mjs). Kortet står ikke bag teksten, så overskriften kan læses.
+// natHoved lukker den samme flade.
+const natTop = ({ emne, preheader, uge, idag, kort = "" }) => `<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no, date=no, address=no"><title>${esc(emne)}</title>${NAT_CSS}</head>
+<body style="margin:0;padding:0;background:${C.nat};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.nat}" style="background:${C.nat};"><tr><td align="center" style="padding:24px 12px 40px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+<tr><td bgcolor="${C.blaek}" background="${MAIL}moedet.jpg" style="background:${C.blaek} url(${MAIL}moedet.jpg) center/cover no-repeat;border-radius:22px 6px;padding:28px 28px 30px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="${SITE}" style="text-decoration:none;"><img src="${MAIL}logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a></td><td align="right" valign="middle" style="font:600 12px/1.45 ${SANS};color:${C.lyng};">Uge ${uge}<br>${esc(stor(dato(idag, { weekday: "long", day: "numeric", month: "long" })))}</td></tr></table>
+${kort ? `  <img src="${MAIL}kommunekort/${kort}.jpg" width="544" height="199" alt="Kort over kommunen" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:14px 4px;margin:24px 0 0;">
+` : ""}`;
+// Hilsenen og den store, tynde overskrift. Uden titel er hilsenen overskriften.
+const natHoved = (hilsen, titel = "", under = "") => (titel
+  ? `  <p style="margin:34px 0 0;font:600 15px/1.4 ${SANS};color:${C.kalkLys};">${esc(hilsen)}</p>
+  <h1 style="margin:10px 0 0;font:300 34px/1.15 ${SANS};color:${C.kalkLys};">${esc(titel)}</h1>`
+  : `  <h1 style="margin:34px 0 0;font:300 34px/1.15 ${SANS};color:${C.kalkLys};">${esc(hilsen)}</h1>`) + `${under}
+</td></tr>
+`;
+// En sektion som blok: lys (kalk) eller mørk flade, tynd overskrift og antal. label: det revne vin-mærkat over overskriften
+// (mailens ene collage-greb). ikon: et lille ikon over overskriften. indhold er rækker (<tr>) til blokken.
+const natBlok = (lys, titel, antal, indhold, label = "", ikon = "") => `<tr><td style="padding:16px 0 0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${lys ? C.kalkLys : N.flade}" style="background:${lys ? C.kalkLys : N.flade};border-radius:22px 6px;overflow:hidden;">
+<tr><td style="padding:30px 24px 4px;">${ikon ? `<img src="${ikon}" width="32" height="32" alt="" style="display:block;border:0;margin:0 0 14px;">` : ""}${label ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td background="${MAIL}label-vin.png" style="background:url(${MAIL}label-vin.png) center/100% 100% no-repeat;padding:8px 16px 9px 14px;font:700 12px/1 ${SANS};color:${C.kalkLys};">${esc(label)}</td></tr></table>` : ""}
+  <h2 style="margin:${label ? 14 : 0}px 0 0;font:300 28px/1.15 ${SANS};color:${lys ? C.nat : C.kalkLys};">${esc(titel)}</h2>${antal ? `<p style="margin:6px 0 0;font:600 12px/1.4 ${SANS};color:${lys ? C.muted : N.mu};">${esc(antal)}</p>` : ""}
+</td></tr>
+${indhold}</table>
+</td></tr>
+`;
+// Lige hårstreg mellem to sager i en blok
+const natHaar = (lys) => `<tr><td style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="${lys ? C.rule : N.haar}" style="background:${lys ? C.rule : N.haar};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
+`;
+// "Og N sager mere" som knap med streg (8 px hjørner)
+const natFlere = (lys, n) => `<tr><td style="padding:4px 24px 28px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid ${lys ? C.nat : C.kalkLys};border-radius:8px;"><a href="${SITE}min/#sager" style="display:inline-block;padding:14px 20px;font:700 15px/1 ${SANS};color:${lys ? C.nat : C.kalkLys};text-decoration:none;">Og ${n} ${n === 1 ? "sag" : "sager"} mere om dine emner ›</a></td></tr></table></td></tr>
+`;
+// Bunden på Nat: logosymbolet og den samme tekst centreret
+const natBund = (modtager, afmeld = "") => `<tr><td align="center" style="padding:34px 32px 30px;font:12px/1.6 ${SANS};color:${N.mu};">
+  <img src="${MAIL}symbol.png" width="23" height="28" alt="" style="display:block;border:0;margin:0 auto 14px;">
+  Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>
+  Sendt til ${modtager ? esc(modtager) : "dig"}, fordi du er skrevet op til Sagsvagt.
+  <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->
+  <br><a href="mailto:${REDAKTION}?subject=${encodeURIComponent("Ret mine emner")}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Ret dine emner</a><a href="${afmeld ? esc(afmeld) : `mailto:${REDAKTION}?subject=${encodeURIComponent("Afmeld Sagsvagt")}`}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Afmeld</a><a href="${SITE}privatliv.html" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Privatliv</a>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+
 // ---------- Mailen ----------
 export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, modtager = "", afmeld = "", logo = `${MAIL}logo.png` }) {
   const v = vaelgSager({ data, profil, idag });
@@ -139,54 +226,51 @@ export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, 
   const top = v.besluttet[0] || v.kommer[0];
   const preheader = top ? `${top.t}${nB + nK > 1 ? ` og ${nB + nK - 1} sager mere` : ""}.` : "Der er ingen nye sager om dine emner i denne uge.";
 
-  // De emner og ord, sagen matchede, som stille grå tekst
-  const matchede = (s) => [...(s.mE || []).map((id) => data.emner[id].navn), ...(s.mO || [])].join(" · ");
   // Stemmetallet står allerede i udfaldet ("med 50 stemmer mod 3"); vi tilføjer kun dem, der undlod
   const stemmer = (s) => (s.tal?.undlod ? ` <b style="white-space:nowrap;">${s.tal.undlod} undlod.</b>` : "");
-  // Afstemningen som bjælke, neutral som på sitet: for i nat, imod i sten, undlod i rule (ingen parti- eller farvesejr)
-  const afst = (s) => {
+  // Afstemningen som bjælke, neutral som på sitet: for i blokkens tekstfarve, imod i sten, undlod i stregfarven
+  const afst = (s, P) => {
     const t = s.tal, ialt = t ? t.for + t.imod + (t.undlod || 0) : 0;
     if (s.st !== "besluttet" || !ialt) return "";
-    const dele = [[t.for, C.nat], [t.imod, C.sten], [t.undlod || 0, C.rule]].filter(([n]) => n > 0);
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 0;border-radius:5px;overflow:hidden;"><tr>${dele.map(([n, f]) => `<td width="${Math.round((100 * n) / ialt)}%" height="4" bgcolor="${f}" style="background:${f};font-size:0;line-height:0;">&nbsp;</td>`).join(`<td width="2" style="font-size:0;line-height:0;">&nbsp;</td>`)}</tr></table>
-  <p style="margin:6px 0 0;font:12px/1.4 ${SANS};color:${C.muted};"><b style="color:${C.nat};">${t.for}</b> for · <b style="color:${C.nat};">${t.imod}</b> imod${t.undlod ? ` · <b style="color:${C.nat};">${t.undlod}</b> undlod` : ""}</p>`;
+    const dele = [[t.for, P.for], [t.imod, C.sten], [t.undlod || 0, P.undl]].filter(([n]) => n > 0);
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:240px;margin:12px 0 0;border-radius:5px;overflow:hidden;"><tr>${dele.map(([n, f]) => `<td width="${Math.round((100 * n) / ialt)}%" height="4" bgcolor="${f}" style="background:${f};font-size:0;line-height:0;">&nbsp;</td>`).join(`<td width="2" style="font-size:0;line-height:0;">&nbsp;</td>`)}</tr></table>
+  <p style="margin:6px 0 0;font:12px/1.4 ${SANS};color:${P.mu};"><b style="color:${P.tx};">${t.for}</b> for · <b style="color:${P.tx};">${t.imod}</b> imod${t.undlod ? ` · <b style="color:${P.tx};">${t.undlod}</b> undlod` : ""}</p>`;
   };
 
-  // Status og sted over overskriften; den store sag skriver "På dagsordenen" foran datoen
-  const status = (s, lang) => s.st === "besluttet" ? `<span style="color:${C.vin};font-weight:700;">Besluttet ${kort(s.dato)}</span>`
-    : s.st === "kommer" ? `<span style="color:${C.indigo};font-weight:700;">${lang ? `På dagsordenen ${esc(dato(s.dato, { weekday: "long", day: "numeric", month: "long" }))}` : esc(stor(dato(s.dato, { weekday: "long", day: "numeric", month: "long" })))}</span>`
+  // Status og sted over overskriften
+  const status = (s, lang, P) => s.st === "besluttet" ? `<span style="color:${P.besl};font-weight:700;">Besluttet ${kort(s.dato)}</span>`
+    : s.st === "kommer" ? `<span style="color:${P.kom};font-weight:700;">${esc(stor(dato(s.dato, { weekday: "long", day: "numeric", month: "long" })))}</span>`
     : `<span style="font-weight:700;">Behandlet ${kort(s.dato)}</span>`;
   // Links som tekst med pil i stedet for knapper
-  const mere = (s, t) => `<p style="margin:12px 0 0;"><a href="${esc(linkTil(s))}" style="font:700 14px/1.4 ${SANS};color:${C.indigo};text-decoration:none;">${t} ›</a></p>`;
-  // Kort sag: status, overskrift og beslutningen på én linje, centreret uden kort om
-  const kortSag = (s) => `<tr><td align="center" style="padding:18px 36px;">
-  <p style="margin:0 0 6px;font:600 12px/1.45 ${SANS};color:${C.muted};">${status(s, false)} · ${esc(hvorSag(s))}</p>
-  <a href="${esc(linkTil(s))}" style="font:700 17px/1.35 ${SANS};color:${C.nat};text-decoration:none;">${esc(s.t)}</a>
-  ${s.st === "besluttet" && (s.ud || s.kb) ? `<p style="margin:6px 0 0;font:14px/1.5 ${SANS};color:${C.brod};">${esc(klip(s.ud || s.kb, 140))}${s.ud ? stemmer(s) : ""}</p>` : ""}${afst(s)}
-  ${mere(s, "Læs mere")}
+  const mere = (s, t, P) => `<p style="margin:12px 0 0;"><a href="${esc(linkTil(s))}" style="font:700 15px/1.4 ${SANS};color:${P.link};text-decoration:none;">${t} ›</a></p>`;
+  // Kort sag: en lille emnetegning til venstre, derefter status, overskrift og afstemningen. Billede og overskrift er linket.
+  const kortSag = (s, P) => `<tr><td style="padding:20px 24px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="88" valign="top" style="padding:3px 16px 0 0;"><a href="${esc(linkTil(s))}" style="text-decoration:none;"><img src="${billede(s)}" width="88" height="50" alt="" style="display:block;width:88px;height:50px;border:0;border-radius:8px 2px;"></a></td><td valign="top">
+  <p style="margin:0 0 6px;font:600 12px/1.45 ${SANS};color:${P.mu};">${status(s, false, P)} · ${esc(hvorSag(s))}</p>
+  <a href="${esc(linkTil(s))}" style="font:700 15px/1.4 ${SANS};color:${P.tx};text-decoration:none;">${esc(klip(s.t, 100))}</a>${afst(s, P)}
+  </td></tr></table>
 </td></tr>`;
-  // Den store sag: emnetegningen øverst på en lys flade, derefter status, overskrift, resumé og beslutning
-  const sag = (s) => {
+  // Den store sag: emnetegningen øverst i blokken, derefter status, overskrift og beslutningen (eller resuméet, hvis der ikke er en)
+  const sag = (s, P) => {
     const besl = s.st === "besluttet" && (s.ud || s.kb)
-      ? `<p style="margin:12px 0 0;font:15px/1.5 ${SANS};color:${C.nat};"><b style="color:${C.vin};">Beslutning:</b> ${esc(s.ud || klip(s.kb, 220))}${s.ud ? stemmer(s) : ""}</p>` : "";
-    const emner = matchede(s);
-    return `<tr><td style="padding:14px 22px 6px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.kalkLys};border-radius:16px;"><tr><td align="center" style="padding:22px 22px 26px;">
-  <a href="${esc(linkTil(s))}" style="text-decoration:none;"><img src="${billede(s)}" width="512" height="288" alt="" style="display:block;width:100%;max-width:512px;height:auto;margin:0 auto;border:0;border-radius:14px;"></a>
-  <p style="margin:18px 0 6px;font:600 12px/1.45 ${SANS};color:${C.muted};">${status(s, true)} · ${esc(hvorSag(s))}</p>
-  <a href="${esc(linkTil(s))}" style="font:800 22px/1.25 ${SANS};color:${C.nat};text-decoration:none;">${esc(s.t)}</a>
-  ${s.d ? `<p style="margin:10px 0 0;font:15px/1.55 ${SANS};color:${C.brod};">${esc(klip(s.d, 170))}</p>` : ""}
-  ${besl}${afst(s)}
-  ${emner ? `<p style="margin:12px 0 0;font:600 12px/1.4 ${SANS};color:${C.muted};">${esc(emner)}</p>` : ""}
-  ${mere(s, "Læs hele sagen")}
-</td></tr></table></td></tr>`;
+      ? `<p style="margin:12px 0 0;font:15px/1.5 ${SANS};color:${P.tx};"><b style="color:${P.besl};">Beslutning:</b> ${esc(s.ud || klip(s.kb, 220))}${s.ud ? stemmer(s) : ""}</p>` : "";
+    return `<tr><td style="padding:20px 24px 22px;">
+  <a href="${esc(linkTil(s))}" style="text-decoration:none;"><img src="${billede(s)}" width="552" height="310" alt="" style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:14px 4px;"></a>
+  <p style="margin:18px 0 6px;font:600 12px/1.45 ${SANS};color:${P.mu};">${status(s, true, P)} · ${esc(hvorSag(s))}</p>
+  <a href="${esc(linkTil(s))}" style="font:700 19px/1.3 ${SANS};color:${P.tx};text-decoration:none;">${esc(klip(s.t, 120))}</a>
+  ${besl || (s.d ? `<p style="margin:10px 0 0;font:15px/1.55 ${SANS};color:${P.t2};">${esc(klip(s.d, 120))}</p>` : "")}${afst(s, P)}
+  ${mere(s, "Læs hele sagen", P)}
+</td></tr>`;
   };
-  const skille = `<tr><td style="padding:0 70px;font-size:0;line-height:0;"><img src="${MAIL}skille.png" width="460" height="12" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>`;
-  // fuld: den første sag vises stort (bydelen vises kun kort); en blød streg mellem de korte sager
-  const sektion = (titel, liste, flere, fuld = true, top = "") => liste.length ? `<tr><td align="center" style="padding:34px 28px 8px;">
-  <h2 style="margin:0;font:800 22px/1.25 ${SANS};color:${C.nat};">${esc(titel)}</h2>
-</td></tr>${top}${liste.map((s, i) => (i === 0 && fuld ? sag(s) : (i > (fuld ? 1 : 0) ? skille : "") + kortSag(s))).join("")}${flere ? `<tr><td align="center" style="padding:6px 28px 6px;font:13px/1.5 ${SANS};color:${C.muted};">Og ${flere} ${flere === 1 ? "sag" : "sager"} mere om dine emner. <a href="${SITE}min/#sager" style="color:${C.indigo};font-weight:600;">Se dem i Min avis</a></td></tr>` : ""}` : "";
+  // fuld: den første sag vises stort (bydelen vises kun kort); en lige hårstreg mellem sagerne; "flere" som knap nederst
+  const sektion = (lys, titel, liste, flere, fuld = true, top = "", label = "", ikon = "") => {
+    if (!liste.length) return "";
+    const P = lys ? LYS : MRK;
+    return natBlok(lys, titel, "",
+      top + liste.map((s, i) => (i > 0 ? natHaar(lys) : "") + (i === 0 && fuld ? sag(s, P) : kortSag(s, P))).join("") + (flere ? natFlere(lys, flere) : ""), label, ikon);
+  };
 
-  const dineEmner = [...v.emner.map((id) => data.emner[id].navn), ...v.ord].join(" · ");
+  const liste = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} og ${l.at(-1)}` : l[0] || "");
   const ingen = !v.besluttet.length && !v.kommer.length && !v.bydel.length;
   // Ugen der kommer: fem dage fra mailens dag med antallet af sager om dine emner og de udvalg, der behandler dem
   const UGEDAG = ["man", "tir", "ons", "tor", "fre", "lør", "søn"], UGEDAG_LANG = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"];
@@ -194,25 +278,32 @@ export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, 
     const t = new Date(dag(idag).getTime() + i * 864e5), iso = t.toISOString().slice(0, 10), l = v.alleKommer.filter((s) => s.dato === iso), w = (t.getUTCDay() + 6) % 7;
     return { kort: UGEDAG[w], lang: UGEDAG_LANG[w], nr: t.getUTCDate(), n: l.length, udvalg: [...new Set(l.map((s) => hvor(s.u)))] };
   });
-  const kalender = fem.some((d) => d.n) ? `<tr><td align="center" style="padding:0 22px 14px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${fem.map((d) => `<td width="20%" align="center" valign="top" style="padding:0 2px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${d.n ? C.lyng : C.kalk}" style="padding:8px 2px 10px;border-radius:8px;background:${d.n ? C.lyng : C.kalk};">
-    <p style="margin:0;font:600 11px/1.3 ${SANS};letter-spacing:.06em;text-transform:uppercase;color:${d.n ? C.blaek : C.muted};">${d.kort}</p>
-    <p style="margin:2px 0 0;font:700 20px/1.2 ${SANS};color:${d.n ? C.indigo : C.muted};">${d.nr}</p>
-    <p style="margin:3px 0 0;font:600 11px/1.3 ${SANS};color:${d.n ? C.blaek : C.muted};">${d.n ? `${d.n} ${d.n === 1 ? "sag" : "sager"}` : "&ndash;"}</p>
+  // Ugen der kommer i den mørke dagsordensblok: fem dage som små felter, dagene med sager i Lyng
+  const kalender = fem.some((d) => d.n) ? `<tr><td style="padding:20px 24px 20px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${fem.map((d, i) => `<td width="20%" valign="top" style="padding:0 ${i < 4 ? 6 : 0}px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${d.n ? C.lyng : N.flade2}" style="padding:9px 2px 10px;border-radius:8px;background:${d.n ? C.lyng : N.flade2};">
+    <p style="margin:0;font:600 12px/1.3 ${SANS};color:${d.n ? C.blaek : N.mu};">${d.kort}</p>
+    <p style="margin:2px 0 0;font:700 19px/1.2 ${SANS};color:${d.n ? C.blaek : N.mu};">${d.nr}</p>
+    <p style="margin:2px 0 0;font:600 12px/1.3 ${SANS};color:${d.n ? C.blaek : N.mu};">${d.n ? `${d.n} ${d.n === 1 ? "sag" : "sager"}` : "&ndash;"}</p>
   </td></tr></table></td>`).join("")}</tr></table>
-  ${fem.filter((d) => d.n).map((d) => `<p style="margin:8px 0 0;font:13px/1.5 ${SANS};color:${C.brod};"><b style="color:${C.nat};">${d.lang} ${d.nr}.</b> ${esc(d.udvalg.slice(0, 3).join(" · "))}${d.udvalg.length > 3 ? ` · +${d.udvalg.length - 3}` : ""}</p>`).join("")}
-</td></tr>` : "";
-  const n = nB + nK + v.bydel.length;
-  const html = mailTop({ emne, preheader, uge, idag, logo }) + `<tr><td align="center" style="padding:12px 28px 0;">
-  <h1 style="margin:0;font:800 34px/1.12 ${SANS};color:${C.nat};">God morgen${navn ? `, ${esc(navn)}` : ""}.${ingen ? "" : `<br>${n} ${n === 1 ? "sag" : "sager"} til dig.`}</h1>
-  ${ingen ? `<p style="margin:12px 0 0;font:16px/1.55 ${SANS};color:${C.brod};">Der er ingen nye sager om dine emner i denne uge. Vi holder øje og skriver, når der sker noget.</p>` : ""}
-  ${dineEmner ? `<p style="margin:14px 0 0;font:600 13px/1.5 ${SANS};color:${C.muted};">${esc(dineEmner)}${profil.bydel ? ` · ${esc(hvor(profil.bydel))}` : ""}</p>` : ""}
 </td></tr>
-<tr><td style="padding:22px 0 0;font-size:0;line-height:0;"><img src="${MAIL}boelge-lyng.png" width="600" height="70" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
-${sektion(v.dage === 7 ? "Besluttet i ugen der gik" : "Besluttet de seneste to uger", v.besluttet, v.flereBesluttet, true)}
-${sektion("På dagsordenen de næste to uger", v.kommer, v.flereKommer, true, kalender)}
-${sektion(`Fra ${hvor(profil.bydel || "")}`, v.bydel, 0, false)}
-` + mailBund(modtager, afmeld);
+${natHaar(false)}` : "";
+  // Ugens tal i toppen: to mørke felter med tallet i Rosen (besluttet) og Lyng (på vej)
+  const felter = [[nB, nB === 1 ? "beslutning" : "beslutninger", C.rosen], [nK, `${nK === 1 ? "sag" : "sager"} på vej`, C.lyng]].filter(([x]) => x > 0);
+  const ugensTal = felter.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;"><tr>${felter.map(([x, t, f], i) => `<td width="50%" valign="top" style="padding:0 ${i < felter.length - 1 ? 8 : 0}px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${N.flade2}" style="background:${N.flade2};border-radius:8px;padding:16px 18px 15px;">
+    <p style="margin:0;font:300 40px/1 ${SANS};color:${f};">${x}</p>
+    <p style="margin:8px 0 0;font:600 12px/1.35 ${SANS};color:${C.kalkLys};">${esc(t)}</p>
+  </td></tr></table></td>`).join("")}</tr></table>` : "";
+  const titel = dele.length ? `${stor(dele.join(" og "))} om dine emner` : ingen ? "Ingen nye sager om dine emner i denne uge" : `Nyt fra ${hvor(profil.bydel || "")}`;
+  // Hilsenen er overskriften, og de to tal siger resten (Asger 1/12: for meget tekst). Uden tal står titlen under hilsenen.
+  const under = (ingen ? `\n  <p style="margin:12px 0 0;font:15px/1.55 ${SANS};color:${N.tx2};">Vi holder øje og skriver, når der sker noget.</p>` : "")
+    + (ugensTal ? `\n  ${ugensTal}` : "");
+  // Kommunen i toppen: den første, modtageren følger
+  const kommuneKort = (profil.kommuner || [])[0] || (data.sager.find((s) => s.ks) || {}).ks || "";
+  const html = natTop({ emne, preheader, uge, idag, kort: kommuneKort }) + natHoved(`God morgen${navn ? `, ${navn}` : ""}.`, ugensTal ? "" : titel, under)
+    + sektion(true, v.dage === 7 ? "Besluttet i ugen der gik" : "Besluttet de seneste to uger", v.besluttet, v.flereBesluttet, true, "", "", `${MAIL}besluttet.png`)
+    + sektion(false, "Det skal de tage stilling til", v.kommer, v.flereKommer, true, kalender, "De næste to uger")
+    + sektion(false, `Fra ${hvor(profil.bydel || "")}`, v.bydel, 0, false, "", "", `${MAIL}bydel-moerk.png`)
+    + natBund(modtager, afmeld);
 
   // Ren tekst til mailprogrammer, der ikke viser HTML
   const linje = (s) => `- ${s.t}\n  ${s.st === "besluttet" ? `Besluttet ${kort(s.dato)}` : s.st === "kommer" ? `På dagsordenen ${kort(s.dato)}` : `Behandlet ${kort(s.dato)}`}, ${hvorSag(s)}${s.st === "besluttet" && (s.ud || s.kb) ? `\n  ${s.ud || klip(s.kb, 220)}${s.ud && s.tal ? ` ${s.tal.for} for, ${s.tal.imod} imod.` : ""}` : ""}\n  ${linkTil(s)}`;
@@ -221,7 +312,7 @@ ${sektion(`Fra ${hvor(profil.bydel || "")}`, v.bydel, 0, false)}
     + del("Besluttet", v.besluttet) + del("På dagsordenen de næste to uger", v.kommer) + del(`Fra ${hvor(profil.bydel || "")}`, v.bydel)
     + tekstBund(afmeld);
 
-  return { emne, preheader, html: moerk(html), tekst, antal: { besluttet: nB, kommer: nK, bydel: v.bydel.length } };
+  return { emne, preheader, html: nat(html), tekst, antal: { besluttet: nB, kommer: nK, bydel: v.bydel.length } };
 }
 
 // ---------- Ventelistemailen ----------
@@ -235,28 +326,28 @@ export function lavVentemail({ kommuner = [], aabne = [], idag, navn = "", modta
   const emne = hvem ? `Uge ${uge}: Sagsvagt er på vej til ${hvem}` : `Uge ${uge}: Hvilken kommune vil du følge?`;
   const preheader = hvem ? `Vi giver besked, så snart ${hvem} er åben.` : "Svar på mailen med din kommune, så kommer den i køen.";
   const del = `${SITE}vagt.html?fra=mandagsmail${kommuner[0] ? `&kommune=${encodeURIComponent(kommuner[0])}` : ""}#tilmeld`;
-  const p = (t) => `<p style="margin:12px 0 0;font:16px/1.55 ${SERIF};color:${C.brod};">${t}</p>`;
+  const p = (t) => `<p style="margin:12px 0 0;font:15px/1.55 ${SERIF};color:${C.brod};">${t}</p>`;
   // Hvor langt vi er: et stort tal og en bjælke i stedet for en liste, der vokser med hver ny kommune
   const IALT = 98, pct = Math.round((100 * aabne.length) / IALT);
   const fremdrift = aabne.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 0;">
-  <tr><td style="padding:0 0 8px;font:700 13px/1.4 ${SANS};color:${C.nat};"><span style="font:700 34px/1.1 ${SANS};color:${C.vin};">${aabne.length}</span> af ${IALT} kommuner er åbne</td></tr>
+  <tr><td style="padding:0 0 8px;font:700 12px/1.4 ${SANS};color:${C.nat};"><span style="font:300 34px/1.1 ${SANS};color:${C.vin};">${aabne.length}</span> af ${IALT} kommuner er åbne</td></tr>
   <tr><td style="font-size:0;line-height:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:5px;overflow:hidden;"><tr><td width="${pct}%" height="10" bgcolor="${C.vin}" style="background:${C.vin};font-size:0;line-height:0;">&nbsp;</td><td height="10" bgcolor="${C.rule}" style="background:${C.rule};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
-  <tr><td style="padding:8px 0 0;font:13px/1.5 ${SANS};color:${C.muted};"><a href="${SITE}kommune/" style="color:${C.indigo};font-weight:600;">Se de åbne kommuner</a></td></tr>
+  <tr><td style="padding:8px 0 0;font:12px/1.5 ${SANS};color:${C.muted};"><a href="${SITE}kommune/" style="display:inline-block;padding:12px 0;color:${C.indigo};font-weight:600;">Se de åbne kommuner</a></td></tr>
 </table>` : "";
-  const html = mailTop({ emne, preheader, uge, idag, logo }) + `<tr><td align="center" style="padding:28px 28px 26px;">
-  <h1 style="margin:0;font:600 26px/1.15 ${SERIF};color:${C.nat};">God morgen${navn ? `, ${esc(navn)}` : ""}.</h1>
+  const titel = hvem ? `Sagsvagt er på vej til ${hvem}` : "Hvilken kommune vil du følge?";
+  const html = natTop({ emne, preheader, uge, idag }) + natHoved(`God morgen${navn ? `, ${navn}` : ""}.`, titel) + `<tr><td style="padding:16px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.kalkLys}" style="background:${C.kalkLys};border-radius:22px 6px;"><tr><td style="padding:16px 24px 28px;">
   ${hvem
     ? p(`Sagsvagt er endnu ikke åben i <b style="color:${C.nat};">${esc(hvem)}</b>. Vi åbner kommune for kommune, der hvor flest skriver sig op, og du får besked, så snart ${esc(hvem)} er med.`)
     : p("Du har ikke skrevet, hvilken kommune du vil følge. Svar på denne mail med navnet på din kommune, så sætter vi den i køen.")}
   ${fremdrift}
-  ${hvem ? `<p style="margin:20px 0 0;"><a href="${esc(del)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:${C.nat};color:${C.kalk};font:700 15px/1.2 ${SANS};text-decoration:none;">Del Sagsvagt med en nabo</a></p>
-  <p style="margin:10px 0 0;font:13px/1.5 ${SANS};color:${C.muted};">Jo flere fra ${esc(hvem)}, der skriver sig op, jo før åbner vi.</p>` : ""}
-</td></tr>` + mailBund(modtager, afmeld);
+  ${hvem ? `<p style="margin:20px 0 0;"><a href="${esc(del)}" style="display:inline-block;padding:14px 20px;border-radius:8px;background:${C.nat};color:${C.kalk};font:700 15px/1.2 ${SANS};text-decoration:none;">Del Sagsvagt med en nabo</a></p>
+  <p style="margin:10px 0 0;font:12px/1.5 ${SANS};color:${C.muted};">Jo flere fra ${esc(hvem)}, der skriver sig op, jo før åbner vi.</p>` : ""}
+</td></tr></table></td></tr>` + natBund(modtager, afmeld);
   const tekst = `Sagsvagt, uge ${uge}\n\nGod morgen${navn ? `, ${navn}` : ""}.\n\n`
     + (hvem ? `Sagsvagt er endnu ikke åben i ${hvem}. Vi åbner kommune for kommune, der hvor flest skriver sig op, og du får besked, så snart ${hvem} er med.\n\nDel Sagsvagt med en nabo: ${del}`
       : "Du har ikke skrevet, hvilken kommune du vil følge. Svar på denne mail med navnet på din kommune, så sætter vi den i køen.")
     + (aabne.length ? `\n\nLige nu følger vi byrådene i ${aabne.length} af ${IALT} kommuner: ${SITE}kommune/` : "")
     + tekstBund(afmeld, false);
-  return { emne, preheader, html: moerk(html), tekst, antal: { besluttet: 0, kommer: 0, bydel: 0 }, vente: true };
+  return { emne, preheader, html: nat(html), tekst, antal: { besluttet: 0, kommer: 0, bydel: 0 }, vente: true };
 }
 export { C as MAILFARVER, SANS as MAILSKRIFT, MAIL as MAILBILLEDER, esc as mailEsc, moerk, mailTop };

@@ -12,15 +12,18 @@ declare(strict_types=1);
 require_once __DIR__ . '/_ord.php';
 
 const MM_C = [
-    'nat' => '#0E0F14', 'kalk' => '#E6DFD3', 'kalkLys' => '#EEE8DE', 'muted' => '#56535A', 'rule' => '#CFC6B8', 'brod' => '#3E3B40',
-    'vin' => '#8A2430', 'bordeaux' => '#3E0E14', 'rosen' => '#DCA9A5', 'indigo' => '#28377A', 'blaek' => '#0C1430', 'lyng' => '#B7BBD8', 'sten' => '#8D8A86', 'rubin' => '#B04A50',
+    'nat' => '#0E0F14', 'kalk' => '#E6DFD3', 'kalkLys' => '#EEE8DE', 'kalkMoerk' => '#D9D1C3', 'muted' => '#56535A', 'rule' => '#CFC6B8', 'brod' => '#3E3B40',
+    'vin' => '#8A2430', 'bordeaux' => '#3E0E14', 'rosen' => '#DCA9A5', 'indigo' => '#28377A', 'blaek' => '#0C1430', 'lyng' => '#B7BBD8', 'sten' => '#8D8A86', 'rubin' => '#B04A50', 'grafit' => '#2A2B33',
 ];
 const MM_SANS = "Montserrat, 'Segoe UI', Arial, sans-serif";
 const MM_SITE = 'https://sagsvagt.dk/';
 const MM_REDAKTION = 'mansa@sagsvagt.dk';
-// Mailens billeder (logoet, bølgerne, skillestregerne og symbolet i bunden). Mailen skal give mening uden dem.
+// Mailens billeder (logoet og symbolet i bunden). Mailen skal give mening uden dem.
 const MM_MAIL = MM_SITE . 'assets/mail/';
-const MM_VIS = 4;
+// Tre sager pr. sektion: den vigtigste fuldt ud, de næste to kort (kun overskriften). Asger 1/12: "for meget tekst".
+const MM_VIS = 3;
+// Faste punkter, der springes over i bydelen
+const MM_RUTINE = '/^(?:spørgsmål fra borgere|borgerhenvendelser|godkendelse af (?:dagsorden|referat)|meddelelser|eventuelt|evt\.|valg af ordstyrer|næste møde)/iu';
 // Emnetegningen til den store sag i hver sektion: samme valg som på sagsvagt.dk (avis/emnebilleder.mjs)
 const MM_VARIANTER = ['trafik' => 3, 'bolig' => 3, 'byggeri' => 3, 'klima' => 3, 'skole' => 3, 'budget' => 2, 'affald' => 2, 'social' => 2, 'kultur' => 2, 'aeldre' => 2, 'unge' => 2, 'erhverv' => 2, 'generel' => 4];
 function mm_billede(array $s): string {
@@ -34,7 +37,7 @@ function mm_billede(array $s): string {
 // Mørk tilstand: mailprogrammer i mørk tilstand (Apple Mail, Outlook-apps) viser mailen med disse farver i stedet for at farve
 // om på egen hånd. mm_moerk() giver hvert element en klasse ud fra dets egne farver; [data-ogsb]/[data-ogsc] er Outlooks markering
 // af elementer, den har farvet om. Samme tekst og regler som i assets/mandagsmail.js.
-const MM_MOERK_CSS = '<style>:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){.mm-bg{background:#16171D!important}.mm-kort{background:#23242C!important}.mm-streg{background:#3A3B44!important}.mm-lys{background:#E6DFD3!important}.mm-knap{background:#E6DFD3!important;color:#0E0F14!important}.mm-tx{color:#E6DFD3!important}.mm-tx2{color:#CFC7BA!important}.mm-mu{color:#A29CA3!important}.mm-vin{color:#DCA9A5!important}.mm-ind{color:#B7BBD8!important}.mm-vinkant{border-color:#DCA9A5!important}.mm-dag{display:none!important}.mm-nat{display:block!important}}[data-ogsb] .mm-bg{background:#16171D!important}[data-ogsb] .mm-kort{background:#23242C!important}[data-ogsb] .mm-streg{background:#3A3B44!important}[data-ogsb] .mm-lys{background:#E6DFD3!important}[data-ogsb] .mm-knap{background:#E6DFD3!important}[data-ogsc] .mm-knap{color:#0E0F14!important}[data-ogsc] .mm-tx{color:#E6DFD3!important}[data-ogsc] .mm-tx2{color:#CFC7BA!important}[data-ogsc] .mm-mu{color:#A29CA3!important}[data-ogsc] .mm-vin{color:#DCA9A5!important}[data-ogsc] .mm-ind{color:#B7BBD8!important}[data-ogsc] .mm-vinkant{border-color:#DCA9A5!important}</style>';
+const MM_MOERK_CSS = '<style>:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){.mm-bg{background:#16171D!important}.mm-kort{background:#23242C!important}.mm-kort2{background:#1D1E25!important}.mm-streg{background:#3A3B44!important}.mm-lys{background:#E6DFD3!important}.mm-knap{background:#E6DFD3!important;color:#0E0F14!important}.mm-tx{color:#E6DFD3!important}.mm-tx2{color:#CFC7BA!important}.mm-mu{color:#A29CA3!important}.mm-vin{color:#DCA9A5!important}.mm-ind{color:#B7BBD8!important}.mm-vinkant{border-color:#DCA9A5!important}.mm-dag{display:none!important}.mm-nat{display:block!important}}[data-ogsb] .mm-bg{background:#16171D!important}[data-ogsb] .mm-kort{background:#23242C!important}[data-ogsb] .mm-kort2{background:#1D1E25!important}[data-ogsb] .mm-streg{background:#3A3B44!important}[data-ogsb] .mm-lys{background:#E6DFD3!important}[data-ogsb] .mm-knap{background:#E6DFD3!important}[data-ogsc] .mm-knap{color:#0E0F14!important}[data-ogsc] .mm-tx{color:#E6DFD3!important}[data-ogsc] .mm-tx2{color:#CFC7BA!important}[data-ogsc] .mm-mu{color:#A29CA3!important}[data-ogsc] .mm-vin{color:#DCA9A5!important}[data-ogsc] .mm-ind{color:#B7BBD8!important}[data-ogsc] .mm-vinkant{border-color:#DCA9A5!important}</style>';
 function mm_moerk(string $html): string {
     return preg_replace_callback('/ style="([^"]*)"/', function (array $m): string {
         $s = $m[1]; $k = [];
@@ -42,7 +45,7 @@ function mm_moerk(string $html): string {
         $fg = preg_match('/(?:^|;)color:(#[0-9A-F]{6})/', $s, $x) ? $x[1] : '';
         $knap = $bg === MM_C['nat'] && $fg === MM_C['kalk'];
         if ($bg !== '' && !str_contains($s, 'background-image')) {
-            $b = [MM_C['kalk'] => 'mm-bg', MM_C['kalkLys'] => 'mm-kort', MM_C['rule'] => 'mm-streg', MM_C['nat'] => $knap ? 'mm-knap' : 'mm-lys'][$bg] ?? '';
+            $b = [MM_C['kalk'] => 'mm-bg', MM_C['kalkLys'] => 'mm-kort', MM_C['kalkMoerk'] => 'mm-kort2', MM_C['rule'] => 'mm-streg', MM_C['nat'] => $knap ? 'mm-knap' : 'mm-lys'][$bg] ?? '';
             if ($b !== '') $k[] = $b;
         }
         if ($fg !== '' && !$knap) {
@@ -147,40 +150,61 @@ function mm_vaelg_sager(array $data, array $profil, string $idag): array {
     $bydel = [];
     if (!empty($profil['bydel'])) {
         foreach ($data['sager'] as $s) {
-            if (($s['u'] ?? '') === $profil['bydel'] && empty($s['r']) && !in_array($s['id'], $brugt, true) && abs(mm_alder($idag, $s['dato'])) <= 14) $bydel[] = $vurder($s);
+            if (($s['u'] ?? '') === $profil['bydel'] && empty($s['r']) && !preg_match(MM_RUTINE, (string)($s['t'] ?? '')) && !in_array($s['id'], $brugt, true) && abs(mm_alder($idag, $s['dato'])) <= 14) $bydel[] = $vurder($s);
             if (count($bydel) === 2) break;
         }
     }
-    return ['besluttet' => array_slice($sket, 0, MM_VIS), 'flereBesluttet' => max(0, count($sket) - MM_VIS),
+    return ['besluttet' => array_slice($sket, 0, MM_VIS), 'flereBesluttet' => max(0, count($sket) - MM_VIS), 'alleSket' => $sket,
         'kommer' => array_slice($kommer, 0, MM_VIS), 'flereKommer' => max(0, count($kommer) - MM_VIS), 'alleKommer' => $kommer,
         'bydel' => $bydel, 'dage' => $dage, 'emner' => $emner, 'ord' => $profil['ord'] ?? []];
 }
 
 // ---------- Top og bund ----------
-// Toppen: logoet og ugen på kalk med god luft, som i Apples mails. I mørk tilstand skifter logoet til den lyse udgave (mm-nat).
-function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, string $logo): string {
+// Designet er farveblokke (Asger 30/11: "pænere opdelinger, eventuelt med blokfarver"): et hoved i Blæk, hver sektion som sin
+// egen blok med et farvet bånd (Vin for besluttet, Indigo for det, der kommer, Grafit for bydelen) og lige hårstreger mellem sagerne.
+// Toppen: det lyse logo og ugen på Blæk. Blæk, Vin, Indigo og Grafit farves ikke om i mørk tilstand. $logo bruges ikke længere
+// (hovedet er altid mørkt), men står der stadig, så kaldene er uændrede.
+function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, string $logo = ''): string {
     $C = MM_C; $S = MM_SANS;
     return "<!doctype html>\n"
       . '<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no, date=no, address=no"><title>' . mm_esc($emne) . '</title>' . MM_MOERK_CSS . "</head>\n"
       . "<body style=\"margin:0;padding:0;background:{$C['kalk']};\">\n"
       . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . mm_esc($preheader) . "</div>\n"
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalk']}\" style=\"background:{$C['kalk']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
-      . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;background:{$C['kalk']};border-radius:10px;overflow:hidden;\">\n"
-      . "<tr><td align=\"center\" style=\"padding:36px 24px 0;\">\n"
-      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img class="mm-dag" src="' . mm_esc($logo) . '" width="132" height="42" alt="Sagsvagt" style="display:block;margin:0 auto;border:0;"><!--[if !mso]><!--><img class="mm-nat" src="' . MM_MAIL . 'logo-moerk.png" width="132" height="42" alt="" style="display:none;margin:0 auto;border:0;"><!--<![endif]--></a>' . "\n"
-      . "  <p style=\"margin:22px 0 0;font:600 13px/1.4 {$S};color:{$C['muted']};\">Uge {$uge} · " . mm_esc(mm_stor(mm_dato($idag, true))) . "</p>\n"
+      . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
+      . "<tr><td bgcolor=\"{$C['blaek']}\" style=\"background:{$C['blaek']};border-radius:16px 16px 0 0;padding:28px 28px 0;\">\n"
+      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
+      . "  <p style=\"margin:22px 0 0;font:600 13px/1.4 {$S};color:{$C['lyng']};\">Uge {$uge}, " . mm_esc(mm_dato($idag, true)) . "</p>\n"
       . "</td></tr>\n";
 }
-// Bunden: en Rosen-bølge og den samme tekst centreret. $afmeld: personligt link til afmelding (api/afmeld.php);
+// Resten af hovedet: hilsenen og det, der står under den, på samme Blæk-flade med runde hjørner forneden
+function mm_mail_hoved(string $navn, string $under = ''): string {
+    $C = MM_C; $S = MM_SANS;
+    return "<tr><td bgcolor=\"{$C['blaek']}\" style=\"background:{$C['blaek']};border-radius:0 0 16px 16px;padding:10px 28px 28px;\">\n"
+      . "  <h1 style=\"margin:0;font:800 32px/1.15 {$S};color:{$C['kalk']};\">God morgen" . ($navn !== '' ? ', ' . mm_esc($navn) : '') . ".</h1>{$under}\n"
+      . "</td></tr>\n";
+}
+// En sektion som blok: farvet bånd med titel og antal, lys flade under. $indhold er rækker (<tr>) til fladen.
+function mm_blok(string $farve, string $titel, string $antal, string $indhold): string {
+    $C = MM_C; $S = MM_SANS;
+    return "<tr><td style=\"padding:16px 0 0;\">\n"
+      . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalkLys']}\" style=\"background:{$C['kalkLys']};border-radius:16px;overflow:hidden;\">\n"
+      . "<tr><td bgcolor=\"{$farve}\" style=\"background:{$farve};padding:16px 24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"font:800 19px/1.25 {$S};color:{$C['kalk']};\">" . mm_esc($titel) . '</td>'
+      . ($antal !== '' ? "<td align=\"right\" style=\"font:600 13px/1.25 {$S};color:{$C['kalk']};white-space:nowrap;\">" . mm_esc($antal) . '</td>' : '') . "</tr></table></td></tr>\n"
+      . $indhold . "</table>\n"
+      . "</td></tr>\n";
+}
+// Lige hårstreg mellem to sager i en blok (Rule; i mørk tilstand mm-streg)
+const MM_HAARSTREG = '<tr><td style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="#CFC6B8" style="background:#CFC6B8;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>' . "\n";
+// Bunden: logosymbolet og den samme tekst centreret på kalk. $afmeld: personligt link til afmelding (api/afmeld.php);
 // uden link (fx forhåndsvisning) står redaktionens mail.
 function mm_mail_bund(string $modtager, string $afmeld = ''): string {
     $C = MM_C; $S = MM_SANS;
     $link = fn($href, $tekst) => '<a href="' . $href . "\" style=\"display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:{$C['indigo']};\">{$tekst}</a>";
-    return '<tr><td style="padding:34px 0 0;font-size:0;line-height:0;"><img src="' . MM_MAIL . "boelge-rosen.png\" width=\"600\" height=\"70\" alt=\"\" style=\"display:block;width:100%;height:auto;border:0;\"></td></tr>\n"
-      . "<tr><td align=\"center\" style=\"padding:18px 32px 30px;font:12px/1.6 {$S};color:{$C['muted']};\">\n"
+    return "<tr><td align=\"center\" style=\"padding:30px 32px 30px;font:12px/1.6 {$S};color:{$C['muted']};\">\n"
       . '  <img src="' . MM_MAIL . "symbol.png\" width=\"23\" height=\"28\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
-      . "  Sagsvagt er partineutral og bygger på kommunens egne dagsordener og referater. Læs altid den originale sag, før du handler på den.<br><br>\n"
-      . '  Du får denne mail, fordi du har skrevet dig op til Sagsvagt' . ($modtager !== '' ? ' med ' . mm_esc($modtager) : '') . ".\n"
+      . "  Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>\n"
+      . '  Sendt til ' . ($modtager !== '' ? mm_esc($modtager) : 'dig') . ", fordi du er skrevet op til Sagsvagt.\n"
       . "  <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->\n"
       . '  <br>' . $link('mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Ret mine emner'), 'Ret dine emner')
       . $link($afmeld !== '' ? mm_esc($afmeld) : 'mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Afmeld Sagsvagt'), 'Afmeld')
@@ -190,7 +214,7 @@ function mm_mail_bund(string $modtager, string $afmeld = ''): string {
 // Boksen med spørgeskemaet (api/_spoergeskema.php) lige før bunden, til dem, der har brugt Sagsvagt i over en måned
 function mm_spoerg_boks(string $link): string {
     $C = MM_C; $S = MM_SANS;
-    return "<tr><td style=\"padding:30px 28px 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:{$C['lyng']};border-radius:10px;\"><tr><td style=\"padding:22px 22px 24px;\">\n"
+    return "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:{$C['lyng']};border-radius:16px;\"><tr><td style=\"padding:22px 24px 24px;\">\n"
       . "  <p style=\"margin:0;font:800 20px/1.25 {$S};color:{$C['blaek']};\">Hvad synes du om Sagsvagt?</p>\n"
       . "  <p style=\"margin:8px 0 16px;font:15px/1.55 {$S};color:{$C['blaek']};\">Du har været med i over en måned. Fortæl os, hvad der virker, og hvad der mangler. 9 korte spørgsmål, ca. 3 minutter.</p>\n"
       . '  <a href="' . mm_esc($link) . "\" style=\"display:inline-block;padding:12px 20px;border-radius:8px;background:{$C['blaek']};color:{$C['kalk']};font:700 15px/1.2 {$S};text-decoration:none;\">Svar på spørgsmålene</a>\n"
@@ -204,9 +228,98 @@ function mm_tekst_bund(string $afmeld, bool $ret = true): string {
     return "\n\n--\nDu får denne mail, fordi du har skrevet dig op til Sagsvagt. " . ($ret ? 'Afmeld eller ret dine emner: ' : 'Afmeld: ') . MM_REDAKTION . "\n";
 }
 
+// ---------- Den mørke mail (som i assets/mandagsmail.js) ----------
+// Asger 30/11: mørk mail med tynde overskrifter, inspireret af et nyhedsbrev, han fandt på Pinterest. Nat som bund, Mødet-fladen
+// i toppen, én lys blok (det besluttede) og mørke blokke til det, der kommer, og bydelen. En mørk mail bliver sjældent farvet om.
+// mm_nat() giver hvert element en klasse ud fra dets egne farver, og MM_NAT_CSS sætter de samme farver igen i mørk tilstand og der,
+// hvor Outlook har farvet om. mm_mail_top, mm_mail_bund og mm_moerk ovenfor bruges stadig af Erhverv-, tips- og systemmails.
+const MM_N = ['flade' => '#16171E', 'flade2' => '#1D1E26', 'haar' => '#2E2F38', 'tx2' => '#C9C4BC', 'mu' => '#A29CA3'];
+const MM_NAT_CSS = '<style>@font-face{font-family:Montserrat;font-style:normal;font-weight:300 800;src:url(https://sagsvagt.dk/assets/fonts/montserrat-latin.woff2) format("woff2")}:root{color-scheme:light dark;supported-color-schemes:light dark}@media (prefers-color-scheme:dark){.mn-bg{background-color:#0E0F14!important}.mn-f{background-color:#16171E!important}.mn-f2{background-color:#1D1E26!important}.mn-h{background-color:#2E2F38!important}.mn-l{background-color:#EEE8DE!important}.mn-r{background-color:#CFC6B8!important}.mn-ly{background-color:#B7BBD8!important}.mn-ro{background-color:#DCA9A5!important}.mn-v{background-color:#8A2430!important}.mn-tn{color:#0E0F14!important}.mn-tb{color:#3E3B40!important}.mn-tm{color:#56535A!important}.mn-tv{color:#8A2430!important}.mn-ti{color:#28377A!important}.mn-tk{color:#EEE8DE!important}.mn-t2{color:#C9C4BC!important}.mn-tu{color:#A29CA3!important}.mn-tr{color:#DCA9A5!important}.mn-tl{color:#B7BBD8!important}.mn-tbl{color:#0C1430!important}.mn-kn{border-color:#0E0F14!important}.mn-kk{border-color:#EEE8DE!important}}[data-ogsb] .mn-bg{background-color:#0E0F14!important}[data-ogsb] .mn-f{background-color:#16171E!important}[data-ogsb] .mn-f2{background-color:#1D1E26!important}[data-ogsb] .mn-h{background-color:#2E2F38!important}[data-ogsb] .mn-l{background-color:#EEE8DE!important}[data-ogsb] .mn-r{background-color:#CFC6B8!important}[data-ogsb] .mn-ly{background-color:#B7BBD8!important}[data-ogsb] .mn-ro{background-color:#DCA9A5!important}[data-ogsb] .mn-v{background-color:#8A2430!important}[data-ogsc] .mn-tn{color:#0E0F14!important}[data-ogsc] .mn-tb{color:#3E3B40!important}[data-ogsc] .mn-tm{color:#56535A!important}[data-ogsc] .mn-tv{color:#8A2430!important}[data-ogsc] .mn-ti{color:#28377A!important}[data-ogsc] .mn-tk{color:#EEE8DE!important}[data-ogsc] .mn-t2{color:#C9C4BC!important}[data-ogsc] .mn-tu{color:#A29CA3!important}[data-ogsc] .mn-tr{color:#DCA9A5!important}[data-ogsc] .mn-tl{color:#B7BBD8!important}[data-ogsc] .mn-tbl{color:#0C1430!important}[data-ogsc] .mn-kn{border-color:#0E0F14!important}[data-ogsc] .mn-kk{border-color:#EEE8DE!important}</style>';
+const MM_NAT_BG = ['#0E0F14' => 'mn-bg', '#16171E' => 'mn-f', '#1D1E26' => 'mn-f2', '#2E2F38' => 'mn-h', '#EEE8DE' => 'mn-l', '#CFC6B8' => 'mn-r', '#B7BBD8' => 'mn-ly', '#DCA9A5' => 'mn-ro', '#8A2430' => 'mn-v'];
+const MM_NAT_FG = ['#0E0F14' => 'mn-tn', '#3E3B40' => 'mn-tb', '#56535A' => 'mn-tm', '#8A2430' => 'mn-tv', '#28377A' => 'mn-ti', '#EEE8DE' => 'mn-tk', '#C9C4BC' => 'mn-t2', '#A29CA3' => 'mn-tu', '#DCA9A5' => 'mn-tr', '#B7BBD8' => 'mn-tl', '#0C1430' => 'mn-tbl'];
+const MM_NAT_KANT = ['#0E0F14' => 'mn-kn', '#EEE8DE' => 'mn-kk'];
+function mm_nat(string $html): string {
+    return preg_replace_callback('/ style="([^"]*)"/', function (array $m): string {
+        $s = $m[1];
+        $bg = preg_match('/(?:^|;)background(?:-color)?:(#[0-9A-F]{6})/', $s, $x) ? $x[1] : '';
+        $fg = preg_match('/(?:^|;)color:(#[0-9A-F]{6})/', $s, $x) ? $x[1] : '';
+        $kant = preg_match('/(?:^|;)border:[^;]*(#[0-9A-F]{6})/', $s, $x) ? $x[1] : '';
+        $k = array_values(array_filter([MM_NAT_BG[$bg] ?? '', MM_NAT_FG[$fg] ?? '', MM_NAT_KANT[$kant] ?? '']));
+        return ($k ? ' class="' . implode(' ', $k) . '"' : '') . $m[0];
+    }, $html);
+}
+// Farverne i en lys og en mørk blok
+const MM_LYS = ['tx' => '#0E0F14', 't2' => '#3E3B40', 'mu' => '#56535A', 'besl' => '#8A2430', 'kom' => '#28377A', 'link' => '#28377A', 'for' => '#0E0F14', 'undl' => '#CFC6B8'];
+const MM_MRK = ['tx' => '#EEE8DE', 't2' => '#C9C4BC', 'mu' => '#A29CA3', 'besl' => '#DCA9A5', 'kom' => '#B7BBD8', 'link' => '#DCA9A5', 'for' => '#EEE8DE', 'undl' => '#2E2F38'];
+// Toppen: Mødet-fladen (Blæk, hvis billedet ikke vises) med logoet og ugen og derunder modtagerens kommune om natten som et
+// billede over hele kommunen med kommunegrænsen (avis/kommunekort.mjs). Kortet står ikke bag teksten, så overskriften kan læses.
+// mm_nat_hoved lukker den samme flade.
+function mm_nat_top(string $emne, string $preheader, int $uge, string $idag, string $kort = ''): string {
+    $C = MM_C; $S = MM_SANS; $M = MM_MAIL; $bg = $M . 'moedet.jpg';
+    return "<!doctype html>\n"
+      . '<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no, date=no, address=no"><title>' . mm_esc($emne) . '</title>' . MM_NAT_CSS . "</head>\n"
+      . "<body style=\"margin:0;padding:0;background:{$C['nat']};\">\n"
+      . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . mm_esc($preheader) . "</div>\n"
+      . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['nat']}\" style=\"background:{$C['nat']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
+      . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
+      . "<tr><td bgcolor=\"{$C['blaek']}\" background=\"{$bg}\" style=\"background:{$C['blaek']} url({$bg}) center/cover no-repeat;border-radius:22px 6px;padding:28px 28px 30px;\">\n"
+      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . $M . 'logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a></td>'
+      . "<td align=\"right\" valign=\"middle\" style=\"font:600 12px/1.45 {$S};color:{$C['lyng']};\">Uge {$uge}<br>" . mm_esc(mm_stor(mm_dato($idag, true))) . "</td></tr></table>\n"
+      . ($kort !== '' ? '  <img src="' . $M . "kommunekort/{$kort}.jpg\" width=\"544\" height=\"199\" alt=\"Kort over kommunen\" style=\"display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:14px 4px;margin:24px 0 0;\">\n" : '');
+}
+// Hilsenen og den store, tynde overskrift. Uden titel er hilsenen overskriften.
+function mm_nat_hoved(string $hilsen, string $titel = '', string $under = ''): string {
+    $C = MM_C; $S = MM_SANS;
+    return ($titel !== ''
+        ? "  <p style=\"margin:34px 0 0;font:600 15px/1.4 {$S};color:{$C['kalkLys']};\">" . mm_esc($hilsen) . "</p>\n"
+          . "  <h1 style=\"margin:10px 0 0;font:300 34px/1.15 {$S};color:{$C['kalkLys']};\">" . mm_esc($titel) . '</h1>'
+        : "  <h1 style=\"margin:34px 0 0;font:300 34px/1.15 {$S};color:{$C['kalkLys']};\">" . mm_esc($hilsen) . '</h1>')
+      . "{$under}\n</td></tr>\n";
+}
+// En sektion som blok: lys (kalk) eller mørk flade, tynd overskrift og antal. $label: det revne vin-mærkat over overskriften
+// (mailens ene collage-greb). $ikon: et lille ikon over overskriften. $indhold er rækker (<tr>) til blokken.
+function mm_nat_blok(bool $lys, string $titel, string $antal, string $indhold, string $label = '', string $ikon = ''): string {
+    $C = MM_C; $S = MM_SANS; $N = MM_N; $M = MM_MAIL;
+    $bg = $lys ? $C['kalkLys'] : $N['flade'];
+    return "<tr><td style=\"padding:16px 0 0;\">\n"
+      . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$bg}\" style=\"background:{$bg};border-radius:22px 6px;overflow:hidden;\">\n"
+      . '<tr><td style="padding:30px 24px 4px;">'
+      . ($ikon !== '' ? '<img src="' . $ikon . '" width="32" height="32" alt="" style="display:block;border:0;margin:0 0 14px;">' : '')
+      . ($label !== '' ? "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td background=\"{$M}label-vin.png\" style=\"background:url({$M}label-vin.png) center/100% 100% no-repeat;padding:8px 16px 9px 14px;font:700 12px/1 {$S};color:{$C['kalkLys']};\">" . mm_esc($label) . '</td></tr></table>' : '') . "\n"
+      . '  <h2 style="margin:' . ($label !== '' ? 14 : 0) . "px 0 0;font:300 28px/1.15 {$S};color:" . ($lys ? $C['nat'] : $C['kalkLys']) . ';">' . mm_esc($titel) . '</h2>'
+      . ($antal !== '' ? "<p style=\"margin:6px 0 0;font:600 12px/1.4 {$S};color:" . ($lys ? $C['muted'] : $N['mu']) . ';">' . mm_esc($antal) . '</p>' : '') . "\n"
+      . "</td></tr>\n"
+      . $indhold . "</table>\n"
+      . "</td></tr>\n";
+}
+// Lige hårstreg mellem to sager i en blok
+function mm_nat_haar(bool $lys): string {
+    $f = $lys ? MM_C['rule'] : MM_N['haar'];
+    return "<tr><td style=\"padding:0 24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td height=\"1\" bgcolor=\"{$f}\" style=\"background:{$f};font-size:0;line-height:0;\">&nbsp;</td></tr></table></td></tr>\n";
+}
+// "Og N sager mere" som knap med streg (8 px hjørner)
+function mm_nat_flere(bool $lys, int $n): string {
+    $f = $lys ? MM_C['nat'] : MM_C['kalkLys']; $S = MM_SANS;
+    return "<tr><td style=\"padding:4px 24px 28px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"border:1px solid {$f};border-radius:8px;\"><a href=\"" . MM_SITE . "min/#sager\" style=\"display:inline-block;padding:14px 20px;font:700 15px/1 {$S};color:{$f};text-decoration:none;\">Og {$n} " . ($n === 1 ? 'sag' : 'sager') . " mere om dine emner ›</a></td></tr></table></td></tr>\n";
+}
+// Bunden på Nat: logosymbolet og den samme tekst centreret
+function mm_nat_bund(string $modtager, string $afmeld = ''): string {
+    $C = MM_C; $S = MM_SANS; $N = MM_N;
+    $link = fn($href, $tekst) => '<a href="' . $href . "\" style=\"display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:{$C['rosen']};\">{$tekst}</a>";
+    return "<tr><td align=\"center\" style=\"padding:34px 32px 30px;font:12px/1.6 {$S};color:{$N['mu']};\">\n"
+      . '  <img src="' . MM_MAIL . "symbol.png\" width=\"23\" height=\"28\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
+      . "  Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>\n"
+      . '  Sendt til ' . ($modtager !== '' ? mm_esc($modtager) : 'dig') . ", fordi du er skrevet op til Sagsvagt.\n"
+      . "  <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->\n"
+      . '  <br>' . $link('mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Ret mine emner'), 'Ret dine emner')
+      . $link($afmeld !== '' ? mm_esc($afmeld) : 'mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Afmeld Sagsvagt'), 'Afmeld')
+      . $link(MM_SITE . 'privatliv.html', 'Privatliv') . "\n"
+      . "</td></tr>\n</table>\n</td></tr></table>\n</body></html>";
+}
+
 // ---------- Mailen (lavMandagsmail) ----------
 function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $modtager = '', string $afmeld = '', string $logo = MM_MAIL . 'logo.png', string $spoerg = ''): array {
-    $C = MM_C; $S = MM_SANS;
+    $C = MM_C; $S = MM_SANS; $N = MM_N;
     $v = mm_vaelg_sager($data, $profil, $idag);
     $uge = mm_ugenr($idag);
     $linkTil = fn($s) => MM_SITE . $s['url'];
@@ -222,67 +335,59 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $top = $v['besluttet'][0] ?? $v['kommer'][0] ?? null;
     $preheader = $top ? $top['t'] . ($nB + $nK > 1 ? ' og ' . ($nB + $nK - 1) . ' sager mere' : '') . '.' : 'Der er ingen nye sager om dine emner i denne uge.';
 
-    // De emner og ord, sagen matchede, som stille grå tekst
-    $matchede = fn(array $s) => implode(' · ', array_merge(array_map(fn($id) => $data['emner'][$id]['navn'], $s['mE'] ?? []), $s['mO'] ?? []));
     $stemmer = fn($s) => !empty($s['tal']['undlod']) ? ' <b style="white-space:nowrap;">' . $s['tal']['undlod'] . ' undlod.</b>' : '';
-    // Afstemningen som bjælke, neutral som på sitet: for i nat, imod i sten, undlod i rule (ingen parti- eller farvesejr)
-    $afst = function (array $s) use ($C, $S): string {
+    // Afstemningen som bjælke, neutral som på sitet: for i blokkens tekstfarve, imod i sten, undlod i stregfarven
+    $afst = function (array $s, array $P) use ($C, $S): string {
         $t = $s['tal'] ?? null; $ialt = $t ? $t['for'] + $t['imod'] + ($t['undlod'] ?? 0) : 0;
         if ($s['st'] !== 'besluttet' || !$ialt) return '';
-        $dele = array_values(array_filter([[$t['for'], $C['nat']], [$t['imod'], $C['sten']], [$t['undlod'] ?? 0, $C['rule']]], fn($d) => $d[0] > 0));
-        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:10px 0 0;border-radius:5px;overflow:hidden;"><tr>'
+        $dele = array_values(array_filter([[$t['for'], $P['for']], [$t['imod'], $C['sten']], [$t['undlod'] ?? 0, $P['undl']]], fn($d) => $d[0] > 0));
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:240px;margin:12px 0 0;border-radius:5px;overflow:hidden;"><tr>'
           . implode('<td width="2" style="font-size:0;line-height:0;">&nbsp;</td>', array_map(fn($d) => '<td width="' . (int)round(100 * $d[0] / $ialt) . "%\" height=\"4\" bgcolor=\"{$d[1]}\" style=\"background:{$d[1]};font-size:0;line-height:0;\">&nbsp;</td>", $dele)) . "</tr></table>\n"
-          . "  <p style=\"margin:6px 0 0;font:12px/1.4 {$S};color:{$C['muted']};\"><b style=\"color:{$C['nat']};\">{$t['for']}</b> for · <b style=\"color:{$C['nat']};\">{$t['imod']}</b> imod" . (!empty($t['undlod']) ? " · <b style=\"color:{$C['nat']};\">{$t['undlod']}</b> undlod" : '') . '</p>';
+          . "  <p style=\"margin:6px 0 0;font:12px/1.4 {$S};color:{$P['mu']};\"><b style=\"color:{$P['tx']};\">{$t['for']}</b> for · <b style=\"color:{$P['tx']};\">{$t['imod']}</b> imod" . (!empty($t['undlod']) ? " · <b style=\"color:{$P['tx']};\">{$t['undlod']}</b> undlod" : '') . '</p>';
     };
 
-    // Status og sted over overskriften; den store sag skriver "På dagsordenen" foran datoen
-    $status = fn(array $s, bool $lang) => $s['st'] === 'besluttet' ? "<span style=\"color:{$C['vin']};font-weight:700;\">Besluttet " . mm_kort($s['dato']) . '</span>'
-        : ($s['st'] === 'kommer' ? "<span style=\"color:{$C['indigo']};font-weight:700;\">" . ($lang ? 'På dagsordenen ' . mm_esc(mm_dato($s['dato'], true)) : mm_esc(mm_stor(mm_dato($s['dato'], true)))) . '</span>'
+    // Status og sted over overskriften
+    $status = fn(array $s, bool $lang, array $P) => $s['st'] === 'besluttet' ? "<span style=\"color:{$P['besl']};font-weight:700;\">Besluttet " . mm_kort($s['dato']) . '</span>'
+        : ($s['st'] === 'kommer' ? "<span style=\"color:{$P['kom']};font-weight:700;\">" . mm_esc(mm_stor(mm_dato($s['dato'], true))) . '</span>'
         : '<span style="font-weight:700;">Behandlet ' . mm_kort($s['dato']) . '</span>');
     // Links som tekst med pil i stedet for knapper
-    $mere = fn(array $s, string $t) => '<p style="margin:12px 0 0;"><a href="' . mm_esc($linkTil($s)) . "\" style=\"font:700 14px/1.4 {$S};color:{$C['indigo']};text-decoration:none;\">{$t} ›</a></p>";
-    // Kort sag: status, overskrift og beslutningen på én linje, centreret uden kort om
-    $kortSag = function (array $s) use ($C, $S, $linkTil, $hvorSag, $stemmer, $afst, $status, $mere): string {
-        $ud = $s['ud'] ?? ''; $kb = $s['kb'] ?? '';
-        return "<tr><td align=\"center\" style=\"padding:18px 36px;\">\n"
-          . "  <p style=\"margin:0 0 6px;font:600 12px/1.45 {$S};color:{$C['muted']};\">" . $status($s, false) . ' · ' . mm_esc($hvorSag($s)) . "</p>\n"
-          . '  <a href="' . mm_esc($linkTil($s)) . "\" style=\"font:700 17px/1.35 {$S};color:{$C['nat']};text-decoration:none;\">" . mm_esc($s['t']) . "</a>\n"
-          . '  ' . ($s['st'] === 'besluttet' && ($ud || $kb) ? "<p style=\"margin:6px 0 0;font:14px/1.5 {$S};color:{$C['brod']};\">" . mm_esc(mm_klip($ud ?: $kb, 140)) . ($ud ? $stemmer($s) : '') . '</p>' : '') . $afst($s) . "\n"
-          . '  ' . $mere($s, 'Læs mere') . "\n"
+    $mere = fn(array $s, string $t, array $P) => '<p style="margin:12px 0 0;"><a href="' . mm_esc($linkTil($s)) . "\" style=\"font:700 15px/1.4 {$S};color:{$P['link']};text-decoration:none;\">{$t} ›</a></p>";
+    // Kort sag: en lille emnetegning til venstre, derefter status, overskrift og afstemningen. Billede og overskrift er linket.
+    $kortSag = function (array $s, array $P) use ($S, $linkTil, $hvorSag, $afst, $status): string {
+        return "<tr><td style=\"padding:20px 24px;\">\n"
+          . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="88" valign="top" style="padding:3px 16px 0 0;"><a href="' . mm_esc($linkTil($s)) . '" style="text-decoration:none;"><img src="' . mm_billede($s) . '" width="88" height="50" alt="" style="display:block;width:88px;height:50px;border:0;border-radius:8px 2px;"></a></td><td valign="top">' . "\n"
+          . "  <p style=\"margin:0 0 6px;font:600 12px/1.45 {$S};color:{$P['mu']};\">" . $status($s, false, $P) . ' · ' . mm_esc($hvorSag($s)) . "</p>\n"
+          . '  <a href="' . mm_esc($linkTil($s)) . "\" style=\"font:700 15px/1.4 {$S};color:{$P['tx']};text-decoration:none;\">" . mm_esc(mm_klip($s['t'], 100)) . '</a>' . $afst($s, $P) . "\n"
+          . "  </td></tr></table>\n"
           . '</td></tr>';
     };
-    // Den store sag: emnetegningen øverst på en lys flade, derefter status, overskrift, resumé og beslutning
-    $sag = function (array $s) use ($C, $S, $linkTil, $hvorSag, $stemmer, $afst, $status, $mere, $matchede): string {
+    // Den store sag: emnetegningen øverst i blokken, derefter status, overskrift og beslutningen (eller resuméet, hvis der ikke er en)
+    $sag = function (array $s, array $P) use ($S, $linkTil, $hvorSag, $stemmer, $afst, $status, $mere): string {
         $ud = $s['ud'] ?? ''; $kb = $s['kb'] ?? '';
         $besl = $s['st'] === 'besluttet' && ($ud || $kb)
-            ? "<p style=\"margin:12px 0 0;font:15px/1.5 {$S};color:{$C['nat']};\"><b style=\"color:{$C['vin']};\">Beslutning:</b> " . mm_esc($ud ?: mm_klip($kb, 220)) . ($ud ? $stemmer($s) : '') . '</p>' : '';
-        $emner = $matchede($s);
-        return "<tr><td style=\"padding:14px 22px 6px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:{$C['kalkLys']};border-radius:16px;\"><tr><td align=\"center\" style=\"padding:22px 22px 26px;\">\n"
-          . '  <a href="' . mm_esc($linkTil($s)) . '" style="text-decoration:none;"><img src="' . mm_billede($s) . "\" width=\"512\" height=\"288\" alt=\"\" style=\"display:block;width:100%;max-width:512px;height:auto;margin:0 auto;border:0;border-radius:14px;\"></a>\n"
-          . "  <p style=\"margin:18px 0 6px;font:600 12px/1.45 {$S};color:{$C['muted']};\">" . $status($s, true) . ' · ' . mm_esc($hvorSag($s)) . "</p>\n"
-          . '  <a href="' . mm_esc($linkTil($s)) . "\" style=\"font:800 22px/1.25 {$S};color:{$C['nat']};text-decoration:none;\">" . mm_esc($s['t']) . "</a>\n"
-          . '  ' . (!empty($s['d']) ? "<p style=\"margin:10px 0 0;font:15px/1.55 {$S};color:{$C['brod']};\">" . mm_esc(mm_klip($s['d'], 170)) . '</p>' : '') . "\n"
-          . "  {$besl}" . $afst($s) . "\n"
-          . '  ' . ($emner !== '' ? "<p style=\"margin:12px 0 0;font:600 12px/1.4 {$S};color:{$C['muted']};\">" . mm_esc($emner) . '</p>' : '') . "\n"
-          . '  ' . $mere($s, 'Læs hele sagen') . "\n"
-          . '</td></tr></table></td></tr>';
+            ? "<p style=\"margin:12px 0 0;font:15px/1.5 {$S};color:{$P['tx']};\"><b style=\"color:{$P['besl']};\">Beslutning:</b> " . mm_esc($ud ?: mm_klip($kb, 220)) . ($ud ? $stemmer($s) : '') . '</p>' : '';
+        return "<tr><td style=\"padding:20px 24px 22px;\">\n"
+          . '  <a href="' . mm_esc($linkTil($s)) . '" style="text-decoration:none;"><img src="' . mm_billede($s) . "\" width=\"552\" height=\"310\" alt=\"\" style=\"display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:14px 4px;\"></a>\n"
+          . "  <p style=\"margin:18px 0 6px;font:600 12px/1.45 {$S};color:{$P['mu']};\">" . $status($s, true, $P) . ' · ' . mm_esc($hvorSag($s)) . "</p>\n"
+          . '  <a href="' . mm_esc($linkTil($s)) . "\" style=\"font:700 19px/1.3 {$S};color:{$P['tx']};text-decoration:none;\">" . mm_esc(mm_klip($s['t'], 120)) . "</a>\n"
+          . '  ' . ($besl !== '' ? $besl : (!empty($s['d']) ? "<p style=\"margin:10px 0 0;font:15px/1.55 {$S};color:{$P['t2']};\">" . mm_esc(mm_klip($s['d'], 120)) . '</p>' : '')) . $afst($s, $P) . "\n"
+          . '  ' . $mere($s, 'Læs hele sagen', $P) . "\n"
+          . '</td></tr>';
     };
-    $skille = '<tr><td style="padding:0 70px;font-size:0;line-height:0;"><img src="' . MM_MAIL . 'skille.png" width="460" height="12" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>';
-    // fuld: den første sag vises stort (bydelen vises kun kort); en blød streg mellem de korte sager
-    $sektion = function (string $titel, array $liste, int $flere, bool $fuld = true, string $top = '') use ($C, $S, $sag, $kortSag, $skille): string {
+    // fuld: den første sag vises stort (bydelen vises kun kort); en lige hårstreg mellem sagerne; "flere" som knap nederst
+    $sektion = function (bool $lys, string $titel, array $liste, int $flere, bool $fuld = true, string $top = '', string $label = '', string $ikon = '') use ($sag, $kortSag): string {
         if (!$liste) return '';
-        $h = "<tr><td align=\"center\" style=\"padding:34px 28px 8px;\">\n"
-          . "  <h2 style=\"margin:0;font:800 22px/1.25 {$S};color:{$C['nat']};\">" . mm_esc($titel) . "</h2>\n"
-          . '</td></tr>' . $top;
-        foreach ($liste as $i => $s) $h .= ($i === 0 && $fuld) ? $sag($s) : (($i > ($fuld ? 1 : 0) ? $skille : '') . $kortSag($s));
-        if ($flere) $h .= "<tr><td align=\"center\" style=\"padding:6px 28px 6px;font:13px/1.5 {$S};color:{$C['muted']};\">Og {$flere} " . ($flere === 1 ? 'sag' : 'sager') . ' mere om dine emner. <a href="' . MM_SITE . "min/#sager\" style=\"color:{$C['indigo']};font-weight:600;\">Se dem i Min avis</a></td></tr>";
-        return $h;
+        $P = $lys ? MM_LYS : MM_MRK;
+        $h = $top;
+        foreach (array_values($liste) as $i => $s) $h .= ($i > 0 ? mm_nat_haar($lys) : '') . (($i === 0 && $fuld) ? $sag($s, $P) : $kortSag($s, $P));
+        if ($flere) $h .= mm_nat_flere($lys, $flere);
+        return mm_nat_blok($lys, $titel, '', $h, $label, $ikon);
     };
 
-    $dineEmner = implode(' · ', array_merge(array_map(fn($id) => $data['emner'][$id]['navn'], $v['emner']), $v['ord']));
+    $liste = fn(array $l) => count($l) > 1 ? implode(', ', array_slice($l, 0, -1)) . ' og ' . $l[count($l) - 1] : ($l[0] ?? '');
     $ingen = !$v['besluttet'] && !$v['kommer'] && !$v['bydel'];
     $bydelNavn = mm_hvor((string)($profil['bydel'] ?? ''));
-    // Ugen der kommer: fem dage fra mailens dag med antallet af sager om dine emner og de udvalg, der behandler dem
+    // Ugen der kommer i den mørke dagsordensblok: fem dage som små felter, dagene med sager i Lyng
     $UGEDAG = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']; $UGEDAG_LANG = ['Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag', 'Søndag'];
     $fem = [];
     for ($i = 0; $i < 5; $i++) {
@@ -291,26 +396,32 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
         $fem[] = ['kort' => $UGEDAG[$w], 'lang' => $UGEDAG_LANG[$w], 'nr' => (int)gmdate('j', $t), 'n' => count($l), 'udvalg' => array_values(array_unique(array_map(fn($s) => mm_hvor($s['u']), $l)))];
     }
     $harDage = array_values(array_filter($fem, fn($d) => $d['n'] > 0));
-    $kalender = $harDage ? "<tr><td align=\"center\" style=\"padding:0 22px 14px;\">\n"
-      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' . implode('', array_map(fn($d) => '<td width="20%" align="center" valign="top" style="padding:0 2px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="' . ($d['n'] ? $C['lyng'] : $C['kalk']) . '" style="padding:8px 2px 10px;border-radius:8px;background:' . ($d['n'] ? $C['lyng'] : $C['kalk']) . ";\">\n"
-        . "    <p style=\"margin:0;font:600 11px/1.3 {$S};letter-spacing:.06em;text-transform:uppercase;color:" . ($d['n'] ? $C['blaek'] : $C['muted']) . ";\">{$d['kort']}</p>\n"
-        . "    <p style=\"margin:2px 0 0;font:700 20px/1.2 {$S};color:" . ($d['n'] ? $C['indigo'] : $C['muted']) . ";\">{$d['nr']}</p>\n"
-        . "    <p style=\"margin:3px 0 0;font:600 11px/1.3 {$S};color:" . ($d['n'] ? $C['blaek'] : $C['muted']) . ';">' . ($d['n'] ? $d['n'] . ' ' . ($d['n'] === 1 ? 'sag' : 'sager') : '&ndash;') . "</p>\n"
-        . '  </td></tr></table></td>', $fem)) . "</tr></table>\n"
-      . '  ' . implode('', array_map(fn($d) => "<p style=\"margin:8px 0 0;font:13px/1.5 {$S};color:{$C['brod']};\"><b style=\"color:{$C['nat']};\">{$d['lang']} {$d['nr']}.</b> " . mm_esc(implode(' · ', array_slice($d['udvalg'], 0, 3))) . (count($d['udvalg']) > 3 ? ' · +' . (count($d['udvalg']) - 3) : '') . '</p>', $harDage)) . "\n"
-      . '</td></tr>' : '';
-    $n = $nB + $nK + count($v['bydel']);
-    $html = mm_mail_top($emne, $preheader, $uge, $idag, $logo) . "<tr><td align=\"center\" style=\"padding:12px 28px 0;\">\n"
-      . "  <h1 style=\"margin:0;font:800 34px/1.12 {$S};color:{$C['nat']};\">God morgen" . ($navn !== '' ? ', ' . mm_esc($navn) : '') . '.' . ($ingen ? '' : '<br>' . $n . ' ' . ($n === 1 ? 'sag' : 'sager') . ' til dig.') . "</h1>\n"
-      . '  ' . ($ingen ? "<p style=\"margin:12px 0 0;font:16px/1.55 {$S};color:{$C['brod']};\">Der er ingen nye sager om dine emner i denne uge. Vi holder øje og skriver, når der sker noget.</p>" : '') . "\n"
-      . '  ' . ($dineEmner !== '' ? "<p style=\"margin:14px 0 0;font:600 13px/1.5 {$S};color:{$C['muted']};\">" . mm_esc($dineEmner) . (!empty($profil['bydel']) ? ' · ' . mm_esc($bydelNavn) : '') . '</p>' : '') . "\n"
-      . "</td></tr>\n"
-      . '<tr><td style="padding:22px 0 0;font-size:0;line-height:0;"><img src="' . MM_MAIL . "boelge-lyng.png\" width=\"600\" height=\"70\" alt=\"\" style=\"display:block;width:100%;height:auto;border:0;\"></td></tr>\n"
-      . $sektion($v['dage'] === 7 ? 'Besluttet i ugen der gik' : 'Besluttet de seneste to uger', $v['besluttet'], $v['flereBesluttet'], true) . "\n"
-      . $sektion('På dagsordenen de næste to uger', $v['kommer'], $v['flereKommer'], true, $kalender) . "\n"
-      . $sektion('Fra ' . $bydelNavn, $v['bydel'], 0, false) . "\n"
+    $farve = fn(array $d) => $d['n'] ? $C['blaek'] : $N['mu'];
+    $kalender = $harDage ? "<tr><td style=\"padding:20px 24px 20px;\">\n"
+      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' . implode('', array_map(fn($d, $i) => '<td width="20%" valign="top" style="padding:0 ' . ($i < 4 ? 6 : 0) . 'px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="' . ($d['n'] ? $C['lyng'] : $N['flade2']) . '" style="padding:9px 2px 10px;border-radius:8px;background:' . ($d['n'] ? $C['lyng'] : $N['flade2']) . ";\">\n"
+        . "    <p style=\"margin:0;font:600 12px/1.3 {$S};color:" . $farve($d) . ";\">{$d['kort']}</p>\n"
+        . "    <p style=\"margin:2px 0 0;font:700 19px/1.2 {$S};color:" . $farve($d) . ";\">{$d['nr']}</p>\n"
+        . "    <p style=\"margin:2px 0 0;font:600 12px/1.3 {$S};color:" . $farve($d) . ';">' . ($d['n'] ? $d['n'] . ' ' . ($d['n'] === 1 ? 'sag' : 'sager') : '&ndash;') . "</p>\n"
+        . '  </td></tr></table></td>', $fem, array_keys($fem))) . "</tr></table>\n"
+      . "</td></tr>\n" . mm_nat_haar(false) : '';
+    // Ugens tal i toppen: to mørke felter med tallet i Rosen (besluttet) og Lyng (på vej)
+    $felter = array_values(array_filter([[$nB, $nB === 1 ? 'beslutning' : 'beslutninger', $C['rosen']], [$nK, ($nK === 1 ? 'sag' : 'sager') . ' på vej', $C['lyng']]], fn($f) => $f[0] > 0));
+    $ugensTal = $felter ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 0;"><tr>' . implode('', array_map(fn($f, $i) => '<td width="50%" valign="top" style="padding:0 ' . ($i < count($felter) - 1 ? 8 : 0) . 'px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="' . $N['flade2'] . '" style="background:' . $N['flade2'] . ";border-radius:8px;padding:16px 18px 15px;\">\n"
+        . "    <p style=\"margin:0;font:300 40px/1 {$S};color:{$f[2]};\">{$f[0]}</p>\n"
+        . "    <p style=\"margin:8px 0 0;font:600 12px/1.35 {$S};color:{$C['kalkLys']};\">" . mm_esc($f[1]) . "</p>\n"
+        . '  </td></tr></table></td>', $felter, array_keys($felter))) . '</tr></table>' : '';
+    $titel = $dele ? mm_stor(implode(' og ', $dele)) . ' om dine emner' : ($ingen ? 'Ingen nye sager om dine emner i denne uge' : 'Nyt fra ' . $bydelNavn);
+    $under = ($ingen ? "\n  <p style=\"margin:12px 0 0;font:15px/1.55 {$S};color:{$N['tx2']};\">Vi holder øje og skriver, når der sker noget.</p>" : '')
+      . ($ugensTal !== '' ? "\n  " . $ugensTal : '');
+    // Kommunen i toppen: den første, modtageren følger
+    $kort = (string)($profil['kommuner'][0] ?? '');
+    if ($kort === '') foreach ($data['sager'] as $s) if (!empty($s['ks'])) { $kort = (string)$s['ks']; break; }
+    $html = mm_nat_top($emne, $preheader, $uge, $idag, $kort) . mm_nat_hoved('God morgen' . ($navn !== '' ? ', ' . $navn : '') . '.', $ugensTal !== '' ? '' : $titel, $under)
+      . $sektion(true, $v['dage'] === 7 ? 'Besluttet i ugen der gik' : 'Besluttet de seneste to uger', $v['besluttet'], $v['flereBesluttet'], true, '', '', MM_MAIL . 'besluttet.png')
+      . $sektion(false, 'Det skal de tage stilling til', $v['kommer'], $v['flereKommer'], true, $kalender, 'De næste to uger')
+      . $sektion(false, 'Fra ' . $bydelNavn, $v['bydel'], 0, false, '', '', MM_MAIL . 'bydel-moerk.png')
       . ($spoerg !== '' ? mm_spoerg_boks($spoerg) : '')
-      . mm_mail_bund($modtager, $afmeld);
+      . mm_nat_bund($modtager, $afmeld);
 
     // Ren tekst til mailprogrammer, der ikke viser HTML
     $linje = function (array $s) use ($hvorSag, $linkTil): string {
@@ -325,7 +436,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
       . $del('Besluttet', $v['besluttet']) . $del('På dagsordenen de næste to uger', $v['kommer']) . $del('Fra ' . $bydelNavn, $v['bydel'])
       . mm_spoerg_tekst($spoerg) . mm_tekst_bund($afmeld);
 
-    return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_moerk($html), 'tekst' => $tekst,
+    return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst,
         'antal' => ['besluttet' => $nB, 'kommer' => $nK, 'bydel' => count($v['bydel'])]];
 }
 
@@ -338,29 +449,29 @@ function mm_lav_ventemail(array $kommuner, array $aabne, string $idag, string $n
     $emne = $hvem !== '' ? "Uge {$uge}: Sagsvagt er på vej til {$hvem}" : "Uge {$uge}: Hvilken kommune vil du følge?";
     $preheader = $hvem !== '' ? "Vi giver besked, så snart {$hvem} er åben." : 'Svar på mailen med din kommune, så kommer den i køen.';
     $delLink = MM_SITE . 'vagt.html?fra=mandagsmail' . (isset($kommuner[0]) ? '&kommune=' . rawurlencode($kommuner[0]) : '') . '#tilmeld';
-    $p = fn(string $t) => "<p style=\"margin:12px 0 0;font:16px/1.55 {$S};color:{$C['brod']};\">{$t}</p>";
+    $p = fn(string $t) => "<p style=\"margin:12px 0 0;font:15px/1.55 {$S};color:{$C['brod']};\">{$t}</p>";
     // Hvor langt vi er: et stort tal og en bjælke i stedet for en liste, der vokser med hver ny kommune
     $IALT = 98; $n = count($aabne); $pct = (int)round(100 * $n / $IALT);
     $fremdrift = $aabne ? "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:22px 0 0;\">\n"
-      . "  <tr><td style=\"padding:0 0 8px;font:700 13px/1.4 {$S};color:{$C['nat']};\"><span style=\"font:700 34px/1.1 {$S};color:{$C['vin']};\">{$n}</span> af {$IALT} kommuner er åbne</td></tr>\n"
+      . "  <tr><td style=\"padding:0 0 8px;font:700 12px/1.4 {$S};color:{$C['nat']};\"><span style=\"font:300 34px/1.1 {$S};color:{$C['vin']};\">{$n}</span> af {$IALT} kommuner er åbne</td></tr>\n"
       . "  <tr><td style=\"font-size:0;line-height:0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-radius:5px;overflow:hidden;\"><tr><td width=\"{$pct}%\" height=\"10\" bgcolor=\"{$C['vin']}\" style=\"background:{$C['vin']};font-size:0;line-height:0;\">&nbsp;</td><td height=\"10\" bgcolor=\"{$C['rule']}\" style=\"background:{$C['rule']};font-size:0;line-height:0;\">&nbsp;</td></tr></table></td></tr>\n"
-      . "  <tr><td style=\"padding:8px 0 0;font:13px/1.5 {$S};color:{$C['muted']};\"><a href=\"" . MM_SITE . "kommune/\" style=\"color:{$C['indigo']};font-weight:600;\">Se de åbne kommuner</a></td></tr>\n"
+      . "  <tr><td style=\"padding:8px 0 0;font:12px/1.5 {$S};color:{$C['muted']};\"><a href=\"" . MM_SITE . "kommune/\" style=\"display:inline-block;padding:12px 0;color:{$C['indigo']};font-weight:600;\">Se de åbne kommuner</a></td></tr>\n"
       . '</table>' : '';
-    $html = mm_mail_top($emne, $preheader, $uge, $idag, $logo) . "<tr><td align=\"center\" style=\"padding:28px 28px 26px;\">\n"
-      . "  <h1 style=\"margin:0;font:600 26px/1.15 {$S};color:{$C['nat']};\">God morgen" . ($navn !== '' ? ', ' . mm_esc($navn) : '') . ".</h1>\n"
+    $titel = $hvem !== '' ? "Sagsvagt er på vej til {$hvem}" : 'Hvilken kommune vil du følge?';
+    $html = mm_nat_top($emne, $preheader, $uge, $idag) . mm_nat_hoved('God morgen' . ($navn !== '' ? ', ' . $navn : '') . '.', $titel) . "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalkLys']}\" style=\"background:{$C['kalkLys']};border-radius:22px 6px;\"><tr><td style=\"padding:16px 24px 28px;\">\n"
       . '  ' . ($hvem !== ''
         ? $p("Sagsvagt er endnu ikke åben i <b style=\"color:{$C['nat']};\">" . mm_esc($hvem) . '</b>. Vi åbner kommune for kommune, der hvor flest skriver sig op, og du får besked, så snart ' . mm_esc($hvem) . ' er med.')
         : $p('Du har ikke skrevet, hvilken kommune du vil følge. Svar på denne mail med navnet på din kommune, så sætter vi den i køen.')) . "\n"
       . "  {$fremdrift}\n"
-      . '  ' . ($hvem !== '' ? '<p style="margin:20px 0 0;"><a href="' . mm_esc($delLink) . "\" style=\"display:inline-block;padding:12px 20px;border-radius:8px;background:{$C['nat']};color:{$C['kalk']};font:700 15px/1.2 {$S};text-decoration:none;\">Del Sagsvagt med en nabo</a></p>\n"
-        . "  <p style=\"margin:10px 0 0;font:13px/1.5 {$S};color:{$C['muted']};\">Jo flere fra " . mm_esc($hvem) . ', der skriver sig op, jo før åbner vi.</p>' : '') . "\n"
-      . '</td></tr>' . ($spoerg !== '' ? mm_spoerg_boks($spoerg) : '') . mm_mail_bund($modtager, $afmeld);
+      . '  ' . ($hvem !== '' ? '<p style="margin:20px 0 0;"><a href="' . mm_esc($delLink) . "\" style=\"display:inline-block;padding:14px 20px;border-radius:8px;background:{$C['nat']};color:{$C['kalk']};font:700 15px/1.2 {$S};text-decoration:none;\">Del Sagsvagt med en nabo</a></p>\n"
+        . "  <p style=\"margin:10px 0 0;font:12px/1.5 {$S};color:{$C['muted']};\">Jo flere fra " . mm_esc($hvem) . ', der skriver sig op, jo før åbner vi.</p>' : '') . "\n"
+      . '</td></tr></table></td></tr>' . ($spoerg !== '' ? mm_spoerg_boks($spoerg) : '') . mm_nat_bund($modtager, $afmeld);
     $tekst = "Sagsvagt, uge {$uge}\n\nGod morgen" . ($navn !== '' ? ", {$navn}" : '') . ".\n\n"
       . ($hvem !== '' ? "Sagsvagt er endnu ikke åben i {$hvem}. Vi åbner kommune for kommune, der hvor flest skriver sig op, og du får besked, så snart {$hvem} er med.\n\nDel Sagsvagt med en nabo: {$delLink}"
         : 'Du har ikke skrevet, hvilken kommune du vil følge. Svar på denne mail med navnet på din kommune, så sætter vi den i køen.')
       . ($aabne ? "\n\nLige nu følger vi byrådene i {$n} af {$IALT} kommuner: " . MM_SITE . 'kommune/' : '')
       . mm_spoerg_tekst($spoerg) . mm_tekst_bund($afmeld, false);
-    return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_moerk($html), 'tekst' => $tekst, 'antal' => ['besluttet' => 0, 'kommer' => 0, 'bydel' => 0], 'vente' => true];
+    return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst, 'antal' => ['besluttet' => 0, 'kommer' => 0, 'bydel' => 0], 'vente' => true];
 }
 
 // ---------- Ugens mail til én tilmeldt (som forbered() på admin-siden) ----------
