@@ -214,7 +214,28 @@
 </div></header>
 
 <main id="indhold">
-<section class="korn hero" aria-labelledby="hero-h"><div class="ord" aria-hidden="true">KØBENHAVN</div>
+<section class="korn hero" aria-labelledby="hero-h"><div class="ord" aria-hidden="true"><span id="hero-ord">DIN KOMMUNE</span></div>
+<script>
+/* Det store ord (Asger 2/12-2026): DIN KOMMUNE, indtil vi kender læserens kommune (valgt i avisen, fundet herunder eller fra
+   tilmeldingen, når man er logget ind, se assets/konto.js). Ordet gøres så stort, at hele navnet kan ses på alle skærme. */
+(() => {
+  const o = document.getElementById("hero-ord"), boks = o.parentElement;
+  const pas = () => {
+    // Mål på selve boksen: bogstavafstanden (em) regnes ud fra boksens skriftstørrelse
+    boks.style.fontSize = "100px";
+    const pl = parseFloat(getComputedStyle(boks).paddingLeft) || 0, plads = document.documentElement.clientWidth - pl * 2, b = o.getBoundingClientRect().width;
+    boks.style.fontSize = b ? Math.min(232, Math.floor(100 * plads / b)) + "px" : "";
+  };
+  const saet = (navn) => { navn = String(navn || "").trim(); if (navn && navn.length <= 24) o.textContent = navn.toLocaleUpperCase("da-DK"); pas(); };
+  let valgt = null; try { valgt = JSON.parse(localStorage.getItem("svKommune") || "null"); } catch (e) {}
+  saet(valgt && valgt.n);
+  if (!(valgt && valgt.n)) document.addEventListener("sv-kommune", (e) => saet(e.detail));
+  // Mål igen, når den fede Montserrat er hentet (før det måles med en anden skrift, og ordet bliver for bredt)
+  try { document.fonts.load('800 100px Montserrat', o.textContent).then(pas); } catch (e) {}
+  addEventListener("load", pas);
+  let r = 0; addEventListener("resize", () => { cancelAnimationFrame(r); r = requestAnimationFrame(pas); });
+})();
+</script>
   <div class="wrap hero-gitter"><div class="venstre"><h1 id="hero-h">Hvad besluttede politikerne om din gade?</h1>
     <div class="handlinger"><a class="knap" href="#tilmeld">Få min mandagsmail</a><a class="knap linje" href="eksempel.html">Se et eksempel</a></div>
     <form class="find" id="find-kommune" role="search" novalidate><label for="fk">Find din kommune</label><div><input id="fk" type="text" list="kommune-liste" autocomplete="off" placeholder="Skriv din kommune, fx Aarhus"><button class="knap" type="submit">Find</button></div><p class="fk-fejl" id="fk-fejl" role="status"></p></form></div>
@@ -287,6 +308,12 @@
   </div>
 </footer>
 
+<!--#include virtual="/del/menu.html" -->
+<script>
+/* Menuen nederst kommer først frem, når toppen er rullet forbi, så den ikke dækker søgefeltet */
+(() => { const m = document.querySelector(".bundmenu"), top = document.querySelector(".hero"); if (!m || !top || !("IntersectionObserver" in window)) return;
+  m.classList.add("gemt"); new IntersectionObserver(([e]) => m.classList.toggle("gemt", e.isIntersecting), { rootMargin: "0px 0px -35% 0px" }).observe(top); })();
+</script>
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -348,7 +375,12 @@
   const findKommune = (vis) => {
     const v = $("#fk").value.trim().toLowerCase().replace(/\s+kommune$/, "").replace(/^aa/, "å");
     const slug = KOMMUNER[v] || KOMMUNER[v.replace(/^å/, "aa")] || Object.entries(KOMMUNER).find(([n]) => n.startsWith(v) && v.length >= 3)?.[1];
-    if (slug) { location.href = slug === "koebenhavn" ? "index.html" : `kommune/${slug}.html`; return true; }
+    if (slug) {
+      // Husk kommunen, så forsidens store ord viser den næste gang (som når man vælger den i avisen)
+      const navn = [...document.querySelectorAll("#kommune-liste option")].map((o) => o.value).find((n) => KOMMUNER[n.toLowerCase()] === slug);
+      try { if (navn) localStorage.setItem("svKommune", JSON.stringify({ s: slug, n: navn })); } catch {}
+      location.href = slug === "koebenhavn" ? "index.html" : `kommune/${slug}.html`; return true;
+    }
     if (vis) $("#fk-fejl").textContent = v ? "Vi kan ikke finde den kommune. Vælg den i listen, eller se alle kommuner under Kommuner." : "Skriv navnet på din kommune.";
     return false;
   };

@@ -20,7 +20,9 @@
   // så en udløbet session sendes til login.
   let gemt = null;
   try { gemt = JSON.parse(sessionStorage.getItem("sv-konto") || "null"); } catch {}
-  if (!lukket && gemt && gemt.bekraeftet && Date.now() - gemt.t < 10 * 60 * 1000) return;
+  // Læserens første kommune fra tilmeldingen ("Aalborg, Aarhus" → "Aalborg"); forsidens store ord bruger den (vagt.html)
+  const meld = (kommune) => { if (kommune) document.dispatchEvent(new CustomEvent("sv-kommune", { detail: kommune })); };
+  if (!lukket && gemt && gemt.bekraeftet && Date.now() - gemt.t < 10 * 60 * 1000) { meld(gemt.kommune); return; }
 
   fetch("/api/mig.php", { credentials: "same-origin", cache: "no-store" })
     .then((r) => {
@@ -29,7 +31,9 @@
     })
     .then((mig) => {
       if (!mig) return;
-      try { sessionStorage.setItem("sv-konto", JSON.stringify({ t: Date.now(), bekraeftet: mig.bekraeftet !== false })); } catch {}
+      const kommune = String(mig.tilmelding?.kommuner || "").split(",")[0].trim().slice(0, 40);
+      try { sessionStorage.setItem("sv-konto", JSON.stringify({ t: Date.now(), bekraeftet: mig.bekraeftet !== false, kommune })); } catch {}
+      meld(kommune);
       if (mig.bekraeftet === false) linje(mig);
     })
     .catch(() => {});

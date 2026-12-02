@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="/assets/menu.css">
+<details class="bundmenu"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="bm-aaben">Menu</span><span class="bm-luk">Luk menu</span></summary>
+  <nav class="bm-ark" aria-label="Menu">
+    <div class="bm-gruppe"><p class="bm-titel">Avisen</p>
+      <a href="/index.html" data-id="avisen">Avisen</a>
+      <a href="/kommune/" data-id="kommuner">Alle kommuner</a>
+      <a href="/emne/" data-id="emne">Emner</a>
+      <a href="/hoeringer.html" data-id="hoeringer">Høringer</a>
+      <a href="/moeder.html" data-id="moeder">Møder</a>
+      <a href="/ugen.html" data-id="ugen">Ugens sager</a>
+    </div>
+    <div class="bm-gruppe"><p class="bm-titel">Find sager</p>
+      <a href="/kort.html" data-id="kort">Kort</a>
+      <a href="/bydel/" data-id="bydel">Bydele</a>
+      <a href="/sted/" data-id="sted">Steder</a>
+    </div>
+    <div class="bm-gruppe"><p class="bm-titel">Politikerne</p>
+      <a href="/udvalg/borgerrepraesentationen.html" data-id="br">Borgerrepræsentationen</a>
+      <a href="/udvalg/" data-id="udvalg">Alle udvalg</a>
+      <a href="/partier.html" data-id="partier">Sådan stemmer partierne</a>
+      <a href="/om.html" data-id="om">Om Sagsvagt</a>
+    </div>
+  </nav>
+</details>
+<script>/* Menuen nederst lukker ved klik udenfor, på et punkt eller med Escape */
+(function(){var m=document.currentScript.previousElementSibling;document.addEventListener("click",function(e){var t=e.target;if(m.open&&(!m.contains(t)||!t.closest("summary,.bm-ark")||t.closest(".bm-ark a")))m.open=false});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.open){m.open=false;m.querySelector("summary").focus()}})})();</script>

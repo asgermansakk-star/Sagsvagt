@@ -101,6 +101,30 @@ test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en 
   expect(hoejre).toBeLessThanOrEqual(375);
 });
 
+test("resten af menuen ligger i menuen nederst, og avisen har også kun Forside, Erhverv og Søg øverst", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#sker-h").scrollIntoViewIfNeeded();
+  await page.locator(".bundmenu summary").click();
+  await expect(page.locator(".bm-ark")).toContainText("Avisen");
+  await expect(page.locator(".bm-ark")).toContainText("Høringer");
+  await page.goto("/index.html");
+  await expect(page.locator(".mh-nav a")).toHaveText(["Forside", "Erhverv", "Søg"]);
+  // Computer: knappen nederst. Telefon: Menu i tab-bjælken
+  await page.locator(".bundmenu summary:visible, .tab-menu summary:visible").first().click();
+  await expect(page.locator(".bm-ark:visible, .tab-menu > div:visible").first()).toContainText("Emner");
+});
+
+test("forsidens store ord viser hele kommunens navn, også på en telefon", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await expect(page.locator("#hero-ord")).toHaveText("DIN KOMMUNE");
+  await page.evaluate(() => localStorage.setItem("svKommune", JSON.stringify({ s: "ringkoebing-skjern", n: "Ringkøbing-Skjern" })));
+  await page.reload();
+  await expect(page.locator("#hero-ord")).toHaveText("RINGKØBING-SKJERN");
+  const hoejre = await page.locator("#hero-ord").evaluate((o) => o.getBoundingClientRect().right);
+  expect(hoejre).toBeLessThanOrEqual(375);
+});
+
 test("avisen flyder ikke ud over skærmen", async ({ page }) => {
   await page.goto("/index.html");
   const bred = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

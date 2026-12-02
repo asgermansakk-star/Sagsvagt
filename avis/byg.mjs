@@ -155,64 +155,87 @@ const publicerbar = (s) => !STOEJ.test(renTitel(s.titel)) && !/fortrolig/i.test(
 
 // ---------- Skabeloner ----------
 // Menuen på Københavns sider
-// Menuen som data, så computerens menu og telefonens tab-bjælke altid har de samme punkter.
-// hoved: punkterne i menuen ({ href, navn, id, ikon }). mere: punkterne under "Mere".
+// Menuen som data, så computerens menu, menuen nederst og telefonens tab-bjælke altid har de samme punkter.
+// hoved: punkterne øverst ({ href, navn, id, ikon }). grupper: resten, i menuen nederst ({ titel, punkter }).
 // TOPRAAD: kommunens øverste råd ("Byrådet" eller "Kommunalbestyrelsen"), der står, hvor København har Borgerrepræsentationen.
 const TOPRAAD = new Map();
-// Få punkter: Forside, Emner, Søg og Erhverv; resten under "Mere". Kommunen skiftes i avishovedet.
+// Øverst står kun Forside, Erhverv og Søg; resten ligger i menuen nederst (Asger 2/12-2026). Kommunen skiftes i avishovedet.
 const menuData = (rod, k) => {
   if (!k) return {
     hoved: [
       { href: `${rod}index.html`, navn: "Forside", id: "forside", ikon: "hjem" },
-      { href: `${rod}emne/`, navn: "Emner", id: "emne", ikon: "emner" },
+      { href: `${rod}erhverv.html`, navn: "Erhverv", id: "erhverv", ikon: "erhverv" },
       { href: `${rod}soeg.html`, navn: "Søg", id: "soeg", ikon: "soeg" },
-      { href: `${rod}erhverv.html`, navn: "Erhverv", id: "erhverv" },
     ],
-    mere: [
-      { href: `${rod}moeder.html`, navn: "Møder", id: "moeder" },
-      { href: `${rod}kort.html`, navn: "Kort", id: "kort" },
-      { href: `${rod}ugen.html`, navn: "Ugens sager", id: "ugen" },
-      { href: `${rod}bydel/`, navn: "Bydele", id: "bydel" },
-      { href: `${rod}udvalg/borgerrepraesentationen.html`, navn: "Borgerrepræsentationen", id: "br" },
-      { href: `${rod}udvalg/`, navn: "Alle udvalg", id: "udvalg" },
-      { href: `${rod}sted/`, navn: "Steder", id: "sted" },
-      { href: `${rod}hoeringer.html`, navn: "Høringer", id: "hoeringer" },
-      { href: `${rod}partier.html`, navn: "Sådan stemmer partierne", id: "partier" },
-      { href: `${rod}om.html`, navn: "Om Sagsvagt", id: "om" },
+    grupper: [
+      { titel: "Avisen", punkter: [
+        { href: `${rod}emne/`, navn: "Emner", id: "emne" },
+        { href: `${rod}hoeringer.html`, navn: "Høringer", id: "hoeringer" },
+        { href: `${rod}moeder.html`, navn: "Møder", id: "moeder" },
+        { href: `${rod}ugen.html`, navn: "Ugens sager", id: "ugen" },
+      ] },
+      { titel: "Find sager", punkter: [
+        { href: `${rod}kort.html`, navn: "Kort", id: "kort" },
+        { href: `${rod}bydel/`, navn: "Bydele", id: "bydel" },
+        { href: `${rod}sted/`, navn: "Steder", id: "sted" },
+      ] },
+      { titel: "Politikerne", punkter: [
+        { href: `${rod}udvalg/borgerrepraesentationen.html`, navn: "Borgerrepræsentationen", id: "br" },
+        { href: `${rod}udvalg/`, navn: "Alle udvalg", id: "udvalg" },
+        { href: `${rod}partier.html`, navn: "Sådan stemmer partierne", id: "partier" },
+        { href: `${rod}om.html`, navn: "Om Sagsvagt", id: "om" },
+      ] },
     ],
   };
   const r = `${rod}kommune/${k.slug}`, top = TOPRAAD.get(k.navn);
   return {
     hoved: [
       { href: `${r}.html`, navn: "Forside", id: "k-forside", ikon: "hjem" },
-      { href: `${r}/emne/`, navn: "Emner", id: "k-emne", ikon: "emner" },
+      { href: `${rod}erhverv.html`, navn: "Erhverv", id: "erhverv", ikon: "erhverv" },
       { href: `${r}/soeg.html`, navn: "Søg", id: "k-soeg", ikon: "soeg" },
-      { href: `${rod}erhverv.html`, navn: "Erhverv", id: "erhverv" },
     ],
-    mere: [
-      { href: `${r}/moeder.html`, navn: "Møder", id: "k-moeder" },
-      { href: `${r}/bydel/`, navn: "Bydele", id: "k-bydel" },
-      ...(top ? [{ href: `${r}/${slug(top)}.html`, navn: top, id: "k-top" }] : []),
-      { href: `${r}/udvalg.html`, navn: "Alle udvalg", id: "k-udvalg" },
-      { href: `${r}/sted/`, navn: "Steder", id: "k-sted" },
-      { href: `${r}/hoeringer.html`, navn: "Høringer", id: "k-hoeringer" },
-      { href: `${r}/partier.html`, navn: "Sådan stemmer partierne", id: "k-partier" },
-      { href: `${rod}om.html`, navn: "Om Sagsvagt", id: "om" },
+    grupper: [
+      { titel: "Avisen", punkter: [
+        { href: `${r}/emne/`, navn: "Emner", id: "k-emne" },
+        { href: `${r}/hoeringer.html`, navn: "Høringer", id: "k-hoeringer" },
+        { href: `${r}/moeder.html`, navn: "Møder", id: "k-moeder" },
+      ] },
+      { titel: "Find sager", punkter: [
+        { href: `${r}/bydel/`, navn: "Bydele", id: "k-bydel" },
+        { href: `${r}/sted/`, navn: "Steder", id: "k-sted" },
+      ] },
+      { titel: "Politikerne", punkter: [
+        ...(top ? [{ href: `${r}/${slug(top)}.html`, navn: top, id: "k-top" }] : []),
+        { href: `${r}/udvalg.html`, navn: "Alle udvalg", id: "k-udvalg" },
+        { href: `${r}/partier.html`, navn: "Sådan stemmer partierne", id: "k-partier" },
+        { href: `${rod}om.html`, navn: "Om Sagsvagt", id: "om" },
+      ] },
     ],
   };
 };
 const cur = (on) => (on ? ' aria-current="page"' : "");
 // data-id kun i de fælles filer (rod "/"), hvor siden selv markerer sit punkt; sider med eget hoved er uændrede
 const did = (rod, id) => (rod === "/" ? ` data-id="${id}"` : "");
-// Computerens menu: alle hovedpunkter og "Mere" som rullemenu
-const menu = (rod, aktiv, k) => {
-  const { hoved, mere } = menuData(rod, k);
-  return `
-      ${hoved.map((m) => `<a href="${m.href}"${did(rod, m.id)}${cur(aktiv === m.id)}>${esc(m.navn)}</a>`).join("\n      ")}
-      <details class="mere"><summary${cur(mere.some((m) => m.id === aktiv))}>Mere</summary><div>
-        ${mere.map((m) => `<a href="${m.href}"${did(rod, m.id)}${cur(aktiv === m.id)}>${esc(m.navn)}</a>`).join("\n        ")}
-      </div></details>`;
-};
+const punkt = (rod, aktiv) => (m) => `<a href="${m.href}"${did(rod, m.id)}${cur(aktiv === m.id)}>${esc(m.navn)}</a>`;
+// Computerens menu øverst: kun hovedpunkterne
+const menu = (rod, aktiv, k) => `
+      ${menuData(rod, k).hoved.map(punkt(rod, aktiv)).join("\n      ")}`;
+// Menuen nederst (Asger 2/12-2026): en knap nederst på skærmen, der åbner resten af menuen. På telefonen ligger den i
+// avisens tab-bjælke i stedet (assets/menu.css). forst: punkter øverst i den første gruppe (forsiden: Avisen og Alle kommuner).
+// Den bruges også på sagsvagt.dk's forside (del/menu.html, vagt.html).
+const MENU_IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+const menuGrupper = (rod, aktiv, k, forst = []) => menuData(rod, k).grupper.map((g, i) => `<div class="bm-gruppe"><p class="bm-titel">${esc(g.titel)}</p>
+      ${[...(i === 0 ? forst : []), ...g.punkter].map(punkt(rod, aktiv)).join("\n      ")}
+    </div>`).join("\n    ");
+const bundMenu = (rod, aktiv, k, forst = []) => `<link rel="stylesheet" href="${rod}assets/menu.css">
+<details class="bundmenu"><summary>${MENU_IKON}<span class="bm-aaben">Menu</span><span class="bm-luk">Luk menu</span></summary>
+  <nav class="bm-ark" aria-label="Menu">
+    ${menuGrupper(rod, aktiv, k, forst)}
+  </nav>
+</details>
+<script>/* Menuen nederst lukker ved klik udenfor, på et punkt eller med Escape */
+(function(){var m=document.currentScript.previousElementSibling;document.addEventListener("click",function(e){var t=e.target;if(m.open&&(!m.contains(t)||!t.closest("summary,.bm-ark")||t.closest(".bm-ark a")))m.open=false});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&m.open){m.open=false;m.querySelector("summary").focus()}})})();</script>
+`;
 // Telefonens tab-bjælke i bunden: de fire vigtigste og "Mere" med resten, som i Min avis
 const IKON = {
   hjem: '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
@@ -222,6 +245,8 @@ const IKON = {
   kalender: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   sted: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
   mere: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
+  erhverv: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V5.8A1.8 1.8 0 0 1 10.8 4h2.4A1.8 1.8 0 0 1 15 5.8v1.7"/>',
+  menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
 };
 const ikon = (n) => `<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 // Kommunevælgeren: siden har kun København, den aktuelle kommune og "Alle kommuner". Resten af de åbne kommuner hentes
@@ -231,17 +256,15 @@ const kommuneValg = (rod, k) => [{ navn: "København", slug: "koebenhavn" }, ...
   `<a href="${rod}${u.slug === "koebenhavn" ? "index.html" : `kommune/${u.slug}.html`}" data-kommune="${u.slug}"${cur((k?.slug || "koebenhavn") === u.slug)}>${esc(u.navn)}</a>`)
   .join("") + `<a href="${rod}kommune/" data-alle>Alle kommuner</a>`;
 const tabBjaelke = (rod, aktiv, k) => {
-  const { hoved, mere } = menuData(rod, k);
-  // Telefonen: Forside, Emner, Søg, kommunen og Mere
-  const faner = ["hjem", "emner", "soeg"].map((i) => hoved.find((m) => m.ikon === i));
-  const iMere = [...hoved.filter((m) => !faner.includes(m)), ...mere];
+  const { hoved, grupper } = menuData(rod, k);
+  // Telefonen: Forside, Erhverv, Søg, kommunen og Menu med resten
   return `<nav class="tabbar" aria-label="Sektioner">
-  ${faner.map((m) => `<a href="${m.href}"${did(rod, m.id)}${cur(aktiv === m.id)}>${ikon(m.ikon)}<span>${esc(m.navn)}</span></a>`).join("\n  ")}
+  ${hoved.map((m) => `<a href="${m.href}"${did(rod, m.id)}${cur(aktiv === m.id)}>${ikon(m.ikon)}<span>${esc(m.navn)}</span></a>`).join("\n  ")}
   <details class="tab-mere"><summary${did(rod, "kommune")}${cur(aktiv === "kommune")}>${ikon("sted")}<span>${esc(k?.navn || "København")}</span></summary><div>
     <p class="tab-titel">Skift kommune</p>${kommuneValg(rod, k)}
   </div></details>
-  <details class="tab-mere"><summary${cur(iMere.some((m) => m.id === aktiv))}>${ikon("mere")}<span>Mere</span></summary><div>
-    ${iMere.map((m) => `<a href="${m.href}"${did(rod, m.id)}${cur(aktiv === m.id)}>${esc(m.navn)}</a>`).join("\n    ")}
+  <details class="tab-mere tab-menu"><summary${cur(grupper.some((g) => g.punkter.some((m) => m.id === aktiv)))}>${ikon("menu")}<span>Menu</span></summary><div>
+    ${grupper.map((g) => `<p class="tab-titel">${esc(g.titel)}</p>${g.punkter.map(punkt(rod, aktiv)).join("")}`).join("\n    ")}
   </div></details>
 </nav>`;
 };
@@ -282,7 +305,7 @@ const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}
   </div></nav>
 </header>
 ${tabBjaelke(rod, aktiv, kommune)}
-`;
+${bundMenu(rod, aktiv, kommune)}`;
 const sidefod = (rod) => `<footer class="foot">
   <div class="wrap">
     ${logo(110, 34)}
@@ -297,6 +320,8 @@ async function bygFaelles() {
   await mkdir(join(ROD, "del"), { recursive: true });
   for (const [slugK, k] of delteHoveder) await writeFile(join(ROD, "del", `hoved-${slugK}.html`), avishoved("/", "", k));
   await writeFile(join(ROD, "del", "fod.html"), sidefod("/"));
+  // Menuen nederst på sagsvagt.dk's forside (vagt.html): avisen og alle kommuner står først
+  await writeFile(join(ROD, "del", "menu.html"), bundMenu("/", "", null, [{ href: "/index.html", navn: "Avisen", id: "avisen" }, { href: "/kommune/", navn: "Alle kommuner", id: "kommuner" }]));
   if (forsidePapir) for (const [navn, html] of Object.entries(forsidePapir)) await writeFile(join(ROD, "del", `forside-${navn}.html`), html);
   // Prøveside til at tjekke, at serveren sætter filerne ind: https://sagsvagt.dk/del/proeve.html skal vise sidefoden
   await writeFile(join(ROD, "del", "proeve.html"), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prøve</title>\n<!--#include virtual="/del/fod.html" -->\n`);

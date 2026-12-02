@@ -25,7 +25,7 @@ a{color:inherit}h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.025em;font-w
 .top .hand{display:flex;gap:10px;align-items:center}.top .hand .knap{min-height:44px;padding:10px 16px;font-size:.9375rem}
 /* Toppen */
 .hero{position:relative;overflow:hidden;padding:26px 0 140px}
-.ord{font-weight:800;font-size:clamp(6.5rem,15.5vw,14.5rem);line-height:.88;letter-spacing:-.058em;white-space:nowrap;padding-left:max(34px,calc((100vw - 1440px)/2 + 34px));color:var(--kalk)}
+.ord{font-weight:800;font-size:min(14.5rem,12.2vw);line-height:.88;letter-spacing:-.058em;white-space:nowrap;padding-left:max(34px,calc((100vw - 1440px)/2 + 34px));color:var(--kalk)}
 .hero-gitter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center;padding-top:36px}
 .hero h1{font-size:clamp(2.25rem,4.2vw,3.75rem);max-width:12em}
 .hero .venstre{display:flex;flex-direction:column;gap:30px}
@@ -111,7 +111,7 @@ footer{border-top:1px solid rgba(230,223,211,.1)}
 .henvis{border-top-color:#BDB3A4}.henvis .henvis-titel{color:var(--nat)}.henvis-rad input{box-shadow:inset 0 0 0 1.5px #7E7A76}
 @media (max-height:700px){.tilmeld-top .kaempe{display:none}.tilmeld-top{padding-bottom:54px}}
 @media (max-width:900px){.wrap{padding:0 16px}.top .wrap{gap:10px 16px}.top nav{order:3;flex-basis:100%;gap:18px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.top .hand{margin-left:auto}
- .hero{padding:14px 0 120px}.ord{font-size:clamp(4rem,27vw,6.5rem);padding-left:10px}.hero-gitter{grid-template-columns:1fr;gap:34px;padding-top:24px}.hero h1{font-size:2.25rem}.handlinger .knap{flex:1 1 100%}
+ .hero{padding:14px 0 120px}.ord{font-size:12.2vw;padding-left:10px}.hero-gitter{grid-template-columns:1fr;gap:34px;padding-top:24px}.hero h1{font-size:2.25rem}.handlinger .knap{flex:1 1 100%}
  .papirafsnit{padding-bottom:64px}.tilmeld .indre{padding:24px 16px 96px}.sagkort{padding:18px}.sagkort h3{font-size:1.1875rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.knap:active{transform:none}}
 @media (max-width:600px){footer .wrap{padding-left:16px;padding-right:16px}.hand .knap{padding:10px 13px}}
