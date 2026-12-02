@@ -77,9 +77,20 @@ test("en ukendt adresse giver Sagsvagts egen 404-side", async ({ page }) => {
   await expect(page).toHaveTitle(/Siden findes ikke/);
 });
 
-test("uden login sendes avisen til login på Min avis", async ({ page }) => {
+test("uden login sendes avisens forsider til login på Min avis, men sagerne er åbne", async ({ page }) => {
   await page.goto("/index.html");
   await expect(page).toHaveURL(/\/min\/\?til=%2Findex\.html$/);
+  await page.goto("/kommune/aarhus.html");
+  await expect(page).toHaveURL(/\/min\/\?til=%2Fkommune%2Faarhus\.html$/);
+  await page.goto("/kommune/");
+  await expect(page).toHaveURL(/\/kommune\/$/);
+  await page.goto("/hoeringer.html");
+  await expect(page).toHaveURL(/\/hoeringer\.html$/);
+  // Dagens sag fra forsiden åbner uden login
+  await page.goto("/");
+  const sag = await page.locator("#dagens-h a").getAttribute("href");
+  await page.goto(sag);
+  await expect(page).toHaveURL(new RegExp(sag.replace(/[.]/g, "\\.") + "$"));
 });
 
 test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon", async ({ page }) => {

@@ -5,8 +5,9 @@
 // Serveren spørges kun, når browseren har været logget ind ("sv-inde" i localStorage, sat af tilmeldingen og Min avis),
 // så almindelige besøg ikke koster et kald. Selve sessionen tjekkes af api/mig.php.
 (() => {
-  // De sider, der kræver login. Avisens forside; flere kan komme til (sager, emner, høringer), når Asger har sagt ja.
-  const LUKKET = [/^\/index\.html$/];
+  // De sider, der kræver login: avisens forside i København og i de andre kommuner (Asger 2/12-2026). Sager, emner og
+  // høringer er åbne, så links fra mandagsmailen, delinger og Google virker.
+  const LUKKET = [/^\/index\.html$/, /^\/kommune\/(?!index\.html$)[a-z0-9-]+\.html$/];
   const lukket = LUKKET.some((r) => r.test(location.pathname));
   const MIN = "/min/";
   const hent = (k) => { try { return localStorage.getItem(k); } catch { return null; } };

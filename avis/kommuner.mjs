@@ -114,6 +114,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
         ? `Det, politikerne i ${k.kommune} har besluttet og skal tage stilling til, fra byråd, udvalg og lokaludvalg.`
         : `Få besked, når byrådet og udvalgene i ${k.kommune} tager dit emne op. Skriv dig op, så åbner Sagsvagt i ${k.navn}.`,
       sti: `kommune/${k.slug}.html`, rod: "../", aktiv: egne.length ? "k-forside" : "kommune", indhold, kommune: egne.length ? k : null,
+      login: egne.length > 0, // avisens forside i kommunen kræver login (Asger 2/12-2026); sagerne er åbne
     }));
   }
 
