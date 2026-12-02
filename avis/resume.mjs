@@ -12,7 +12,7 @@ export async function laesResume() {
 export function medResume(s, resumeer) {
   const r = resumeer[s.id];
   if (!r || r.type !== s.type || !Array.isArray(r.resume) || !r.resume.length) return s;
-  return { ...s, resume: r.resume, ...(r.status ? { resumeStatus: r.status } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: r.overskrift.trim() } : {}) };
+  return { ...s, resume: r.resume, ...(r.status ? { resumeStatus: r.status } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: r.overskrift.trim() } : {}) };
 }
 
 export function resumeBoks(s, esc) {
