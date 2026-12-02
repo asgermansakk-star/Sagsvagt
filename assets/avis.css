@@ -778,3 +778,8 @@ main > .wrap > .article > .side > .paa-mail { grid-column: 1 / -1; order: 9; mar
   main > .wrap > .article > article > header > figure::before { right: -40px; top: -30px; }
   main > .wrap > .article > article > header > figure::after { left: -40px; }
 }
+
+/* Resumé i almindeligt sprog øverst i "Kort fortalt" (avis/resume.mjs) */
+.kf .resume { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.kf .resume p { margin: 0 0 10px; font-size: var(--broed, 1.0625rem); line-height: 1.6; }
+.kf .resume p.resume-note { margin: 4px 0 0; font-size: var(--fodnote); color: var(--muted); }

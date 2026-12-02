@@ -16,6 +16,7 @@ import { forsideDele } from "./forside.mjs";
 import { bygKommuner } from "./kommuner.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet, forenkletBoks } from "./forenklet.mjs";
+import { laesResume, medResume, resumeBoks } from "./resume.mjs";
 import { laesPerspektiv, perspektivBokse } from "./perspektiv.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
 
@@ -386,13 +387,13 @@ function afstemning(s) {
 // Kort fortalt: forslaget, hvem der beslutter, hvornår, status og næste skridt, øverst på sagen
 function kortFortalt(s) {
   const r = [];
-  if (s.punkter.length) r.push(["Forslaget", `<ul>${s.punkter.slice(0, 3).map((p) => `<li>${esc(saetninger(p, 240))}</li>`).join("")}</ul>${s.punkter.length > 3 ? `<p class="kf-mere">Og ${s.punkter.length - 3} punkter mere i indstillingen herunder.</p>` : ""}`]);
+  if (s.punkter.length && !s.resume) r.push(["Forslaget", `<ul>${s.punkter.slice(0, 3).map((p) => `<li>${esc(saetninger(p, 240))}</li>`).join("")}</ul>${s.punkter.length > 3 ? `<p class="kf-mere">Og ${s.punkter.length - 3} punkter mere i indstillingen herunder.</p>` : ""}`]);
   r.push(["Hvem", `${esc(erKK(s) ? hvorNavn(s.udvalg) : `${s.udvalg}, ${kommunensNavn(s)}`)}${s.videre ? `<span class="kf-videre">Går videre til ${esc(s.videre)}</span>` : ""}`]);
   r.push(["Hvornår", `${stor(ugedag(s.dato))} ${datoTekst(s.dato)}`]);
-  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.udfald || kortBeslutning(s.beslutning))}${helBeslutning(s, s.udfald || kortBeslutning(s.beslutning))}`
-    : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Sagen behandles på mødet.` : `<b class="status">Behandlet.</b> Referatet med beslutningen er ikke offentliggjort endnu.`]);
+  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.resumeStatus || s.udfald || kortBeslutning(s.beslutning))}${s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, s.udfald || kortBeslutning(s.beslutning))}`
+    : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Politikerne tager stilling til sagen på mødet.` : `<b class="status">Behandlet.</b> Politikerne har haft sagen på mødet, men kommunen har ikke lagt beslutningen ud endnu.`]);
   if (s.naeste) r.push(["Næste skridt", esc(s.naeste)]);
-  return `<section class="kf" aria-labelledby="kf-h"><h2 id="kf-h">Kort fortalt</h2><dl>${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${s.status === "besluttet" ? afstemning(s) : ""}</section>`;
+  return `<section class="kf" aria-labelledby="kf-h"><h2 id="kf-h">Kort fortalt</h2>${resumeBoks(s, esc)}<dl>${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${s.status === "besluttet" ? afstemning(s) : ""}</section>`;
 }
 
 // Beslutningen i kort form, når der ikke er et klart udfald ("Indstillingen blev godkendt …"). Lokaludvalg skriver ofte
@@ -561,11 +562,12 @@ async function main() {
   }
   const red = await laesRedaktion();
   const FORENKLET = await laesForenklet(); // "Forklar sagen enkelt" (avis/forenklet.mjs)
+  const RESUME = await laesResume(); // Resumé i almindeligt sprog (avis/resume.mjs)
   const MEDIER = await laesMedier(); // "Det skrev medierne" (avis/medier.mjs)
   const PERSPEKTIV = await laesPerspektiv(); // "Hvad betyder det for dig?" og "For og imod" (avis/perspektiv.mjs)
   const alleSager = alle.filter(publicerbar).map(berig).map((s) => {
     const r = red.sager?.[s.id];
-    return r?.overskrift ? { ...s, kommunensTitel: s.titel, titel: r.overskrift.trim(), dek: (r.underrubrik || s.dek).trim() } : s;
+    return medResume(r?.overskrift ? { ...s, kommunensTitel: s.titel, titel: r.overskrift.trim(), dek: (r.underrubrik || s.dek).trim() } : s, RESUME);
   }).sort((a, b) => b.dato.localeCompare(a.dato) || a.nr - b.nr);
   // Københavns avis bygges af Københavns sager; de andre kommuner får sagssider og deres egen kommuneside
   const sager = alleSager.filter(erKK), andre = alleSager.filter((s) => !erKK(s));
@@ -651,7 +653,7 @@ async function main() {
         ${emneLinks(s, "../")}
         ${topBillede(s, "../")}
         ${flereBilleder(s, "../")}
-        ${forenkletBoks(s, FORENKLET, esc)}
+        ${s.resume ? "" : forenkletBoks(s, FORENKLET, esc)}
       </header>
       <div class="body">
         ${forklar(kortFortalt(s), esc, 3)}

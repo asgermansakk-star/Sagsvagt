@@ -1,0 +1,35 @@
+# Resuméprøve: 20 sager fra København skrevet om til almindeligt sprog af både Haiku og Sonnet, så Asger kan sammenligne.
+# Kører kun på grene, der hedder resume/…, og kun når selve prøven ændres. Rører hverken main eller sagsvagt.dk.
+# Resultatet (resume-proeve.html og avis/resume-proeve.json) ligger som artefakt på kørslen. Pris: under en halv dollar.
+name: Resuméprøve
+
+on:
+  push:
+    branches: ["resume/**"]
+    paths: [avis/resume-proeve.mjs, .github/workflows/resume-proeve.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proeve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: node avis/resume-proeve.mjs
+        env:
+          RELEVANS_NOEGLE: ${{ secrets.RELEVANS_NOEGLE }}
+          RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resume-proeve
+          path: |
+            resume-proeve.html
+            avis/resume-proeve.json
