@@ -23,7 +23,7 @@ const SKEMA = {
   required: ["overskrift", "resume", "status", "naeste"],
   properties: {
     overskrift: { type: "string", description: "Titel i almindeligt sprog, højst 10 ord." },
-    resume: { type: "array", minItems: 2, maxItems: 4, items: { type: "string" }, description: "2-4 korte afsnit, hvert med 1-3 korte sætninger." },
+    resume: { type: "array", items: { type: "string" }, description: "2-4 korte afsnit, hvert med 1-3 korte sætninger." },
     status: { type: "string", description: "Én til to sætninger om, hvad der blev besluttet, eller at sagen ikke er besluttet endnu." },
     naeste: { type: "string", description: "Én sætning om, hvad der sker nu. Tom tekst, hvis sagen ikke siger det." },
   },
@@ -168,8 +168,8 @@ async function main() {
   const client = TOER ? null : FALSK ? falskKlient() : klient();
   if (!TOER && !client) throw new Error("Ingen RELEVANS_NOEGLE");
   if (client) {
-    let stop = false;
     for (const model of MODELLER) {
+      let stop = false; // gælder kun denne model, så en fejl hos Haiku ikke stopper Sonnet
       let ok = 0, fejl = 0;
       await Promise.all([0, 1, 2, 3].map(async () => {
         for (let i; !stop && (i = res.sager.findIndex((x) => !x.svar[model])) >= 0; ) {
