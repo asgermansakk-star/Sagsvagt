@@ -27,6 +27,7 @@ jobs:
         env:
           RELEVANS_NOEGLE: ${{ secrets.RELEVANS_NOEGLE }}
           RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
+          MODELLER: claude-haiku-5-5
       - uses: actions/upload-artifact@v4
         with:
           name: resume-proeve

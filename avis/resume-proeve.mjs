@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { klient, opsaetningsfejl, pris as prisFor } from "./claude.mjs";
 
 const ROD = join(import.meta.dirname, "..");
-const MODELLER = ["claude-haiku-5-5", "claude-sonnet-5-5"];
+// Runde 2 (3/12, Asger: "Haiku"): strammere regler, kun Haiku. Workflowen sætter MODELLER=claude-haiku-5-5.
+const MODELLER = process.env.MODELLER ? process.env.MODELLER.split(",") : ["claude-haiku-5-5", "claude-sonnet-5-5"];
 const ANTAL = 20;
 const FRA = "2026-11-01";
 const TOER = process.env.TOER === "1";
@@ -22,9 +23,9 @@ const SKEMA = {
   additionalProperties: false,
   required: ["overskrift", "resume", "status", "naeste"],
   properties: {
-    overskrift: { type: "string", description: "Titel i almindeligt sprog, højst 10 ord." },
-    resume: { type: "array", items: { type: "string" }, description: "2-4 korte afsnit, hvert med 1-3 korte sætninger." },
-    status: { type: "string", description: "Én til to sætninger om, hvad der blev besluttet, eller at sagen ikke er besluttet endnu." },
+    overskrift: { type: "string", description: "Titel i almindeligt sprog, højst 10 ord. Siger ligeud, hvad sagen handler om. Intet billedsprog." },
+    resume: { type: "array", items: { type: "string" }, description: "2-3 korte afsnit, hvert med 1-3 korte sætninger. Højst 80 ord i alt." },
+    status: { type: "string", description: "Én til to sætninger om, hvad der blev besluttet. Følg reglerne om status." },
     naeste: { type: "string", description: "Én sætning om, hvad der sker nu. Tom tekst, hvis sagen ikke siger det." },
   },
 };
@@ -40,15 +41,26 @@ Regler:
 - Skriv kun det, der står i sagen. Find ikke på tal, datoer, navne, steder eller grunde. Alle tal skal stå i sagen.
 - Ingen holdninger og ingen vurderinger. Er der partier for og imod, så sig hvem, uden at give den ene side mere plads.
 - Brug partiernes navne, ikke bogstaver. Står der kun bogstaver, så brug dem kun, hvis du er sikker på, hvilket parti det er; ellers nævn ikke partierne.
-- Er sagen et referat, så skriv, hvad der blev besluttet. Blev et ændringsforslag stemt ned, så bland det ikke sammen med selve beslutningen.
-- Er sagen en dagsorden, så skriv, hvad politikerne skal tage stilling til, og at det ikke er besluttet endnu.
+- Højst 3 afsnit og højst 80 ord i resuméet. Tag kun det vigtigste med.
+- Højst ét eller to tal pr. afsnit. Vælg de tal, der betyder mest for borgerne, og skriv dem, som de står i sagen.
+- Overskriften siger ligeud, hvad sagen handler om. Intet billedsprog, og kald ikke et møde noget andet, end det er.
+
+Regler for status (den vigtigste linje):
+- "Type: referat" betyder, at mødet er holdt. Skriv aldrig "ikke besluttet endnu" om et referat.
+- Står der et afsnit "Beslutning", så skriv status ud fra det. Blev et ændringsforslag stemt ned, så bland det ikke sammen med selve beslutningen.
+- Har et referat ikke noget afsnit "Beslutning", så skriv præcis: "Referatet viser ikke, hvad der blev besluttet." Gæt ikke ud fra indstillingen.
+- Anbefaler et udvalg sagen videre, så skriv, at udvalget anbefalede den, og hvem der beslutter til sidst, hvis sagen siger det.
+- "Type: dagsorden" betyder, at politikerne skal tage stilling på mødet. Skriv, hvad de skal tage stilling til.
 - Er der en høring, så skriv fristen, og at borgerne kan svare, hvis sagen siger det.`;
 
 const RUTINE = /godkendelse af dagsorden|meddelelser|eventuelt|lukket punkt|godkendelse af referat|^orientering fra|^siden sidst|^formanden|^næste møde/i;
 
 function sagsTekst(s) {
+  // Beslutningen står sidst hos kommunen, men sendes først, så den ikke bliver klippet væk i lange sager
+  const besl = (a) => /^beslutning/i.test(a.titel);
+  const afsnit = [...s.afsnit.filter(besl), ...s.afsnit.filter((a) => !besl(a))];
   const t = [`Titel: ${s.titel}`, `Udvalg: ${s.udvalg}`, `Dato: ${s.dato}`, `Type: ${s.type}`,
-    ...s.afsnit.map((a) => `## ${a.titel}\n${a.tekst}`)].join("\n\n");
+    ...afsnit.map((a) => `## ${a.titel}\n${a.tekst}`)].join("\n\n");
   return t.length > 14000 ? `${t.slice(0, 14000)}\n[Teksten er afkortet]` : t;
 }
 
@@ -115,8 +127,9 @@ const esc = (t = "") => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 const slug = (t) => t.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
 
 function side(res) {
-  const samlet = Object.fromEntries(MODELLER.map((m) => [m, res.sager.reduce((a, x) => a + (x.svar[m]?.pris || 0), 0)]));
-  const navn = { "claude-haiku-5-5": "Haiku", "claude-sonnet-5-5": "Sonnet" };
+  const koloner = [...new Set(res.sager.flatMap((x) => Object.keys(x.svar)).concat(MODELLER))].sort((a, b) => ORDEN.indexOf(a) - ORDEN.indexOf(b));
+  const samlet = Object.fromEntries(koloner.map((m) => [m, res.sager.reduce((a, x) => a + (x.svar[m]?.pris || 0), 0)]));
+  const navn = { "haiku-runde1": "Haiku, runde 1", "claude-haiku-5-5": "Haiku, nye regler", "claude-sonnet-5-5": "Sonnet, runde 1" };
   const kort = (m, r) => {
     if (!r || r.venter) return `<div class="kort"><h3>${navn[m]}</h3><p class="mangler">Ikke skrevet endnu.</p></div>`;
     if (r.fejl) return `<div class="kort"><h3>${navn[m]}</h3><p class="mangler">Fejl: ${esc(r.fejl)}</p></div>`;
@@ -132,27 +145,27 @@ function side(res) {
     </div>`;
   };
   return `<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Resuméprøve: Haiku og Sonnet</title>
+<title>Resuméprøve</title>
 <style>
 :root{--flade:#f4efe6;--tekst:#1d1b19;--svag:#5f5a53;--kant:#d8d0c3;--kort:#fffdf8;--adv:#8a2a1c;--ok:#2f6b3a}
 @media (prefers-color-scheme:dark){:root{--flade:#151412;--tekst:#ece6dc;--svag:#a59e93;--kant:#35322d;--kort:#1f1d1a;--adv:#f08b78;--ok:#8fcf98}}
 body{margin:0;background:var(--flade);color:var(--tekst);font:16px/1.55 system-ui,-apple-system,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+main{max-width:1400px;margin:0 auto;padding:24px 16px 64px}
 h1{font-size:1.6rem;margin:0 0 8px}.svag{color:var(--svag)}
 section{border-top:1px solid var(--kant);padding:24px 0}
 h2{font-size:1.05rem;margin:0 0 4px}.gruppe{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--svag)}
-.par{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}@media (max-width:760px){.par{grid-template-columns:1fr}}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:12px}
 .kort{background:var(--kort);border:1px solid var(--kant);border-radius:8px;padding:16px}
 .kort h3{margin:0 0 8px;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--svag)}
 .titel{font-weight:700;font-size:1.1rem}.kort p{margin:0 0 10px}.status{font-size:.95rem}
 .maal{font-size:.8rem;color:var(--svag)}.adv{color:var(--adv);font-size:.85rem;margin:0;padding-left:18px}.ok{color:var(--ok);font-size:.85rem}
 a{color:inherit}.mangler{color:var(--svag)}
 </style></head><body><main>
-<h1>Resuméprøve: Haiku og Sonnet</h1>
-<p class="svag">${res.sager.length} sager fra København fra ${FRA}. Begge modeller fik den samme sag og de samme regler. Advarslerne er automatiske: tal, der ikke står i sagen, og fagord. LIX under 35 er let at læse. ${res.koert ? `Kørt ${esc(res.koert)} (UTC).` : "Ikke kørt endnu."} Pris i alt: ${MODELLER.map((m) => `${navn[m]} ${samlet[m].toFixed(3)} dollar`).join(", ")}.</p>
+<h1>Resuméprøve</h1>
+<p class="svag">${res.sager.length} sager fra København fra ${FRA}. Runde 1 (2/12): Haiku og Sonnet med de første regler. Nye regler (3/12): kortere, færre tal, beslutningen sendes først, og et referat kaldes aldrig "ikke besluttet". Advarslerne er automatiske: tal, der ikke står i sagen, og fagord. LIX under 35 er let at læse. ${res.koert ? `Kørt ${esc(res.koert)} (UTC).` : "Ikke kørt endnu."} Pris i alt: ${koloner.map((m) => `${navn[m]} ${samlet[m].toFixed(3)} dollar`).join(", ")}.</p>
 ${res.sager.map((x) => `<section><p class="gruppe">${x.gruppe === x.udvalg ? "" : `${esc(x.gruppe)} · `}${esc(x.udvalg)} · ${esc(x.dato)} · ${esc(x.type)}</p>
 <h2>${esc(x.titel)}</h2><p class="svag"><a href="https://sagsvagt.dk/sag/${slug(x.id)}.html">Sagen på Sagsvagt</a> · <a href="${esc(x.kilde)}" rel="nofollow">Hos kommunen</a> · ${x.tegn} tegn</p>
-<div class="par">${MODELLER.map((m) => kort(m, x.svar[m])).join("")}</div></section>`).join("\n")}
+<div class="par">${koloner.map((m) => kort(m, x.svar[m])).join("")}</div></section>`).join("\n")}
 </main></body></html>`;
 }
 
@@ -161,7 +174,13 @@ function falskKlient() {
   return { messages: { create: async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: tekst }], usage: { input_tokens: 1000, output_tokens: 200 } }) } };
 }
 
+const ORDEN = ["haiku-runde1", "claude-haiku-5-5", "claude-sonnet-5-5"];
+
 async function main() {
+  if (process.env.KUN_SIDE) { // laver kun siden igen ud fra avis/resume-proeve.json
+    await writeFile(join(ROD, "resume-proeve.html"), side(JSON.parse(await readFile(join(ROD, "avis", "resume-proeve.json"), "utf8"))));
+    return;
+  }
   const sager = Object.values(JSON.parse(await readFile(join(ROD, "data", "kk.json"), "utf8")).sager);
   const valgt = vaelg(sager);
   const res = { koert: TOER ? null : new Date().toISOString().slice(0, 16).replace("T", " "), sager: valgt.map(({ s, gruppe }) => ({ id: s.id, gruppe, titel: s.titel, udvalg: s.udvalg, dato: s.dato, type: s.type, kilde: s.kilde, tegn: sagsTekst(s).length, svar: {} })) };
