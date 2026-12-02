@@ -1,5 +1,6 @@
 // Kontoen på alle sider (Asger 2/12-2026):
-//   1. Avisen kræver login. På de lukkede sider (LUKKET) sendes man til login på Min avis og derefter tilbage.
+//   1. Avisen kræver login. På de lukkede sider (LUKKET) dækkes siden af et login-lag med Log ind og Skriv dig op; efter
+//      login på Min avis kommer man tilbage. Siden bliver liggende under laget, så Google kan finde den (3/12-2026).
 //   2. Er man logget ind ved tilmeldingen uden at have bekræftet sin e-mail, står der en linje øverst på alle sider med
 //      fristen og en knap, der sender bekræftelsesmailen igen (api/send-bekraeftelse.php), indtil mailen er bekræftet.
 // Serveren spørges kun, når browseren har været logget ind ("sv-inde" i localStorage, sat af tilmeldingen og Min avis),
@@ -12,9 +13,37 @@
   const MIN = "/min/";
   const hent = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const glem = () => { try { localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {} };
-  const tilLogin = () => location.replace(`${MIN}?til=${encodeURIComponent(location.pathname + location.search + location.hash)}`);
+  const visLoginLag = () => {
+    if (document.getElementById("login-lag")) return;
+    document.documentElement.classList.add("laast");
+    const css = document.createElement("style");
+    css.textContent = `
+html.laast,html.laast body{overflow:hidden}
+html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.login-lag{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;font-family:var(--sans,"Montserrat",system-ui,sans-serif)}
+.login-lag .ll-kort{width:min(440px,100%);background:#EEE8DE;color:#0E0F14;border-radius:8px;padding:32px 28px;box-shadow:0 30px 80px -24px rgba(0,0,0,.7);text-align:center}
+.login-lag h2{margin:0 0 24px;font-size:1.75rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#0E0F14}
+.login-lag .ll-knapper{display:flex;flex-direction:column;gap:10px}
+.login-lag a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;font-weight:700;font-size:1rem;text-decoration:none;background:#0E0F14;color:#EEE8DE}
+.login-lag a.linje{background:transparent;color:#0E0F14;box-shadow:inset 0 0 0 2px #0E0F14}
+.login-lag a:hover{background:#8A2430;color:#EEE8DE;box-shadow:none}
+.login-lag a:focus-visible{outline:3px solid #8A2430;outline-offset:3px}`;
+    document.head.appendChild(css);
+    const til = encodeURIComponent(location.pathname + location.search + location.hash);
+    const lag = document.createElement("div");
+    lag.className = "login-lag"; lag.id = "login-lag";
+    lag.setAttribute("role", "dialog"); lag.setAttribute("aria-modal", "true"); lag.setAttribute("aria-labelledby", "login-lag-h");
+    lag.innerHTML = `<div class="ll-kort"><h2 id="login-lag-h">Log ind for at læse avisen</h2><div class="ll-knapper"><a href="${MIN}?til=${til}">Log ind</a><a class="linje" href="/vagt.html?fra=avis#tilmeld">Skriv dig op</a></div></div>`;
+    const saet = () => {
+      // Resten af siden kan hverken nås med tastaturet eller skærmlæseren, mens laget står der
+      for (const el of document.body.children) if (el !== lag && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") el.inert = true;
+      document.body.appendChild(lag);
+      lag.querySelector("a").focus({ preventScroll: true });
+    };
+    if (document.body) saet(); else document.addEventListener("DOMContentLoaded", saet);
+  };
   // Min avis spørger selv serveren og sætter flaget; linjen om bekræftelsen vises også der
-  if (!hent("sv-inde")) { if (lukket) tilLogin(); return; }
+  if (!hent("sv-inde")) { if (lukket) visLoginLag(); return; }
 
   // En bekræftet konto huskes i ti minutter i fanen, så ikke hver side spørger serveren. De lukkede sider spørger altid,
   // så en udløbet session sendes til login.
@@ -26,7 +55,7 @@
 
   fetch("/api/mig.php", { credentials: "same-origin", cache: "no-store" })
     .then((r) => {
-      if (r.status === 401) { glem(); if (lukket) tilLogin(); return null; }
+      if (r.status === 401) { glem(); if (lukket) visLoginLag(); return null; }
       return r.ok ? r.json() : null;
     })
     .then((mig) => {

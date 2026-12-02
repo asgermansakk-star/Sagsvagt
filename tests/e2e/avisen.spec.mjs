@@ -78,15 +78,19 @@ test("en ukendt adresse giver Sagsvagts egen 404-side", async ({ page }) => {
   await expect(page).toHaveTitle(/Siden findes ikke/);
 });
 
-test("uden login sendes avisens forsider til login på Min avis, men sagerne er åbne", async ({ page }) => {
+test("uden login dækker et login-lag avisens forsider, men siden bliver liggende, og sagerne er åbne", async ({ page }) => {
+  // Laget i stedet for at sende videre til login, så Google stadig kan finde forsiderne (3/12-2026)
   await page.goto("/index.html");
-  await expect(page).toHaveURL(/\/min\/\?til=%2Findex\.html$/);
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page.locator("#login-lag")).toBeVisible();
+  await expect(page.locator("#login-lag a", { hasText: "Log ind" })).toHaveAttribute("href", "/min/?til=%2Findex.html");
   await page.goto("/kommune/aarhus.html");
-  await expect(page).toHaveURL(/\/min\/\?til=%2Fkommune%2Faarhus\.html$/);
+  await expect(page).toHaveURL(/\/kommune\/aarhus\.html$/);
+  await expect(page.locator("#login-lag a", { hasText: "Log ind" })).toHaveAttribute("href", "/min/?til=%2Fkommune%2Faarhus.html");
   await page.goto("/kommune/");
-  await expect(page).toHaveURL(/\/kommune\/$/);
+  await expect(page.locator("#login-lag")).toHaveCount(0);
   await page.goto("/hoeringer.html");
-  await expect(page).toHaveURL(/\/hoeringer\.html$/);
+  await expect(page.locator("#login-lag")).toHaveCount(0);
   // Dagens sag fra forsiden åbner uden login
   await page.goto("/");
   const sag = await page.locator("#dagens-h a").getAttribute("href");

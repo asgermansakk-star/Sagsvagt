@@ -328,9 +328,11 @@ async function bygFaelles() {
   console.log(`Fælles filer: ${delteHoveder.size} avishoveder og én sidefod i del/ (${FAELLES ? "siderne bruger dem" : "siderne bruger dem ikke endnu"})`);
 }
 
-// Avisen kræver login (Asger 2/12-2026). login: siden sendes til login på Min avis, før den vises, hvis browseren ikke har været
-// logget ind; assets/konto.js tjekker derefter, at sessionen stadig gælder.
-const LOGIN_FOER = `<script>try{localStorage.getItem("sv-inde")||location.replace("/min/?til="+encodeURIComponent(location.pathname+location.search+location.hash))}catch(e){}</script>`;
+// Avisen kræver login (Asger 2/12-2026). login: har browseren ikke været logget ind, dækkes siden af et login-lag
+// (assets/konto.js), som en betalingsmur. Siden bliver liggende i stedet for at sende videre til login, så Google stadig kan
+// finde avisens forsider (3/12-2026). Det lille script mørkner siden med det samme, så den ikke blinker frem først.
+const LOGIN_FOER = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("laast")}catch(e){}</script>
+<style>html.laast,html.laast body{overflow:hidden}html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}</style>`;
 function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "website", ogBillede = "", kommune = null, noindex = false, login = false }) {
   const canonical = SITE_URL + sti;
   const udgave = kommune?.navn || "";
