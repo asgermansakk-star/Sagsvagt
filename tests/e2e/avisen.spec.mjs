@@ -8,7 +8,8 @@ test.beforeEach(async ({ page }, info) => {
   page.on("pageerror", (e) => fejl.push(e.message));
   info.fejl = fejl;
   // Avisen kræver login (assets/konto.js, 2/12-2026). Testserveren har ingen PHP, så "logget ind" er flaget i browseren.
-  if (!info.title.includes("uden login")) await page.addInitScript(() => localStorage.setItem("sv-inde", "1"));
+  // try: init-scriptet kører også i sandboxede rammer (mailen i Min avis), hvor localStorage kaster en fejl
+  if (!info.title.includes("uden login")) await page.addInitScript(() => { try { localStorage.setItem("sv-inde", "1"); } catch {} });
 });
 test.afterEach(async ({}, info) => {
   expect(info.fejl, "JavaScript-fejl på siden").toEqual([]);
