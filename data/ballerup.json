@@ -781,6 +781,30 @@
    "dato": "2026-12-08",
    "punkter": 11,
    "parser": 3
+  },
+  "d7ecfcd9-072c-4df6-99ae-f3c7cf6efe91": {
+   "lastmod": "2026-12-02",
+   "type": "referat",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-11-30",
+   "punkter": 6,
+   "parser": 3
+  },
+  "573a7430-9a7a-4dd3-bada-bdabb7c59cfc": {
+   "lastmod": "2026-12-02",
+   "type": "referat",
+   "udvalg": "Kommunalbestyrelsen",
+   "dato": "2026-11-30",
+   "punkter": 10,
+   "parser": 3
+  },
+  "6e07b67e-bbce-47cb-b6ec-b48f7bd7b607": {
+   "lastmod": "2026-12-02",
+   "type": "dagsorden",
+   "udvalg": "Børne- og Skoleudvalget",
+   "dato": "2026-12-08",
+   "punkter": 11,
+   "parser": 3
   }
  },
  "sager": {
@@ -28655,15 +28679,19 @@
    "kommune": "Ballerup",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=f686d562-d306-4a43-a6c6-7bba1c49de79",
-   "hentet": "2026-11-27T14:05:55.579Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=d7ecfcd9-072c-4df6-99ae-f3c7cf6efe91",
+   "hentet": "2026-12-02T12:48:21.850Z",
    "titel": "Godkendelse af dagsorden",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Administrationen indstiller, at\n1. Dagsordenen godkendes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Dagsordenen blev godkendt"
     }
    ],
    "bilag": []
@@ -28673,15 +28701,15 @@
    "kommune": "Ballerup",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=f686d562-d306-4a43-a6c6-7bba1c49de79",
-   "hentet": "2026-11-27T14:05:55.579Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=d7ecfcd9-072c-4df6-99ae-f3c7cf6efe91",
+   "hentet": "2026-12-02T12:48:21.850Z",
    "titel": "Oversigt over punkter, der har baggrund i en budgetaftale",
    "afsnit": [
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Afbud: Hella Tiedemann (A)\n\nOversigt over punkter, der har baggrund i en budgetaftale\n\nPunkt nr.\n\nTitel på punkt\n\nBudgetaftalens årstal\n\nAfsnit i\nbudgetaftalen\n\nBudgetaftaler for Ballerup Kommune findes her: https://ballerup.dk/om-kommunen/okonomibudgetter/budgetter"
+     "tekst": "Afbud: Inge Trads Mørk (sekretariatschef), Johannes Grand (I)\n\nOversigt over punkter, der har baggrund i en budgetaftale\n\nPunkt nr.\n\nTitel på punkt\n\nBudgetaftalens årstal\n\nAfsnit i\nbudgetaftalen\n\nBudgetaftaler for Ballerup Kommune findes her: https://ballerup.dk/om-kommunen/okonomibudgetter/budgetter"
     }
    ],
    "bilag": []
@@ -28691,15 +28719,15 @@
    "kommune": "Ballerup",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=f686d562-d306-4a43-a6c6-7bba1c49de79",
-   "hentet": "2026-11-27T14:05:55.579Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=d7ecfcd9-072c-4df6-99ae-f3c7cf6efe91",
+   "hentet": "2026-12-02T12:48:21.850Z",
    "titel": "Meddelelser",
    "afsnit": [
     {
-     "titel": "Sagsfremstilling",
-     "tekst": "Afbud: Hella Tiedemann (A)\n\nMeddelelser"
+     "titel": "Beslutning",
+     "tekst": "Ingen meddelelser"
     }
    ],
    "bilag": []
@@ -28709,10 +28737,10 @@
    "kommune": "Ballerup",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=f686d562-d306-4a43-a6c6-7bba1c49de79",
-   "hentet": "2026-11-27T14:05:55.579Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=d7ecfcd9-072c-4df6-99ae-f3c7cf6efe91",
+   "hentet": "2026-12-02T12:48:21.850Z",
    "titel": "Tredje budgetopfølgning 2026 for Ballerup Kommune",
    "afsnit": [
     {
@@ -28725,7 +28753,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for Økonomi indstiller, at\n1. Tredje budgetopfølgning 2026 for Ballerup Kommune godkendes og\nbudgettet korrigeres med de anbefalede budgetændringer på drifts- og\nanlægsvirksomhed samt hovedkontiene 07 og 08.\n2. De forventede ændringer i forhold til det senest vedtagne budget for\nbudgetoverslagsårene 2027-2029 tages til efterretning.\n3. Det godkendes, at årets lånemuligheder, der i forbindelse med tredje\nbudgetopfølgning er opgjort til ca. 21 mio. kr. på nuværende tidspunkt, optages, når\nregnskabsresultatet for de låneberettigede områder kendes - forventeligt ultimo\njanuar 2027.\n4. Borgmesteren bemyndiges til at acceptere det for Ballerup Kommune mest gunstige\nlånetilbud.\n5. Det godkendes, at et eventuelt ekstraordinært aktivitetstilskud til foreningerne i 2026\nkan anvendes i 2027 og regnskabsaflægges i forbindelse med foreningernes\nregnskab 2027.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nUdsættes med henblik på afklaring af muligheder for tiltag til øget forbrug på servicerammen."
+     "tekst": "Center for Økonomi indstiller, at\n1. Tredje budgetopfølgning 2026 for Ballerup Kommune godkendes og\nbudgettet korrigeres med de anbefalede budgetændringer på drifts- og\nanlægsvirksomhed samt hovedkontiene 07 og 08.\n2. De forventede ændringer i forhold til det senest vedtagne budget for\nbudgetoverslagsårene 2027-2029 tages til efterretning.\n3. Det godkendes, at årets lånemuligheder, der i forbindelse med tredje\nbudgetopfølgning er opgjort til ca. 21 mio. kr. på nuværende tidspunkt, optages, når\nregnskabsresultatet for de låneberettigede områder kendes - forventeligt ultimo\njanuar 2027.\n4. Borgmesteren bemyndiges til at acceptere det for Ballerup Kommune mest gunstige\nlånetilbud.\n5. Det godkendes, at et eventuelt ekstraordinært aktivitetstilskud til foreningerne i 2026\nkan anvendes i 2027 og regnskabsaflægges i forbindelse med foreningernes\nregnskab 2027."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillingens punkt 1: Indstilles til godkendelse.\nIndstillingens punkt 2: Taget til efterretning.\n\nIndstillingens punkt 3: Indstilles til godkendelse.\nIndstillingens punkt 4: Indstilles til godkendelse.\nIndstillingens punkt 5: Indstilles til godkendelse. Økonomiudvalget indstiller endvidere til\ngodkendelse, at følgende bliver iværksat, såfremt det er muligt at afholde udgifterne\ninden årets udgang:\nEkstraordinært aktivitetstilskud til folkeoplysende foreninger\n\nkr.\n\nEkstraordinært Team Ballerup tilskud til eliteidrætsarbejdet\n\nkr.\n\nMusikinstrumenter/udstyr til Ballerup Musik- og Kulturskole\n\nkr.\n\nMusikinstrumenter/udstyr til folkeskolerne\n\nkr.\n\nIndkøb af redskaber, legetøj m.m. til fritidsklubber, BFO og dagtilbud\n\nkr.\n\nIndkøb til skolehallerne (måtter, madrasser, basketkurve, mål)\n\nkr.\n\nIndkøb til Ballerup og Måløv Idrætsby (ekstra fodboldmål og skamler til\nIdrætsbyen)\n\nkr.\n\nUdstyr til Posthuset\n\nkr.\n\nIndkøb af nye lyssignaler\n\nkr.\n\nEkstraordinært tilskud til Ballerup Rideklub\n\nkr.\n\nØvecontainere ved Stenladen i Lautrup\n\nkr.\n\nFrivillig aktiviteter på plejehjem (ældrelovens § 7)\n\nkr.\n\nIdrætsbyen - klargøring til sambrug: Nøglebrikker til den hvide bygning\n\nkr.\n\nAdgang til fonde.dk for foreningsliv og medarbejdere + workshops\n\nkr.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nUdsættes med henblik på afklaring af muligheder for tiltag til øget forbrug på servicerammen."
     }
    ],
    "bilag": [
@@ -28748,10 +28780,10 @@
    "kommune": "Ballerup",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=f686d562-d306-4a43-a6c6-7bba1c49de79",
-   "hentet": "2026-11-27T14:05:55.579Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=d7ecfcd9-072c-4df6-99ae-f3c7cf6efe91",
+   "hentet": "2026-12-02T12:48:21.850Z",
    "titel": "Ny udpegning til bestyrelsen for Ballerup Ejendomsselskab",
    "afsnit": [
     {
@@ -28765,6 +28797,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Center for Politik og Organisation indstiller, at\n1. Det godkendes, at Simon Knudstrup (F) udtræder af Ballerup Ejendomsselskab samt\nat der udpeges et nyt bestyrelsesmedlem af og blandt Kommunalbestyrelsens\nmedlemmer."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ali Abbasi (Ø) indstilles som nyt bestyrelsesmedlem.\nIndstilles til godkendelse."
     }
    ],
    "bilag": [
@@ -28787,10 +28823,10 @@
    "kommune": "Ballerup",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=f686d562-d306-4a43-a6c6-7bba1c49de79",
-   "hentet": "2026-11-27T14:05:55.579Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=d7ecfcd9-072c-4df6-99ae-f3c7cf6efe91",
+   "hentet": "2026-12-02T12:48:21.850Z",
    "titel": "Godkendelse af referat (underskriftside)",
    "afsnit": [
     {
@@ -28805,10 +28841,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Godkendelse af dagsorden",
    "afsnit": [
     {
@@ -28823,15 +28859,15 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Oversigt over punkter, der har baggrund i en budgetaftale",
    "afsnit": [
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Afbud: Patrick Witting (O)\n\nOversigt over punkter, der har baggrund i en budgetaftale\nPunkt\nnr.\n\nTitel på punkt\n\nBudgetaftalens\nAfsnit i\nårstal\nbudgetaftalen\n\nKommissorium for politisk-administrativ styregruppe for\nfremtidige sundheds- og omsorgspladser\n\nBedre fysisk rammer på Baltorpskolen, afdeling\nRugvænget - anlægsregnskab\n\nBudgetaftaler for Ballerup Kommune findes her: https://ballerup.dk/om-kommunen/okonomibudgetter/budgetter"
+     "tekst": "Afbud: Hella Tiedemann (A), Patrick Witting (O)\n\nOversigt over punkter, der har baggrund i en budgetaftale\nPunkt\nnr.\n\nTitel på punkt\n\nBudgetaftalens\nAfsnit i\nårstal\nbudgetaftalen\n\nKommissorium for politisk-administrativ styregruppe for\nfremtidige sundheds- og omsorgspladser\n\nBedre fysisk rammer på Baltorpskolen, afdeling\nRugvænget - anlægsregnskab\n\nBudgetaftaler for Ballerup Kommune findes her: https://ballerup.dk/om-kommunen/okonomibudgetter/budgetter"
     }
    ],
    "bilag": []
@@ -28841,15 +28877,15 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Meddelelser",
    "afsnit": [
     {
-     "titel": "Sagsfremstilling",
-     "tekst": "Afbud: Patrick Witting (O)\n\nMeddelelser"
+     "titel": "Beslutning",
+     "tekst": "Ingen meddelelser"
     }
    ],
    "bilag": []
@@ -28859,10 +28895,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Tredje budgetopfølgning 2026 for Ballerup Kommune",
    "afsnit": [
     {
@@ -28879,7 +28915,7 @@
     },
     {
      "titel": "Beslutning",
-     "tekst": "Beslutningshistorik\nØkonomiudvalget 30-11-2026 Punkt 4\n\nBeslutningen foreligger på mødet.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nUdsættes med henblik på afklaring af muligheder for tiltag til øget forbrug på servicerammen."
+     "tekst": "Indstillingens punkt 1: Indstillingen godkendt\nIndstillingens punkt 2: Taget til efterretning\nIndstillingens punkt 3: Indstillingen godkendt\n\nIndstillingens punkt 4: Indstillingen godkendt\nIndstillingens punkt 5: Indstillingen godkendt\nImod stemte: I - 2\n\nBeslutningshistorik\nØkonomiudvalget 30-11-2026 Punkt 4\n\nIndstillingens punkt 1: Indstilles til godkendelse.\nIndstillingens punkt 2: Taget til efterretning.\nIndstillingens punkt 3: Indstilles til godkendelse.\nIndstillingens punkt 4: Indstilles til godkendelse.\nIndstillingens punkt 5: Indstilles til godkendelse. Økonomiudvalget indstiller endvidere til\ngodkendelse, at følgende bliver iværksat, såfremt det er muligt at afholde udgifterne\ninden årets udgang:\nEkstraordinært aktivitetstilskud til folkeoplysende foreninger\n\nkr.\n\nEkstraordinært Team Ballerup tilskud til eliteidrætsarbejdet\n\nkr.\n\nMusikinstrumenter/udstyr til Ballerup Musik- og Kulturskole\n\nkr.\n\nMusikinstrumenter/udstyr til folkeskolerne\n\nkr.\n\nIndkøb af redskaber, legetøj m.m. til fritidsklubber, BFO og dagtilbud\n\nkr.\n\nIndkøb til skolehallerne (måtter, madrasser, basketkurve, mål)\n\nkr.\n\nIndkøb til Ballerup og Måløv Idrætsby (ekstra fodboldmål og skamler til\nIdrætsbyen)\n\nkr.\n\nUdstyr til Posthuset\n\nkr.\n\nIndkøb af nye lyssignaler\n\nkr.\n\nEkstraordinært tilskud til Ballerup Rideklub\n\nkr.\n\nØvecontainere ved Stenladen i Lautrup\n\nkr.\n\nFrivillig aktiviteter på plejehjem (ældrelovens § 7)\n\nkr.\n\nIdrætsbyen - klargøring til sambrug: Nøglebrikker til den hvide bygning\n\nkr.\n\nAdgang til fonde.dk for foreningsliv og medarbejdere + workshops\n\nkr.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nUdsættes med henblik på afklaring af muligheder for tiltag til øget forbrug på servicerammen."
     }
    ],
    "bilag": [
@@ -28902,10 +28938,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Genberegning af takster for 2027",
    "afsnit": [
     {
@@ -28918,7 +28954,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for Økonomi indstiller, at\n\n1. De ændrede takster for 2027 for borgere og erhvervsliv godkendes.\n2. De omkostningsbaserede takster for 2027 (betaling mellem kommuner) godkendes.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1:\nFor stemte 8: Jesper Würtzen (A), Ali Abbassi (Ø), Allan Kristensen (C), Hella Tiedemann (A),\nJohan S. Müller (A), Johannes Grand (I), Lars Green Bach (B) og Simon Knudstrup (F).\nImod stemte 1: Michael Jensen (O).\nIndstilles herefter til godkendelse.\nIndstillingens punkt 2: Indstilles til godkendelse."
+     "tekst": "Center for Økonomi indstiller, at\n\n1. De ændrede takster for 2027 for borgere og erhvervsliv godkendes.\n2. De omkostningsbaserede takster for 2027 (betaling mellem kommuner) godkendes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillingens punkt 1: Indstillingen godkendt\nImod stemte: O og V - 3\nIndstillingens punkt 2: Indstillingen godkendt\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1:\nFor stemte 8: Jesper Würtzen (A), Ali Abbassi (Ø), Allan Kristensen (C), Hella Tiedemann (A),\nJohan S. Müller (A), Johannes Grand (I), Lars Green Bach (B) og Simon Knudstrup (F).\nImod stemte 1: Michael Jensen (O).\nIndstilles herefter til godkendelse.\nIndstillingens punkt 2: Indstilles til godkendelse."
     }
    ],
    "bilag": [
@@ -28941,10 +28981,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Garantistillelse til I/S Vestforbrænding til kreditfacilitet til VF Affaldsenergi",
    "afsnit": [
     {
@@ -28953,11 +28993,15 @@
     },
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Vestforbrænding har en kreditfacilitet hos Nordea Bank på 400 mio. kr., som en midlertidig\nfinansiering, der løbende kan trækkes på indtil ultimo 2026. Kommunalbestyrelsen skal i denne\nsag godkende en udvidelse af den eksisterende kreditfacilitet (kassekredit) på 400 mio. kr. til\n600 mio. kr. hos Nordea til brug for investeringer i Vestforbrænding til VF Affaldsenergi, som\nBallerup Kommune tidligere har godkendt. Samtidig udvides kreditfacilitetens løbetid til ultimo\n2031. Kreditfaciliteten udgør dermed en form for arbejdskapital eller kassekredit for\nVestforbrænding. Kreditfaciliteten skal finansiere de investeringer, som ejerkommunerne\ntidligere har godkendt i de løbende investeringsplaner (se bilaget \"Godkendt indstilling fra\nbestyrelsesmøde nr. 451 om Låneoptag og kreditfacilitet VF Affaldsenergi A/S\"). Da Ballerup\nKommunes ejerandel udgør ca. 5,34 pct. vil kommunens forpligtigelse i forhold til\nkreditfaciliteten udgøre ca. 32 mio. kr., hvilket er en udvidelse på 12 mio. kr. i forhold til\ntidligere.\n\nÅrsagen til udvidelsen af kreditfaciliteten fra 400 mio. kr. til 600 mio kr. er begrundet i\nprisstigninger, samt at VF Affaldsenergi gennemfører et større vedligelsesprogram end\noprindeligt planlagt, for at i højere grad at sikre sig imod fremtidige nedbrud på bl.a.\nforbrændingsinstallationerne (se bilaget \"Godkendt indstilling fra bestyrelsesmøde nr. 451 om\nLåneoptag og kreditfacilitet VF Affaldsenergi A/S\").\nUdvidelsen af kreditfaciliteten vil ikke blive effektueret uden forudgående godkendelse i\nsamtlige ejerkommuners kommunalbestyrelser, ligesom den endelige låneoptagelse vil opfylde\nreglerne i lånebekendtgørelsen. Den økonomiske risiko ved kreditfaciliteten er begrænset til\nden samlede ramme på 600 mio. kr., hvoraf de 29 ejerkommuner skal garantere for 80 pct. af\nbeløbet. Det vurderes, at risikoniveauet ved at stille den ønskede kreditfacilitet er lavt. I tilfælde\naf mislighold har Nordea som noget nyt forpligtet sig til at anmode ejerkommunerne om\nindbetaling af det skyldige beløb efter den indbyrdes pro rata hæftelse på baggrund af\nindbyggertal.\nPå den baggrund anmoder bestyrelsen for Vestforbrænding i henhold til § 10, stk. 14, i\nVestforbrændings vedtægt om kommunalbestyrelsens samtykke til:\nat Vestforbrænding får godkendt en kreditfacilitet på 600 mio. kr., til finansiering af\ninvesteringer med en løbetid til ultimo 2031.\nat lån optages med pro rata hæftelse i forhold til indbyggertallet det år, hvor forpligtelsen\nbliver indgået, jf. vedtægtens § 6, stk. 2-3.\n\nYderligere deltagelse på mødet\nPå Økonomiudvalgets møde deltager centerchef Mikkel Elkjær fra Center for Økonomi under\nbehandlingen af sagen.\n\nØkonomiske konsekvenser og finansiering\nVed at stille en kreditfacilitet til rådighed påtager ejerkommunerne, herunder Ballerup\nKommune, sig en risiko, hvis VF Affaldsenergi ikke er i stand til at afbetale lånet eller går\nkonkurs, idet kommunerne hæfter for udgifter og evt. gæld i virksomheden.\nBallerup Kommune skal opkræve garantiprovision i forhold til at stille kreditfaciliteten til\nrådighed. Garantiprovisionen beregnes udfra det garanterede beløb, som er 80 pct. af de 600\nmio. kr., hvoraf der er fastsat en garantiprovision på 0,6 pct af Nordea.\nBallerup Kommune har stillet samlede kreditfaciliter til rådighed for Vestforbrænding til VF\nAffaldsenergi svarende til 47 mio. kr., inkl. nedenstående. Garantiprovisionen tilfalder\nejerkommunerne og opkræves en gang årligt, men falder i takt med indfrielsen af gælden.\nVestforbrænding til VF Affaldsenergi\nKreditfacilitet\nProvision\n\nGarantiprovision"
+     "tekst": "Vestforbrænding har en kreditfacilitet hos Nordea Bank på 400 mio. kr., som en midlertidig\nfinansiering, der løbende kan trækkes på indtil ultimo 2026. Kommunalbestyrelsen skal i denne\nsag godkende en udvidelse af den eksisterende kreditfacilitet (kassekredit) på 400 mio. kr. til\n600 mio. kr. hos Nordea til brug for investeringer i Vestforbrænding til VF Affaldsenergi, som\nBallerup Kommune tidligere har godkendt. Samtidig udvides kreditfacilitetens løbetid til ultimo\n2031. Kreditfaciliteten udgør dermed en form for arbejdskapital eller kassekredit for\nVestforbrænding. Kreditfaciliteten skal finansiere de investeringer, som ejerkommunerne\ntidligere har godkendt i de løbende investeringsplaner (se bilaget \"Godkendt indstilling fra\nbestyrelsesmøde nr. 451 om Låneoptag og kreditfacilitet VF Affaldsenergi A/S\"). Da Ballerup\nKommunes ejerandel udgør ca. 5,34 pct. vil kommunens forpligtigelse i forhold til\nkreditfaciliteten udgøre ca. 26 mio. kr., hvilket er en udvidelse på 6 mio. kr. i forhold til tidligere.\nÅrsagen til udvidelsen af kreditfaciliteten fra 400 mio. kr. til 600 mio kr. er begrundet i\n\nprisstigninger, samt at VF Affaldsenergi gennemfører et større vedligelsesprogram end\noprindeligt planlagt, for at i højere grad at sikre sig imod fremtidige nedbrud på bl.a.\nforbrændingsinstallationerne (se bilaget \"Godkendt indstilling fra bestyrelsesmøde nr. 451 om\nLåneoptag og kreditfacilitet VF Affaldsenergi A/S\").\nUdvidelsen af kreditfaciliteten vil ikke blive effektueret uden forudgående godkendelse i\nsamtlige ejerkommuners kommunalbestyrelser, ligesom den endelige låneoptagelse vil opfylde\nreglerne i lånebekendtgørelsen. Den økonomiske risiko ved kreditfaciliteten er begrænset til\nden samlede ramme på 600 mio. kr., hvoraf de 19 ejerkommuner skal garantere for 80 pct. af\nbeløbet. Det vurderes, at risikoniveauet ved at stille den ønskede kreditfacilitet er lavt. I tilfælde\naf mislighold har Nordea som noget nyt forpligtet sig til at anmode ejerkommunerne om\nindbetaling af det skyldige beløb efter den indbyrdes pro rata hæftelse på baggrund af\nindbyggertal.\nPå den baggrund anmoder bestyrelsen for Vestforbrænding i henhold til § 10, stk. 14, i\nVestforbrændings vedtægt om kommunalbestyrelsens samtykke til:\nat Vestforbrænding får godkendt en kreditfacilitet på 600 mio. kr., til finansiering af\ninvesteringer med en løbetid til ultimo 2031.\nat lån optages med pro rata hæftelse i forhold til indbyggertallet det år, hvor forpligtelsen\nbliver indgået, jf. vedtægtens § 6, stk. 2-3.\n\nTilføjelse efter Kommunalbestyrelsens møde den 30. november 2026\nEfter at have vendt sagen med Vestforbrænding I/S er administrationen blevet bekendt med, at\nejerkommunerne samlet kun skal garantere for 80 pct. af 600 mio. kr. Derfor burde det have\nfremgået af sagen, at Ballerup Kommune alene skal garantere for 25.632.000 kr. og dermed\nopkræve en garantiprovision til Ballerup Kommune på 153.792 kr. Administrationens\noprindelige tekst tog udgangspunkt i en tolkning af, at den resterende del (120 mio. kr.) af de\n600 mio. kr. skulle garanteres gennem Vestforbrænding I/S og dermed af ejerkommunerne.\nMen dette er ikke korrekt, idet Nordea påtager sig den del af risikoen. Samtidig fremgår det af\nsagen, at der er 29 ejerkommuner, men der er kun 19 ejerkommuner af Vestforbrænding I/S.\nOvennævnte ændrer ikke på sagens indstillingspunkter, men tabellen i afsnittet om\n'Økonomiske konsekvenser og finansiering' tilrettes.\nSagsfremstillingen er tilrettet med de korrekte tal og tabellen er tilrettet i sagens referat efter\nbehandlingen.\nYderligere deltagelse på mødet\nPå Økonomiudvalgets møde deltager centerchef Mikkel Elkjær fra Center for Økonomi under\nbehandlingen af sagen.\n\nØkonomiske konsekvenser og finansiering\nVed at stille en kreditfacilitet til rådighed påtager ejerkommunerne, herunder Ballerup\nKommune, sig en risiko, hvis VF Affaldsenergi ikke er i stand til at afbetale lånet eller går\n\nkonkurs, idet kommunerne hæfter for udgifter og evt. gæld i virksomheden.\nBallerup Kommune skal opkræve garantiprovision i forhold til at stille kreditfaciliteten til\nrådighed. Garantiprovisionen beregnes udfra det garanterede beløb, som er 80 pct. af de 600\nmio. kr., hvoraf der er fastsat en garantiprovision på 0,6 pct af Nordea.\nBallerup Kommune har stillet samlede kreditfaciliter til rådighed for Vestforbrænding til VF\nAffaldsenergi svarende til 41 mio. kr., inkl. nedenstående. Garantiprovisionen tilfalder\nejerkommunerne og opkræves en gang årligt, men falder i takt med indfrielsen af gælden.\nVestforbrænding til VF Affaldsenergi\nKreditfacilitet\n\nProvision\n\nGarantiprovision"
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for Økonomi indstiller, at\n1. Vestforbrændings ansøgning om kreditfacilitet hos Nordea Bank på 600 mio. kr.\ngodkendes.\n2. Det godkendes, at der opkræves en garantiprovision af restgælden pr. år af den\nstillede garanti, svarende til 0,6 pct.\n3. Det tages til efterretning, at lån optages med pro rata hæftelse for ejerkommunerne i\nforhold til kommunens indbyggertal det år, hvor forpligtelsen bliver indgået.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1 og 2: Indstilles til godkendelse.\nIndstillingens punkt 3: Taget til efterretning."
+     "tekst": "Center for Økonomi indstiller, at\n1. Vestforbrændings ansøgning om kreditfacilitet hos Nordea Bank på 600 mio. kr.\ngodkendes.\n2. Det godkendes, at der opkræves en garantiprovision af restgælden pr. år af den\nstillede garanti, svarende til 0,6 pct.\n3. Det tages til efterretning, at lån optages med pro rata hæftelse for ejerkommunerne i\nforhold til kommunens indbyggertal det år, hvor forpligtelsen bliver indgået."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillingens punkt 1 og 2: Indstillingen godkendt med bemærkning om, at afsnittet om\nde økonomiske konsekvenser samt antal ejerkommuner rettes.\nIndstillingens punkt 3: Taget til efterretning\n\nSagens forløb\n\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1 og 2: Indstilles til godkendelse.\nIndstillingens punkt 3: Taget til efterretning."
     }
    ],
    "bilag": [
@@ -28980,10 +29024,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Ny udpegning til bestyrelsen for Ballerup Ejendomsselskab",
    "afsnit": [
     {
@@ -28996,11 +29040,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for Politik og Organisation indstiller, at\n1. Det godkendes, at Simon Knudstrup (F) udtræder af Ballerup Ekendomsselskab\nsamt at der udpeges et nyt bestyrelsesmedlem af og blandt Kommunalbestyrelsens\nmedlemmer.\n\nBeslutningshistorik\nØkonomiudvalget 30-11-2026 Punkt 5"
+     "tekst": "Center for Politik og Organisation indstiller, at\n1. Det godkendes, at Simon Knudstrup (F) udtræder af Ballerup Ejendomsselskab samt\nat der udpeges et nyt bestyrelsesmedlem af og blandt Kommunalbestyrelsens\nmedlemmer.\n\nBeslutningshistorik\nØkonomiudvalget 30-11-2026 Punkt 5"
     },
     {
      "titel": "Beslutning",
-     "tekst": "Beslutningen foreligger på mødet."
+     "tekst": "Ali Abbasi (Ø) indstilles om nyt bestyrelsesmedlem.\nIndstilles til godkendelse.\n\nIndstillingen godkendt. Ali Abbasi (Ø) udpeges som nyt medlem af Ballerup\nEjendomsselskab"
     }
    ],
    "bilag": [
@@ -29023,10 +29067,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Stiftelsesdokumenter for IT29 A/S",
    "afsnit": [
     {
@@ -29039,7 +29083,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for Politik og Organisation indstiller, at\n\n1. Ejeraftale og vedtægt i forbindelse med stiftelse af et fælleskommunalt aktieselskab\nfor at varetage og udvikle fælles it-driftsopgaver for IT29-kommunerne godkendes.\n2. Der gives en bevilling på 1,1 mio. kr. til kapitalindskud i aktieselskabet IT29, som\nafsættes på balancen og finansieres af kommunekassen.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1: Indstilles til godkendelse.\nØkonomiudvalget besluttede, at administrationen fremsender bemærkning til IT29-programmet\nom, at Kommunalbestyrelsen i Ballerup Kommune ønsker, at der i ejeraftalen skal arbejdes for\nåbenhed og transparens herunder om vederlag til bestyrelsen.\n\nIndstillingens punkt 2: Indstilles til godkendelse."
+     "tekst": "Center for Politik og Organisation indstiller, at\n\n1. Ejeraftale og vedtægt i forbindelse med stiftelse af et fælleskommunalt aktieselskab\nfor at varetage og udvikle fælles it-driftsopgaver for IT29-kommunerne godkendes.\n2. Der gives en bevilling på 1,1 mio. kr. til kapitalindskud i aktieselskabet IT29, som\nafsættes på balancen og finansieres af kommunekassen."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillingen godkendt med Økonomiudvalgets bemærkning.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1: Indstilles til godkendelse.\nØkonomiudvalget besluttede, at administrationen fremsender bemærkning til IT29-programmet\nom, at Kommunalbestyrelsen i Ballerup Kommune ønsker, at der i ejeraftalen skal arbejdes for\nåbenhed og transparens herunder om vederlag til bestyrelsen.\n\nIndstillingens punkt 2: Indstilles til godkendelse."
     }
    ],
    "bilag": [
@@ -29062,10 +29110,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Lønpolitik for Ballerup Kommune",
    "afsnit": [
     {
@@ -29078,7 +29126,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for Politik og Organisation indstiller, at\n1. Den reviderede lønpolitik for Ballerup Kommune med ikrafttrædelse pr. 1. januar\n2027 godkendes.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse med denne bemærkning:\nØkonomiudvalget ønsker, at afsnittet om Ballerup Kommune som en konkurrencedygtig\narbejdsplads midt på side 1 i Lønpolitikken ændres til følgende:\n”Ballerup Kommune ønsker at være en attraktiv og konkurrencedygtig arbejdsplads. Vi lønner\npå en måde, der sikrer balance mellem attraktivitet og ansvarlig økonomi.”"
+     "tekst": "Center for Politik og Organisation indstiller, at\n1. Den reviderede lønpolitik for Ballerup Kommune med ikrafttrædelse pr. 1. januar\n2027 godkendes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillingen godkendt\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse med denne bemærkning:\nØkonomiudvalget ønsker, at afsnittet om Ballerup Kommune som en konkurrencedygtig\narbejdsplads midt på side 1 i Lønpolitikken ændres til følgende:\n”Ballerup Kommune ønsker at være en attraktiv og konkurrencedygtig arbejdsplads. Vi lønner\npå en måde, der sikrer balance mellem attraktivitet og ansvarlig økonomi.”"
     }
    ],
    "bilag": [
@@ -29101,10 +29153,10 @@
    "kommune": "Ballerup",
    "udvalg": "Kommunalbestyrelsen",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=45de5ee7-483f-48ac-8d03-9376e7a12f50",
-   "hentet": "2026-11-27T14:06:15.995Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=573a7430-9a7a-4dd3-bada-bdabb7c59cfc",
+   "hentet": "2026-12-02T12:48:46.722Z",
    "titel": "Danmarkskort over omgjorte sager på serviceloven og barnets lov 2025",
    "afsnit": [
     {
@@ -29117,7 +29169,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for Social og Arbejdsmarked samt Center for Børne- og Ungerådgivning indstiller,\nat\n1. Danmarkskort 2026 over omgørelsesprocenter i klagesager fra ankestyrelsen i 2025\ntages til efterretning.\n\nSagens forløb\n17/11/2026 Børne- og Skoleudvalget\nTaget til efterretning\n24/11/2026 Økonomiudvalget\nTaget til efterretning\n\nAnsøgning om kunsttilskud fra Seniorbofællesskabet Ekkodalen til\nindkøb og opstilling af kunstværk\nIndhold\nSammendrag\nSeniorbofællesskabet Ekkodalen søger om et tilskud på 175.000 kr. til indkøb og opsætning af\net kunstværk i bofællesskabets uderum.\nDet indstilles, at der bevilges et tilskud på 175.000 kr. til Seniorbofællesskabet Ekkodalen til\nindkøb og opsætning af et kunstværk.\n\nCenter for Kultur-, Idræt og Fritid indstiller, at\n1. Der bevilges et tilskud på 175.000 kr. til Seniorbofællesskabet Ekkodalen til\nanskaffelse og opsætning af et kunstværk i området.\n\nSagens forløb\n10/11/2026 Kultur-, Idræts- og Fritidsudvalget\nLolan Ottesen (A) rejste spørgsmål om egen mulig inhabilitet, men blev ikke erklæret inhabil\nunder sagens behandling.\nSimon Knudstrup (F) stillede følgende ændringsforslag:\nDer bevilges et tilskud på 175.000 kr. til Seniorbofællesskabet Ekkodalen til anskaffelse og\nopsætning af et kunstværk i området, under forudsætning af, at der er fri adgang til\nkunstværket for offentligheden.\nFor stemte: Morten Andersson (A), Lolan Ottesen (A), Peter Als (A), Simon Knudstrup (F).\nImod stemte: Jette Meinertz (O), Karsten Kriegel (C).\nUndlod at stemme: Kasper Halling (B).\nJette Meinertz (O) havde følgende mindretalsudtalelse:\nDansk Folkeparti stemmer imod indstillingen. Vi finder det urimeligt at finansiere et privat ejet\nkunstværk uden egenbetaling. Samtidig er forholdene omkring 2 %-reglen ikke helt afklaret.\nÆndringsforslaget blev herefter godkendt.\nJette Meinertz (O) benyttede standsningsretten efter styrelseslovens § 23 og begærede sagen\nbehandlet i Kommunalbestyrelsen.\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse.\nImod stemte 3: Allan Kristensen (C), Johannes Grand (I) og Michael Jensen (O).\nMichael Jensen (O) havde følgende mindretalsudtalelse:\nDansk Folkeparti stemmer imod indstillingen. Vi finder det urimeligt at finansiere et privat ejet\nkunstværk uden egenbetaling. Samtidig er forholdene omkring 2 %-reglen ikke helt afklaret.\n\nKommissorium for politisk-administrativ styregruppe for fremtidige\nsundheds- og omsorgspladser\nTidligere behandling\nKommunalbestyrelsen den 22. juni 2026 Punkt 24\n\nIndhold\nSammendrag\nKommunalbestyrelsen skal træffe beslutning om nedsættelse af en politisk-administrativ\nstyregruppe for fremtidig placering af sundheds- og omsorgspladser, kommissorium for\nstyregruppen, samt udpegning af medlemmer.\n\nCenter for By og Miljø og Center for Omsorg og Sundhed indstiller, at\n1. Kommissorium for politisk-administrativ styregruppe for placering af fremtidige\nsundheds- og omsorgspladser godkendes.\n2. Sammensætningen af medlemmer i den politisk-administrative styregruppe\ngodkendes.\n3. Der vælges 2 repræsentanter blandt Kommunalbestyrelsens medlemmer fra\nvalggruppe 2.\n\nSagens forløb\n10/11/2026 Sundheds- og Forebyggelsesudvalget\nIndstillingens punkt 1: Indstillingen godkendt.\nIndstillingens punkt 2: Indstillingen godkendt.\nIndstillingens punkt 3: Karsten Kriegel (C) og Patrick Witting (O) indstilles som medlemmer fra\nvalggruppe 2.\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nForslag til tillæg nr. 5 til Spildevandsplan 2017-2027 om udpegning af\narealer til to tekniske anlæg\nIndhold\nSammendrag\nAdministrationen fremlægger forslag til Tillæg nr. 5 til Spildevandsplan 2017-2027 med henblik\npå at sende forslaget i offentlig høring (bilag 2). Tillægget skal danne det planmæssige\ngrundlag for den ønskede udvikling af et kloakopland nord for Novo. Tillægget indeholder\nblandt andet udpegning af matrikler, hvor Novafos Spildevand kan etablere de nødvendige\ntekniske anlæg til håndtering og forsinkelse af regnvand. De tekniske anlæg er en\nforudsætning for Novos udvikling. Den endelige udformning og placering af de tekniske anlæg\nvil ske i Novafos Spildevands detajlplanlægning og under hensyn til den omkringliggende\nnatur. Der sker desuden ændringer i afgrænsningen af kloakoplandene.\nDet indstilles, at forslaget godkendes og sendes i offentlig høring i 8 uger.\n\nCenter for By og Miljø indstiller, at\n1. Forslag til tillæg nr. 5 til Spildevandsplan 2017-2027 godkendes.\n2. Tillægget sendes i offentlig høring i en periode på 8 uger.\n3. Den endelige vedtagelse af tillæg nr. 5 til Spildevandsplan 2017-2027 delegeres til\nadministrationen, såfremt der i høringsperioden ikke indkommer væsentlige\nindsigelser, der medfører større ændringer.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nForslag til Lokalplan 214 for Kræmmerpladsen med tilhørende forslag til\nkommuneplantillæg nr. 5\nTidligere behandling\nKlima- og Miljøudvalget den 3. marts 2026 Punkt 6\n\nIndhold\nSammendrag\nKræmmerpladsen i Harrestrup Ådal er et stort rekreativt græsareal i Harrestrup Ådal. Områder\ner beliggende i landzone. Forslag til Lokalplan 214 for Kræmmerpladsen i Harrestrup Ådal\nfremlægges med henblik på at skabe mulighed og faste rammer for afholdelse af\narrangementer som kræmmermarked, cirkus og tivoli. Lokalplanen erstatter de nødvendige\nlandzonetilladelser gennem bonusvirkning og erstatter desuden fremtidige dispensationer fra\nskovbyggelinjen for de forhold, der er reguleret i planen. Administrationen er ved at\nudarbejde en forskrift, der regulerer blandt andet støj, varighed og omfang af arrangementerne,\nsom fremlægges til politisk beslutningen senere. Lokalplanen beskriver bl.a. områdets\nanvendelsesmuligheder og forskriften kommer til at virke som administrationsgrundlag, når der\nbehandles ansøgninger til arrangementer.\nForslag til en landzonelokalplan for Kræmmerpladsen i Harrestrup Ådal med tilhørende\nkommuneplantillæg fremlægges med en indstilling til, at forslagene vedtages og sendes i\nhøring i 6 uger.\n\nCenter for By og Miljø indstiller, at\n1. Forslag til Lokalplan nr. 214 for Kræmmerpladsen i Harrestrup Ådal med tilhørende\nkommuneplantillæg nr. 5 vedtages og sendes i offentlig høring.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse, dog således at antallet af arrangementer, som der gives mulighed for\nmed lokalplan ændres som følger:\nDe 10 årlige arrangementer ændres fra 5000 deltagere til 10.000 deltagere. Arrangementer af\n1 dags varighed ændres fra 1000 deltager til 5000 deltagere.\nFor stemte: Hella Tiedemann (A), Morten Andersson (A), Charlotte Holtermann (A), Amalie\nSvarre Klitsgaard (I), Taner Genc (F), Allan Kristensen (C)\nImod stemte: Stine Rahbæk Pedersen (Ø).\n\nProtokol fra Ø. Enhedslisten har stor ros til administrationen for, at foreslå at afbureaukratisere,\nmen stemmer imod, da Ø mener naturen i ådalen skal prioriteres ikke bruges til kultur.\n\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse med Klima- og Miljøudvalgets bemærkninger.\nImod stemte 1: Ali Abbasi (Ø).\nAli Abbasi (Ø) fremsatte følgende mindretalsudtalelse:\nEnhedslisten har stor ros til administrationen for at foreslå at afbureaukratisere, men stemmer\nimod, da Enhedslisten mener, at naturen i ådalen skal prioriteres ikke bruges til kultur.\n\nUdbud af delecykler 2027-2028\nTidligere behandling\nKommunalbestyrelsen den 15. december 2025 Punkt 25\n\nIndhold\nSammendrag\nRegion Hovedstaden har anmodet Ballerup Kommune om at tage stilling til, om vi ønsker at\nindgå i et nyt fælles udbud af delecykler efter den nuværende kontrakts udløb ved udgangen af\n2026. For at kunne igangsætte udbuddet har Regionen behov for Ballerup Kommunes og de\nøvrige samarbejdskommuners tilkendegivelse af en økonomisk ramme samt accept af den\nforeslåede kontraktperiode. Administrationen indstiller, at Ballerup Kommune deltager i det\nkommende udbud af en delecykelordning, hvor Kommunens maksimale årlige tilskud udgør\n230.000 kr. i hhv. 2027 og 2028. Udgiften foreslås finansieret af den årlige bevilling til\nklimaindsatser, da delecykelordningen understøtter Kommunens målsætninger om grøn\nmobilitet, reduktion af CO2-udledning og styrkelse af den kollektive trafik.\n\nCenter for By og Miljø indstiller, at\n1. Ballerup Kommune tilslutter sig det kommende fælleskommunale udbud af en\ndelecykler.\n2. Kontraktperioden bliver fra den 1. april 2027 til 31. december 2028 med mulighed for\nto 1-årige forlængelser.\n3. Ballerup Kommunes tilskud finansieres af den årlige bevilling til klimaindsatser i\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\nFor stemte: Hella Tiedemann (A), Morten Andersson (A), Charlotte Holtermann (A), Stine\nRahbæk Pedersen (Ø), Taner Genc (F)\nImod stemte: Allan Kristensen (C), Amalie Svarre Klitsgaard (I).\nSagen skal behandles i Økonomiudvalget og Kommunalbestyrensen, da er disponeres over\nmidler fra klimapuljen.\n\n24/11/2026 Økonomiudvalget\nFor stemte 6: Jesper Würtzen (A), Ali Abbasi (Ø), Hella Tiedemann (A), Johan S. Müller (A),\nLars Green Bach (B) og Simon Knudstrup (F).\nImod stemte 3: Allan Kristensen (C), Johannes Grand (I) og Michael Jensen (O).\nIndstilles herefter til godkendelse.\n\nEndelig vedtagelse af Byrums- og Arkitekturpolitik\nTidligere behandling\nKommunalbestyrelsen den 26. maj 2026 Punkt 12\n\nIndhold\nSammendrag\nKommunalbestyrelsen vedtog, som en del af Aftale om budget 2021, at gældende\narkitekturpolitik fra 2012 skal revideres. Forslaget til Byrums- og Arkitekturpolitik blev godkendt\naf Kommunalbestyrelsen den 26. maj 2026. Politiken har været i offentlig høring i fire uger. Ved\nhøringsfristens udløb var der indkommet fire høringssvar. Hermed forelægges høringssvarene,\nog Byrums- og Arkitekturpolitikken indstilles til endelig vedtagelse.\n\nCenter for By og Miljø indstiller, at\n1. Byrums- og Arkitekturpolitik 2026 vedtages endeligt uden ændringer\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse.\nImod stemte 1: Michael Jensen (O).\nMichael Jensen (O) fremsatte følgende mindretalsudtalelse:\nDansk Folkeparti stemmer imod den endelige vedtagelse af Byrums- og Arkitekturpolitikken, da\nvores tidligere forslag om at tilføje en målsætning om gode parkeringsforhold og\nbiltilgængelighed som en integreret del af arkitekturen og byrummet ikke er indarbejdet.\n\nBetalingsvedtægt for Novafos spildevand\nIndhold\nSammendrag\nNovafos har revideret deres betalingsvedtægt som følge af ændrede lovgivningsmæssige krav.\nDer ændres ikke på forbrugernes rettigheder og pligter. Betalingsvedtægten skal godkendes af\nKommunalbestyrelsen i alle de ni kommuner, der ejer Novafos.\nAdministrationen vurderer, at den reviderede betalingsvedtægt er i overensstemmelse med\ngældende lovgivning og anbefaler, at den godkendes.\n\nCenter for By og Miljø indstiller, at\n1. Den reviderede betalingsvedtægt for Novafos Spildevand godkendes.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nInvesteringsaftale med Novafos for 2027\nTidligere behandling\nKlima- og Miljøudvalget den 2. juni 2026 Punkt 15\n\nIndhold\nSammendrag\nInvesteringsaftalen skal bidrage til at synliggøre parternes fælles forventninger til mål og\nresultatkrav samt investeringer og serviceniveau og er udarbejdet på baggrund\naf ejerstrategien for Novafos og mål i kommunens sektorplaner.\nAfrapportering af Investeringsaftalen for 2025 viser, at der generelt har været god fremdrift i\nprojekterne i 2025. De fleste punkter i aftalen er i mål, enkelte er forsinket eller afventer andre\ninteressenters deltagelse.\nAdministrationen indstiller, at Investeringsaftalen for 2027 med Novafos godkendes.\n\nCenter for By og Miljø indstiller, at\n\n1. Investeringsaftalen for Novafos for 2027 godkendes.\n2. Investeringsaftale for Måløv Rens for 2027 godkendes.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nGrønt regnskab 2025\nTidligere behandling\nUdvalg for Grøn Omstilling den 6. oktober 2026 Punkt 3\n\nIndhold\nSammendrag\nGrønt Regnskab 2025 gør status for udviklingen i Ballerup Kommunes CO₂-udledning,\nenergiforbrug, udviklingen indenfor affald og transport samt for implementeringen af\nklimahandleplanens 68 tiltag med i alt 109 delmål.\nRegnskabet viser, at den samlede CO₂-udledning faldt med godt 4 pct. fra 2024 til 2025 og er\nnu godt 55 pct. lavere end i 1990.\nAdministrationen indstiller, at Grønt Regnskab 2025 med bilag godkendes, og at delmålet om\nenergibesparelser hos virksomheder (tiltag 3.7) annulleres.\n\nCenter for By og Miljø indstiller, at\n1. Grønt Regnskab 2025 med bilag godkendes.\n2. Tiltag 3.7 Virksomheder, energirenoveringer og energibesparelser annulleres.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nÆndringer i Almenboligloven vedrørende grundkapitallån\nIndhold\nSammendrag\nFolketinget har den 27. august 2026 vedtaget Lovforslag 18 2025-26, gældende fra september\n2026, der indeholder en række ændringer i almenboligloven. En af de væsentligste ændringer\ner, at Kommunalbestyrelsen i en række kommuner med særlige høje boligpriser, herunder\nBallerup, kan godkende, at maksimumbeløbet (den højeste anskaffelsessum pr. kvadratmeter,\nsom staten tillader, hvis byggeriet skal opføres som almene boliger med offentlig støtte) for\nnybyggeri af almene boliger kan overskrides med op til 10 procent. Beløbet, som\nmaksimumbeløbet overskrides med, finansieres ved et grundkapitallån (tillægslån) fra\nkommunen.\nMed sagen her, ønsker administrationen at orientere om de nye regler, og det indstilles at\nBallerup Kommune generelt og fremadrettet er indstillet på at yde det det ekstra\ngrundkapitallån, som de nye regler giver mulighed for.\n\nCenter for By og Miljø indstiller, at\n1. Der gives mulighed for, at almene boliger ved nybyggeri, som\noverskrider maksimumbeløbet, kan finansieres ved et kommunalt tillægslån.\n\nSagens forløb\n11/11/2026 Socialudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nBeskæftigelsesstrategi\nTidligere behandling\nUddannelses-, Erhvervs- og Beskæftigelsesudvalget den 15. september 2026 Punkt 5\n\nIndhold\nSammendrag\nUddannelses-, Erhvervs- og Beskæftigelsesudvalget behandlede i september 2026 første\nudkast til den reviderede beskæftigelsesstrategi og tilhørende fokusområder. På baggrund af\nudvalgets drøftelse og de gennemførte høringer forelægges den reviderede\nbeskæftigelsesstrategi nu til godkendelse.\n\nCenter for Social og Arbejdsmarked indstiller, at\n1. Den reviderede beskæftigelsesstrategi godkendes.\n\nSagens forløb\n17/11/2026 Uddannelses-, Erhvervs- og Beskæftigelsesudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nBørnesagsbarometer 2026\nIndhold\nSammendrag\nAnkestyrelsen har den 22. oktober 2026 offentliggjort Børnesagsbarometret for 2026.\nMed denne sag orienteres der om resultaterne generelt for Børnesagsbarometret.\nAdministrationens plan for indsatser på området forelægges til godkendelse af\nKommunalbestyrelsen.\n\nCenter for Børne- og Ungerådgivning indstiller, at\n1. Børnesagsbarometret 2026 tages til efterretning.\n2. Der ikke iværksættes nye foranstaltninger som opfølgning på Børnesagsbarometret\n\nSagens forløb\n17/11/2026 Børne- og Skoleudvalget\nIndstillingens punkt 1: Taget til efterretning.\nIndstillingens punkt 2: Indstilles til godkendelse.\nBørne- og Skoleudvalget bemærker, at Ankestyrelsen selv påpeger, at resultaterne af\nbørnesagsbarometeret ikke kan bruges til at beskrive kvaliteten af den enkelte kommunes\nsagsbehandling. På den baggrund ønsker Børne- og Skoleudvalget at påpege det\nuproportionale i, at Ankestyrelsen stiller krav til Kommunalbestyrelsen om at behandle\nresultaterne og tage stilling til, hvilke foranstaltninger Kommunalbestyrelsen ønsker at\niværksætte.\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1: Taget til efterretning.\n\nIndstillingens punkt 2: Indstilles til godkendelse med Børne- og Skoleudvalgets bemærkning.\n\nForslag om permanent lukning af Børnehuset Regnbuen - efter høring\nTidligere behandling\nBørne- og Skoleudvalget den 18. august 2026 Punkt 13\n\nIndhold\nSammendrag\nForslag om at Børnehuset Regnbuen lukkes permanent, og at bygningerne kan anvendes\ntil andre kommunale formål, har været i høring hos MED-udvalg, bestyrelser og faglige\norganisationer i perioden fra den 19. august 2026 til den 14. oktober 2026.\nDer er indkommet høringssvar fra distrikt Hedegårdens forældrebestyrelse, MED-udvalg samt\nBUPL. Alle høringsparter ønsker, at Børnehuset Regnbuen lukkes permanent, men at\nbygningen fremadrettet anvendes som aflastnings- og aktivitetslokaler til distriktets øvrige\nbørnehuse.\nAdministrationen indstiller på baggrund af en vurdering af kapacitetsbehovet i distriktet en\npermanent lukning af Børnehuset Regnbuen og anvendelse af bygningen til andre kommunale\nformål.\n\nCenter for Dagtilbud, Skoler og Klubber og Center for Ejendomme indstiller, at\n1. Forslag om at Børnehuset Regnbuen lukkes permanent, og at bygningerne kan\nanvendes til andre kommunale formål, jf. scenarie 1, godkendes.\n\nSagens forløb\n17/11/2026 Børne- og Skoleudvalget\nIndstilles ikke til godkendelse.\n\nBørne- og Skoleudvalget indstiller, at Børnehuset Regnbuen lukkes permanent, men bevares\nsom en pædagogisk kapacitet til gavn for alle distrikterne i Ballerup Kommune. Indtil\nudvidelserne af Børnehuset Globen og Børnehuset Birkegården er færdiggjort, anvendes\nkapaciteten som aflastnings- og aktivitetslokaler i distrikt Hedegården.\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nBedre fysiske rammer på Baltorpskolen, afdeling Rugvænget anlægsregnskab\nTidligere behandling\nKommunalbestyrelsen den 27. oktober 2025 Punkt 16\n\nIndhold\nSammendrag\nArbejdet vedrørende projekt nr. A301010 'Bedre fysiske rammer på Baltorpskolen –\nRugvænget' er færdigt, og anlægsregnskabet indstilles til godkendelse.\n\nCenter for Ejendomme indstiller, at\n1. Regnskab for anlægsbevilling for projekt nr. A301010 'Bedre fysiske rammer på\nBaltorpskolen – Rugvænget' godkendes.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nElevator under Ballerup Station - anlægsregnskab\nTidligere behandling\nKommunalbestyrelsen den 15. december 2025 Punkt 28\n\nIndhold\nSammendrag\nArbejdet vedr. projekt nr. A230001 Elevator under Ballerup Station er færdigt, og\nanlægsregnskabet indstilles til godkendelse.\n\nCenter for By og Miljø indstiller, at\n1. Anlægsregnskabet for projekt nr. A230001 Elevator under Ballerup Station\ngodkendes.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\n\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nFordeling og bevilling af midler til totalberedskab - anlægsbevilling\nTidligere behandling\nKommunalbestyrelsen den 29. september 2025 Punkt 30\n\nIndhold\nSammendrag\nKommunalbestyrelsen skal godkende frigivelsen af det samlede rådighedsbeløb på A652101\n\"Ekstraordinære kommunale beredskabsindsatser\" til henholdsvis Beredskab Øst og til\nanvendelse i Ballerup Kommune til yderligere indkøb af nødgeneratorer samt til klargøring af\nbetondækningsgrave. Kommunalbestyrelsen skal desuden godkende fordelingen af midler fra\naftale mellem regeringen og KL om totalberedskab mellem Beredskab Øst og\nejerkommunerne.\n\nCenter for Politik og Organisation indstiller, at\n1. Fordelingen af midler mellem Beredskab Øst og ejerkommunerne godkendes, med\nen bevilling på 1,5 mio. kr. til Beredskab Øst og en bevilling på 1,1 mio. kr. til indkøb\naf yderligere generatorer samt klargøring af betondækningsgrave i Ballerup\nKommune.\n2. Der gives en anlægsbevilling på samlet 2,6 mio. kr. på projekt nr. A652101\nEkstraordinære kommunale beredskabsindsatser.\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 27: Lukket: LUKKET Meddelelser\nAfbud: Patrick Witting (O)\n\nPunkt 29: Godkendelse af referat (underskriftside)\nAfbud: Patrick Witting (O)\n\nGodkendelse af referat (underskriftside)\nBESLUTNINGEN TRÆFFES AF\nKommunalbestyrelsen\n\nFor at godkende referatet for dette møde skal alle medlemmer af udvalget klikke på\n\"Godkendt\"."
+     "tekst": "Center for Social og Arbejdsmarked samt Center for Børne- og Ungerådgivning indstiller,\nat\n1. Danmarkskort 2026 over omgørelsesprocenter i klagesager fra Ankestyrelsen i 2025\ntages til efterretning.\n\nCenter for Kultur-, Idræt og Fritid indstiller, at\n1. Der bevilges et tilskud på 175.000 kr. til Seniorbofællesskabet Ekkodalen til\nanskaffelse og opsætning af et kunstværk i området.\n\nCenter for By og Miljø og Center for Omsorg og Sundhed indstiller, at\n1. Kommissorium for politisk-administrativ styregruppe for placering af fremtidige\nsundheds- og omsorgspladser godkendes.\n2. Sammensætningen af medlemmer i den politisk-administrative styregruppe\ngodkendes.\n3. Der vælges 2 repræsentanter blandt Kommunalbestyrelsens medlemmer fra\nvalggruppe 2.\n\nCenter for By og Miljø indstiller, at\n1. Forslag til tillæg nr. 5 til Spildevandsplan 2017-2027 godkendes.\n2. Tillægget sendes i offentlig høring i en periode på 8 uger.\n3. Den endelige vedtagelse af tillæg nr. 5 til Spildevandsplan 2017-2027 delegeres til\nadministrationen, såfremt der i høringsperioden ikke indkommer væsentlige\nindsigelser, der medfører større ændringer.\n\nCenter for By og Miljø indstiller, at\n1. Forslag til Lokalplan nr. 214 for Kræmmerpladsen i Harrestrup Ådal med tilhørende\nkommuneplantillæg nr. 5 vedtages og sendes i offentlig høring.\n\nCenter for By og Miljø indstiller, at\n1. Ballerup Kommune tilslutter sig det kommende fælleskommunale udbud af en\ndelecykler.\n2. Kontraktperioden bliver fra den 1. april 2027 til 31. december 2028 med mulighed for\nto 1-årige forlængelser.\n3. Ballerup Kommunes tilskud finansieres af den årlige bevilling til klimaindsatser i\n\nCenter for By og Miljø indstiller, at\n1. Byrums- og Arkitekturpolitik 2026 vedtages endeligt uden ændringer\n\nCenter for By og Miljø indstiller, at\n1. Den reviderede betalingsvedtægt for Novafos Spildevand godkendes.\n\nCenter for By og Miljø indstiller, at\n\n1. Investeringsaftalen for Novafos for 2027 godkendes.\n2. Investeringsaftale for Måløv Rens for 2027 godkendes.\n\nCenter for By og Miljø indstiller, at\n1. Grønt Regnskab 2025 med bilag godkendes.\n2. Tiltag 3.7 Virksomheder, energirenoveringer og energibesparelser annulleres.\n\nCenter for By og Miljø indstiller, at\n1. Der gives mulighed for, at almene boliger ved nybyggeri, som\noverskrider maksimumbeløbet, kan finansieres ved et kommunalt tillægslån.\n\nCenter for Social og Arbejdsmarked indstiller, at\n1. Den reviderede beskæftigelsesstrategi godkendes.\n\nCenter for Børne- og Ungerådgivning indstiller, at\n1. Børnesagsbarometret 2026 tages til efterretning.\n2. Der ikke iværksættes nye foranstaltninger som opfølgning på Børnesagsbarometret\n\nCenter for Dagtilbud, Skoler og Klubber og Center for Ejendomme indstiller, at\n1. Forslag om at Børnehuset Regnbuen lukkes permanent, og at bygningerne kan\nanvendes til andre kommunale formål, jf. scenarie 1, godkendes.\n\nCenter for Ejendomme indstiller, at\n1. Regnskab for anlægsbevilling for projekt nr. A301010 'Bedre fysiske rammer på\nBaltorpskolen – Rugvænget' godkendes.\n\nCenter for By og Miljø indstiller, at\n1. Anlægsregnskabet for projekt nr. A230001 Elevator under Ballerup Station\ngodkendes.\n\nCenter for Politik og Organisation indstiller, at\n1. Fordelingen af midler mellem Beredskab Øst og ejerkommunerne godkendes, med\nen bevilling på 1,5 mio. kr. til Beredskab Øst og en bevilling på 1,1 mio. kr. til indkøb\naf yderligere generatorer samt klargøring af betondækningsgrave i Ballerup\nKommune.\n2. Der gives en anlægsbevilling på samlet 2,6 mio. kr. på projekt nr. A652101\nEkstraordinære kommunale beredskabsindsatser.\n\nFor at godkende referatet for dette møde skal alle medlemmer af udvalget klikke på\n\"Godkendt\".\n\nPunkt 30: Lukket: TILLÆGSDAGSORDEN LUKKET Køb/salg af ejendomme (82.02.00-Ø54-2-26)\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Taget til efterretning\nBeslutningshistorik\nSocialudvalget den 11-11-2026 Punkt 10\n\nTaget til efterretning.\n\nSagens forløb\n17/11/2026 Børne- og Skoleudvalget\nTaget til efterretning\n24/11/2026 Økonomiudvalget\nTaget til efterretning\n\nPunkt 11: Ansøgning om kunsttilskud fra Seniorbofællesskabet Ekkodalen til indkøb og opstilling af\nkunstværk\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nAnsøgning om kunsttilskud fra Seniorbofællesskabet Ekkodalen til\nindkøb og opstilling af kunstværk\nIndhold\nSammendrag\nSeniorbofællesskabet Ekkodalen søger om et tilskud på 175.000 kr. til indkøb og opsætning af\net kunstværk i bofællesskabets uderum.\nDet indstilles, at der bevilges et tilskud på 175.000 kr. til Seniorbofællesskabet Ekkodalen til\nindkøb og opsætning af et kunstværk.\n\nKommunalbestyrelsen vurderede efter en juridisk vurdering, at Lolan Ottesen (A) ikke er\ninhabil.\nIndstillingen godkendt\nUndlod at stemme: Anja Bihl Nielsen (F)\nImod stemte: O, C, I og V - 8\nDansk Folkeparti og Venstre fremsatte følgende mindretalsudtalelse: Dansk Folkeparti\nstemmer imod indstillingen. Vi finder det urimeligt at finansiere et privat ejet kunstværk\nuden egenbetaling. Samtidig er forholdene omkring 2 pct.-reglen ikke helt afklaret.\n\nSagens forløb\n10/11/2026 Kultur-, Idræts- og Fritidsudvalget\nLolan Ottesen (A) rejste spørgsmål om egen mulig inhabilitet, men blev ikke erklæret inhabil\nunder sagens behandling.\nSimon Knudstrup (F) stillede følgende ændringsforslag:\nDer bevilges et tilskud på 175.000 kr. til Seniorbofællesskabet Ekkodalen til anskaffelse og\nopsætning af et kunstværk i området, under forudsætning af, at der er fri adgang til\nkunstværket for offentligheden.\nFor stemte: Morten Andersson (A), Lolan Ottesen (A), Peter Als (A), Simon Knudstrup (F).\nImod stemte: Jette Meinertz (O), Karsten Kriegel (C).\nUndlod at stemme: Kasper Halling (B).\nJette Meinertz (O) havde følgende mindretalsudtalelse:\nDansk Folkeparti stemmer imod indstillingen. Vi finder det urimeligt at finansiere et privat ejet\nkunstværk uden egenbetaling. Samtidig er forholdene omkring 2 %-reglen ikke helt afklaret.\nÆndringsforslaget blev herefter godkendt.\nJette Meinertz (O) benyttede standsningsretten efter styrelseslovens § 23 og begærede sagen\nbehandlet i Kommunalbestyrelsen.\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse.\nImod stemte 3: Allan Kristensen (C), Johannes Grand (I) og Michael Jensen (O).\nMichael Jensen (O) havde følgende mindretalsudtalelse:\nDansk Folkeparti stemmer imod indstillingen. Vi finder det urimeligt at finansiere et privat ejet\nkunstværk uden egenbetaling. Samtidig er forholdene omkring 2 %-reglen ikke helt afklaret.\n\nPunkt 12: Kommissorium for politisk-administrativ styregruppe for fremtidige sundheds- og omsorgspladser\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nKommissorium for politisk-administrativ styregruppe for fremtidige\nsundheds- og omsorgspladser\nTidligere behandling\nKommunalbestyrelsen den 22. juni 2026 Punkt 24\n\nIndhold\nSammendrag\nKommunalbestyrelsen skal træffe beslutning om nedsættelse af en politisk-administrativ\nstyregruppe for fremtidig placering af sundheds- og omsorgspladser, kommissorium for\nstyregruppen, samt udpegning af medlemmer.\n\nIndstillingen godkendt\n\nSagens forløb\n10/11/2026 Sundheds- og Forebyggelsesudvalget\nIndstillingens punkt 1: Indstillingen godkendt.\nIndstillingens punkt 2: Indstillingen godkendt.\nIndstillingens punkt 3: Karsten Kriegel (C) og Patrick Witting (O) indstilles som medlemmer fra\nvalggruppe 2.\n\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 13: Forslag til tillæg nr. 5 til Spildevandsplan 2017-2027 om udpegning af arealer til to tekniske anlæg\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nForslag til tillæg nr. 5 til Spildevandsplan 2017-2027 om udpegning af\narealer til to tekniske anlæg\nIndhold\nSammendrag\nAdministrationen fremlægger forslag til Tillæg nr. 5 til Spildevandsplan 2017-2027 med henblik\npå at sende forslaget i offentlig høring (bilag 2). Tillægget skal danne det planmæssige\ngrundlag for den ønskede udvikling af et kloakopland nord for Novo. Tillægget indeholder\nblandt andet udpegning af matrikler, hvor Novafos Spildevand kan etablere de nødvendige\ntekniske anlæg til håndtering og forsinkelse af regnvand. De tekniske anlæg er en\nforudsætning for Novos udvikling. Den endelige udformning og placering af de tekniske anlæg\nvil ske i Novafos Spildevands detajlplanlægning og under hensyn til den omkringliggende\nnatur. Der sker desuden ændringer i afgrænsningen af kloakoplandene.\nDet indstilles, at forslaget godkendes og sendes i offentlig høring i 8 uger.\n\nIndstillingen godkendt\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 14: Forslag til Lokalplan 214 for Kræmmerpladsen med tilhørende forslag til kommuneplantillæg nr. 5\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nForslag til Lokalplan 214 for Kræmmerpladsen med tilhørende forslag til\nkommuneplantillæg nr. 5\nTidligere behandling\nKlima- og Miljøudvalget den 3. marts 2026 Punkt 6\n\nIndhold\nSammendrag\nKræmmerpladsen i Harrestrup Ådal er et stort rekreativt græsareal i Harrestrup Ådal. Områder\ner beliggende i landzone. Forslag til Lokalplan 214 for Kræmmerpladsen i Harrestrup Ådal\nfremlægges med henblik på at skabe mulighed og faste rammer for afholdelse af\narrangementer som kræmmermarked, cirkus og tivoli. Lokalplanen erstatter de nødvendige\nlandzonetilladelser gennem bonusvirkning og erstatter desuden fremtidige dispensationer fra\nskovbyggelinjen for de forhold, der er reguleret i planen. Administrationen er ved at\nudarbejde en forskrift, der regulerer blandt andet støj, varighed og omfang af arrangementerne,\nsom fremlægges til politisk beslutningen senere. Lokalplanen beskriver bl.a. områdets\nanvendelsesmuligheder og forskriften kommer til at virke som administrationsgrundlag, når der\nbehandles ansøgninger til arrangementer.\nForslag til en landzonelokalplan for Kræmmerpladsen i Harrestrup Ådal med tilhørende\nkommuneplantillæg fremlægges med en indstilling til, at forslagene vedtages og sendes i\nhøring i 6 uger.\n\nIndstillingen godkendt\nØ stemte imod og fremsatte følgende mindretalsudtalelse: Enhedslisten har stor ros til\nadministrationen for at foreslå at afbureaukratisere, men stemmer imod, da Enhedslisten\nmener, at naturen i Ådalen skal prioriteres og ikke bruges til kultur.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse, dog således at antallet af arrangementer, som der gives mulighed for\nmed lokalplan ændres som følger:\n\nDe 10 årlige arrangementer ændres fra 5000 deltagere til 10.000 deltagere. Arrangementer af\n1 dags varighed ændres fra 1000 deltager til 5000 deltagere.\nFor stemte: Hella Tiedemann (A), Morten Andersson (A), Charlotte Holtermann (A), Amalie\nSvarre Klitsgaard (I), Taner Genc (F), Allan Kristensen (C)\nImod stemte: Stine Rahbæk Pedersen (Ø).\nProtokol fra Ø. Enhedslisten har stor ros til administrationen for, at foreslå at afbureaukratisere,\nmen stemmer imod, da Ø mener naturen i ådalen skal prioriteres ikke bruges til kultur.\n\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse med Klima- og Miljøudvalgets bemærkninger.\nImod stemte 1: Ali Abbasi (Ø).\nAli Abbasi (Ø) fremsatte følgende mindretalsudtalelse:\nEnhedslisten har stor ros til administrationen for at foreslå at afbureaukratisere, men stemmer\nimod, da Enhedslisten mener, at naturen i ådalen skal prioriteres ikke bruges til kultur.\n\nPunkt 15: Udbud af delecykler 2027-2028\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nUdbud af delecykler 2027-2028\nTidligere behandling\nKommunalbestyrelsen den 15. december 2025 Punkt 25\n\nIndhold\nSammendrag\nRegion Hovedstaden har anmodet Ballerup Kommune om at tage stilling til, om vi ønsker at\nindgå i et nyt fælles udbud af delecykler efter den nuværende kontrakts udløb ved udgangen af\n2026. For at kunne igangsætte udbuddet har Regionen behov for Ballerup Kommunes og de\nøvrige samarbejdskommuners tilkendegivelse af en økonomisk ramme samt accept af den\nforeslåede kontraktperiode. Administrationen indstiller, at Ballerup Kommune deltager i det\nkommende udbud af en delecykelordning, hvor Kommunens maksimale årlige tilskud udgør\n230.000 kr. i hhv. 2027 og 2028. Udgiften foreslås finansieret af den årlige bevilling til\nklimaindsatser, da delecykelordningen understøtter Kommunens målsætninger om grøn\nmobilitet, reduktion af CO2-udledning og styrkelse af den kollektive trafik.\n\nIndstillingen godkendt\n\nImod stemte: O, C, I og V - 8\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\nFor stemte: Hella Tiedemann (A), Morten Andersson (A), Charlotte Holtermann (A), Stine\nRahbæk Pedersen (Ø), Taner Genc (F)\nImod stemte: Allan Kristensen (C), Amalie Svarre Klitsgaard (I).\nSagen skal behandles i Økonomiudvalget og Kommunalbestyrensen, da er disponeres over\nmidler fra klimapuljen.\n\n24/11/2026 Økonomiudvalget\nFor stemte 6: Jesper Würtzen (A), Ali Abbasi (Ø), Hella Tiedemann (A), Johan S. Müller (A),\nLars Green Bach (B) og Simon Knudstrup (F).\nImod stemte 3: Allan Kristensen (C), Johannes Grand (I) og Michael Jensen (O).\nIndstilles herefter til godkendelse.\n\nPunkt 16: Endelig vedtagelse af Byrums- og Arkitekturpolitik\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nEndelig vedtagelse af Byrums- og Arkitekturpolitik\nTidligere behandling\nKommunalbestyrelsen den 26. maj 2026 Punkt 12\n\nIndhold\nSammendrag\nKommunalbestyrelsen vedtog, som en del af Aftale om budget 2021, at gældende\narkitekturpolitik fra 2012 skal revideres. Forslaget til Byrums- og Arkitekturpolitik blev godkendt\naf Kommunalbestyrelsen den 26. maj 2026. Politiken har været i offentlig høring i fire uger. Ved\nhøringsfristens udløb var der indkommet fire høringssvar. Hermed forelægges høringssvarene,\nog Byrums- og Arkitekturpolitikken indstilles til endelig vedtagelse.\n\nIndstillingerne godkendt\nImod stemte O og V: 4\nDansk Folkeparti og Venstre fremsatte følgende mindretalsudtalelse:\nDansk Folkeparti og Venstre stemmer imod den endelige vedtagelse af Byrums- og\nArkitekturpolitikken, da vores tidligere forslag om at tilføje en målsætning om gode\nparkeringsforhold og biltilgængelighed som en integreret del af arkitekturen og byrummet\nikke er indarbejdet.\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse.\nImod stemte 1: Michael Jensen (O).\nMichael Jensen (O) fremsatte følgende mindretalsudtalelse:\nDansk Folkeparti stemmer imod den endelige vedtagelse af Byrums- og Arkitekturpolitikken, da\nvores tidligere forslag om at tilføje en målsætning om gode parkeringsforhold og\nbiltilgængelighed som en integreret del af arkitekturen og byrummet ikke er indarbejdet.\n\nPunkt 17: Betalingsvedtægt for Novafos spildevand\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nBetalingsvedtægt for Novafos spildevand\nIndhold\nSammendrag\nNovafos har revideret deres betalingsvedtægt som følge af ændrede lovgivningsmæssige krav.\nDer ændres ikke på forbrugernes rettigheder og pligter. Betalingsvedtægten skal godkendes af\nKommunalbestyrelsen i alle de ni kommuner, der ejer Novafos.\nAdministrationen vurderer, at den reviderede betalingsvedtægt er i overensstemmelse med\ngældende lovgivning og anbefaler, at den godkendes.\n\nIndstillingen godkendt\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 18: Investeringsaftale med Novafos for 2027\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nInvesteringsaftale med Novafos for 2027\nTidligere behandling\nKlima- og Miljøudvalget den 2. juni 2026 Punkt 15\n\nIndhold\nSammendrag\nInvesteringsaftalen skal bidrage til at synliggøre parternes fælles forventninger til mål og\nresultatkrav samt investeringer og serviceniveau og er udarbejdet på baggrund\naf ejerstrategien for Novafos og mål i kommunens sektorplaner.\nAfrapportering af Investeringsaftalen for 2025 viser, at der generelt har været god fremdrift i\nprojekterne i 2025. De fleste punkter i aftalen er i mål, enkelte er forsinket eller afventer andre\ninteressenters deltagelse.\nAdministrationen indstiller, at Investeringsaftalen for 2027 med Novafos godkendes.\n\nIndstillingen godkendt\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 19: Grønt regnskab 2025\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nGrønt regnskab 2025\nTidligere behandling\nUdvalg for Grøn Omstilling den 6. oktober 2026 Punkt 3\n\nIndhold\nSammendrag\nGrønt Regnskab 2025 gør status for udviklingen i Ballerup Kommunes CO₂-udledning,\nenergiforbrug, udviklingen indenfor affald og transport samt for implementeringen af\nklimahandleplanens 68 tiltag med i alt 109 delmål.\nRegnskabet viser, at den samlede CO₂-udledning faldt med godt 4 pct. fra 2024 til 2025 og er\nnu godt 55 pct. lavere end i 1990.\nAdministrationen indstiller, at Grønt Regnskab 2025 med bilag godkendes, og at delmålet om\nenergibesparelser hos virksomheder (tiltag 3.7) annulleres.\n\nIndstillingen godkendt\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 20: Ændringer i Almenboligloven vedrørende grundkapitallån\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nÆndringer i Almenboligloven vedrørende grundkapitallån\nIndhold\nSammendrag\nFolketinget har den 27. august 2026 vedtaget Lovforslag 18 2025-26, gældende fra september\n2026, der indeholder en række ændringer i almenboligloven. En af de væsentligste ændringer\ner, at Kommunalbestyrelsen i en række kommuner med særlige høje boligpriser, herunder\nBallerup, kan godkende, at maksimumbeløbet (den højeste anskaffelsessum pr. kvadratmeter,\nsom staten tillader, hvis byggeriet skal opføres som almene boliger med offentlig støtte) for\nnybyggeri af almene boliger kan overskrides med op til 10 procent. Beløbet, som\nmaksimumbeløbet overskrides med, finansieres ved et grundkapitallån (tillægslån) fra\nkommunen.\nMed sagen her, ønsker administrationen at orientere om de nye regler, og det indstilles at\nBallerup Kommune generelt og fremadrettet er indstillet på at yde det det ekstra\ngrundkapitallån, som de nye regler giver mulighed for.\n\nIndstillingen godkendt\n\nSagens forløb\n11/11/2026 Socialudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 21: Beskæftigelsesstrategi\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nBeskæftigelsesstrategi\nTidligere behandling\nUddannelses-, Erhvervs- og Beskæftigelsesudvalget den 15. september 2026 Punkt 5\n\nIndhold\nSammendrag\nUddannelses-, Erhvervs- og Beskæftigelsesudvalget behandlede i september 2026 første\nudkast til den reviderede beskæftigelsesstrategi og tilhørende fokusområder. På baggrund af\nudvalgets drøftelse og de gennemførte høringer forelægges den reviderede\nbeskæftigelsesstrategi nu til godkendelse.\n\nIndstillingen godkendt\n\nSagens forløb\n17/11/2026 Uddannelses-, Erhvervs- og Beskæftigelsesudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 22: Børnesagsbarometer 2026\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nBørnesagsbarometer 2026\nIndhold\nSammendrag\nAnkestyrelsen har den 22. oktober 2026 offentliggjort Børnesagsbarometret for 2026.\nMed denne sag orienteres der om resultaterne generelt for Børnesagsbarometret.\nAdministrationens plan for indsatser på området forelægges til godkendelse af\nKommunalbestyrelsen.\n\nIndstillingens punkt 1: Taget til efterretning.\nIndstillingens punkt 2: Indstilles til godkendelse med Børne- og Skoleudvalgets\nbemærkning.\n\nSagens forløb\n17/11/2026 Børne- og Skoleudvalget\nIndstillingens punkt 1: Taget til efterretning.\nIndstillingens punkt 2: Indstilles til godkendelse.\nBørne- og Skoleudvalget bemærker, at Ankestyrelsen selv påpeger, at resultaterne af\nbørnesagsbarometeret ikke kan bruges til at beskrive kvaliteten af den enkelte kommunes\nsagsbehandling. På den baggrund ønsker Børne- og Skoleudvalget at påpege det\nuproportionale i, at Ankestyrelsen stiller krav til Kommunalbestyrelsen om at behandle\n\nresultaterne og tage stilling til, hvilke foranstaltninger Kommunalbestyrelsen ønsker at\niværksætte.\n24/11/2026 Økonomiudvalget\nIndstillingens punkt 1: Taget til efterretning.\nIndstillingens punkt 2: Indstilles til godkendelse med Børne- og Skoleudvalgets bemærkning.\n\nPunkt 23: Forslag om permanent lukning af Børnehuset Regnbuen - efter høring\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nForslag om permanent lukning af Børnehuset Regnbuen - efter høring\nTidligere behandling\nBørne- og Skoleudvalget den 18. august 2026 Punkt 13\n\nIndhold\nSammendrag\nForslag om at Børnehuset Regnbuen lukkes permanent, og at bygningerne kan anvendes\ntil andre kommunale formål, har været i høring hos MED-udvalg, bestyrelser og faglige\norganisationer i perioden fra den 19. august 2026 til den 14. oktober 2026.\nDer er indkommet høringssvar fra distrikt Hedegårdens forældrebestyrelse, MED-udvalg samt\nBUPL. Alle høringsparter ønsker, at Børnehuset Regnbuen lukkes permanent, men at\nbygningen fremadrettet anvendes som aflastnings- og aktivitetslokaler til distriktets øvrige\nbørnehuse.\nAdministrationen indstiller på baggrund af en vurdering af kapacitetsbehovet i distriktet en\npermanent lukning af Børnehuset Regnbuen og anvendelse af bygningen til andre kommunale\nformål.\n\nIndstilling godkendt Økonomiudvalgets bemærkning\n\nSagens forløb\n\n17/11/2026 Børne- og Skoleudvalget\nIndstilles ikke til godkendelse.\nBørne- og Skoleudvalget indstiller, at Børnehuset Regnbuen lukkes permanent, men bevares\nsom en pædagogisk kapacitet til gavn for alle distrikterne i Ballerup Kommune. Indtil\nudvidelserne af Børnehuset Globen og Børnehuset Birkegården er færdiggjort, anvendes\nkapaciteten som aflastnings- og aktivitetslokaler i distrikt Hedegården.\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 24: Bedre fysiske rammer på Baltorpskolen, afdeling Rugvænget - anlægsregnskab\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nBedre fysiske rammer på Baltorpskolen, afdeling Rugvænget anlægsregnskab\nTidligere behandling\nKommunalbestyrelsen den 27. oktober 2025 Punkt 16\n\nIndhold\nSammendrag\nArbejdet vedrørende projekt nr. A301010 'Bedre fysiske rammer på Baltorpskolen –\nRugvænget' er færdigt, og anlægsregnskabet indstilles til godkendelse.\n\nIndstillingen godkendt\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 25: Elevator under Ballerup Station - anlægsregnskab\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nElevator under Ballerup Station - anlægsregnskab\nTidligere behandling\nKommunalbestyrelsen den 15. december 2025 Punkt 28\n\nIndhold\nSammendrag\nArbejdet vedr. projekt nr. A230001 Elevator under Ballerup Station er færdigt, og\nanlægsregnskabet indstilles til godkendelse.\n\nIndstillingen godkendt\n\nSagens forløb\n10/11/2026 Klima- og Miljøudvalget\nIndstilles til godkendelse\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 26: Fordeling og bevilling af midler til totalberedskab - anlægsbevilling\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nFordeling og bevilling af midler til totalberedskab - anlægsbevilling\nTidligere behandling\nKommunalbestyrelsen den 29. september 2025 Punkt 30\n\nIndhold\nSammendrag\nKommunalbestyrelsen skal godkende frigivelsen af det samlede rådighedsbeløb på A652101\n\"Ekstraordinære kommunale beredskabsindsatser\" til henholdsvis Beredskab Øst og til\nanvendelse i Ballerup Kommune til yderligere indkøb af nødgeneratorer samt til klargøring af\nbetondækningsgrave. Kommunalbestyrelsen skal desuden godkende fordelingen af midler fra\naftale mellem regeringen og KL om totalberedskab mellem Beredskab Øst og\nejerkommunerne.\n\nIndstillingen godkendt\n\nSagens forløb\n24/11/2026 Økonomiudvalget\nIndstilles til godkendelse\n\nPunkt 27: Lukket: LUKKET Meddelelser\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nPunkt 28: Lukket: LUKKET Overtagelse af statsvej ved Kildedal\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nPunkt 29: Godkendelse af referat (underskriftside)\nFraværende: Stine Rahbek Pedersen (Ø)\nAfbud: Hella Tiedemann (A), Patrick Witting (O)\n\nGodkendelse af referat (underskriftside)\nBESLUTNINGEN TRÆFFES AF\nKommunalbestyrelsen"
     },
     {
      "titel": "Videre proces",
@@ -30438,8 +30494,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 1,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Godkendelse af dagsorden",
    "afsnit": [
     {
@@ -30456,8 +30512,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 2,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Oversigt over punkter, der har baggrund i en budgetaftale",
    "afsnit": [
     {
@@ -30474,8 +30530,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 3,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Meddelelser",
    "afsnit": [
     {
@@ -30492,8 +30548,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 4,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Vision for kommunens folkeskoler i 2035 – godkendelse af tids- og procesplan",
    "afsnit": [
     {
@@ -30531,8 +30587,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 5,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Orientering om skolernes indsatser på baggrund af resultaterne fra afgangsprøverne 2025/2026",
    "afsnit": [
     {
@@ -30574,8 +30630,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 6,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Skolernes ferieplan for skoleåret 2028/29 - efter høring",
    "afsnit": [
     {
@@ -30613,8 +30669,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 7,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Godkendelse af vedtægter for klubbestyrelsen i Klub Ballerup",
    "afsnit": [
     {
@@ -30652,8 +30708,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 8,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Status på sammenhængende borgerforløb",
    "afsnit": [
     {
@@ -30691,8 +30747,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 10,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Mål- og rammebeskrivelser for budget 2027 på Børne- og Skoleudvalgets område",
    "afsnit": [
     {
@@ -30730,8 +30786,8 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 11,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Evaluering af Børne- og Skoleudvalgets arbejde i 2026",
    "afsnit": [
     {
@@ -30769,22 +30825,47 @@
    "dato": "2026-12-08",
    "type": "dagsorden",
    "nr": 15,
-   "kilde": "https://dagsorden.ballerup.dk/vis?id=cdb0f9e0-08ad-42ce-929f-4ed99e1100c6",
-   "hentet": "2026-12-01T22:55:58.968Z",
+   "kilde": "https://dagsorden.ballerup.dk/vis?id=6e07b67e-bbce-47cb-b6ec-b48f7bd7b607",
+   "hentet": "2026-12-02T12:48:55.259Z",
    "titel": "Godkendelse af referat (underskriftside)",
    "afsnit": [
     {
      "titel": "Indstilling",
-     "tekst": "For at godkende referatet for dette møde skal alle medlemmer af udvalget klikke på\n\"Godkendt\"."
+     "tekst": "For at godkende referatet for dette møde skal alle medlemmer af udvalget klikke på\n\"Godkendt\".\n\nTILLÆGSDAGSORDEN Initiativretssag fra Radikale Venstre om\nmedlemskab af Forældrekommissionen\nTidligere behandling\nBørne- og Skoleudvalget den 17. november 2026 Punkt 11\n\nIndhold\nSammendrag\nRadikale Venstre indstiller, at Ballerup Kommune tegner et organisationsmedlemskab hos\nForældrekommissionen.\n\nRadikale Venstre indstiller, at\n1. Ballerup Kommune tegner et organisationsmedlemskab hos Forældrekommisionen."
+    },
+    {
+     "titel": "Baggrund",
+     "tekst": "Efter forretningsordenen for de stående udvalg § 3, stk. 2, kan et fagudvalgsmedlem senest 12\ndage før et fagudvalgsmødebede bede om at få en sag eller et beslutningsforslag om emner\ninden for fagudvalgets området på dagsordenen. Retten svarer til initiativretten for\nkommunalbestyrelsesmedlemmer."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Radikale Venstre indstiller, at Ballerup Kommune tegner et organisationsmedlemskab hos\nForældrekommisionen.\nMedlemskabet skal ses som en kommunal tilkendegivelse af værdien i organisationens arbejde\nmed at forebygge ufrivilligt skolefravær.\nForældrekommisionen har været bragt i spil, som en mulig ekstern part i det kommende\nbørneråd, og vi finder det derfor naturligt, at vi som kommune støtter organisationen.\nTilføjet efter Børne- og Skoleudvalgets møde den 17. november 2026\nBørne- og Skoleudvalget sendte den 17. november 2026 sagen tilbage til administrationen\nmed henblik på yderligere oplysning af sagen.\nBørne- og Skoleudvalget ønskede konkret en oversigt over kommunens eksisterende\nmedlemskaber af forældre- og elevorganisationer samt en juridisk vurdering af det lovlige i at\nstøtte foreninger via et organisationsmedlemskab uden medlemsrettigheder.\nAdministrationen kan oplyse, at Ballerup Kommune på nuværende tidspunkt er medlem af\nfølgende forældre- og elevorganisationer på børne- og ungeområdet:\nSkole og Forældre\nFOLA\nDanske Skoleelever.\n\nDet bemærkes, at der udover disse foreninger eksistererer en række andre bruger- og\npårørendeforeninger, både på børne- og ungeområdet og generelt.\n\nAdministrationen kan endvidere oplyse, at Ballerup Kommune lovligt kan tegne medlemskab af\nforeninger, også selvom der ikke følger medlemsrettigheder med medlemskabet.\n\nØkonomiske konsekvenser og finansiering\nMedlemskabet koster 1000 kr./år."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Beslutningshistorik\nBørne- og Skoleudvalget 17-11-2026 Punkt 11\n\nSagen sendes tilbage til administrationen med henblik på yderligere oplysning af sagen."
     }
    ],
-   "bilag": []
+   "bilag": [
+    {
+     "navn": "0 bilag",
+     "url": null
+    },
+    {
+     "navn": "BESLUTNINGEN TRÆFFES AF",
+     "url": null
+    },
+    {
+     "navn": "Børne- og Skoleudvalget",
+     "url": null
+    }
+   ]
   }
  },
  "sitemaps": {
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=d4f7fe2c-c7d7-49a1-802e-db5aeeb9b342": {
    "senest": "2026-10-19",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=008b9c4a-3e17-4c5a-b1fd-6771ab966714": {
    "senest": "2025-09-27",
@@ -30800,19 +30881,19 @@
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=8064b4e2-df2b-44fc-8d42-5bd1d88baec5": {
    "senest": "2026-08-26",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=44d84557-1529-4e27-8145-19c7b6da6f29": {
    "senest": "2026-08-31",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=4209948e-3495-4fb5-a98b-b069aba5c04b": {
    "senest": "2026-11-19",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=86918347-4b5c-47e3-8fb7-e00306a175b8": {
    "senest": "2026-11-11",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=93ee741f-4874-45b4-93e2-890519330cbf": {
    "senest": "2025-12-01",
@@ -30820,7 +30901,7 @@
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=08c26b69-3272-46ee-8f98-503b536f290f": {
    "senest": "2026-11-26",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=945dcdf9-1386-4bc9-86d0-025c31ed47e3": {
    "senest": "2025-09-26",
@@ -30828,55 +30909,55 @@
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=c2b5555f-3fc2-4a38-bf56-2ea85526eef1": {
    "senest": "2026-10-30",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=de918ac1-7bec-48f5-ab49-cda7947e1d2c": {
    "senest": "2026-11-26",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=69293a20-d6c9-4c52-9c35-6f47a210a193": {
    "senest": "2026-09-10",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=fc0e01f6-7546-423a-b84a-f0f5b2e14a35": {
    "senest": "2026-11-19",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=f7e326e6-0099-40c3-9171-7b91cdc8d83e": {
    "senest": "2026-09-14",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=e6ccc39a-0eaa-4ab8-a875-878f330c89af": {
    "senest": "2025-12-17",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=d2f3392d-58d3-4735-9ccd-a1aceaa5bb2a": {
-   "senest": "2026-11-27",
-   "tjekket": "2026-12-01"
+   "senest": "2026-12-02",
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=9cdeb2c7-7fdc-45aa-9a6f-2635d29c9251": {
    "senest": "2026-11-30",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=38df67d6-bc88-48e7-af5a-f2f5ebefa3a2": {
    "senest": "2026-11-30",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=e98c0c4f-8f9a-43b8-af24-29a5a20db153": {
    "senest": "2025-12-02",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=dfee3191-70ed-4ba8-bf54-9b86b57a9e94": {
    "senest": "2026-11-23",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=1e1ef589-9c8c-4234-85a0-c0b26c80c45c": {
    "senest": "2026-11-30",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=1fd8a74b-8b10-47ef-8fc7-36243030ca7b": {
    "senest": "2026-11-23",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=29cea1b9-3ee2-4305-bebe-2c89ddbde880": {
    "senest": "2025-11-26",
@@ -30884,30 +30965,30 @@
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=6ca7c978-d323-4ec3-91f2-8bd941caf1f3": {
    "senest": "2025-12-04",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=448e6df1-33d7-443b-aa68-cf06fa05f764": {
-   "senest": "2026-11-27",
-   "tjekket": "2026-12-01"
+   "senest": "2026-12-02",
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=c815a1ad-518e-4a04-b629-670091364634": {
    "senest": "2026-11-23",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=014bc9c2-a5f8-41cc-98d5-69f89309be5d": {
    "senest": "2025-12-03",
-   "tjekket": "2026-12-01"
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/ForCommittee?committeeId=6c639cbf-2355-4749-a230-5f5c2e24537f": {
-   "senest": "2026-12-01",
-   "tjekket": "2026-12-01"
+   "senest": "2026-12-02",
+   "tjekket": "2026-12-02"
   },
   "https://dagsorden.ballerup.dk/Sitemap/StaticPages": {
    "senest": "",
    "tjekket": "2026-11-19"
   }
  },
- "opdateret": "2026-12-01T22:55:58.970Z",
+ "opdateret": "2026-12-02T12:48:55.261Z",
  "kommune": "Ballerup",
  "parser": 3
 }
