@@ -186,6 +186,7 @@ async function main() {
   const res = { koert: TOER ? null : new Date().toISOString().slice(0, 16).replace("T", " "), sager: valgt.map(({ s, gruppe }) => ({ id: s.id, gruppe, titel: s.titel, udvalg: s.udvalg, dato: s.dato, type: s.type, kilde: s.kilde, tegn: sagsTekst(s).length, svar: {} })) };
   const client = TOER ? null : FALSK ? falskKlient() : klient();
   if (!TOER && !client) throw new Error("Ingen RELEVANS_NOEGLE");
+  const tomme = []; // modeller uden et eneste resumé: så skal kørslen stå som fejlet
   if (client) {
     for (const model of MODELLER) {
       let stop = false; // gælder kun denne model, så en fejl hos Haiku ikke stopper Sonnet
@@ -199,10 +200,12 @@ async function main() {
         }
       }));
       console.log(`${model}: ${ok} resuméer, ${fejl} fejl`);
+      if (!ok) tomme.push(model);
     }
   }
   await writeFile(join(ROD, "avis", "resume-proeve.json"), JSON.stringify(res, null, 1));
   await writeFile(join(ROD, "resume-proeve.html"), side(res));
+  if (tomme.length) { process.exitCode = 1; console.error(`Ingen resuméer fra ${tomme.join(", ")}. Se fejlene i avis/resume-proeve.json.`); }
   console.log(`Prøve: ${res.sager.length} sager. ${valgt.map((v) => v.gruppe).join(", ")}`);
 }
 

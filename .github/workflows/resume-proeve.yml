@@ -29,6 +29,7 @@ jobs:
           RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
           MODELLER: claude-haiku-5-5
       - uses: actions/upload-artifact@v4
+        if: always() # også når prøven fejler, så fejlene kan læses
         with:
           name: resume-proeve
           path: |
