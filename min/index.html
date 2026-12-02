@@ -762,6 +762,7 @@
 <script>try{sessionStorage.getItem("sv-riv")&&document.documentElement.classList.add("riv-set")}catch(e){}</script>
 <div class="riv" id="riv" aria-hidden="true"><div class="riv-h riv-hel"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div><div class="riv-del riv-v"><div class="riv-h"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div><div class="riv-del riv-h2"><div class="riv-h"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div></div>
 <script src="../assets/riv.js" defer></script>
+<script src="../assets/konto.js" defer></script>
 <script src="../assets/lyd.js"></script>
 <header class="masthead min-hoved">
   <div class="wrap">
@@ -1183,10 +1184,14 @@
   } catch {}
   // Menuen vises først, når man er logget ind (før det er der kun forsiden med login)
   $("#min-nav").hidden = !server; document.body.classList.toggle("har-nav", !!server);
+  // sv-inde: browseren er logget ind, så avisen (assets/konto.js) ikke sender en til login. til: siden, man kom fra.
+  try { server ? localStorage.setItem("sv-inde", "1") : localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {}
+  const til = new URLSearchParams(location.search).get("til");
+  if (server && til && /^\/(?![\/\\])/.test(til)) { location.replace(til); return; }
   if (!server) { $("#indlaes").hidden = true; $("#lukket").hidden = false; rigtigLogin(); return; }
   const bruger = { email: server.email }, q = new URLSearchParams(location.search);
   $("#logud").title = `Logget ind som ${server.email}`;
-  $("#logud").addEventListener("click", () => { api("logud.php").finally(() => (location.href = location.pathname)); });
+  $("#logud").addEventListener("click", () => { try { localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {} api("logud.php").finally(() => (location.href = location.pathname)); });
   // Redaktionen får et link til oversigten over tilmeldte
   $("#admin-link").hidden = !server.admin;
 

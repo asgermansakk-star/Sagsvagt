@@ -1,6 +1,8 @@
 <?php
 // Glemt adgangskode: sender et link, der virker i én time. Svarer altid det samme, så man ikke kan teste, hvem der er tilmeldt.
 // Virker også for den, der er bekræftet eller inviteret, men ikke har valgt en adgangskode endnu. Ubekræftede får intet (de har ikke sagt ja til mail).
+// En konto, der blev logget ind ved tilmeldingen og ikke har bekræftet sin e-mail, får ikke en ny adgangskode, men et nyt
+// bekræftelseslink (Asger 2/12-2026), så ingen kan overtage en adresse, der ikke er bekræftet.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
@@ -9,10 +11,12 @@ $email = ren_email($d['email'] ?? '');
 begraens('glemt-ip:' . ip(), 10, 3600);
 if ($email !== '') {
     begraens('glemt:' . $email, 3, 3600);
-    $q = db()->prepare("SELECT id, status FROM abonnenter WHERE email = ? AND (status = 'aktiv'
+    $q = db()->prepare("SELECT id, status, bekraeftet, bekraeft_senest FROM abonnenter WHERE email = ? AND (status = 'aktiv'
         OR (mail_afmeldt IS NULL AND (status = 'inviteret' OR (status = 'tilmeldt' AND bekraeftet IS NOT NULL))))"); $q->execute([$email]);
     $a = $q->fetch();
-    if ($a && $a['status'] === 'aktiv') {
+    if ($a && $a['status'] === 'aktiv' && $a['bekraeftet'] === null && $a['bekraeft_senest'] !== null) {
+        @send_bekraeftelse((int)$a['id'], $email, true, $a['bekraeft_senest']);
+    } elseif ($a && $a['status'] === 'aktiv') {
         $link = $K['site_url'] . 'min/adgang.html?token=' . lav_token((int)$a['id'], 'nulstil', 1);
         [$html, $tekst] = mail_skabelon('Vælg en ny adgangskode',
             "Nogen har bedt om at nulstille adgangskoden til din Sagsvagt-konto. Var det dig, så tryk på knappen. Linket virker i én time.\n\nVar det ikke dig, kan du se bort fra mailen. Din adgangskode er ikke ændret.",

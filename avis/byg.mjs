@@ -254,6 +254,7 @@ const tabBjaelke = (rod, aktiv, k) => {
 const SIDER_MED_FAELLES = true;
 const FAELLES = process.env.FAELLES ? process.env.FAELLES !== "0" : SIDER_MED_FAELLES;
 const delteHoveder = new Map();
+// assets/konto.js (2/12-2026): login foran avisen og linjen "Bekræft din e-mail" øverst, når man er logget ind uden at have bekræftet.
 // Riv op (21/11-2026): loadingskærmen, første gang i en session. Det lille script skjuler den med det samme,
 // hvis den er vist før i sessionen; assets/riv.js river den op (styling i assets/riv.css).
 const rivPapir = (rod) => {
@@ -262,6 +263,7 @@ const rivPapir = (rod) => {
 <script>try{sessionStorage.getItem("sv-riv")&&document.documentElement.classList.add("riv-set")}catch(e){}</script>
 <div class="riv" id="riv" aria-hidden="true"><div class="riv-h riv-hel">${img}</div><div class="riv-del riv-v"><div class="riv-h">${img}</div></div><div class="riv-del riv-h2"><div class="riv-h">${img}</div></div></div>
 <script src="${rod}assets/riv.js" defer></script>
+<script src="${rod}assets/konto.js" defer></script>
 `;
 };
 const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}
@@ -301,7 +303,10 @@ async function bygFaelles() {
   console.log(`Fælles filer: ${delteHoveder.size} avishoveder og én sidefod i del/ (${FAELLES ? "siderne bruger dem" : "siderne bruger dem ikke endnu"})`);
 }
 
-function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "website", ogBillede = "", kommune = null, noindex = false }) {
+// Avisen kræver login (Asger 2/12-2026). login: siden sendes til login på Min avis, før den vises, hvis browseren ikke har været
+// logget ind; assets/konto.js tjekker derefter, at sessionen stadig gælder.
+const LOGIN_FOER = `<script>try{localStorage.getItem("sv-inde")||location.replace("/min/?til="+encodeURIComponent(location.pathname+location.search+location.hash))}catch(e){}</script>`;
+function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "website", ogBillede = "", kommune = null, noindex = false, login = false }) {
   const canonical = SITE_URL + sti;
   const udgave = kommune?.navn || "";
   const kanDele = aktiv !== "forside" && aktiv !== "k-forside", faelles = FAELLES && kanDele;
@@ -310,7 +315,7 @@ function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "web
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${noindex ? '\n<meta name="robots" content="noindex">' : ""}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${login ? `\n${LOGIN_FOER}` : ""}${noindex ? '\n<meta name="robots" content="noindex">' : ""}
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(beskrivelse)}">
 <link rel="canonical" href="${canonical}">
@@ -624,7 +629,7 @@ async function main() {
   await writeFile(join(ROD, "index.html"), side({
     titel: "Sagsvagt – nyt fra byråd og udvalg i København",
     beskrivelse: "Det, politikerne i Københavns Kommune har besluttet og skal tage stilling til. Fra Borgerrepræsentationen, udvalgene og lokaludvalgene, hentet fra de officielle referater.",
-    sti: "index.html", rod: "", indhold: forside, aktiv: "forside",
+    sti: "index.html", rod: "", indhold: forside, aktiv: "forside", login: true,
   }));
 
   // Papirforsiden på sagsvagt.dk (vagt.html): Dagens sag, collagen og seks nye sager (avis/forside.mjs). Skrives i del/ af bygFaelles.

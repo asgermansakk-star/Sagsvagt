@@ -7,6 +7,8 @@ test.beforeEach(async ({ page }, info) => {
   await page.route((url) => !["127.0.0.1", "localhost"].includes(url.hostname), (r) => r.abort());
   page.on("pageerror", (e) => fejl.push(e.message));
   info.fejl = fejl;
+  // Avisen kræver login (assets/konto.js, 2/12-2026). Testserveren har ingen PHP, så "logget ind" er flaget i browseren.
+  if (!info.title.includes("uden login")) await page.addInitScript(() => localStorage.setItem("sv-inde", "1"));
 });
 test.afterEach(async ({}, info) => {
   expect(info.fejl, "JavaScript-fejl på siden").toEqual([]);
@@ -73,6 +75,19 @@ test("en ukendt adresse giver Sagsvagts egen 404-side", async ({ page }) => {
   const svar = await page.goto("/findes-ikke.html");
   expect(svar.status()).toBe(404);
   await expect(page).toHaveTitle(/Siden findes ikke/);
+});
+
+test("uden login sendes avisen til login på Min avis", async ({ page }) => {
+  await page.goto("/index.html");
+  await expect(page).toHaveURL(/\/min\/\?til=%2Findex\.html$/);
+});
+
+test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("header nav[aria-label=Hovedmenu] a")).toHaveText(["Forside", "Erhverv", "Søg"]);
+  await page.setViewportSize({ width: 375, height: 800 });
+  const hoejre = await page.locator("header nav[aria-label=Hovedmenu] a").last().evaluate((a) => a.getBoundingClientRect().right);
+  expect(hoejre).toBeLessThanOrEqual(375);
 });
 
 test("avisen flyder ikke ud over skærmen", async ({ page }) => {

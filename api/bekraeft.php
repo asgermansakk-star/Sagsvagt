@@ -13,11 +13,15 @@ if (!$t || $t['type'] !== 'bekraeft') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db = db();
     $db->prepare('UPDATE tokens SET brugt = ? WHERE id = ?')->execute([nu(), $t['id']]);
+    // Var det en konto, der blev logget ind ved tilmeldingen og endnu ikke var bekræftet? (se api/tilmeld.php)
+    $q = $db->prepare("SELECT id FROM abonnenter WHERE id = ? AND status = 'aktiv' AND bekraeftet IS NULL AND bekraeft_senest IS NOT NULL AND adgangskode IS NOT NULL");
+    $q->execute([$t['abonnent_id']]);
+    $nyKonto = (bool)$q->fetchColumn();
     // En konto, der blev oprettet med adgangskode ved tilmeldingen, bliver først aktiv nu, hvor adressen er bekræftet.
     // Det står først, fordi det kræver, at adressen ikke var bekræftet før (en konto, redaktionen har lukket, åbnes ikke igen).
     $aktiveret = $db->prepare("UPDATE abonnenter SET status = 'aktiv' WHERE id = ? AND status = 'tilmeldt' AND adgangskode IS NOT NULL AND bekraeftet IS NULL");
     $aktiveret->execute([$t['abonnent_id']]);
-    $db->prepare('UPDATE abonnenter SET bekraeftet = COALESCE(bekraeftet, ?), mail_afmeldt = NULL WHERE id = ?')->execute([nu(), $t['abonnent_id']]);
+    $db->prepare('UPDATE abonnenter SET bekraeftet = COALESCE(bekraeftet, ?), bekraeft_senest = NULL, mail_afmeldt = NULL WHERE id = ?')->execute([nu(), $t['abonnent_id']]);
     // Bad man om at blive medlem af Sæt Dagsordenen, før Sagsvagt holdt op med at spørge (22/11-2026), er man det nu
     $db->prepare('UPDATE abonnenter SET medlem = COALESCE(medlem, medlem_venter), medlem_venter = NULL WHERE id = ? AND medlem_venter IS NOT NULL')->execute([$t['abonnent_id']]);
     $q = $db->prepare('SELECT status, samtykke FROM abonnenter WHERE id = ?'); $q->execute([$t['abonnent_id']]);
@@ -29,7 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // (POST), så sikkerhedsscannere i mailprogrammer ikke logger nogen ind. Et ældre link (det virker i 14 dage og kan
     // ligge i andres mailfiltre) bekræfter stadig adressen, men så logger man selv ind med sin adgangskode.
     $udstedt = strtotime((string)$t['udloeber']) - 24 * 14 * 3600;
-    if ($konto && $aktiveret->rowCount() === 1 && time() - $udstedt <= 24 * 3600) {
+    // Det samme gælder en konto, der blev logget ind ved tilmeldingen (fx når mailen åbnes på telefonen).
+    if ($konto && ($aktiveret->rowCount() === 1 || $nyKonto) && time() - $udstedt <= 24 * 3600) {
         log_ind((int)$t['abonnent_id']);
         header('Location: ../min/', true, 303);
         exit;
