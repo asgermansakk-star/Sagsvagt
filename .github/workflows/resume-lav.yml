@@ -1,0 +1,36 @@
+# Skriver resuméer i almindeligt sprog til sagerne fra København (avis/resume-lav.mjs) med Claude Haiku.
+# Kører på grene, der hedder resume/…, når robotten ændres, eller med hånden. Rører hverken main eller sagsvagt.dk:
+# den nye avis/resume.json ligger som artefakt på kørslen og bliver lagt ind i grenen bagefter.
+# Pris: ca. 1 cent pr. sag; kørslen stopper ved RESUME_DOLLAR.
+name: Resuméer
+
+on:
+  push:
+    branches: ["resume/**"]
+    paths: [avis/resume-lav.mjs, avis/resume-ai.mjs, .github/workflows/resume-lav.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  resumeer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: node avis/resume-lav.mjs
+        env:
+          RELEVANS_NOEGLE: ${{ secrets.RELEVANS_NOEGLE }}
+          RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
+          RESUME_DOLLAR: "2"
+      - uses: actions/upload-artifact@v4
+        if: always() # også når kørslen fejler, så det, der nåede at blive skrevet, ikke går tabt
+        with:
+          name: resume
+          path: avis/resume.json
