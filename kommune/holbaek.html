@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("laast")}catch(e){}</script>
-<style>html.laast,html.laast body{overflow:hidden}html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}</style>
+<style>html.laast,html.laast body{overflow:hidden}html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.login-lag{display:none}html.laast .login-lag{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Montserrat",system-ui,sans-serif}
+.ll-kort{width:min(440px,100%);background:#EEE8DE;color:#0E0F14;border-radius:8px;padding:32px 28px;box-shadow:0 30px 80px -24px rgba(0,0,0,.7);text-align:center}
+.login-lag h2{margin:0 0 24px;font-size:1.75rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#0E0F14}
+.ll-knapper{display:flex;flex-direction:column;gap:10px}
+.login-lag a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;font-weight:700;font-size:1rem;text-decoration:none;background:#0E0F14;color:#EEE8DE}
+.login-lag a.linje{background:transparent;color:#0E0F14;box-shadow:inset 0 0 0 2px #0E0F14}
+.login-lag a:hover{background:#8A2430;color:#EEE8DE;box-shadow:none}
+.login-lag a:focus-visible{outline:3px solid #8A2430;outline-offset:3px}
+@media print{.login-lag,html.laast body::after{display:none}}</style>
 <title>Sagsvagt i Holbæk: nyt fra byråd og udvalg – Sagsvagt</title>
 <meta name="description" content="Det, politikerne i Holbæk Kommune har besluttet og skal tage stilling til, fra byråd, udvalg og lokaludvalg.">
 <link rel="canonical" href="https://sagsvagt.dk/kommune/holbaek.html">
@@ -30,6 +39,7 @@
 <link rel="alternate" type="application/rss+xml" title="Sagsvagt: København" href="https://sagsvagt.dk/feed/alle.xml">
 </head>
 <body>
+<div class="login-lag" id="login-lag" role="dialog" aria-modal="true" aria-labelledby="login-lag-h"><div class="ll-kort"><h2 id="login-lag-h">Log ind for at læse avisen</h2><div class="ll-knapper"><a href="/min/?til=%2Fkommune%2Fholbaek.html">Log ind</a><a class="linje" href="/vagt.html?fra=avis#tilmeld">Skriv dig op</a></div></div></div>
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <link rel="stylesheet" href="../assets/riv.css">
 <script>try{sessionStorage.getItem("sv-riv")&&document.documentElement.classList.add("riv-set")}catch(e){}</script>
