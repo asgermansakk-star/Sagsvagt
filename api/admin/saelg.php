@@ -70,9 +70,18 @@ if ($handling === 'send') {
         $k = $q->fetch();
     }
     if ($k) {
+        // I prøven bruges det, Asger lige har valgt (kommuner, produkt, brancher). En betalende kunde beholder sine, for de
+        // hænger sammen med prisen; kvitteringen siger det.
+        $proeve = $k['status'] !== 'aktiv';
         $db->prepare("UPDATE erhverv_kunder SET noter = ?, status = CASE WHEN status = 'venter' THEN 'proeve' ELSE status END,
-            proeve_slut = CASE WHEN status = 'venter' THEN ? ELSE proeve_slut END, brancher = CASE WHEN COALESCE(brancher, '') = '' THEN ? ELSE brancher END WHERE id = ?")
-           ->execute([trim((string)($k['noter'] ?? '') . "\n" . $note), $slut, $brancher, (int)$k['id']]);
+            proeve_slut = CASE WHEN status = 'venter' THEN ? ELSE proeve_slut END WHERE id = ?")
+           ->execute([trim((string)($k['noter'] ?? '') . "\n" . $note), $slut, (int)$k['id']]);
+        if ($proeve) {
+            $db->prepare('UPDATE erhverv_kunder SET kommuner = ?, produkt = ? WHERE id = ?')->execute([implode(',', $kommuner), $produkt, (int)$k['id']]);
+        }
+        if ($brancher !== '' && ($proeve || trim((string)($k['brancher'] ?? '')) === '')) {
+            $db->prepare('UPDATE erhverv_kunder SET brancher = ? WHERE id = ?')->execute([$brancher, (int)$k['id']]);
+        }
         $ny = false;
     } else {
         $db->prepare('INSERT INTO erhverv_kunder (firma, kontakt, email, tlf, produkt, kommuner, brancher, status, proeve_slut, noter, mail, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -106,6 +115,7 @@ if ($handling === 'send') {
         if (!$sendt) fejl(502, 'Mailen kunne ikke sendes. Prøv igen, eller send linket som sms.');
     }
     svar(200, ['ok' => true, 'ny' => $ny, 'id' => (int)$k['id'], 'hvordan' => $hvordan, 'sendt' => $sendt, 'link' => $link,
-        'tlf' => $tlf, 'sms' => $email === '' && !$qr ? $sms : null, 'firma' => $k['firma'], 'status' => $k['status']]);
+        'tlf' => $tlf, 'sms' => $email === '' && !$qr ? $sms : null, 'firma' => $k['firma'], 'status' => $k['status'], 'kommuner' => $navne,
+        'produkt' => ER_PRODUKTER[$k['produkt']] ?? $k['produkt']]);
 }
 fejl(400, 'Ukendt handling.');

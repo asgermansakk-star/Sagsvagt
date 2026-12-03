@@ -303,3 +303,22 @@ test("salgssiden: brancher gemmes, QR-koden opretter prøven uden at sende noget
   const x = s.seneste.find((y) => +y.id === q.id);
   assert.equal(+x.besoeg, 1); assert.ok(x.sidst_set);
 });
+
+test("salgssiden: en prøve, der findes i forvejen, får de nye valg; en betalende kunde beholder sin aftale", async () => {
+  const saelg = (data, cookie = "") => fetch(URL_ + "api/admin/saelg.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api", cookie }, body: JSON.stringify(data) });
+  const l = await fetch(URL_ + "api/login.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
+    body: JSON.stringify({ email: "a@example.test", adgangskode: "salg-kode-" + PORT }) });
+  const c = l.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ");
+  const raek = (id) => JSON.parse(kaldPhp(`${PHP} echo json_encode(db()->query('SELECT * FROM erhverv_kunder WHERE id = ${+id}')->fetch());`));
+  // Prøven fra sms-testen (+4512345678, Vejle, signaler)
+  const p = await (await saelg({ handling: "send", til: "12345678", firma: "Sms ApS", kommuner: ["kolding"], produkt: "energi", brancher: ["energi"] }, c)).json();
+  assert.equal(p.ny, false); assert.deepEqual(p.kommuner, ["Kolding"]); assert.equal(p.produkt, "Energiradar");
+  const r = raek(p.id);
+  assert.equal(r.kommuner, "kolding"); assert.equal(r.produkt, "energi"); assert.equal(r.brancher, "energi"); assert.equal(r.status, "proeve");
+  // Den betalende testkunde: kommuner og produkt ændres ikke, og svaret siger, hvad linket viser
+  const a = await (await saelg({ handling: "send", til: "kunde@example.test", firma: "Testfirma", kommuner: ["kolding"], produkt: "energi" }, c)).json();
+  assert.equal(a.ny, false); assert.equal(a.status, "aktiv");
+  const ra = raek(a.id);
+  assert.equal(ra.kommuner, "vejle,kolding,laesoe"); assert.equal(ra.produkt, "signaler"); assert.equal(ra.brancher, "rådgiver,entreprenør");
+  assert.deepEqual(a.kommuner, ["Vejle", "Kolding", "laesoe"]);
+});

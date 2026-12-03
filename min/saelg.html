@@ -73,6 +73,7 @@
   .kvit h2 { font-size: 1.25rem; margin: 0 0 12px; }
   .kvit .knapper { display: grid; gap: 10px; }
   .kvit .to { margin-top: 0; }
+  .findes { font: 600 .9375rem/1.45 var(--sans); background: var(--lyng); color: var(--blaek); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
   .link { font: 500 .8125rem var(--sans); color: var(--muted); word-break: break-all; margin: 12px 0 0; }
   .seneste { margin-top: 30px; }
   .seneste h2 { font-size: 1rem; margin: 0 0 8px; }
@@ -202,6 +203,7 @@
   $("#til").addEventListener("input", opdater);
   document.querySelectorAll("input[name=hvad]").forEach(function (r) { r.addEventListener("change", opdater); });
 
+  var liste = function (l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " og " + l[l.length - 1] : l.join(""); };
   function naar(iso) {
     var d = new Date(iso), nu = new Date(), dag = function (x) { return x.toLocaleDateString("sv-SE"); };
     var i = new Date(nu); i.setDate(i.getDate() - 1);
@@ -281,7 +283,8 @@
     var qr = "";
     if (j.hvordan === "qr" && window.qrcode) { var q = qrcode(0, "M"); q.addData(j.link); q.make(); qr = '<div class="qr" role="img" aria-label="QR-kode til rapporten">' + q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + "</div>"; }
     k.innerHTML = "<h2>" + (j.hvordan === "mail" ? "Mailen er sendt til " + esc(j.firma) : j.hvordan === "qr" ? "Scan for at åbne rapporten" : "Sms til " + esc(j.firma) + " er klar") + "</h2>"
-      + qr + '<div class="knapper">' + (sms ? '<a class="knap" href="' + esc(sms) + '">' + ikon("sms") + "Åbn Beskeder</a>" : "")
+      + qr + (j.ny === false ? '<p class="findes">' + esc(j.status === "aktiv" ? j.firma + " er allerede kunde. Linket viser deres nuværende aftale: " : "Kunden fandtes i forvejen og er opdateret til ")
+        + esc(j.produkt) + " i " + esc(liste(j.kommuner || [])) + ".</p>" : "") + '<div class="knapper">' + (sms ? '<a class="knap" href="' + esc(sms) + '">' + ikon("sms") + "Åbn Beskeder</a>" : "")
       + '<div' + (navigator.share ? ' class="to"' : "") + '><button type="button" class="knap sek" id="kopi">' + ikon("kopi") + "Kopiér</button>"
       + (navigator.share ? '<button type="button" class="knap sek" id="del">' + ikon("del") + "Del</button>" : "") + "</div></div>"
       + '<p class="link">' + esc(j.link) + "</p>";
