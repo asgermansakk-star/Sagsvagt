@@ -486,16 +486,19 @@ const helBeslutning = (s, vist) => s.beslutning.replace(/\s+/g, " ").length > vi
 // "Er noget forkert?" under Kort fortalt (som Ground News' "Does this summary seem wrong?"): en mail til redaktionen
 // med sagens titel og adresse udfyldt. Ingen formular og intet gemt på serveren.
 const fejlLink = (s) => `<p class="ret-fejl">Er noget forkert her? <a href="mailto:mansa@sagsvagt.dk?subject=${encodeURIComponent(`Fejl i sagen: ${s.titel}`.slice(0, 150))}&amp;body=${encodeURIComponent(`${SITE_URL}${s.url}\n\nDet er forkert:\n`)}">Skriv til os</a></p>`;
-// Forsidernes tophistorie i én spalte (som Berlingske): stort billede, overskrift og beslutningen i én sætning
+// Forsidernes tophistorie i én spalte (som Berlingske): stort billede, overskrift og beslutningen i én sætning.
+// Billedet er sidens største element (LCP) og hentes derfor med høj prioritet, før gitterets billeder (se sagGitter).
 const topHistorie = (s, rod, billede) => `<article class="lead">
-    <a class="lead-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede" src="${rod}${billede(s)}" alt=""></a>
+    <a class="lead-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede" src="${rod}${billede(s)}" alt="" fetchpriority="high"></a>
     ${kicker(s, rod)}
     <h1 class="hl"><a href="${rod}${s.url}">${esc(s.titel)}</a></h1>
     ${s.status === "besluttet" && s.udfald ? `<p class="udfald">${esc(s.udfald)}</p>` : s.status === "kommer" ? `<p class="udfald kommer">Til beslutning ${ugedag(s.dato)} ${datoTekst(s.dato)}.</p>` : ""}
   </article>`;
 // Gitteret under tophistorien (som TV2): billede, emne og overskrift. De første VIS sager vises, og "Vis flere" viser VIS mere ad gangen.
+// Billederne hentes med lav prioritet, så de ikke konkurrerer med tophistoriens billede. Uden det fik Chrome nogle gange
+// givet dem høj prioritet, og så tog Aarhus-siden 5,1 s i stedet for 3,5 s om at vise tophistorien (kørsel 47029890238, 3/12-2026).
 const VIS = 12;
-const sagGitter = (liste, rod, billede) => liste.length ? `<section class="gitter" aria-label="Flere sager"><div class="gk-liste">${liste.map((s, i) => `<article class="gk"${i >= VIS ? " hidden" : ""}><a class="gk-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img src="${rod}${billede(s)}" alt="" loading="lazy"></a>${s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : ""}<h2 class="hl"><a href="${rod}${s.url}">${esc(s.titel)}</a></h2></article>`).join("")}</div>${liste.length > VIS ? `<button type="button" class="vis-flere" data-vis="${VIS}">Vis flere</button>` : ""}</section>` : "";
+const sagGitter = (liste, rod, billede) => liste.length ? `<section class="gitter" aria-label="Flere sager"><div class="gk-liste">${liste.map((s, i) => `<article class="gk"${i >= VIS ? " hidden" : ""}><a class="gk-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img src="${rod}${billede(s)}" alt="" loading="lazy" fetchpriority="low"></a>${s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : ""}<h2 class="hl"><a href="${rod}${s.url}">${esc(s.titel)}</a></h2></article>`).join("")}</div>${liste.length > VIS ? `<button type="button" class="vis-flere" data-vis="${VIS}">Vis flere</button>` : ""}</section>` : "";
 const vagtBoks = (rod, fra = "avis", kommune = "København") => `<aside class="paa-mail">
   <h2 class="rubrik">Politik, der rammer dig, hver mandag</h2>
   <a href="${rod}vagt.html?fra=${fra}${kommune !== "København" ? `&amp;kommune=${encodeURIComponent(kommune)}` : ""}#tilmeld">Skriv dig op</a>
