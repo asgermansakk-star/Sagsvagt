@@ -84,6 +84,8 @@ if ($handling === 'fortsaet') {
         $db->prepare('INSERT INTO erhverv_bestillinger (kunde_id, firma, cvr, fakturamail, ean, reference, kontakt, betaling, kommentar, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
            ->execute([$id, $b['firma'], $b['cvr'], $b['fakturamail'], $b['ean'], $b['reference'], $b['kontakt'], $b['betaling'], $b['kommentar'], nu()]);
         if (empty($kunde['cvr'])) $db->prepare('UPDATE erhverv_kunder SET cvr = ? WHERE id = ?')->execute([$b['cvr'], $id]);
+        // Fik kunden linket som sms, har vi ingen mail endnu: fakturamailen bliver kundens mail
+        if (trim((string)$kunde['email']) === '') { $db->prepare('UPDATE erhverv_kunder SET email = ? WHERE id = ?')->execute([$b['fakturamail'], $id]); $kunde['email'] = $b['fakturamail']; }
     }
     $n = 'erhverv-fortsaet:' . $id;
     if (!for_mange($n, 1, 86400)) {

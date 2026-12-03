@@ -212,3 +212,61 @@ test("fortsaet med faktureringsoplysninger: gemmes, valideres og kan hentes af h
   const a = await fetch(URL_ + "api/admin/bestillinger.php");
   assert.equal(a.status, 403);
 });
+
+test("salgssiden: kun for redaktionen, mail sendes fra serveren, sms laves til Beskeder, og formularen kan åbnes fra linket", async () => {
+  const saelg = (data, cookie = "") => fetch(URL_ + "api/admin/saelg.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api", cookie }, body: JSON.stringify(data) });
+  assert.equal((await saelg({ handling: "start" })).status, 403);
+  // Redaktøren (a@example.test er admin i _konfig.php) opretter en konto og er logget ind med det samme
+  const t = await fetch(URL_ + "api/tilmeld.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
+    body: JSON.stringify({ email: "a@example.test", fornavn: "Asger", efternavn: "Test", kommuner: "Vejle", adgangskode: "salg-kode-" + PORT, samtykke: true }) });
+  assert.equal(t.status, 200);
+  const c = t.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ");
+  const s = await (await saelg({ handling: "start" }, c)).json();
+  assert.deepEqual(s.kommuner.map((k) => k.slug), ["vejle", "kolding"]);
+  assert.deepEqual(Object.keys(s.produkter), ["signaler", "energi"]);
+
+  const mails = () => existsSync(join(SITE, "mails")) ? readdirSync(join(SITE, "mails")).map((f) => readFileSync(join(SITE, "mails", f), "utf8")) : [];
+  const tekst = (m) => Buffer.from(m.split(/Content-Transfer-Encoding: base64\r?\n\r?\n/)[1].split("--")[0], "base64").toString();
+  const raek = (id) => JSON.parse(kaldPhp(`${PHP} echo json_encode(db()->query('SELECT * FROM erhverv_kunder WHERE id = ${+id}')->fetch());`));
+
+  // Forkerte felter
+  for (const [d, fejl] of [[{ til: "abc" }, /mail eller et telefonnummer/], [{ til: "x@" }, /Mailadressen/], [{ kommuner: [] }, /mindst én kommune/],
+    [{ kommuner: ["laesoe"] }, /mindst én kommune/], [{ firma: "" }, /firmaets navn/]]) {
+    const r = await saelg({ handling: "send", til: "ny@example.test", firma: "Nyt Firma", kommuner: ["vejle"], ...d }, c);
+    assert.equal(r.status, 400, JSON.stringify(d)); assert.match((await r.json()).fejl, fejl);
+  }
+
+  // Mail: prøven oprettes med 30 dage, og mailen går til kunden med svar til redaktøren
+  const foer = mails().length;
+  const m = await (await saelg({ handling: "send", til: "Ny@Example.test", firma: "Nyt Firma", kontakt: "Nina Nielsen", kommuner: ["kolding", "vejle"], produkt: "energi", hvad: "proeve" }, c)).json();
+  assert.equal(m.hvordan, "mail"); assert.equal(m.sendt, true); assert.equal(m.sms, null); assert.equal(m.ny, true);
+  const r1 = raek(m.id);
+  assert.equal(r1.status, "proeve"); assert.equal(r1.proeve_slut, dag(30)); assert.equal(r1.produkt, "energi"); assert.equal(r1.kommuner, "kolding,vejle");
+  assert.equal(+r1.mail, 0, "ingen signalmails uden flueben"); assert.match(r1.noter, /Fra salgssiden, prøve sendt som mail/);
+  const nye = mails().filter((x) => x.startsWith("To: ny@example.test\r\n")); // ingen havde fået mail før
+  assert.equal(mails().length, foer + 1);
+  assert.equal(nye.length, 1); assert.match(nye[0], /Reply-To: a@example\.test/i);
+  assert.match(tekst(nye[0]), /Hej Nina/); assert.match(tekst(nye[0]), /Kolding og Vejle/); assert.ok(tekst(nye[0]).includes(m.link));
+  assert.ok(!m.link.includes("&bestil"));
+
+  // Sms med bestilling: intet sendes fra serveren, teksten og linket med &bestil kommer tilbage, og nummeret får +45
+  const foer2 = mails().length;
+  const sms = await (await saelg({ handling: "send", til: "12 34 56 78", firma: "Sms ApS", kommuner: ["vejle"], hvad: "bestil", mails: true }, c)).json();
+  assert.equal(sms.hvordan, "sms"); assert.equal(sms.sendt, false); assert.equal(sms.tlf, "+4512345678"); assert.equal(mails().length, foer2);
+  assert.ok(sms.link.endsWith("&bestil")); assert.ok(sms.sms.includes(sms.link)); assert.match(sms.sms, /^Hej\. Tak for snakken/);
+  const r2 = raek(sms.id);
+  assert.equal(r2.email, ""); assert.equal(r2.tlf, "+4512345678"); assert.equal(+r2.mail, 0, "ingen mails til et telefonnummer");
+  // Samme nummer igen: samme kunde, ny note
+  const igen = await (await saelg({ handling: "send", til: "+45 12345678", firma: "Sms ApS", kommuner: ["vejle"], hvad: "proeve" }, c)).json();
+  assert.equal(igen.id, sms.id); assert.equal(igen.ny, false);
+  assert.equal((raek(sms.id).noter.match(/Fra salgssiden/g) || []).length, 2);
+  // Kunden udfylder formularen: fakturamailen bliver kundens mail, da der ingen var
+  const k = sms.link.match(/k=([0-9a-f-]+)/)[1];
+  assert.equal((await post({ k, handling: "fortsaet", firma: "Sms ApS", cvr: "87654321", fakturamail: "bogholderi@example.test", betaling: "md" })).status, 200);
+  assert.equal(raek(sms.id).email, "bogholderi@example.test");
+  // En aktiv kunde kan ikke få formularen til bestilling
+  const aktiv = await saelg({ handling: "send", til: "kunde@example.test", firma: "Testfirma", kommuner: ["vejle"], hvad: "bestil" }, c);
+  assert.equal(aktiv.status, 400); assert.match((await aktiv.json()).fejl, /allerede kunde/);
+  // Rapportsiden åbner formularen, når linket har &bestil
+  assert.match(readFileSync(join(ROD, "erhverv", "rapport.html"), "utf8"), /\(\^\|&\)bestil\(&\|\$\)/);
+});

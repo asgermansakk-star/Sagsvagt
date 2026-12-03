@@ -34,7 +34,8 @@ function er_tabeller(PDO $db): void {
         sidst_set VARCHAR(25) NULL, forrige_set VARCHAR(25) NULL, besoeg INT NOT NULL DEFAULT 0)");
     // Kom til senere: CVR og hvornår kunden blev betalende (til fakturalisten)
     // varsel: 1 = mail, så snart der er nyt (efter hver robotkørsel), 0 = én samlet mail hver mandag
-    foreach (['cvr' => 'VARCHAR(8) NULL', 'aktiv_fra' => 'VARCHAR(10) NULL', 'brancher' => 'VARCHAR(300) NULL', 'varsel' => 'INT NOT NULL DEFAULT 1'] as $kol => $type) {
+    // tlf: kunder, Asger har sendt linket til som sms fra salgssiden (min/saelg.html)
+    foreach (['cvr' => 'VARCHAR(8) NULL', 'aktiv_fra' => 'VARCHAR(10) NULL', 'brancher' => 'VARCHAR(300) NULL', 'varsel' => 'INT NOT NULL DEFAULT 1', 'tlf' => "VARCHAR(20) NOT NULL DEFAULT ''"] as $kol => $type) {
         try { $db->query("SELECT $kol FROM erhverv_kunder LIMIT 1"); } catch (PDOException $e) { $db->exec("ALTER TABLE erhverv_kunder ADD COLUMN $kol $type"); }
     }
     // Kundens vurdering af hvert signal (relevant eller ej): det, piloten skal lære os

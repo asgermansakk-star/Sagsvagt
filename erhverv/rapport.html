@@ -253,7 +253,11 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
     if (navne.length > 3) $("#titel").title = navne.join(", ").replace(/, ([^,]*)$/, " og $1");
     if (EKS) { $("#pilot").hidden = false; $("#pilot").textContent = "Eksempel"; }
     else if (k.status === "proeve") { $("#pilot").hidden = false; $("#pilot").textContent = "Gratis prøve" + (k.proeve_slut ? " til " + dato(k.proeve_slut) : ""); }
-    if (!EKS && k.status === "proeve") fortsaet(k);
+    if (!EKS && k.status === "proeve") {
+      fortsaet(k);
+      // Linket fra salgssiden med "&bestil" (min/saelg.html) åbner formularen med det samme
+      if (/(^|&)bestil(&|$)/.test(location.hash.slice(1))) $("#fortsaet").click();
+    }
     $("#feedback").href = "mailto:mansa@sagsvagt.dk?subject=" + encodeURIComponent("Rapporten til " + k.firma);
     fyldFiltre();
     visMail(k);
