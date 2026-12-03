@@ -3,7 +3,9 @@
 // rapportlinket, enten som en prøve på 30 dage eller med formularen til bestilling åben ("Vi vil gerne fortsætte").
 //   start: de åbne kommuner, produkterne og de seneste kunder fra salgssiden
 //   send:  opretter prøven (eller bruger kundens eksisterende), og sender mailen fra serveren. Er det et telefonnummer,
-//          sendes intet herfra: siden åbner Beskeder med teksten, og Asger trykker selv send.
+//          sendes intet herfra: siden åbner Beskeder med teksten, og Asger trykker selv send. Med qr = true sendes intet,
+//          og siden viser linket som en QR-kode, kunden kan scanne under mødet (mail og telefon er så frivillige).
+//   Brancherne giver rapportens "Til jer"; uden dem er det felt tomt.
 // Kræver login som redaktør. Prisen, fakturaen og kundens status efter prøven er stadig Asgers beslutning.
 declare(strict_types=1);
 require __DIR__ . '/../_bootstrap.php';
@@ -19,10 +21,10 @@ const SAELG_MDR = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli',
 $dato = fn(string $d) => (int)substr($d, 8, 2) . '. ' . SAELG_MDR[(int)substr($d, 5, 2) - 1];
 
 if ($handling === 'start') {
-    $q = $db->prepare("SELECT id, firma, kontakt, email, tlf, produkt, status, proeve_slut, oprettet FROM erhverv_kunder WHERE noter LIKE ? ORDER BY id DESC LIMIT 8");
+    $q = $db->prepare("SELECT id, firma, kontakt, email, tlf, produkt, status, proeve_slut, oprettet, besoeg, sidst_set FROM erhverv_kunder WHERE noter LIKE ? ORDER BY id DESC LIMIT 8");
     $q->execute(['%' . SAELG_NOTE . '%']);
     svar(200, ['kommuner' => er_indeks()['kommuner'], 'produkter' => ['signaler' => ER_PRODUKTER['signaler'], 'energi' => ER_PRODUKTER['energi']],
-        'proeve_dage' => ER_PROEVE_DAGE, 'seneste' => $q->fetchAll()]);
+        'brancher' => ER_BRANCHER, 'proeve_dage' => ER_PROEVE_DAGE, 'seneste' => $q->fetchAll()]);
 }
 
 if ($handling === 'send') {
@@ -31,9 +33,12 @@ if ($handling === 'send') {
     $kontakt = $ren('kontakt', 100);
     $til = $ren('til', 254);
     if ($firma === '') fejl(400, 'Skriv firmaets navn.');
+    $qr = !empty($d['qr']);
     // Mail eller telefon: et @ betyder mail, ellers skal det være et telefonnummer (8 cifre bliver +45)
     $email = ''; $tlf = '';
-    if (str_contains($til, '@')) {
+    if ($qr && $til === '') {
+        // QR-koden under mødet: ingen mail eller telefon er nødvendig
+    } elseif (str_contains($til, '@')) {
         $email = ren_email($til);
         if ($email === '') fejl(400, 'Mailadressen ser forkert ud.');
     } else {
@@ -50,21 +55,28 @@ if ($handling === 'send') {
     $mails = !empty($d['mails']) && $email !== '';
     $idag = er_idag();
     $slut = (new DateTimeImmutable($idag))->modify('+' . ER_PROEVE_DAGE . ' days')->format('Y-m-d');
-    $hvordan = $email !== '' ? 'mail' : 'sms';
-    $note = nu() . ': ' . SAELG_NOTE . ', ' . ($bestil ? 'bestilling' : 'prøve') . " sendt som $hvordan";
+    $brancher = er_rens_brancher($d['brancher'] ?? []);
+    $hvordan = $qr ? 'qr' : ($email !== '' ? 'mail' : 'sms');
+    $note = nu() . ': ' . SAELG_NOTE . ', ' . ($bestil ? 'bestilling' : 'prøve') . ($qr ? ' vist som QR-kode' : " sendt som $hvordan");
 
     // Findes kunden allerede (samme mail eller telefon), bruges den, og linket sendes igen. Ellers oprettes en prøve.
     $q = $db->prepare("SELECT * FROM erhverv_kunder WHERE ((email <> '' AND email = ?) OR (tlf <> '' AND tlf = ?)) AND status IN ('venter', 'proeve', 'aktiv') ORDER BY id DESC LIMIT 1");
     $q->execute([$email ?: '-', $tlf ?: '-']);
     $k = $q->fetch();
+    // Ingen mail eller telefon (QR-koden): samme firma fra salgssiden i dag genbruges, så to tryk ikke giver to kunder
+    if (!$k && $email === '' && $tlf === '') {
+        $q = $db->prepare("SELECT * FROM erhverv_kunder WHERE firma = ? AND email = '' AND tlf = '' AND status = 'proeve' AND oprettet >= ? AND noter LIKE ? ORDER BY id DESC LIMIT 1");
+        $q->execute([$firma, gmdate('Y-m-d\TH:i:s\Z', time() - 43200), '%' . SAELG_NOTE . '%']);
+        $k = $q->fetch();
+    }
     if ($k) {
         $db->prepare("UPDATE erhverv_kunder SET noter = ?, status = CASE WHEN status = 'venter' THEN 'proeve' ELSE status END,
-            proeve_slut = CASE WHEN status = 'venter' THEN ? ELSE proeve_slut END WHERE id = ?")
-           ->execute([trim((string)($k['noter'] ?? '') . "\n" . $note), $slut, (int)$k['id']]);
+            proeve_slut = CASE WHEN status = 'venter' THEN ? ELSE proeve_slut END, brancher = CASE WHEN COALESCE(brancher, '') = '' THEN ? ELSE brancher END WHERE id = ?")
+           ->execute([trim((string)($k['noter'] ?? '') . "\n" . $note), $slut, $brancher, (int)$k['id']]);
         $ny = false;
     } else {
-        $db->prepare('INSERT INTO erhverv_kunder (firma, kontakt, email, tlf, produkt, kommuner, status, proeve_slut, noter, mail, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-           ->execute([$firma, $kontakt, $email, $tlf, $produkt, implode(',', $kommuner), 'proeve', $slut, $note, $mails ? 1 : 0, nu()]);
+        $db->prepare('INSERT INTO erhverv_kunder (firma, kontakt, email, tlf, produkt, kommuner, brancher, status, proeve_slut, noter, mail, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+           ->execute([$firma, $kontakt, $email, $tlf, $produkt, implode(',', $kommuner), $brancher, 'proeve', $slut, $note, $mails ? 1 : 0, nu()]);
         $k = ['id' => (int)$db->lastInsertId()];
         $ny = true;
     }
@@ -88,12 +100,12 @@ if ($handling === 'send') {
         $knap = 'Åbn rapporten';
     }
     $sendt = false;
-    if ($email !== '') {
+    if ($email !== '' && !$qr) {
         [$html, $txt] = mail_skabelon($emne, $tekst, $knap, $link, "Du får denne mail, fordi $SAELGER fra Sagsvagt har sendt den til $email efter jeres snak.");
         $sendt = send_mail($email, $emne, $html, $txt, (string)$admin['email']);
         if (!$sendt) fejl(502, 'Mailen kunne ikke sendes. Prøv igen, eller send linket som sms.');
     }
     svar(200, ['ok' => true, 'ny' => $ny, 'id' => (int)$k['id'], 'hvordan' => $hvordan, 'sendt' => $sendt, 'link' => $link,
-        'tlf' => $tlf, 'sms' => $email === '' ? $sms : null, 'firma' => $k['firma'], 'status' => $k['status']]);
+        'tlf' => $tlf, 'sms' => $email === '' && !$qr ? $sms : null, 'firma' => $k['firma'], 'status' => $k['status']]);
 }
 fejl(400, 'Ukendt handling.');

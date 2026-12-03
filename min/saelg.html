@@ -46,6 +46,13 @@
   /* Egne klasser: avis.css' .chips er sitets filterknapper */
   .kchip { display: inline-flex; align-items: center; gap: 8px; font: 700 .9375rem var(--sans); background: var(--nat); color: var(--kalk); border: 0; border-radius: 99px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
   .kchip svg { width: 16px; height: 16px; }
+  /* Brancherne: knapper, der slås til og fra (giver rapportens "Til jer") */
+  .bvalg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bvalg button { font: 700 .875rem var(--sans); min-height: 40px; padding: 8px 14px; border-radius: 99px; border: 0; background: #fff; color: var(--nat); box-shadow: inset 0 0 0 1.5px var(--felt-kant); cursor: pointer; }
+  .bvalg button[aria-pressed="true"] { background: var(--nat); color: var(--kalk); box-shadow: none; }
+  /* QR-koden under mødet */
+  .qr { background: #fff; border-radius: 12px; padding: 14px; width: min(100%, 300px); margin: 0 auto 14px; }
+  .qr svg { display: block; width: 100%; height: auto; }
   .forslag { list-style: none; margin: 4px 0 0; padding: 0; border: 1.5px solid var(--rule); border-radius: 10px; background: #fff; overflow: hidden; }
   .forslag:empty { display: none; }
   .forslag button { display: block; width: 100%; text-align: left; font: 500 1rem var(--sans); padding: 12px 14px; background: none; border: 0; border-top: 1px solid var(--rule); color: var(--nat); cursor: pointer; }
@@ -55,7 +62,8 @@
   .fejl-tekst { color: var(--vin); font: 700 .9375rem var(--sans); margin: 0 0 14px; }
   /* Send-knappen står fast nederst, så den kan nås med tommelfingeren */
   .bund { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--kalk) 30%); }
-  .bund div { max-width: 520px; margin: 0 auto; }
+  .bund div { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .bund .knap.sek { min-height: 56px; padding: 0 20px; width: auto; }
   .knap { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; font: 700 1.0625rem var(--sans); border: 0; border-radius: 99px; background: var(--nat); color: var(--kalk); cursor: pointer; text-decoration: none; }
   .knap:disabled { opacity: .55; }
   .knap svg { width: 20px; height: 20px; }
@@ -70,7 +78,9 @@
   .seneste h2 { font-size: 1rem; margin: 0 0 8px; }
   .seneste ul { list-style: none; margin: 0; padding: 0; }
   .seneste li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); font-size: .9375rem; }
-  .seneste li span { color: var(--muted); font-size: .8125rem; text-align: right; white-space: nowrap; }
+  .seneste li span { color: var(--muted); font-size: .8125rem; text-align: right; }
+  .seneste li span b { display: block; color: var(--nat); font-weight: 600; }
+  .seneste li span b.ikke { color: var(--vin); }
   .login-boks { max-width: 420px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .besked { font: 600 .9375rem var(--sans); margin: 0 0 14px; min-height: 1.2em; }
@@ -112,6 +122,7 @@
       <div class="kvalg" id="chips"></div>
       <label class="felt" style="margin-bottom:16px"><span class="sr-only">Find kommune</span><input id="soeg" type="search" autocomplete="off" placeholder="Find kommune"><ul class="forslag" id="forslag"></ul></label>
 
+      <fieldset><legend>Brancher</legend><div class="bvalg" id="brancher"></div></fieldset>
       <fieldset><legend>Produkt</legend><div class="valg" id="produkt"></div></fieldset>
       <fieldset><legend>Hvad skal de have?</legend><div class="valg">
         <label><input type="radio" name="hvad" value="proeve" checked><span id="proeve-navn">Prøve</span></label>
@@ -124,7 +135,8 @@
     <div class="seneste" id="seneste" hidden><h2>Sendt herfra</h2><ul id="seneste-liste"></ul></div>
   </section>
 </main>
-<div class="bund" id="bund" hidden><div><button class="knap" type="submit" form="form" id="send">Send</button></div></div>
+<div class="bund" id="bund" hidden><div><button class="knap" type="submit" form="form" id="send">Send</button><button class="knap sek" type="button" id="vis-qr">QR-kode</button></div></div>
+<script src="../assets/qrcode/qrcode-generator-1.4.4.js"></script>
 
 <script>
 (function () {
@@ -190,11 +202,32 @@
   $("#til").addEventListener("input", opdater);
   document.querySelectorAll("input[name=hvad]").forEach(function (r) { r.addEventListener("change", opdater); });
 
+  function naar(iso) {
+    var d = new Date(iso), nu = new Date(), dag = function (x) { return x.toLocaleDateString("sv-SE"); };
+    var i = new Date(nu); i.setDate(i.getDate() - 1);
+    var kl = d.toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" });
+    return dag(d) === dag(nu) ? "i dag kl. " + kl : dag(d) === dag(i) ? "i går kl. " + kl : d.toLocaleDateString("da-DK", { day: "numeric", month: "short" });
+  }
+  var BRANCHER = [], bValgte = [];
+  function tegnBrancher() {
+    $("#brancher").innerHTML = BRANCHER.map(function (b) {
+      return '<button type="button" data-b="' + esc(b) + '" aria-pressed="' + (bValgte.indexOf(b) >= 0) + '">' + esc(b.charAt(0).toUpperCase() + b.slice(1)) + "</button>";
+    }).join("");
+  }
+  $("#brancher").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-b]"); if (!b) return;
+    var v = b.dataset.b, i = bValgte.indexOf(v);
+    if (i >= 0) bValgte.splice(i, 1); else bValgte.push(v);
+    b.setAttribute("aria-pressed", String(i < 0));
+  });
   function tegnSeneste(l) {
     $("#seneste").hidden = !l.length;
     var st = { proeve: "prøve", aktiv: "kunde", venter: "venter", pause: "pause", stoppet: "stoppet" };
     $("#seneste-liste").innerHTML = l.map(function (x) {
-      return "<li><b>" + esc(x.firma) + "</b><span>" + esc(x.tlf || x.email) + " · " + esc(st[x.status] || x.status) + "</span></li>";
+      // Har de åbnet rapporten? Tallet kommer fra rapportens besøg (en ny tæller efter en halv time)
+      var n = +x.besoeg || 0;
+      var aabnet = n ? '<b>Åbnet ' + (n === 1 ? "1 gang" : n + " gange") + (x.sidst_set ? ", sidst " + esc(naar(x.sidst_set)) : "") + "</b>" : '<b class="ikke">Ikke åbnet endnu</b>';
+      return "<li><b>" + esc(x.firma) + "</b><span>" + aabnet + esc(x.tlf || x.email || "QR-kode") + " · " + esc(st[x.status] || x.status) + "</span></li>";
     }).join("");
   }
 
@@ -209,24 +242,27 @@
       }).join("");
       if (!document.querySelector("input[name=produkt]:checked")) document.querySelector("input[name=produkt]").checked = true;
       $("#proeve-navn").textContent = "Prøve i " + j.proeve_dage + " dage";
-      tegnChips(); opdater(); tegnSeneste(j.seneste || []);
+      BRANCHER = j.brancher || []; bValgte = hentGemt("brancher", []).filter(function (b) { return BRANCHER.indexOf(b) >= 0; });
+      tegnBrancher(); tegnChips(); opdater(); tegnSeneste(j.seneste || []);
     });
   }
 
   function visFejl(t, felt) { var f = $("#fejl"); f.textContent = t; f.hidden = false; if (felt) $(felt).focus(); }
 
-  $("#form").addEventListener("submit", function (e) {
-    e.preventDefault();
+  $("#form").addEventListener("submit", function (e) { e.preventDefault(); send(false); });
+  $("#vis-qr").addEventListener("click", function () { send(true); });
+  // qr = true: intet sendes; linket vises som en QR-kode, kunden scanner under mødet. Mail eller telefon er så frivillig.
+  function send(qr) {
     $("#fejl").hidden = true;
     var h = hvordan();
-    if (h !== "mail" && h !== "sms") return visFejl("Skriv kundens mail eller telefonnummer.", "#til");
+    if (!(qr && h === "") && h !== "mail" && h !== "sms") return visFejl(qr ? "Mailen eller nummeret ser forkert ud. Lad feltet være tomt, hvis kunden kun skal scanne." : "Skriv kundens mail eller telefonnummer.", "#til");
     if (!$("#firma").value.trim()) return visFejl("Skriv firmaets navn.", "#firma");
     if (!valgte.length) return visFejl("Vælg mindst én kommune.", "#soeg");
-    var knap = $("#send"); if (knap.disabled) return; knap.disabled = true;
+    var knap = qr ? $("#vis-qr") : $("#send"); if ($("#send").disabled || $("#vis-qr").disabled) return; knap.disabled = true;
     var produkt = document.querySelector("input[name=produkt]:checked").value;
-    gem("kommuner", valgte); gem("produkt", produkt);
+    gem("kommuner", valgte); gem("produkt", produkt); gem("brancher", bValgte);
     api("admin/saelg.php", { handling: "send", til: $("#til").value.trim(), firma: $("#firma").value.trim(), kontakt: $("#kontakt").value.trim(),
-        kommuner: valgte, produkt: produkt, hvad: valgtHvad(), mails: $("#mails").checked }).then(function (j) {
+        kommuner: valgte, produkt: produkt, brancher: bValgte, hvad: valgtHvad(), mails: $("#mails").checked, qr: qr }).then(function (j) {
       knap.disabled = false;
       kvittering(j);
       $("#til").value = ""; $("#firma").value = ""; $("#kontakt").value = ""; $("#mails").checked = false; opdater();
@@ -236,14 +272,16 @@
       if (err.status === 401 || err.status === 403) { $("#panel").hidden = true; $("#bund").hidden = true; $("#login").hidden = false; return; }
       visFejl(err.message);
     });
-  });
+  }
 
   // Efter et tryk: mailen er sendt, eller sms'en ligger klar i Beskeder. Linket kan også kopieres eller deles.
   function kvittering(j) {
     var k = $("#kvit"), sms = j.sms ? "sms:" + j.tlf + "?&body=" + encodeURIComponent(j.sms) : "";
     var tekst = j.sms || j.link;
-    k.innerHTML = "<h2>" + (j.hvordan === "mail" ? "Mailen er sendt til " + esc(j.firma) : "Sms til " + esc(j.firma) + " er klar") + "</h2>"
-      + '<div class="knapper">' + (sms ? '<a class="knap" href="' + esc(sms) + '">' + ikon("sms") + "Åbn Beskeder</a>" : "")
+    var qr = "";
+    if (j.hvordan === "qr" && window.qrcode) { var q = qrcode(0, "M"); q.addData(j.link); q.make(); qr = '<div class="qr" role="img" aria-label="QR-kode til rapporten">' + q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + "</div>"; }
+    k.innerHTML = "<h2>" + (j.hvordan === "mail" ? "Mailen er sendt til " + esc(j.firma) : j.hvordan === "qr" ? "Scan for at åbne rapporten" : "Sms til " + esc(j.firma) + " er klar") + "</h2>"
+      + qr + '<div class="knapper">' + (sms ? '<a class="knap" href="' + esc(sms) + '">' + ikon("sms") + "Åbn Beskeder</a>" : "")
       + '<div' + (navigator.share ? ' class="to"' : "") + '><button type="button" class="knap sek" id="kopi">' + ikon("kopi") + "Kopiér</button>"
       + (navigator.share ? '<button type="button" class="knap sek" id="del">' + ikon("del") + "Del</button>" : "") + "</div></div>"
       + '<p class="link">' + esc(j.link) + "</p>";

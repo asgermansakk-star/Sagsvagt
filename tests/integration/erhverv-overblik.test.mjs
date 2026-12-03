@@ -275,3 +275,31 @@ test("salgssiden: kun for redaktionen, mail sendes fra serveren, sms laves til B
   // Rapportsiden åbner formularen, når linket har &bestil
   assert.match(readFileSync(join(ROD, "erhverv", "rapport.html"), "utf8"), /\(\^\|&\)bestil\(&\|\$\)/);
 });
+
+test("salgssiden: brancher gemmes, QR-koden opretter prøven uden at sende noget, og listen viser, om rapporten er åbnet", async () => {
+  const saelg = (data, cookie = "") => fetch(URL_ + "api/admin/saelg.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api", cookie }, body: JSON.stringify(data) });
+  const l = await fetch(URL_ + "api/login.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
+    body: JSON.stringify({ email: "a@example.test", adgangskode: "salg-kode-" + PORT }) });
+  assert.equal(l.status, 200);
+  const c = l.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ");
+  const raek = (id) => JSON.parse(kaldPhp(`${PHP} echo json_encode(db()->query('SELECT * FROM erhverv_kunder WHERE id = ${+id}')->fetch());`));
+  const antalMails = () => existsSync(join(SITE, "mails")) ? readdirSync(join(SITE, "mails")).length : 0;
+  const foer = antalMails();
+  const q = await (await saelg({ handling: "send", til: "", firma: "QR Byg", kommuner: ["vejle"], brancher: ["rådgiver", "ukendt", "entreprenør"], qr: true }, c)).json();
+  assert.equal(q.hvordan, "qr"); assert.equal(q.sendt, false); assert.equal(q.sms, null); assert.equal(antalMails(), foer);
+  const r = raek(q.id);
+  assert.equal(r.brancher, "rådgiver,entreprenør"); assert.equal(r.email, ""); assert.equal(r.tlf, ""); assert.match(r.noter, /vist som QR-kode/);
+  // Et tryk mere på QR-kode for samme firma giver ikke en kunde mere
+  const igen = await (await saelg({ handling: "send", firma: "QR Byg", kommuner: ["vejle"], qr: true }, c)).json();
+  assert.equal(igen.id, q.id);
+  // Uden QR skal der stadig være en mail eller et nummer
+  assert.equal((await saelg({ handling: "send", til: "", firma: "QR Byg", kommuner: ["vejle"] }, c)).status, 400);
+  // Kunden åbner rapporten: listen på salgssiden viser besøget, og "Til jer" har brancherne at gå ud fra
+  const k = q.link.match(/k=([0-9a-f-]+)/)[1];
+  const rap = await (await post({ k, handling: "rapport" })).json();
+  assert.ok(Array.isArray(rap.tilJer));
+  const s = await (await saelg({ handling: "start" }, c)).json();
+  assert.ok(s.brancher.includes("rådgiver"));
+  const x = s.seneste.find((y) => +y.id === q.id);
+  assert.equal(+x.besoeg, 1); assert.ok(x.sidst_set);
+});

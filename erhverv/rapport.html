@@ -649,18 +649,17 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
 <dialog class="bestil" id="bestil" aria-labelledby="bestil-h">
   <form method="dialog" id="bestil-form" novalidate>
     <h2 id="bestil-h">Fortsæt med Sagsvagt Erhverv</h2>
-    <p>Skriv, hvor fakturaen skal sendes hen. Asger sender en ordrebekræftelse med prisen inden for én hverdag. Der sendes ingen faktura, før I har den.</p>
     <label>Firma<input type="text" name="firma" autocomplete="organization" maxlength="120" required></label>
     <label>CVR-nummer<input type="text" name="cvr" inputmode="numeric" maxlength="11" required></label>
     <label>Fakturaen sendes til<input type="email" name="fakturamail" autocomplete="email" maxlength="254" required></label>
     <label>Kontaktperson<input type="text" name="kontakt" autocomplete="name" maxlength="100"></label>
-    <label>EAN-nummer <small>Kun for offentlige kunder</small><input type="text" name="ean" inputmode="numeric" maxlength="16"></label>
-    <label>Ordrenummer eller reference <small>Hvis det skal stå på fakturaen</small><input type="text" name="reference" maxlength="60"></label>
+    <label>EAN-nummer<input type="text" name="ean" inputmode="numeric" maxlength="16" placeholder="Kun for offentlige kunder"></label>
+    <label>Ordrenummer eller reference<input type="text" name="reference" maxlength="60" placeholder="Hvis det skal stå på fakturaen"></label>
     <fieldset><legend>Betaling</legend><div class="valg">
       <label><input type="radio" name="betaling" value="md" checked> Pr. måned</label>
       <label><input type="radio" name="betaling" value="aar"> Pr. år</label>
     </div></fieldset>
-    <label>Besked <small>Valgfri</small><textarea name="kommentar" maxlength="1000"></textarea></label>
+    <label>Besked (valgfri)<textarea name="kommentar" maxlength="1000"></textarea></label>
     <p class="fejl" id="bestil-fejl" role="alert" hidden></p>
     <div class="knapper"><button type="button" class="btn" id="bestil-luk">Fortryd</button><button type="submit" class="send" id="bestil-send">Send</button></div>
   </form>
