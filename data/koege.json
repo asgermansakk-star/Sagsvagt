@@ -599,6 +599,30 @@
    "dato": "2026-12-01",
    "punkter": 10,
    "parser": 3
+  },
+  "04df350c-1681-4a5a-a355-2cb7c0d98bf4": {
+   "lastmod": "2026-12-03",
+   "type": "dagsorden",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "punkter": 17,
+   "parser": 3
+  },
+  "bde703fe-ae03-46f4-b18c-03e1019fb695": {
+   "lastmod": "2026-12-03",
+   "type": "referat",
+   "udvalg": "Teknik- og Ejendomsudvalget",
+   "dato": "2026-12-02",
+   "punkter": 13,
+   "parser": 3
+  },
+  "5af7948f-ccb7-4621-851b-093a6ea452c6": {
+   "lastmod": "2026-12-03",
+   "type": "referat",
+   "udvalg": "Teknik- og Ejendomsudvalget",
+   "dato": "2026-12-02",
+   "punkter": 1,
+   "parser": 3
   }
  },
  "sager": {
@@ -11623,12 +11647,17 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.koege.dk/vis?id=bc271e02-c3d0-4407-9f7d-e6c03c4c7027",
-   "hentet": "2026-12-01T22:57:35.353Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=5af7948f-ccb7-4621-851b-093a6ea452c6",
+   "hentet": "2026-12-03T17:01:09.859Z",
    "titel": "Godkendelse af dagsorden",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
+    }
+   ],
    "bilag": []
   },
   "koege-2026-12-02-teknik-og-ejendomsudvalget-3": {
@@ -11636,10 +11665,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Genopretning 2027 - anlægsbevilling",
    "afsnit": [
     {
@@ -11649,6 +11678,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Økonomisk afdeling bemærker, at der søges en anlægsbevilling på i alt 46,1 mio. kr. som\nfrigiver det afsatte rådighedsbeløb i 2027 på 46,1 mio. kr. (TEU 101 Vedligehold af\nkommunens ejendomme).\nAnlægsbevillingen har derfor ikke effekt på den beregnede kassebeholdning. Det bemærkes,\nat anlægsprojektet indgår i de samlede anlægsudgifter, som skal afholdes inden for det\nfastsatte anlægsloft. Der kan være en risiko for, at det i budgettet vedtagne anlægsniveau\noverskrides."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anbefalet til Økonomiudvalg og Kommunalbestyrelse."
     }
    ],
    "bilag": []
@@ -11658,10 +11691,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Ny gang- og cykelbro Søndre Havn - anlægsbevilling",
    "afsnit": [
     {
@@ -11671,6 +11704,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Økonomisk afdeling bemærker, at der søges en anlægsbevilling på i alt 27,0 mio. kr. som\nfrigiver det afsatte rådighedsbeløb i 2027 på 2,156 mio. kr., i 2028 på 3,235 mio. kr. og i 2029\npå 21,564 mio. kr. på TEU 41 Cykelsti/gangbro Sdr. Havn.\nAnlægsbevillingen har derfor ikke effekt på den beregnede kassebeholdning. Det\nbemærkes, at anlægsprojektet indgår i de samlede anlægsudgifter, som skal afholdes inden\nfor det fastsatte anlægsloft. Der kan være en risiko for, at det i budgettet vedtagne\nanlægsniveau overskrides."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ad. 1: Anbefalet til Økonomiudvalg og Kommunalbestyrelse.\nAd. 2: Godkendt.\nEt enigt udvalg ønsker, at dommerkomiteen udvides med endnu et medlem af Teknik- og\nEjendomsudvalget, så Andreas Beck (A) indgår i komiteen.\nForvaltningen undersøger, om det juridisk er muligt at udvide komiteen og tager\nforespørgslen videre til dommerkomiteens formand."
     }
    ],
    "bilag": []
@@ -11680,10 +11717,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Ravnsborg Enge, forbedring af infrastruktur - anlægsbevilling",
    "afsnit": [
     {
@@ -11693,6 +11730,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Økonomisk afdeling bemærker, at der søges en anlægsbevilling på i alt 15,8 mio. kr. som\nfrigiver det afsatte rådighedsbeløb i 2027 på 5,6 mio. kr. og i 2028 på 10,219 mio. kr. på TEU\nRavnsborg Enge – Vejinfrastruktur.\nAnlægsbevillingen har derfor ikke effekt på den beregnede kassebeholdning. Det\nbemærkes, at anlægsprojektet indgår i de samlede anlægsudgifter, som skal afholdes inden\nfor det fastsatte anlægsloft. Der kan være en risiko for, at det i budgettet vedtagne\nanlægsniveau overskrides.\nDermed er der samlet frigivet en anlægsbevilling på i alt 40,3 mio. kr.,\nidet Kommunalbestyrelsen frigav en anlægsbevilling på 24,5 mio. kr. til projektet den 2. april"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anbefalet til Økonomiudvalg og Kommunalbestyrelse."
     }
    ],
    "bilag": []
@@ -11702,10 +11743,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Køge Marina eventinfrastruktur - anlægsbevilling",
    "afsnit": [
     {
@@ -11715,6 +11756,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Økonomisk Afdeling bemærker, at der søges et rådighedsbeløb samt frigivelse af\nanlægsbevilling på 5,0 mio. kr. i 2027 finansieret af kassen.\nDen budgetterede kassebeholdning vil blive påvirket negativt med bevillingen, da der ikke er\nafsat rådighedsbeløb i 2027. Anlægsprojektet indgår i beregningen af anlægsloftet, og der er\nen risiko for overskridelse af vedtaget anlægsniveau i budgettet."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Et flertal i udvalget anbefaler til Økonomiudvalget og Kommunalbestyrelsen.\nLene Møller Nielsen (A) og Andreas Beck (A) afventer stillingtagen."
     }
    ],
    "bilag": []
@@ -11724,10 +11769,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Køge Torv - udbud af tre arealer til pavilloner med tilhørende udeservering",
    "afsnit": [
     {
@@ -11737,6 +11782,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Med afsæt i udbuddet i 2021, hvor minimumslejen blev fastsat til 400 kr. pr. m², har\nforvaltningen beregnet en reguleret minimumslejepris pr. m². Minimumslejen er beregnet på\nbaggrund af en indeksregulering fra juli 2020 til juli 2026, derved fastsættes minimumslejen ved\ndette udbud til 484 kr. pr. m².\nDe tre arealer udgør samlet 461 m². Med et grundbeløb på 484 kr. pr. m² årligt svarer dette til\nen samlet minimumsleje på 223.124 kr. årligt (i 2027), forudsat at alle tre arealer udlejes.\nHvis der i forbindelse med udbuddet afgives tilbud på en højere årlig leje, vil dette medføre en\nøget lejeindtægt. Den endelige økonomiske konsekvens kan derfor først opgøres efter\nudbuddets afslutning.\n\nUdgifter til etablering, drift, vedligeholdelse og eventuel fjernelse af pavillonerne afholdes af\nlejerne. Udbuddet vil derfor ikke medføre kommunale udgifter til pavillonerne. Eventuelle\nadministrative udgifter i forbindelse med gennemførelse af udbuddet og den efterfølgende\nkontraktadministration afholdes inden for forvaltningens eksisterende budgetramme."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ad. 1: Taget til efterretning.\nAd. 2: Godkendt.\nFraværende: Thomas Kampmann (C)"
     }
    ],
    "bilag": []
@@ -11746,10 +11795,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Hegnet, Gærdet & Diget, 4600 Køge - etablering af parkeringsrestriktioner",
    "afsnit": [
     {
@@ -11759,6 +11808,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Etablering af parkeringsrestriktionerne vil medføre udgifter til indkøb og opsætning af den\nnødvendige skiltning på de tre veje. De samlede etableringsudgifter vurderes at udgøre ca."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
     }
    ],
    "bilag": []
@@ -11768,10 +11821,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Køge bymidte - begrænsning af lange køretøjer",
    "afsnit": [
     {
@@ -11781,6 +11834,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Drøftelsen har ingen økonomiske konsekvenser. Eventuelle økonomiske konsekvenser ved\nkonkrete løsninger vil blive belyst i en efterfølgende sag."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
     }
    ],
    "bilag": []
@@ -11790,10 +11847,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 11,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Rotter – handlingsplan for forebyggelse og bekæmpelse af rotter i Køge Kommune 2027-2030",
    "afsnit": [
     {
@@ -11803,6 +11860,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Rottegebyret dækker kommunens indsats med forebyggelse og bekæmpelse af rotter,\nherunder den daglige bekæmpelse hos borgere, borgerhenvendelser, tilsyn med\nlandbrugsvirksomheder, tilsyn med sikringsordninger, information, kampagner, administration\nog udviklingsopgaver.\nRottegebyret er sammensat af en fast pris pr. ejendom og en kvadratmetersats baseret på\nejendommens bebyggede areal. Rottegebyret opkræves af kommunen som et årligt\nejendomsbidrag.\nGebyrtaksterne for 2026 fordeler sig således:\nFast pris pr. ejendom: 79,35 kr.\nBebygget areal op til 250 m²: 0,6664 kr. pr. m²\nBebygget areal over 250 m²: 0,3332 kr. pr. m²\nTaksten for rottegebyr kan reguleres i planperioden.\nDen samlede indtægt fra rottegebyret er i 2026 budgetteret til 4,6 mio. kr.\nRottegebyret fordeles med 85% til den daglige bekæmpelse og forebyggelse i samarbejde med\nborgere og virksomheder og 15% til myndighedsarbejde, driftsplanlægning, driftssystem,\ndriftsstyring."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
     }
    ],
    "bilag": []
@@ -11812,10 +11873,10 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 12,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Anlægsregnskaber 2. halvår 2026 – Teknik- og Ejendomsudvalget",
    "afsnit": [
     {
@@ -11825,6 +11886,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Der aflægges anlægsregnskab for Køge Kommunes infrastrukturprojekter og kommunens\nejendomme. Samlet set er anlægsbevillingerne på 188,5 mio. kr., forbruget på 186,3 mio. kr.\nog mindreforbruget på -2,2 mio. kr. Kassebeholdningen øges dermed med 2,2 mio. kr."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ad. 1-5: Anbefalet til Økonomiudvalg og Kommunalbestyrelse."
     }
    ],
    "bilag": []
@@ -11834,12 +11899,17 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 13,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Orientering fra formanden",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Intet.\nFraværende: Thomas Kampmann (C)"
+    }
+   ],
    "bilag": []
   },
   "koege-2026-12-02-teknik-og-ejendomsudvalget-14": {
@@ -11847,15 +11917,19 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 14,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
    "titel": "Orientering fra forvaltningen",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Køge Dige\nKøge festuge"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Fraværende: Thomas Kampmann (C)"
     }
    ],
    "bilag": []
@@ -11865,10 +11939,379 @@
    "kommune": "Køge",
    "udvalg": "Teknik- og Ejendomsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 15,
-   "kilde": "https://dagsordener.koege.dk/vis?id=ed9c7461-ef92-4ad6-b740-31ae10179034",
-   "hentet": "2026-11-26T23:20:47.138Z",
+   "kilde": "https://dagsordener.koege.dk/vis?id=bde703fe-ae03-46f4-b18c-03e1019fb695",
+   "hentet": "2026-12-03T17:01:02.690Z",
+   "titel": "Eventuelt - åben",
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Poul Erik Jensen (V) spurgte til, hvor meget forvaltningen orienteres om uheld på veje og\nstier i kommunen.\nFraværende: Thomas Kampmann (C)"
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-1": {
+   "id": "koege-2026-12-07-oekonomiudvalget-1",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Godkendelse af dagsorden",
+   "afsnit": [],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-3": {
+   "id": "koege-2026-12-07-oekonomiudvalget-3",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Køge Marina - kvalificering af den videre udvikling af området",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Børne- og Kulturforvaltningen indstiller, at Økonomiudvalget\n1. tager orientering af opsamling fra det fælles temamøde til efterretning\n2. godkender den beskrevne arbejdsfordeling mellem stående udvalg,\nØkonomiudvalget og Kommunalbestyrelsen\n3. godkender, at der udarbejdes plan for inddragelse af interessenter på Marianen\n4. tager til efterretning, at arbejdet med den sydlige del af Marinaen håndteres i en\nsærskilt proces.\n\nBaggrund og vurdering\nØkonomiudvalget og Kultur- og Idrætsudvalget afholdt fælles temamøde den 16. november\n2026 om den videre udvikling af Køge Marina, i henhold til budgeterklæring 2027- 29 punkt 12.\nOpsamling fra det fælles temamøde om Køge Marina\nUdvalgene ønsker at den eksisterende langsigtede udviklingsplan og lokalplan fortsat skal\ndanne grundlag for udviklingen på Køge Marina.\nUdvalgene lagde særligt vægt på, at interessenter skal inddrages struktureret i det videre\narbejde. Ligeledes at interessenter kommer til at sidde ved fælles bord og drøfter de forskellige\nideer omkring udviklingen af Køge Marina. I dag fungerer det adskilt ved at f.eks.\nerhvervsrepræsentanter, foreninger, sejlklubber ikke har et fælles forum hvor alle har\nrepræsentanter omkring bordet.\nDerfor skal der udarbejdes forslag til hvem der inddrages, hvornår inddragelsen finder sted, og\nhvordan de eksisterende fora omkring marinaen kan indgå.\nAndre temaer fra mødet:\nTilgængelighed og adgangsforhold, forbindelser til Køge bymidte og Køge Nord/Ølby.\nInfrastruktur, herunder rundkørsel eller vejkryds.\nParkering, offentlig transport og cyklister.\nFlytning af de maritime foreninger til syd-området.\nErhverv, turisme, events og aktiviteter.\nDer var fælles forståelse af, at området i den sydlige del af Marinaen til arrangementer\nhåndteres i et særskilt politisk spor som ikke omfatter denne sag.\nFremtidig arbejdsfordeling\nNedenfor er gennemgået arbejdsfordelingen mellem de politiske udvalg og\nKommunalbestyrelse i forhold til Marinaens drift og udvikling.\nØkonomiudvalget\nØkonomiudvalget har ansvar for den overordnede koordinering.\n\nØkonomiudvalget:\nSikrer sammenhæng mellem vision, økonomi, turisme, erhvervsudvikling og kommunens\noverordnede planlægning.\nBehandler spørgsmål om køb, salg og anden disponering over kommunale arealer.\nArbejdsdelingen følger styrelsesvedtægtens § 11, hvorefter Økonomiudvalget har ansvar for\nden overordnede økonomiske planlægning, planstrategi og kommuneplanlægning samt for\nerhverv, turisme og dispositioner over fast ejendom. Sager med økonomiske eller overordnede\nplanmæssige konsekvenser skal forelægges Økonomiudvalget, inden de forelægges\nKommunalbestyrelsen.\nKultur- og Idrætsudvalget\nKultur- og Idrætsudvalget er ansvarligt for:\nBehandler forhold vedrørende Marinaens drift og udvikling.\nHar ansvar for dialogen med de maritime foreninger og arbejdet med deres fremtidige\nplacering.\nFastlægger forslag til interessent- og borgerinddragelse.\nUdarbejder forslag til nyt samarbejdsorgan på Køge Marina der skal styrke inddragelsen.\nKultur- og Idrætsudvalgets rolle følger styrelsesvedtægtens § 17, hvor drift og udvikling af\nKøge Marina samt kultur- og idrætsmæssige bidrag til byudviklingsområder er placeret under\nudvalget. Delegationsplanen angiver desuden, at Kultur- og Idrætsudvalget og\nØkonomiudvalget indstiller om strategiske udviklingstiltag på Køge Marina, mens\nKommunalbestyrelsen træffer den endelige beslutning.\nTeknik- og Ejendomsudvalget\nTeknik- og Ejendomsudvalget har ansvar for de tekniske forhold omkring Marinaen:\nVurderer trafik, vejadgang, cykelstier og forhold for gående.\nBehandler parkering og kollektiv trafik.\nVurderer kommunale anlæg, bygninger og rekreative grønne områder.\nGodkender brugs- og lejekontrakter på kommunale arealer og bygninger.\nLejekontrakter på Køge Marina.\nTeknik- og Ejendomsudvalgets ansvarsområde omfatter efter styrelsesvedtægtens § 19 veje,\ncykelstier, kollektiv trafik, rekreative grønne områder, parker og kommunale bygninger samt\nlejeaftaler. Ved større vejprojekter og andre dispositioner uden bevillingsmæssig dækning skal\nTeknik- og Ejendomsudvalget og Økonomiudvalget indstille, mens Kommunalbestyrelsen\ntræffer beslutning.\nPlan-, Grøn- og Landdistriksudvalget\nPlan-, Grøn- og Landdistriksudvalget har ansvaret for den planlægningsmæssige kompetence i\nforhold til lokalplaner m.v.\nKommunalbestyrelsen\n\nKommunalbestyrelsen:\nTræffer beslutning om nye bevillinger og større økonomiske dispositioner.\nGodkender eventuelle ændringer af kommuneplan og lokalplan efter behandling i de\nrelevante udvalg.\nTræffer beslutning om større vejprojekter, grundsalg og andre dispositioner, som ikke er\ndelegeret."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser for Køge Kommune."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-4": {
+   "id": "koege-2026-12-07-oekonomiudvalget-4",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Evaluering af budgetprocessen 2027-30",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Direktionen indstiller til Økonomiudvalget, at udvalget\n1. evaluerer den forgangne budgetproces for budget 2027-2030\n2. drøfter fokus i den kommende budgetlægning\n- formater for eventuel borgerinddragelse i forbindelse med budget 2028\n- mulighed for at anbefale at igangsætte analyser allerede i 2027 med henblik på budget 2029-32\n3. beslutter om der i 2027 skal afholdes webinar i forbindelse med 1., 2. og 3. Økonomiske Redegørelse,\nbefolkningsprognosen og regnskab 2026.\n\nBaggrund og vurdering\nMed vedtagelsen af budget 2027-30 er det blevet tid til at evaluere den forgangne\nbudgetproces med henblik på at planlægge den kommende.\nØkonomiudvalgets kommentarer og bemærkninger har sigte på både den kommende\nbudgetproces (light-proces), og den efterfølgende almindelige budgetproces for 2029-32.\nAd. 1) Evaluering af den forgangne proces\nAdministrationen har til arbejdet med Budget 2027-30 leveret nedenstående materiale\nundervejs i budgetprocessen. Økonomiudvalget giver administrationen feedback på f.eks.:\n1. Budgetvejledningen og fremskrivningsnotatet.\n2. Nøgletalsbenchmark.\n3. Befolknings- og kapacitetsprognose.\n4. Budgetanalyser og effektiviserings- og omprioriteringskatalog.\n5. Høringsmaterialet.\n6. Politiske spørgsmål - herunder ressourcetræk.\n7. Materialet til 1. og 2. behandlingen.\nDet anbefales, at Økonomiudvalget særligt drøfter arbejdsgangen i forhold til de politiske\nspørgsmål og administrationens ressourceforbrug ved besvarelsen.\nI budgetprocessen er der stillet 59 politiske spørgsmål, hver med 4-5 underspørgsmål i\ngennemsnit – dvs. i alt 200-250 selvstændige spørgsmål. Det er vurderingen at besvarelsen af\net spørgsmål tager mellem 20 minutter og 10 timer, og at der i alt er brugt i omegnen af 500\nadministrative timer på besvarelsen. I tabellen nedenfor ses en fordeling af spørgsmålene på\nudvalg:\n\nDet anbefales desuden, at udvalget drøfter den offentlige høringsform og formål.\nStyrelsesloven stiller krav om, at det endeligt vedtagne forslag til årsbudget og flerårige\nbudgetoverslag offentliggøres, når det er tilgængeligt for kommunalbestyrelsens medlemmer,\nmen der stilles ikke krav om en generel offentlig høring. Økonomiudvalget kan derfor vælge om\nde høringsberettigede skal være alle borgere eller bestemte grupper af borgere.\nTilrettelæggelsen skal samtidig sikre, at særlige høringspligter overholdes, herunder f.eks.\nhøring af Ældrerådet og Handicaprådet.\nHerudover opfordrer direktionen Økonomiudvalget til at give administrationen feedback på den\npolitiske proces, herunder f.eks.\n1. Dialogmøder med interessenter.\n2. Budgetseminaret i august.\n3. Dialogen med MED.\n4. Sættemøder.\n5. Forhandlingsseminar.\nAd. 2) Fokus i den kommende budgetlægning\nMed Budget 2027-30 er der indgået et toårigt budgetforlig. Det medfører, at den kommende\nbudgetlægning vil være en \"light-proces\" i forhold til dette års budgetlægning. Af\nhensigtserklæringen fremgår at:\n\"Parterne er enige om, at budgetlægningen for 2027-30 tilrettelægges med henblik på at indgå\net to-årigt budgetforlig for 2027 og 2028. Formålet er at skabe større politisk stabilitet og\nforudsigelighed om kommunens økonomiske prioriteringer, så der bliver bedre mulighed for at\narbejde langsigtet med implementering af statslige reformer, effektivisering og omstilling, samt\nkommunens anlægsprioriteringer. Et to-årigt budgetforlig skal samtidig give organisationen\nmulighed for at arbejde med kernevelfærd.\nMed et toårigt budgetforlig er der brug for fortsat at følge op på den økonomiske udvikling og\neventuelle ændrede forudsætninger i forbindelse med de tre årlige budgetopfølgninger og\nbudgetlægningen. Identificerede mindreforbrug her og i forbindelse med regnskabsaflæggelsen\nskal tilgå kassen, og Kommunalbestyrelsen kan foretage en samlet prioritering af midlerne med\nhenblik på at imødekomme budgetforligets hensigtserklæringer.\"\nRammerne for den toårige budgetlægning fastlægges i budgetvejledningen for budget 2028, i\njanuar 2027, og dagens drøftelse skal ses som input hertil. Et toårigt budget er ofte\nkendetegnet ved følgende:\nEn toårig politisk aftale om service- og anlægsniveau.\n\nLovkrav om formel proces hvert år med høring og 1. og 2. behandling.\nBudgetlægningen for 2028 gennemføres som en forenklet proces med tekniske\nkorrektioner herunder:\nØkonomiaftale, demografi, pris- og lønfremskrivning m.m. jf. fremskrivningsnotat.\nAnlæg korrigeres for pris- og lønfremskrivning, tidsforskydninger og kapacitet.\nKort budgetorientering i august 2027 og ingen forhandlinger om budget 2028.\nDer indarbejdes alene udvidelser som følge af økonomiaftalen for 2028 og ny\nlovgivning. Der udarbejdes ikke et nyt sparekatalog til budget 2028.\nUdfordringer håndteres midlertidigt ved hjælp af de i budget 2027-30 afsatte midler samt\nevt. kompenserende besparelser mens varige udfordringer løses i budget 2029-32.\nMindreforbrug i løbet af året tilgår kassen. Kommunalbestyrelsen kan i forbindelse med\nde økonomiske redegørelser foretage en samlet prioritering af midlerne med henblik på\nat imødekomme budgetforligets hensigtserklæringer.\nPolitisk er 2027 et år med mere politik og mindre økonomi.\nAdministrativt er 2027 et implementeringsår med fokus på reformer og implementering af\nbesparelser. Økonomisk er der i 2027 skærpet fokus på budgetoverholdelse.\nI 2028 tages der stilling til behovet for analyser, sparekatalog m.m. til brug for Budget\n2029-32, det er dog en mulighed, at igangsætte analyser allerede i 2027. Hvis\nØkonomiudvalget anbefaler dette, skal det medgå i budgetvejledningen for Budget 202831.\nDirektionen anbefaler at Økonomiudvalget drøfter de foreslåede rammer for en toårig\nbudgetproces som input til budgetvejledningen for budget 2028. Direktionen anbefaler\ndesuden, at Økonomiudvalget drøfter omfanget af og formålet med eventuel borgerinddragelse\ni forbindelse med budget 2028.\nI den politiske mødekalender for 2027 er der allerede reserveret mødedatoer relateret til\nbudgetprocessen. Behovet for og indholdet af disse møder vil blive fastlagt endeligt i\nbudgetvejledningen.\nAd. 3) Videreførelse af webinar\nI løbet af 2026 er der som et forsøg været afholdt webinar for Kommunalbestyrelsen i\nforbindelse med de Økonomiske Redegørelser, befolkningsprognosen og Regnskab 2025.\nØkonomiudvalget bedes beslutte om dette skal fortsætte i 2027."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Ingen særskilt"
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-5": {
+   "id": "koege-2026-12-07-oekonomiudvalget-5",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Godkendelse af ejerstrategi for Fælles Hjælpemiddeldepot I/S",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Velfærdsforvaltningen indstiller, at Ældre- og Sundhedsudvalget anbefaler\nØkonomiudvalget og Kommunalbestyrelsen at godkende ejerstrategi for Fælles\nHjælpemiddeldepot I/S 2027-2030.\n\nBaggrund og vurdering\nFælles Hjælpemiddeldepot I/S er etableret af otte ejerkommuner for at sikre en effektiv og\nomkostningsbevidst håndtering af hjælpemidler til borgerne.\nPå et møde mellem borgmestrene i ejerkommunerne den 29. januar 2026 blev det besluttet at\nudarbejde en fælles ejerstrategi for selskabet med henblik på at styrke ejerkommunernes\nfælles retning, ejerskab og strategiske fokus. Strategien er udarbejdet i dialog mellem\nejerkommunerne, bestyrelsen og selskabets ledelse. Som led i processen blev der i maj 2026\nafholdt et fælles temamøde med deltagelse af bestyrelsen, selskabets ledelse og\nejerkommunernes direktørkreds, hvor centrale temaer og fremtidige udviklingsmuligheder blev\ndrøftet. Bestyrelsen behandlede efterfølgende ejerstrategien og afgav sin anbefaling til\nejerkommunerne i august 2026.\nStrategien er efter drøftelse på møde mellem ejerkommunernes borgmestre den 28. oktober\n2026 blevet præciseret med hensyn til evaluering af ejerkommunernes tilfredshed og\nafholdelse af årlige ejermøder.\nEjerstrategien for 2027-2030 fastlægger de otte ejerkommuners fælles forventninger til\nselskabets udvikling og værdiskabelse. Strategien skal samtidig sikre et fælles grundlag for\ndialogen mellem ejerkommunerne, bestyrelsen og selskabets ledelse.\nStrategien bygger på fire centrale pejlemærker:\n1. Borgerværdi og kvalitet – Høj kvalitet, leveringssikkerhed, borgernes behov og løbende\nopfølgning på borgertilfredsheden.\n2. Effektiv drift og økonomisk ansvarlighed – Effektiv ressourceudnyttelse, fælles indkøb,\nstordriftsfordele og bedre udnyttelse af selskabets kapacitet, herunder muligheden for\noptagelse af nye ejerkommuner.\n3. Bæredygtighed og innovation – Genanvendelse af hjælpemidler, cirkulær økonomi,\nreduktion af miljøbelastningen og udvikling af nye velfærdsteknologiske løsninger.\n4. Samarbejde, tillid og god selskabsledelse – Åbenhed, tydelig ansvarsfordeling, tæt\nsamarbejde med ejerkommunerne og systematisk opfølgning på selskabets\nværdiskabelse.\nEjerstrategien fastlægger, at bestyrelsen årligt afrapporterer til ejerkommunerne om\nudviklingen inden for strategiens fire pejlemærker. Afrapporteringen skal blandt andet omfatte\nkvalitet, leveringssikkerhed, økonomi, effektiviseringer, bæredygtighed, udviklingsaktiviteter,\nmedarbejderforhold og væsentlige risici.\nSom følge af borgmestrenes bemærkninger er det desuden indarbejdet, at ejerkommunernes\n\ntilfredshed med samarbejdet og den oplevede værdi evalueres hvert andet år i indeværende\nvalgperiode, og at der afholdes et årligt ejermøde mellem bestyrelsen og borgmestrene.\nEjerstrategien evalueres som minimum én gang i hver kommunal valgperiode eller ved\nvæsentlige ændringer i selskabets rammevilkår.\nStrategien er drøftet og godkendt af Fælles Hjælpemiddelsdepots bestyrelse. Efter politisk\ngodkendelse i ejerkommunernes kommunalbestyrelser vil strategien blive implementeret med\nårlig opfølgning og evaluering af målsætningerne."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser for Køge Kommune.\n\nSagens forløb\n01/12/2026 Ældre- og Sundhedsudvalget 2026 - 2029\nAnbefales."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-6": {
+   "id": "koege-2026-12-07-oekonomiudvalget-6",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Proces for Planstrategi 2027 og tematillæg om erhverv og detailhandel",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller til\nØkonomiudvalget, at\n1. godkende den foreslåede proces for Planstrategi 2027\n2. godkende den foreslåede proces for tematillæg om erhverv og detailhandel\n3. godkende igangsættelse af planstrategi 2027, herunder tematillæg om erhverv og\ndetailhandel\nØkonomiudvalget og Kommunalbestyrelsen, at\n4. godkende tillægsbevilling på 800.000 kr. I 2027 til en opdateret detailhandelsanalyse\nfor Køge Kommune samt en analyse af eksisterende erhvervsområder finansieret af\nkassen.\n\nBaggrund og vurdering\nI Planstrategi 2023 besluttede Byrådet den 28. maj 2024, at der efter vedtagelsen af\nKommuneplan 2025 skal udarbejdes tematillæg til Kommuneplanen for en række temaer,\nherunder erhverv, detailhandel og Borups udvikling. Kommuneplan 2025 er nu vedtaget, og\nforvaltningen skal nu i gang med at udarbejde den kommende planstrategi og tematillæg.\nPrioritering af temapakker\nPlanstrategi 2027 skal efter Planloven være vedtaget inden udgangen af første halvdel af den\nkommunale valgperiode, det vil sige inden udgangen af 2027. Samtidig er der et politisk ønske\nom at fremrykke Kommuneplan 2029, så den kan vedtages medio 2029. Det giver et kort\ntidsrum til at udarbejde selvstændige kommuneplantillæg om erhverv og detailhandel. Dele af\narbejdet forudsætter desuden analyser samt dialog med Staten, som kan have en længere\ntidshorisont.\nForvaltningen anbefaler derfor at inddele arbejdet i tre pakker med indbyrdes afhængighed:\nPlanstrategi 2027.\nTematillæg om erhverv.\nTematillæg om detailhandel.\nPlanstrategien prioriteres først. Samtidig igangsættes analyser eksisterende erhvervsområder\nog en opdateret detailhandelsanalyse samt den statslige dialog, der er nødvendige for arbejdet\nmed erhverv og detailhandel.\nIndhold i temapakker\nPlanstrategi 2027\nPlanstrategien skal fastlægge den overordnede retning for den kommende kommuneplan.\nForvaltningen foreslår, at arbejdet omfatter:\n\nBoligudlæg udenfor byfingeren.\nBorup - genstart af strategiproces, jf. Planstrategi 2023.\nUdvikling af kommunens øvrige byer.\nTematillæg om erhverv - uddybes nedenfor.\nTematillæg om detailhandel - uddybes nedenfor.\nGrøn Trepart - implementering af igangværende arbejde.\nKlimatilpasning/vandhåndteringsstrategi - implementering af igangværende arbejde og ny\nlovgivning.\nForvaltningen foreslår, at strategiprocessen for Borup opstartes med planstrategi 2027, og at\nresultatet heraf indarbejdes i Kommuneplan 2029, fremfor et selvstændigt tillæg.\nTematillæg erhverv\nArbejdet med erhverv skal skabe grundlag for den fremtidige erhvervsplanlægning og følge op\npå Erhvervspolitikken. Arbejdet foreslås at omfatte:\nUndersøge mulighederne for at omdanne eksisterende erhvervsområder til at rumme nye\nog fremtidige erhvervstyper.\nUndersøge behovet for nye erhvervsudlæg i Køge Kommune.\nDialog med Staten om revision af Fingerplanen for at muliggøre:\nIndsnævre transportkorridoren.\nAnvendelsesmuligheder i transportkorridoren generelt.\nTilpasse erhvervsprofil for erhvervsområde i Køge Nord i henhold til\nErhvervspolitikken og den aktuelle markedsefterspørgsel.\nNye erhvervsarealer.\nOpfølgning på Erhvervspolitikken - produktionserhverv\nStyrke virksomheders forsyningssikkerhed og undersøge cirkulære synergier\nmellem virksomheder i de større erhvervsområder.\nMuliggøre nye og understøtte eksisterende erhvervsklynger.\nTematillæg detailhandel\nArbejdet med detailhandel skal skabe et opdateret grundlag for kommunens\ndetailhandelsplanlægning.\nKommunens seneste detailhandelsanalyse er fra 2020. Siden da har blandt andet nye ønsker\ntil detailhandelsudviklingen og øget onlinehandel ændret forudsætningerne for planlægningen.\nForvaltningen anbefaler derfor, at der udarbejdes en opdateret detailhandelsanalyse for\nkommunen som helhed.\nArbejdet skal blandt andet omhandle:\nOpdateret detailhandelsanalyse for Køge Kommune som helhed.\n\nAfklare mulighed for et aflastningsområde i dialog med Staten.\nUndersøge mulighederne for detailhandel i forbindelse med det nye\nbyomdannelsesprojekt Ølby Strandenge.\nPlacering af større dagligvarebutikker omkring bymidten.\nSikre byliv i Køge Bymidte.\nProces og tidsplan\nForvaltningen foreslår nedenstående proces for planstrategi og tematillæg. En grafisk tidsplan\ner vedlagt i bilag 1:\nUltimo 2026 Opstart af Planstrategi 2027, inkl. erhverv og detailhandel\nMedio 2027 Forslag til Planstrategi 2027 i Økonomiudvalget og Kommunalbestyrelsen\nMedio 2027 Forslag til Planstrategi 2027 i 8 ugers høring\nUltimo\n\nPlanstrategi 2027 vedtaget i Økonomiudvalget og Kommunalbestyrelsen\n\nPrimo 2028\n\nForslag til tematillæg om erhverv og detailhandel i Økonomiudvalget og\nKommunalbestyrelsen\n\nPrimo 2028 Forslag til tematillæg om erhverv og detailhandel i 8 ugers høring\nMedio 2028\n\nTematillæg om erhverv og detailhandel vedtaget i Økonomiudvalget og\nKommunalbestyrelsen\n\nUltimo\n\nForslag til Kommuneplan 2029 i Økonomiudvalget og Kommunalbestyrelsen\n\nPrimo 2029 Forslag til Kommuneplan 2029 i 8 ugers høring\nMedio 2029 Kommuneplan 2029 vedtaget i Økonomiudvalget og Kommunalbestyrelsen\nTidsplanen forudsætter, at der ikke kommer større revisioner af Kommuneplanen, udover\nforslag til nye kommuneplanrammer til fx. boliger og erhverv samt justeringer af temaer, som\nfølge af det igangværende arbejde med Grøn Trepart og klimatilpasning.\nArbejdet med erhverv og detailhandel igangsættes parallelt med planstrategien, fordi analyser\nog dialog med Staten kan være tidskrævende. Når grundlaget foreligger, tages der stilling til,\nom ændringerne kan gennemføres som selvstændige kommuneplantillæg, eller om de i stedet\nbør indarbejdes i Kommuneplan 2029.\nForvaltningen har udarbejdet kommissorier for Planstrategi 2027 og tematillæg om henholdsvis\nerhverv og detailhandel. Proces og indhold er beskrevet nærmere i bilag 2."
+    },
+    {
+     "titel": "Videre proces",
+     "tekst": "Første skridt er at igangsætte planstrategien med et temamøde i Økonomiudvalget i\nbegyndelse af 2027 for at fastsætte retningen for planstrategien.\nNæste skridt er at igangsætte en analyse af mulighederne for at omdanne eksisterende\nerhvervsområder i Sandagergård, Tigervejskvarteret og Danmarksvejkvarteret, så områderne i\nhøjere grad kan rumme nye og fremtidige erhvervstyper. Sideløbende udarbejdes en opdateret\ndetailhandelsanalyse for kommunen som helhed.\nØkonomiudvalget vil løbende blive forelagt status på arbejdet og eventuelle forslag til\n\njusteringer af processen."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Hvis Økonomiudvalget ønsker at igangsætte tematillægget om detailhandel, er der behov for\nmidler til at foretage følgende:\nEn opdateret detailhandelsanalyse vurderes at koste ca. 500.000 kr. ekskl. moms i perioden 1.\njanuar til 1. oktober 2027.\nEn analyse af mulighederne for at omdanne eksisterende erhvervsområder til at rumme nye og\nfremtidige erhvervstyper vurderes at koste ca. 300.000 kr. ekskl. moms i perioden 1. januar til\n1. oktober 2027.\nDa de samlede udgifter på 800.000 kr. ikke kan afholdes inden for det eksisterende budget,\nsøges der om en tillægsbevilling finansieret af kassebeholdningen. Eventuelt uforbrugte midler\ntilbageføres til kassebeholdningen.\nØkonomisk Afdeling bemærker, at der gives en kassefinansieret tillægsbevilling på 800.000 kr.\ntil finansiering af en opdateret detailhandelsanalyse for Køge Kommune samt en analyse af\neksisterende erhvervsområder. Tillægsbevillingen betyder en reduktion af kassebeholdningen\nmed 800.000 kr. og en tilsvarende stigning i serviceudgifterne."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-8": {
+   "id": "koege-2026-12-07-oekonomiudvalget-8",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Busbudgettet - disponering af ubrugte midler",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller, at Teknik- og Ejendomsudvalget anbefaler, at\nØkonomiudvalget og Kommunalbestyrelsen\n1. godkender, at der reserveres midler til betaling af kendte og forventede\nefterreguleringer for 2025 og 2026 fra Movia på samlet ca. 3,2 mio. kr.\n2. godkender tillægsbevilling på -1,4 mio. kr. vedrørende overførte midler, som tilgår\nkassen.\n\nBaggrund og vurdering\nTilskuddet til de kommunale buslinjer betales a conto til Movia på baggrund af det årlige\nbudget, som Movia udarbejder for hver kommune og region. Efter regnskabsårets afslutning\ngennemføres en efterregulering, som udligner eventuelle forskelle, så kommunens tilskud til\nMovia svarer til de faktiske udgifter.\nPå baggrund af Movias anbefaling er der budgetteret med en buffer svarende til 5 % af det\nårlige tilskudsbehov, for at gøre kommunens busbudget robust over for de uundgåelige\nudsving i tilskudsbehovet. I 2026 udgør denne buffer 2,72 mio. kr.\nBusbudgettet har desuden været omfattet af overførselsret, hvilket betyder, at eventuelle\nbudgetoverskud fra det afsluttede regnskabsår automatisk er blevet overført til året efter.\nOverskuddet kan bestå af ubrugt buffer, et lavere tilskudsbehov end forventet eller\nmindreforbrug på de øvrige budgetposter.\nDer blev overført 1,9 mio. kr. fra budget 2025 til 2026.\nForventede efterreguleringer i 2026\nIfølge Movias estimat 2 fra november 2026 forventes der en negativ efterregulering på ca. 2,6\nmio. kr. for 2026. Det endelige beløb kendes først efter årets afslutning. Efterreguleringen skal\nsenest betales i starten af 2028, men Movia tilbyder en mulighed for at afregne allerede i 2026.\nFor at gøre dette, skal kommunerne give besked herom senest den 10. december 2026.\nDerudover skal der senest i starten af 2027 betales en efterregulering for 2025 på 0,6 mio. kr.\nDet samlede beløb for efterregulering 2025 og 2026 ligger på ca. 3,2 mio. kr.\nAnvendelse af budgetoverskud\nTeknik- og Ejendomsudvalget har tilkendegivet, at eventuelle merforbrug fremadrettet skal\nfinansieres af kommunekassen. Forvaltningen anbefaler dog, at det kendte og forventede\nmerforbrug på samlet ca. 3,2 mio. kr. finansieres af de eksisterende midler i busbudgettet i\nSåfremt denne løsning vælges, vil budgetbufferen og en del af de overførte midler fra 2025\nvære opbrugt. Hvis det besluttes at disponere de overskydende midler i budget 2026, vil der\nskulle findes midler til de kommende efterreguleringer i budgetterne for 2027 og 2028."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Samlet set vurderes der at være ca. 1,4 mio. kr. i disponible midler i busbudgettet efter betaling\n\naf de på nuværende tidspunkt kendte efterreguleringer.\nMindreforbrug, som tilføres kassen, består af overførte midler fra 2025 til 2026 på 1,4 mio. kr.\nFjernelse af hele eller en del af budgetbufferen betyder, at et eventuelt underskud skal dækkes\naf kassen.\nØkonomisk Afdeling bemærker, at mindreforbrug på samlet 1,4 mio. kr. tilføres kassen, hvilket\nøger kassebeholdningen med 1,4 mio. kr. og sænker serviceudgifterne med et tilsvarende\nbeløb.\n\nSagens forløb\n16/11/2026 Teknik- og Ejendomsudvalget 2026 - 2029\nAd. 1- 2: Anbefales overfor Økonomiudvalget og Kommunalbestyrelsen."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-9": {
+   "id": "koege-2026-12-07-oekonomiudvalget-9",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 9,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Anlægsregnskaber 2. halvår 2026 - Økonomiudvalget",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller til Økonomiudvalget og Kommunalbestyrelsen, at\nnedenstående anlægsregnskab godkendes.\n\nBaggrund og vurdering\nFor anlægsregnskaber med bruttoudgifter på 2 mio. kr. eller mere, aflægges et særskilt\nanlægsregnskab som skal godkendes af Kommunalbestyrelsen.\nFor anlægsregnskaber med merforbrug eller mindreindtægt i forhold til det samlede\nrådighedsbeløb, er der en ”bagatelgrænse”. Bagatelgrænsen er 3 pct. af rådighedsbeløbet for\nprojekter med rådighedsbeløb op til 2 mio. kr., 250.000 kr. for projekter op til 15 mio. kr. og\n500.000 kr. for projekter over 15 mio. kr., skal regnskabsforklares og administrativt finansieres\neller tilgå kassebeholdningen. For anlægsregnskaber der indeholder afvigelser derover skal\nindstilles til Kommunalbestyrelsens godkendelse med anvisning om finansiering. For\nanlægsregnskaber under bagatelgrænsen bemærkes regnskabet med, at afvigelsen tilgår eller\nfinansieres af kassen.\nAnlægsregnskabet aflægges efter retningslinjerne i Køge Kommunes Økonomiske\nStyringsprincipper.\nRedningsberedskabet\nFølgende anlægsregnskaber aflægges i henhold til Kommunalbestyrelsens beslutninger, jf.\nbilaget.\nAnlægsprojekt\n\nAnlægsbevilling\n\nForbrug\nBevilling/\nRådighedsbeløb\n\nMerforbrug\nMindreforbrug\n\nIndkøb af nye brandbiler,\nRedningsberedskabet\n\nI alt\n\nKøb af jord og ejendomme\nFølgende anlægsregnskaber aflægges i henhold til Kommunalbestyrelsens beslutninger, jf.\nbilaget.\nAnlægsprojekt\n\nAnlægsbevilling Bevilling/\nForbrug\nRådighedsbeløb\n\nMerforbrug (+)/\nMindreforbrug ()\n\nKøb af Gartnervej 20,\nBjæverskov\n\nKøb af Gartnervej 25+27,\nBjæverskov\n\nKøb af Ringstedvej 651\n\nI alt\n\nØkonomisk Afdeling har påtegnet anlægsregnskaberne, som gennemgås i vedhæftede bilaget."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der aflægges anlægsregnskaber for afsluttede anlægsprojekter over 2 mio. kr. på\nØkonomiudvalgets område.\nØkonomisk Afdeling bemærker, at anlægsregnskaberne vedrørende Jordforsyningens\nprojekter for salg af arealer og ejendomme udviser et samlet forbrug på 14,1 mio. kr. i forhold til\ngodkendte anlægsbevillinger og rådighedsbeløb på i alt 22,1 mio. kr.\nRegnskaberne viser et samlet mindreforbrug på 7,9 mio. kr., svarende til 36,0 % af de afsatte\nanlægsbevillinger på Jordforsyningens område. Mindreforbruget tilgår kassen i forbindelse med\nregnskabsafslutningen.\nFor Økonomiudvalgets samlede anlægsområde er der givet anlægsbevillinger og\nrådighedsbeløb på 33,7 mio. kr. Det samlede forbrug udgør 25,7 mio. kr., hvilket medfører et\nmindreforbrug på 8,0 mio. kr., svarende til 23,8 % af de godkendte anlægsbevillinger.\nDet samlede mindreforbrug tilgår kassen i forbindelse med regnskabsafslutningen."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-10": {
+   "id": "koege-2026-12-07-oekonomiudvalget-10",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 10,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Anlægsregnskaber 2. halvår 2026 – Teknik- og Ejendomsudvalget",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller, at Teknik- og Ejendomsudvalget anbefaler, at\nØkonomiudvalget og Kommunalbestyrelsen\n1. godkender anlægsregnskabet og at mindreforbruget på -603.634 kr. på Forlægning\nLyngvej Campus mm. tilføres kassen\n2. godkender anlægsregnskabet og at merforbruget på 446.888 kr. på\nEnergispareprojekter 2023 finansieres af kassen\n3. godkender anlægsregnskabet og at mindreforbruget på -4.592 kr. på\nEnergispareprojekter 2024 tilføres kassen\n4. godkender anlægsregnskabet og at merforbruget på 538.010 kr. på\nOmklædningsfaciliteter i Køge Nord finansieres af kassen\n5. godkender anlægsregnskaberne og at mindreforbruget på -2.566.302 kr. på\nEtablering af 30 aflastnings og genoptræningspladser samt Etablering af\ngenoptræningscenter og daghjem tilføres kassen.\n\nBaggrund og vurdering\nFor anlægsregnskaber med bruttoudgifter på 2 mio. kr. eller mere, aflægges et særskilt\nanlægsregnskab som skal godkendes af Kommunalbestyrelsen.\nFor anlægsregnskaber med merforbrug eller mindreindtægt i forhold til det samlede\nrådighedsbeløb, er der en ”bagatelgrænse”. Bagatelgrænsen er 3 pct. af rådighedsbeløbet for\nprojekter med rådighedsbeløb op til 2 mio. kr., 250.000 kr. for projekter op til 15 mio. kr. og\n500.000 kr. for projekter over 15 mio. kr., skal regnskabsforklares og administrativt finansieres\neller tilgå kassebeholdningen. For anlægsregnskaber der indeholder afvigelser derover skal\nindstilles til Kommunalbestyrelsens godkendelse med anvisning om finansiering. For\nanlægsregnskaber under bagatelgrænsen bemærkes regnskabet med, at afvigelsen tilgår eller\nfinansieres af kassen.\nAnlægsregnskabet aflægges efter retningslinjerne i Køge Kommunes Økonomiske\nStyringsprincipper.\nInfrastruktur\nFølgende anlægsregnskaber aflægges i henhold til Kommunalbestyrelsens beslutninger, jf.\nbilaget.\n\nKommunens ejendomme\nFølgende anlægsregnskaber aflægges i henhold til Kommunalbestyrelsens beslutninger, jf.\nbilaget.\n\nØkonomisk Afdeling har påtegnet anlægsregnskaberne, som gennemgås i vedhæftede bilag."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der aflægges anlægsregnskab for Køge Kommunes infrastrukturprojekter og kommunens\nejendomme. Samlet set er anlægsbevillingerne på 188,5 mio. kr., forbruget på 186,3 mio. kr.\nog mindreforbruget på -2,2 mio. kr. Kassebeholdningen øges dermed med 2,2 mio. kr.\n\nSagens forløb\n02/12/2026 Teknik- og Ejendomsudvalget 2026 - 2029\nAd. 1-5: Anbefalet til Økonomiudvalg og Kommunalbestyrelse."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-11": {
+   "id": "koege-2026-12-07-oekonomiudvalget-11",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 11,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Køge Marina eventinfrastruktur - anlægsbevilling",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller, at Teknik- og Ejendomsudvalget anbefaler\nØkonomiudvalget og Kommunalbestyrelsen at\n1. der afsættes et rådighedsbeløb og gives en anlægsbevilling på 5,0 mio. kr. i 2027 til\netablering af infrastruktur og beredskabs ind- og udgange, der skal understøtte\nafholdelse af større og mindre arrangementer på det sydlige marinaområde,\nfinansieret af kassen.\n\nBaggrund og vurdering\nKøge Kommune ønsker at styrke mulighederne for at tiltrække og afvikle flere mindre og\nenkelte større events og arrangementer på Køge Marina. For at det sydlige område kan\nanvendes til arrangementer med op mod 10.000-12.000 publikummer, er der behov for at\netablere en grundlæggende og robust infrastruktur i området, som kan sikre beredskabsveje,\nhvis der opstår en hændelse i forbindelse med et arrangement.\nTiltagene skal først og fremmest sikre hensigtsmæssige adgangs- og beredskabsveje, så\npublikum, beredskab og den nødvendige servicetrafik kan håndteres sikkert og med færrest\nmulige konflikter under arrangementerne.\nAdgangs- og beredskabsforhold\nUd over en opgradering af eksisterende veje og stier skal der etableres en seks meter bred\nadgangs- og beredskabsvej langs vandet med forbindelse til industrihavnen. Dermed kan den\nsydlige marina i beredskabssituationer tilgås fra to sider.\nBeredskabsvejen etableres som en ringforbindelse, der skal sikre god og trafiksikker færdsel. I\nden forbindelse skal der etableres en port, så forbindelsen til industrihavnen kan åbnes som\nnødudgang ved arrangementer. Anvendelse af industrihavnen skal følgelig ske efter aftale med\nKøge Havn.\nMod vest skal den nuværende sti- og adgangsvej udvides, og området skal ryddes for unødigt\noplag og hegn ligesom der skal ske en tilpasning af jordvoldene. Det skal sikre optimale til- og\nfrakørselsforhold til den eksisterende stibro, vejen \"bådehavnen\" og det øvrige marinaområde.\nSamtidig skal der etableres mulighed for evakuering fra den vestlige del af området til Køge\nHavn og Nordhavnsvej via nye portåbninger.\nDe 5 mio. kr. til anlæg af veje og stier er baseret på et overordnet overslag. Der igangsættes\nderfor en proces, som skal belyse projektet nærmere inden endelig igangsætning. Udvalget vil\nløbende blive orienteret om projektets fremdrift og såfremt der er behov for yderligere\nfinansiering vil der fremlagt ny sag.\n\nAdgangs- og beredskabsveje tilstræbes at være færdige sommeren 2027. Områdets\nanvendelse og evakueringsforhold skal drøftes med politi og beredskab. Det er i sidste ende\nden enkelte arrangørs ansvar, at området har den nødvendige kapacitet til det konkrete\narrangement.\nForsyning til eventområdet\nUd over vej- og adgangsforhold arbejder forvaltningen videre med et projekt omkring etablering\naf basis levering af el-, vand- og kloakforsyning frem til eventområdet. Permanente\ntilslutningsmuligheder vil begrænse behovet for midlertidige installationer ved de enkelte\narrangementer og gøre området mere driftssikkert og anvendeligt til forskellige typer events.\nDet er endnu ikke fuldt klarlagt, hvilket omfang eller kapacitetsbehov der er. Der vil derfor\nsenere i forløbet blive frembragt en sag, som belyser projektet og behovet for anlægsøkonomi\ntil dette. Projektet omkring forsyning af eventområdet skal ses i sammenhæng med projektet\nom forsyning af foreningsområdet ved Rødfyrsmolen.\nPermanente rammer for events\nInvesteringen skal således ikke understøtte konkrete arrangementer, men udvide de\neksisterende fysiske rammer, som gør det muligt at anvende området til events på en sikker,\neffektiv og fleksibel måde.\nInvesteringen understøtter samtidig kommunens ambition om at udvikle rammerne for turisme\nog events og skal ses i sammenhæng med kommunens arbejde med en samlet eventstrategi\nog den videre visionsplan for Køge Marina.\nForudsætninger og forbehold\nProjektet er på nuværende tidspunkt baseret på et overordnet projekt- og anlægsoverslag. Den\nvidere projektering skal blandt andet afklare forhold vedrørende risiko- og beskyttelseszoner,\nmiljøforhold og eventuel udledning samt nødvendige myndighedsgodkendelser.\nDe nævnte forhold kan få betydning for projektets endelige udformning, anlægsøkonomi og\ntidsplan.\n\nKøge Kommune ønsker at styrke mulighederne for at tiltrække og afvikle flere mindre og\nenkelte større events og arrangementer på Køge Marina. For at det sydlige område kan\nanvendes til arrangementer med op mod 10.000-12.000 publikummer, er der behov for at\netablere en grundlæggende og robust infrastruktur i området, som kan sikre beredskabsveje,\nhvis der opstår en hændelse i forbindelse med et arrangement.\nTiltagene skal først og fremmest sikre hensigtsmæssige adgangs- og beredskabsveje, så\npublikum, beredskab og den nødvendige servicetrafik kan håndteres sikkert og med færrest\nmulige konflikter under arrangementerne.\nAdgangs- og beredskabsforhold\nUd over en opgradering af eksisterende veje og stier skal der etableres en seks meter bred\n\nadgangs- og beredskabsvej langs vandet med forbindelse til industrihavnen. Dermed kan den\nsydlige marina i beredskabssituationer tilgås fra to sider.\nBeredskabsvejen etableres som en ringforbindelse, der skal sikre god og trafiksikker færdsel. I\nden forbindelse skal der etableres en port, så forbindelsen til industrihavnen kan åbnes som\nnødudgang ved arrangementer. Anvendelse af industrihavnen skal følgelig ske efter aftale med\nKøge Havn.\nMod vest skal den nuværende sti- og adgangsvej udvides, og området skal ryddes for unødigt\noplag og hegn ligesom der skal ske en tilpasning af jordvoldene. Det skal sikre optimale til- og\nfrakørselsforhold til den eksisterende stibro, vejen \"bådehavnen\" og det øvrige marinaområde.\nSamtidig skal der etableres mulighed for evakuering fra den vestlige del af området til Køge\nHavn og Nordhavnsvej via nye portåbninger.\nDe 5 mio. kr. til anlæg af veje og stier er baseret på et overordnet overslag. Der igangsættes\nderfor en proces, som skal belyse projektet nærmere inden endelig igangsætning. Udvalget vil\nløbende blive orienteret om projektets fremdrift og såfremt der er behov for yderligere\nfinansiering vil der fremlagt ny sag.\nAdgangs- og beredskabsveje tilstræbes at være færdige sommeren 2027.\nOmrådets anvendelse og evakueringsforhold skal drøftes med politi og beredskab. Det er i\nsidste ende den enkelte arrangørs ansvar, at området har den nødvendige kapacitet til det\nkonkrete arrangement.\nForsyning til eventområdet\nUd over vej- og adgangsforhold arbejder forvaltningen videre med et projekt omkring etablering\naf basis levering af el-, vand- og kloakforsyning frem til eventområdet. Permanente\ntilslutningsmuligheder vil begrænse behovet for midlertidige installationer ved de enkelte\narrangementer og gøre området mere driftssikkert og anvendeligt til forskellige typer events.\nDet er endnu ikke fuldt klarlagt, hvilket omfang eller kapacitetsbehov der er. Der vil derfor\nsenere i forløbet blive frembragt en sag, som belyser projektet og behovet for anlægsøkonomi\ntil dette.\nProjektet omkring forsyning af eventområdet skal ses i sammenhæng med projektet om\nforsyning af foreningsområdet ved Rødfyrsmolen.\nPermanente rammer for events\nInvesteringen skal således ikke understøtte konkrete arrangementer, men udvide de\neksisterende fysiske rammer, som gør det muligt at anvende området til events på en sikker,\neffektiv og fleksibel måde.\nInvesteringen understøtter samtidig kommunens ambition om at udvikle rammerne for turisme\nog events og skal ses i sammenhæng med kommunens arbejde med en samlet eventstrategi\n\nog den videre visionsplan for Køge Marina.\nForudsætninger og forbehold\nProjektet er på nuværende tidspunkt baseret på et overordnet projekt- og anlægsoverslag. Den\nvidere projektering skal blandt andet afklare forhold vedrørende risiko- og beskyttelseszoner,\nmiljøforhold og eventuel udledning samt nødvendige myndighedsgodkendelser.\nDe nævnte forhold kan få betydning for projektets endelige udformning, anlægsøkonomi og\ntidsplan."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Økonomisk Afdeling bemærker, at der søges et rådighedsbeløb samt frigivelse af\nanlægsbevilling på 5,0 mio. kr. i 2027 finansieret af kassen. Den budgetterede\nkassebeholdning vil blive påvirket negativt med bevillingen, da der ikke er afsat rådighedsbeløb\nAnlægsprojektet indgår i beregningen af anlægsloftet, og der er en risiko for overskridelse af\nvedtaget anlægsniveau i budgettet.\nØkonomisk Afdeling bemærker, at der søges et rådighedsbeløb samt frigivelse af\nanlægsbevilling på 5,0 mio. kr. i 2027 finansieret af kassen.\nDen budgetterede kassebeholdning vil blive påvirket negativt med bevillingen, da der ikke er\nafsat rådighedsbeløb i 2027. Anlægsprojektet indgår i beregningen af anlægsloftet, og der er\nen risiko for overskridelse af vedtaget anlægsniveau i budgettet.\n\nSagens forløb\n02/12/2026 Teknik- og Ejendomsudvalget 2026 - 2029\nEt flertal i udvalget anbefaler til Økonomiudvalget og Kommunalbestyrelsen.\nLene Møller Nielsen (A) og Andreas Beck (A) afventer stillingtagen."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-12": {
+   "id": "koege-2026-12-07-oekonomiudvalget-12",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 12,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Genopretning 2027 - Anlægsbevilling",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller, at Teknik- og Ejendomsudvalget anbefaler, at\nØkonomiudvalget og Kommunalbestyrelsen\n1. godkender anlægsbevilling på 46,1 mio. kr. i 2027 til vedligehold af kommunens ejendomme i 2027,\nfinansieret af det afsatte rådighedsbeløb på TEU 101 Vedligehold af kommunens ejendomme.\n\nBaggrund og vurdering\nPå Køge Kommunes investeringsoversigt for 2027 er der afsat et rådighedsbeløb på 46,1 mio.\nkr. til vedligehold af kommunens ejendomme i 2027. På investeringsoversigten er det nummer\nTEU 101 Vedligehold af kommunens ejendomme 2027.\nAnlægsprojektet omfatter opgaver med både planlagt og genoprettende vedligeholdelse af alle\nKøge Kommunes ejendomme. Opgaverne samles i en prioriteringsliste for 2027, der anvendes\nsom et internt arbejdsredskab i forvaltningen.\nDe prioriterede opgaver er oplistet i vedhæftede lukkede bilag 1 og er inddelt i puljer,\ngeografiske områder og projekter.\nMidlerne anvendes eksempelvis til udskiftning af tage, vinduer og døre, tekniske anlæg (fx\nventilation), renovering samt planlagt genoprettende vedligeholdelse af øvrige bygningsdele.\nPå grund af prisstigninger i byggebranchen og forlængede leveringstider for visse materialer,\nkan det ikke garanteres, at alle opgaver på prioriteringslisten vil blive udført."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Økonomisk Afdeling bemærker, at der søges en anlægsbevilling på i alt 46,1 mio. kr. som\nfrigiver det afsatte rådighedsbeløb i 2027 på 46,1 mio. kr. (TEU 101 Vedligehold af\nkommunens ejendomme).\nAnlægsbevillingen har derfor ikke effekt på den beregnede kassebeholdning. Det bemærkes,\nat anlægsprojektet indgår i de samlede anlægsudgifter, som skal afholdes inden for det\nfastsatte anlægsloft. Der kan være en risiko for, at det i budgettet vedtagne anlægsniveau\noverskrides.\n\nSagens forløb\n02/12/2026 Teknik- og Ejendomsudvalget 2026 - 2029\nAnbefalet til Økonomiudvalg og Kommunalbestyrelse."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-13": {
+   "id": "koege-2026-12-07-oekonomiudvalget-13",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 13,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Igangsættelse af lokalplan 1143 - Boliger ved Bag Haverne og kommuneplantillæg 4",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller, at Plan-, Grøn- og Landdistriktsudvalget anbefaler\nat Økonomiudvalget\n1. godkender at arbejdet med lokalplan 1143 – Boliger ved Bag Haverne samt tillæg nr.\n4 til\nKommuneplan 2025 igangsættes\n2. drøfter forvaltningens bemærkninger til Køge Kysts prospekt for ST2 og\ngodkenderforvaltningens forslag til konkrete ændringer.\n\nBaggrund og vurdering\nKøge Kommune har sammen med Realdania By & Byg oprettet arealudviklingsselskabet Køge\nKyst P/S. Køge Kyst offentliggjorde i 2011 Udviklingsplan for Køge Kyst - Livet før byen - byen\nfor\nlivet. Udviklingsplanen blev udarbejdet på baggrund af en en tværfaglig parallelkonkurrence og\nomfatter tre centrale områder i Køge By: Stationsområdet, Collstrop-grunden og Søndre Havn.\nProspekt for ST2\nStationsområdet ligger vest for jernbanen. Den nordlige del af stationsområdet er udbygget\nmed\nboliger, parkeringshus, sundhedscenter, stationsplads, Strædet og Kulturtorvet. Køge Kyst har\nnu\nudarbejdet prospekt for den sidste del af Stationsområdet, ST2, som ligger syd for Kulturtorvet\nlangs Bag Haverne.\nProspektet viser boliger i fire etager med parkering og fællesfunktioner i dele af stueetagerne.\nVisionen i prospektet er at omdanne en trafikal bagside til boliger i en arkitektur, som fortolker\nog tilpasser sig Køges historiske bykerne og med en skala, som matcher placeringen på\nkanten af\nbykernen ud mod banen og Havnen. Prospektet kan ses i bilag 2.\nProspektet er endnu ikke godkendt af bestyrelsen i Køge Kyst. Godkendelsen afventer Plan-,\nGrøn- og Landdistriktsudvalgets stillingtagen. Forvaltningen har en række bekymringspunkter,\nbl.a. omkring byggeriets tilpasning til nærområdet, særligt bykernen og omkring anvendelse og\nudformning af stueetager. Forvaltningens bemærkninger og forslag til konkrete ændringer kan\nses i bilag 3.\nKøge Kyst har solgt grunden, og køber skal sideløbende med udarbejdelsen af lokalplan 1143,\nog\n\ni dialog med kommunen og Køge Kyst, udarbejde et arkitektonisk detaljeret skitseprojekt.\nStartredegørelse for lokalplanen\nPrincipperne for udarbejdelse af forslag til lokalplan 1143 – Boliger ved Bag Haverne er\nbeskrevet i\nen startredegørelse. Startredegørelsen kan ses i bilag 1.\nDet videre arbejde med forslaget til lokalplan 1143 vil bl.a. være fokuseret på følgende temaer:\nTilpasning til nærområdet - særligt bykernen, baggårdene og Kulturtorvet, men også de\nåbne, trafikerede arealer, Ivar Huitfeldtsvej og jernbanen - med særlig fokus på tæthed,\nhøjder, materialer, farver og udformning af tage.\nFunktioner og udformning af facader i stueplan mod Bag Haverne, som bidrager til et\ntrygt\nog stimulerende byrum i forlængelse af Strædet og Kulturtorvet.\nTrafikafvikling, herunder udformning af Bag Haverne på en måde, som prioriterer\ncyklisterog gående samt tilslutning til eksisterende veje- og stisystemer ved Fændediget.\nOluf Jensens Gård\nEjer af Oluf Jensens Gård ønsker at kunne etablere caféer, restauranter og butikker i den\nøstligedel af gården, som i dag primært anvendes til boliger og liberalt erhverv. Ønsket ligger\nfint i trådmed Udviklingsplan for Køge Kyst i forhold til at skabe sammenhæng mellem den\nhistoriskebykerne og Havnen.\nOluf Jensens Gård er omfattet af lokalplan 3-11 - Rammelokalplan for bykernen. Lokalplan 311muliggør mindre værksteds- og lagervirksomhed samt parkering i den østlige del af Oluf\nJensens Gård, hvorfor caféer, restauranter og butikker forudsætter ny lokalplan. Forvaltningen\nanbefaler, at lokalplan 1143 omfatter den østlige del af Oluf Jensens Gård med det formål at\nmuliggøre caféer, restauranter og butikker, dog uden at ændre på øvrige bestemmelseri\nlokalplan 3-11 om bl.a. bevaring.\nNedlæggelse af parkeringspladser\nParkeringsarealerne ved Bag Haverne forudsættes nedlagt. Dette er i tråd med\n\"Parkeringsstrategi for Køge bymidte\" (2012), som blev udarbejdet i forlængelse af\nKøge Kommunes overdragelse af arealet til Køge Kyst P/S i 2009. Parkeringspladserne er\nallerede erstattet 1:1 på andre bynære placeringer.\nKommuneplan\nST2 ligger i kommuneplanens rammeområder 3C14 og 3C18, hvor der kan planlægges\nforbygninger med en højde på op til henholdsvis 15,5 og 12,5 meter.\nDer kan planlægges for en maksimal bebyggelsesprocent på 130 for området som helhed\nindenfor rammeområde 3C14, mens der inden for rammeområde 3C18 kan planlægges for\nen maksimal bebyggelsesprocent på 125 for området som helhed.\nKøge Kyst ønsker at kunne opføre bebyggelse i fire etager, hvilket kan lade sig gøre inden for\n\nen bygningshøjde på 12,5 meter, så længe tagetager ikke gives en højere højde end de\nøvrige etager. En højere tagetage giver dog et mere harmonisk forhold mellem tag og facade,\nog vil i øvrigt være bedre i tråd med bykernens huse. Det forudsætter et kommuneplantillæg,\nsom gør det muligt at planlægge for bygninger i op til 14 meters højde i rammeområde 3C18.\nOluf Jensens Gård ligger inden for rammeområde 3C09, som er udlagt til centerområde\nmedmulighed for planlægning for detailhandel.\n\nKommunikation\nTeknik- og Miljøforvaltningen anbefaler, at der afholdes et forborgermøde med adgang for alle\ninteresserede i Kantinen på Køge Rådhus, tirsdag den 19. januar 2027.\nBorgermødet annonceres på koege.dk, og der sendes invitation til umiddelbare naboer."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Sagen har ingen økonomiske konsekvenser for Køge Kommune.\n\nSagens forløb\n26/11/2026 Plan-, Grøn- og Landdistriktsudvalget 2026 - 2029\nAd. 1: Anbefales overfor Økonomiudvalget.\nAd. 2: Drøftet. Udvalget anbefaler forvaltningens forslag til konkrete ændringer til\nØkonomiudvalget."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-14": {
+   "id": "koege-2026-12-07-oekonomiudvalget-14",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 14,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Endelig vedtagelse af Lokalplan 1102 og KP-tillæg nr. 3 (Ny stiunderføring ved Køge bymidte)",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknik- og Miljøforvaltningen indstiller, at Plan-, Grøn- og Landdistriktsudvalget\nanbefaler, at\nØkonomiudvalget og Kommunalbestyrelsen\n1. godkender Lokalplan 1102, Tillæg nr. 3 til Kommuneplan 2025 samt § 25-tilladelse\nendeligt\nmed de ændringer, der fremgår af de vedlagte ændringsnotater\n2. bemyndiger forvaltningen til at udsende tillæg til miljøkonsekvensvurderingen i\nminimum\nfire ugers supplerende offentlig høring.\n\nBaggrund og vurdering\nForslag til Lokalplan 1102, Tillæg 3 til Kommuneplan 2025 samt udkast til §25-tilladelse\n(VVM-tilladelse) har været i offentlig høring fra den 24. juni 2026 til den 6. september 2026. I\nhøringsperioden er der indkommet 24 indsigelser. Af disse kom 1 fra andre myndigheder, 9 fra\norganisationer og virksomheder og 14 fra privatpersoner. Grundlæggende er der opbakning til\ndet planlægningsmæssige hovedgreb og stiforbindelsens principielle udformning. Enkelte\nindsigere ønsker dog, at projektet slet ikke realiseres, eller at det gives en radikalt anerledes\nudformning.\nResumeer af høringssvarene, og forvaltningens bemærkninger hertil, fremgår af de vedlagte\nhøringsnotater for henholdsvis planforslagene og § 25-tilladelsen. Som bilag vedlægges også\nændringsnotater, som gennemgår forvaltningens forslag til justeringer i de endelige\ndokumenter,\nog en sammenfattende redegørelse, som skal offentliggøres sammen med de endelige planer.\nNedenfor oplistes de væsentligste indsigelsespunkter, og forvaltningens anbefalinger til\nændringer i de endelige dokumenter.\nKommuneplantillæg nr. 3\nStyrelsen for Grøn Arealomlægning og Vandmiljø (SGAV) ønsker mere grundig\nredegørelse\nom beskyttelse af fredede bilag IV-arter, hvilket imødekommes.\nLokalplan 1102\nDet ønskes sikret, at der i stiunderføringen ikke etableres kantsten mellem cykelsti og\ngangarealer, hvilket imødekommes med mere præcise bestemmelser.\n\nPå vestsiden ønskes der tydeligere stiforbindelser mod eksisterende byområder. Dette\nkan\nikke imødekommes idet der ikke er egentlige stier at forbinde til. Der stilles dog skærpede\nkrav til udformningen af de fælles færdselsarealer, hvorfra trafikken skal fordele sig.\nDer er utilfredshed med indretning af den østlige del af havnepladsen idet parkering og\nlogistik prioriteres på bekostning af byliv og udeservering, og der samtidig spærres\nforkørende adgang til havnepladsen. Bemærkningerne imødekommes ved at\nreducereparkeringsarealer til fordel for udeservering og et større aktivitetsområde.\nParkering henvises i stedet til kommunalt ejede arealer bag restauranterne, hvor\nkommunen vil undersøge modeller for delvis åbning af kommunalt ejede\nparkeringspladser for offentligheden. Samtidig fjernes krav om fysisk spærring for\nbiladgang til havnepladsen forpå den måde at tilgodese et betydeligt behov for legitim\nærindekørsel.\nDer udtrykkes bekymring for nedlæggelse af parkeringspladser ved Bag Haverne.\nBekymringerne tages til efterretning, men giver ikke anledning til ændringer fordi\nnedlæggelserne er besluttet som led i \"Parkeringsstrategi for Køge bymidte\" (2012), og\nparkeringspladserne allerede er erstattet på andre bynære placeringer.\nDer ønskes større bredde i tunnelforløbet, hvilket imødekommes ved at øge lokalplanens\nminimumskrav til tunnelbredden fra 7,5 til 9 meters bredde.\nDer er bekymringer for, om stiforbindelsen reelt vil være tilgængelig for personer\nmednedsat mobilitet. Bekymringerne vedrører særligt rampehældninger og ledelinjer.\nBemærkningerne tages til efterretning, men giver ikke anledning til ændringer i\nlokalplanen. Dels fordi projektet grundlæggende er designet med meget lange ramper\nforat sikre god tilgængelighed. Og dels fordi nogle løsningsforslag er meget konkrete og\nførst fastlægges i en senere myndighedsfase. I denne fase inviteres Handicaprådet i\nKøge Kommune til dialog om de konkrete løsninger. Til belysning af emnet er der\nudarbejdet et diagram, der viser hældninger gennem hele forløbet. Diagrammet er\nvedlagt som bilag. Afdriftsmæssige hensyn anbefales det ikke at imødekomme ønske om\nelevatorer .Bekymringer for tilgængelighed og oversvømmelsesrisiko lokalt ved koblingen\ntil havnepladsen imødekommes ved at fjerne en mulighed i lokalplanforslaget for at\netablere lavere terrænkote ved havnepladsen, hvis der samtidig indbygges en mobil\nhøjvandsmur.\nTekniske korrektioner: Som følge af præciseringer i det anlægsprojekt, som lokalplanen\nskal muliggøre, indarbejdes en række mindre korrektioner.\n§ 25-tilladelsen (anlægsfasen)\nHøringssvarene giver anledning til at skærpe § 25-tilladelsen på en række områder:\nKrav til paraplyhandlingsplanen skærpes, særligt i forhold til overvågning af\nstøj, vibrationer og grundvand samt direkte kommunikation med de nærmeste naboer.\nDer stilles krav om etablering af \"way finding\" (skiltning) til kommercielle funktioner.\nDer stilles krav om, at udeserveringer og størstedelen af havnepladsen ikke kan\ninddrages til byggeplads.\n\nDer stilles krav om, at nye adgangs- og parkeringsforhold til ejendommen Toldbodvej 1\nskal etableres tidligt, og at et stort træ på ejendommen ikke må fældes.\nBegrebet \"kortere perioder\", som anvendes om totallukning af henholdsvis Ivar\nHuitfeldtsvej og stiforbindelsen på tværs af jernbanen præciseres, så det fremgår, at Ivar\nHuitfeldtsvej må forventes lukket gentagne gange, men med faste tidsgrænser.\nAlternativ trafikafvikling på Ivar Huitfeldtsvej i anlægsperioden\nMiljøkonsekvensvurderingen og den tilknyttede § 25-tilladelse forudsætter, at trafikken på Ivar\nHuitfeldtsvej i anlægsperioden skal opretholdes med minimum 1 kørespor, men at vejen også i\nkortere perioder helt kan lukkes.\nTotalentreprenørens detailplanlægning viser dog, at sikkerheds- og beredskabsmæssige\nhensyn\nkan medføre, at der kan blive tale om hyppig totallukning af vejen. Det kan medføre forvirring i\noffentligheden og hos erhvervsdrivende om adgangsforholdene i området. Samtidig medfører\nløsningen, at anlægsperioden vil være relativt langvarig, og at der vil være betydelige udgifter\ntil\nbusomlægninger, som skal finansieres indenfor den samlede anlægsramme.\nPå den baggrund har bygherren (Køge Kyst) og totalentreprenøren foreslået en alternativ\nmodel,\nhvor Ivar Huitfeldtsvej helt spærres for almindelig biltrafik i en længere periode.\nForvaltningen vurderer, at der kan være fordele ved den alternative model. Særligt, at\nanlægsperioden forkortes væsentligt, og at trafikomlægningerne vil være mere enkle og\ngennemskuelige. Det vurderes dog samtidig, at ændringen ikke kan rummes indenfor\nrammerne\naf den miljøkonsekvensvurdering og § 25-tilladelse, som har været sendt i offentlig høring.\nFor at sikre, at der vælges den bedst mulige løsning for trafikafvikling i anlægsfasen, anbefaler\nforvaltningen følgende beslutningsproces:\nBygherren (Køge Kyst) udarbejder et tillæg til miljøkonsekvensrapporten, som detaljeret\nbeskriver det alternative trafikale scenarie og de afledte konsekvenser.\nTillægget sendes i minimum 4 ugers supplerende offentlig høring fra december 2026 til\njanuar 2027.\nNår forvaltningen har behandlet høringssvarene, træffer Plan,- Grøn-, og\nLanddistriktsudvalg samt Økonomiudvalg og Kommunalbestyrelse endelig beslutning om\nde trafikale vilkår for Ivar Huitfeldtsvej i anlægsperioden, og § 25-tilladelsen revideres i\nforhold til dette.\n\nKommunikation\nLokalplan, kommuneplantillæg og § 25-tilladelse offentliggøres på Køge Kommunes\nhjemmeside.\nBerørte myndigheder og alle som har indsendt høringsbemærkninger modtager skriftlig\n\nmeddelelse herom."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Vedtagelse af lokalplanen og kommuneplantillægget har ingen direkte økonomiske\nkonsekvenser\nfor Køge Kommune idet det afledte anlægsprojektet finansieres af Køge Kyst P/S.\nDer vil dog være afledte omkostninger til ombygninger på havnepladsen samt til stitilslutninger\nuden for lokalplanområdet, herunder særligt i relation til den kommende stibro til Søndre Havn.\nDer er afsat midler til disse formål i kommunens anlægsinvesteringsplan.\nMed lokalplanen forudsættes det, at der i området bag restauranterne langs havnepladsen,\nhvor\nkommunen er primær grundejer, kan anvises offentlig tilgængelig parkering som erstatning for\nde parkeringspladser, som nedlægges på havnepladsen. Dette kan ske ved enten at åbne\neksisterende parkeringspladser for offentligheden, eller ved at tilvejebringe helt nye\nparkeringspladser. Frem mon indvielse af stiunderføringen skal der afsøges modeller for dette.\nValg af model - med afledt økonomi - forudsætter særskilt beslutning i de relevante politiske\nudvalg.\n\nSagens forløb\n26/11/2026 Plan-, Grøn- og Landdistriktsudvalget 2026 - 2029\nAd. 1-2: Anbefales overfor Økonomiudvalget og Kommunalbestyrelsen."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-16": {
+   "id": "koege-2026-12-07-oekonomiudvalget-16",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 16,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Godkendelse af Cyber- og informationssikkerhedspolitik",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Direktionen indstiller til Økonomiudvalget og Kommunalbestyrelsen, at\n1. Godkender den vedlagte cyber- og informationssikkerhedspolitik.\n\nBaggrund og vurdering\nKøge Kommune behandler store mængder informationer om borgere, virksomheder og\nmedarbejdere og er samtidig afhængig af digitale systemer og løsninger for at kunne løse\nkommunens kerneopgaver.\nFormålet med Cyber- og informationssikkerhedspolitik er at fastlægge kommunens\noverordnede retning og ambitionsniveau for cyber- og informationssikkerhed. Politikken skal\nunderstøtte en sikker og stabil kommunal opgaveløsning samt beskytte kommunens\ninformationer, it-systemer og netværk.\nPolitikken skal endvidere bidrage til:\nat beskytte informationers og systemers fortrolighed, integritet og tilgængelighed\nat forebygge og begrænse konsekvenserne af cyber- og informationshændelser\nat sikre en risikobaseret og ledelsesforankret tilgang til cyber- og informationssikkerhed\nat tydeliggøre roller og ansvar på tværs af organisationen\nat understøtte efterlevelse af relevant lovgivning og myndighedskrav, herunder Net- og\ninformationssikkerhedsdirektivet 2 (NIS2) og databeskyttelsesreglerne\nat fastholde borgeres, medarbejderes, virksomheders og samarbejdspartneres tillid til\nkommunens behandling af informationer og digitale tjenester.\nPolitikken udgør den overordnede styringsmæssige ramme. De mere konkrete sikkerhedskrav,\nprocedurer og arbejdsgange fastlægges i kommunens ledelsessystem for\ninformationssikkerhed, informationssikkerhedshåndbogen samt underliggende retningslinjer og\nprocedurer.\nInformationssikkerhedsudvalget revurderer politikken årligt og ved væsentlige ændringer i\nkommunens mål, risici eller trusselsbillede. Hvis en revurdering giver anledning til væsentlige\nændring i politikken, fremsættes politikken til fornyet godkendelse."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Godkendelsen af politikken har ikke i sig selv økonomiske konsekvenser. Eventuelle konkrete\nsikkerhedstiltag, der følger af risikovurderinger eller krav til sikkerheds niveau, håndteres\nsærskilt indenfor de gældende bevillingsmæssige rammer."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-17": {
+   "id": "koege-2026-12-07-oekonomiudvalget-17",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 17,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Stiftelse af Selskabet Kommunal IT Øst A/S",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "For etablering af Selskabet Kommunal IT Øst A/S, indstiller Økonomi- og Koncernservice\ntil Økonomiudvalget og Kommunalbestyrelsen, at\n1. Køge Kommune godkender, at kommunen indgår som medstifter og -ejer af\nfælleskommunalt it-driftsselskab aktieselskab for 16 kommuner\n2. Kommunalbestyrelsen tager forslag til ejerbog og forretningsorden til efterretning\n3. Forslag til ejeraftale, vedtægter og stiftelsesdokument godkendes\n4. borgmestre og kommunaldirektører bemyndiges til den praktiske udmøntning,\nherunder underskrive stiftelsesdokumenter etc.\n\nBaggrund og vurdering\nKommunalbestyrelser/byråd i K16 har på deres møder i juni 2026 besluttet, at der oprettes et\nfælles IT-selskab A/S for drift af Server- og Netværksinfrastruktur.\nEtablering af selskabet skal bl.a. bidrage til:\nØget cybersikkerhed gennem professionalisering.\nØget specialisering.\nStørre faglige fællesskaber.\nSamling af den basale IT-drift kan afhjælpe rekrutteringsudfordringer.\nØget standardisering, effektiv drift og videndeling.\nBidrage til økonomiske skalafordele.\nNår Kommunalbestyrelser/byråd skal godkende stiftelsesdokumenter for et aktieselskab (A/S),\ner der tale om en formel og juridisk bunden proces, hvor kommunen typisk optræder som stifter\nog medejer af et kommunalt ejet aktieselskab.\nMed stiftelsen af selskabet inden den 1. januar 2027 opfyldes Aftalen om kommunernes\nøkonomi for 2026.\nForslag til stiftelsesdokumenter\nNedenfor er givet en kort opsummering af de væsentlige forhold, der skal træffes beslutning\nom i forbindelse med selskabsstiftelsen.\nDet bemærkes, at forslag til stiftelsesdokumenter er udarbejdet i samarbejde med\nKammeradvokaten Poul Schmidt.\nDet bemærkes videre, at selskabets etablering forudsætter godkendelse af\nstiftelsesdokumenter i samtlige 16 ejerkommuner.\nEjerbog\nEn ejerbog er selskabets officielle og lovpligtige fortegnelse over, hvilke kommuner der ejer\naktierne i selskabet. I et aktieselskab (A/S) er det bestyrelsens direkte ansvar at oprette og\n\nløbende vedligeholde ejerbogen, så snart selskabet er stiftet.\nEjerbogen indeholder videre oplysninger om stemmerettigheder.\nForslag forelægges til orientering.\nForretningsorden\nNår der stiftes et nyt aktieselskab (A/S), skal selskabets nyvalgte bestyrelse hurtigst muligt\nudarbejde og godkende en forretningsorden for bestyrelsen.\nForretningsordenen er bestyrelsens interne \"spilleregler\" og arbejdsredskab, som sikrer, at\nbestyrelsesarbejdet foregår lovligt, struktureret og i overensstemmelse med selskabsloven.\nI selskaber med en bestyrelse er en forretningsorden et lovkrav. Det er bestyrelsen selv, der\nvedtager og underskriver den – ikke byråd/kommunalbestyrelser, men rammerne skal spille\ntæt sammen med de øvrige stiftelsesdokumenter.\nForslaget indeholder bl.a. følgende elementer:\nBestyrelsens konstituering.\nUdvalg og observatører.\nBestyrelsens mødefrekvens, indkaldelse til møder, dagsorden og protokol for møder og\nbeslutninger.\nBestyrelsens opgaver.\nRapportering.\nInhabilitet og tavshedspligt.\nDette forslag forelægges til orientering og behandles og vedtages af den kommende\nbestyrelse.\nEjeraftale\nEjeraftalen fastlægger ejerkommunernes indbyrdes forhold i relation til selskabet og regulerer i\nvidere omfang end vedtægterne bestyrelsessammensætning, beslutningskompetencer og\nindflydelse, overgang af kapitalandele, udtræden m.m.\nVisse beslutninger, herunder væsentlige beslutninger om økonomi (budget, optagelse af lån\nm.v.), serviceniveauer, mm., løftes dog til generalforsamlingen, hvor ejerkommunerne vil kunne\nstemme med deres ejerandel (1 stemme pr. kommune) og derigennem udøve deres\nejerbeføjelser.\nOpmærksomhedspunkter i aftalen\n4. Opgaver\nPunkt 4.1 – Med stiftelsen af selskabet inden den 1. januar 2027 opfyldes Aftalen om\nkommunernes økonomi for 2026. Den videre opfyldelse omfatter overtagelse af ansvar\nfor server- og netværksdriften med opstart senest 1. januar 2028.\n5. Øvrige aktiviteter og samarbejder\nPunkt 5.2 – Tilknyttede aktiviteter må ikke overstige 20 % af selskabets samlede\naktiviteter.\nPunkt 5.3 – Selskabet kan indgå samarbejder med andre kommuner, kommunale\nfællesskaber eller kommunalt ejede enheder (eksempelvis kommunernes selvejende\ninstitutioner).\n\n6. Ejerforhold og hæftelse\nPunkt 6.1 - Kommunernes ejerandele er fastsat ud fra antal borgere i hver kommune pr.\n1. januar 2026.\nPunkt 6.3 - Kommuner hæfter alene med deres indskudte kapital. Ingen kommune hæfter\npersonligt for selskabets forpligtelser.\n7. Kapitalindskud\nPunkt 7.1 – Selskabet stiftes med en egenkapital på nominelt 400.000 kr., der indbetales\nkontant af kommunerne. Finansieringen af det samlede indskud er allerede indeholdt i\nbudgettet til etablering af selskabet, hvorfor der ikke skal foretages yderligere.\nPunkt 7.9 – Kommunerne er først forpligtet til at foretage kapitalindskud til Selskabet når\nkommunerne har truffet beslutning derom på kommunalbestyrelses/byråds niveau.\n8. Services\nPunkt 8.1.1 – Det bemærkes, at selskabet tilbyder Kommunerne mulighed for at vælge\nen standardiseret servicepakke. Servicepakken skal som minimum omfatte en\ngrundpakke med basal it-drift, der opfylder det aftalte sikkerhedsniveau for Kommuner.\nSelskabet kan evt. på et senere tidspunkt vælge at tilbyde Kommunerne valget mellem\nyderligere servicepakker.\n9. Generalforsamlinger\nPunkt 9.2 – Beslutninger som godkendelse af årsrapport, vederlag til medlemmer af\nbestyrelsen, valg af revisor og fastlæggelse af værdiansættelsesprincipper for\nkommunernes apportindskud træffes på generalforsamlinger ved simpelt flertal –\nsvarende til 9 medlemmer af 16 kommuner.\nPunkt 9.3 – Beslutninger om fastlæggelse af sikkerhedsniveau, flerårigt budgetoverslag\netc. vedtages af kommunerne (ejerne) med kvalificeret flertal – svarende til 11 kommuner\nud af 16 kommuner.\nPunkt 9.5 – Beslutninger om selskabets låntagning, garantistillelse, kapitalforhøjelse i\nselskabet mv. vedtaget af kommunerne med enstemmighed. Det betyder, at alle ejere\n(kommunalbestyrelser/byråd) forud for beslutningerne skal godkende.\n10. Ledelse\nPunkt 10.1.1 - Det bemærkes, at bestyrelsesmedlemmer er valgt for 4 år og følger den\nkommunale valgperiode. Det bemærkes dog, at 1. periode er fra 1. januar 2027 til\nudgangen af 2029.\nPunkt 10.1.7 – De 4 udpeget politiske repræsentanter fra hver af de 4 kommunegrupper\nafrapporterer hver især til de kommuner, der er med i kommunegrupperne. De 4 politiske\nbestyrelsesmedlemmer, der repræsenterer gruppen, skal inden for rammerne af\ngældende regler for tavshedspligt og bestyrelsens vedtægtsbestemte forpligtelser til\nrapportering til Kommunerne, have løbende dialog med henblik på at sikre, at deres\n\nsynspunkter bliver inddraget.\nPunkt 10.1.10 – Beslutning om indstilling af budget og budgetoverslag for det kommende\når til godkendelse hos Kommunerne på generalforsamlingen i august måned forud for\nbudgetåret\n11. Økonomiske rammer\nPunkt 11.1 - Selskabet skal udvise økonomisk forsvarlig forvaltning.\n12. Nye kommuners indtræden\nPunkt 12.1 - Det bemærkes, at det kræver enstemmighed, hvis der skal optages nye\nmedlemmer.\nDette forslag forelægges til beslutning.\nVedtægter\nVedtægter for et kommunalt aktieselskab (A/S), skal både opfylde selskabslovens\nminimumskrav og de kommunalretlige rammer.\nOpmærksomhedspunkter i vedtægten\n1. & 2. Selskabets navn og hjemsted\nPunkt 1 og 2 – På KKR-mødet den 17. november 2026 blev det besluttet, at selskabets\nregistrerede hjemsted er Ringsted Kommune og selskabets navn er KIT Øst – Kommunal\nIT Øst A/S.\n3. Selskabets formål\nPunkt 3 – Det bemærkes, at selskabets formål tager afsæt i Økonomiaftalen for 2026.\nVidere bemærkes, at selskabet kan varetage og udvikle IT-driftsopgaver for andre\noffentlige myndigheder, kommunale selvejende institutioner, kommunale fællesskaber i\ndet omfang, der er hjemmel i lovgivningen. Bestemmelsen er indsat for så vidt muligt at\ntilgodese behovet for fx at kunne levere til selvejende institutioner i ejerkommunerne.\n4. Selskabskapital og kapitalandel\nPunkt 4.1 – Selskabet foreslås stiftet som en ”minimumsstiftelse”, hvor der alene\nindskydes den efter selskabsloven påkrævede selskabskapital på kr. 400.000. Fordeling\naf ejerandele fremgår af vedlagte dokument. Ejerandele er opgjort på baggrund af antal\nindbyggere i Region Sjælland (-Solrød Kommune) pr. 1. januar 2026.\n5. Generalforsamling\nPunkt 5.4 – I henhold til selskabsloven §94 er der en max varsel på 4 uger. Bestyrelsen\nindkalder med 4 ugers varsel. Med indkaldelse skal samtidig udsendes en dagsorden.\nPunkt 5.10 - På generalforsamlingen giver hver aktie à DKK 1 én stemme. Denne\nformulering er uddybet i ejeraftalens punkt 9.\n8. Nedsættelse af udvalg\n\nDer er lagt op til at bestyrelsen kan foreslå generalforsamlingen, at der nedsættes et eller\nflere udvalg der har til opgave at rådgive bestyrelsen om forskellige emner.\n9. Rapportering\nPunkt 9.3 – Bestyrelsen skal minimum én gang om året rapportere til aktionærerne\nomkring selskabets overholdelse af it-sikkerhedskrav samt udviklingen i it-sikkerhedskrav.\nDette forslag forelægges til beslutning.\nStiftelsesdokument\nEt stiftelsesdokument er det formelle stiftelsesgrundlag. Det er det dokument, som\nkommunalbestyrelsen/byråd skal godkende, og som efterfølgende danner grundlag for den\ndigitale registrering hos Erhvervsstyrelsen.\nFor at et stiftelsesdokument for et aktieselskab (A/S) er juridisk gyldigt, skal det indeholde\nfølgende elementer,\n3. Ledelse\nPunkt 3.2 – Det bemærkes, at der konstitueres direktør, indtil ansættelse af direktør er på\nplads forventelig pr. 1. marts 2027.\n4. Regnskabsår og revision\nPunkt 4.1 - Det bemærkes, at regnskabsår løber fra 1. januar til 31. december 2027.\nPunkt 4.2 - Det kan oplyses, at der i forbindelse med stiftelsen udpeges BDO som revisor\nog senere på året eller i løbet af 2027, kan der træffer en anden beslutning. Oplysninger\nog CVR og adresse indsættes efterfølgende.\n5. Stiftelsesomkostninger\nPunkt 5.1 - Det bemærkes, at omkostninger for stiftelse af selskab endnu ikke er opgjort,\nmen det kan oplyses, at der vil være udgifter til f.eks. advokat, revisor og gebyr til\nErhvervsstyrelsen.\n8. Bemyndigelse og registrering\nPunkt 8.1 - Bemyndigelse til registrering. Forslag om at Kammeradvokaten Poul Schmidt\nbemyndiges til at anmelde og registrere stiftelsen af selskabet.\nDette forslag forelægges til beslutning.\nØvrige oplysninger\nEfter godkendelse i de 16 kommunalbestyrelser/byråd vil kammeradvokaten Poul Schmidt\nkunne gennemføre den formelle selskabsstiftelse inden udgangen af 2026.\nDet bemærkes, at byråd/kommunalbestyrelser i forbindelse med vedtagelse af disse\nstiftelsesdokumenter dermed også tager endelig stilling til navn på selskab (vedtægter punkt\n1), hjemsted (vedtægter punkt 2) og vederlag til bestyrelsens medlemmer (stiftelsesdokument\npunkt 3.3).\nEjerstrategi\nDet bemærkes, at forslag til ejerstrategi ikke er et juridisk dokument og ej heller en formel\n\nramme for selskabet, men en ejerstrategi er derimod ejernes interne, strategiske værktøj, der\nbeskriver ejernes fælles vision, værdier og langsigtede mål etc. En ejerstrategi kan sagtens\nkøre parallelt med udarbejdelse og godkendelse af selskabets øvrige stiftelsesdokumenter, da\ndokumenterne tjener forskellige formål. KKR har den 17. november 2026 godkendt forslag til\nproces- og tidsplan for involvering af ejerkommunerne. Det betyder, at forslag til ejerstrategi\nforelægges separat på møder i kommunalbestyrelser/byråd i juni 2027."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Selskabet stiftes med en egenkapital på nominelt 400.000 kr., der indbetales kontant af\nkommunerne. Finansieringen af det samlede indskud er allerede indeholdt i budgettet til\netablering af selskabet, hvorfor der ikke skal foretages yderligere."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-18": {
+   "id": "koege-2026-12-07-oekonomiudvalget-18",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 18,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Udpegning af medlem til bestyrelsen i IT-selskabet Kommunal IT Øst AS",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Økonomi- og Koncernservice indstiller til Økonomiudvalget og Kommunalbestyrelsen, at\nborgmester Ken Kristensen, Køge Kommune udpeges som medlem af bestyrelsen for\nkommuneklynge 3 for perioden 1. januar 2027 og indtil udgangen af år 2029.\n\nBaggrund og vurdering\nKKR Sjælland (ekskl. Solrød) besluttede den 17. november 2026, at der udpeges 4 politikere til\nselskabet. Der udpeges efter nedenstående model, hvor kommunerne er inddelt i 4 klynger og\nde valgte medlemmer fungerer i den første periode fra 1. januar 2027 og indtil udgangen af\n2029. Herefter følges den kommunale valgperiode.\nDen samlede bestyrelse kommer til at består af 9 medlemmer:\n1 Ekstern bestyrelsesformand.\n4 Politikere udpeget af KKR Sjælland (ekskl. Solrød). Politiske medlemmer kan være,\nborgmester, udvalgsformænd eller kommunalbestyrelsesmedlemmer/byrådsmedlemmer.\n3 Fag-/IT-professionelle bestyrelsesmedlemmer udpeget blandt kommunerne.\n1 Medarbejderrepræsentant fra selskabet (indtræder først når der den nye organisation\ner på plads).\nKommuneklyngerne foreslår på baggrund af KKR Sjællands rammebeslutning om, at der skal\nudpeges 4 politikere til selskabet følgende:\nKommuneklynge 1\nStevns, Lejre, Sorø, Odsherred og Ringsted kommuner.\nBorgmester Hanne Pigonska, Odsherred Kommune.\nKommuneklynge 2\nFaxe, Lolland, Vordingborg, Kalundborg og Greve kommuner.\nBorgmester Pernille Beckmann, Greve Kommune.\nKommuneklynge 3\nGuldborgsund, Køge og Holbæk kommuner.\nBorgmester Ken Kristensen, Køge Kommune\nKommuneklynge 4\nSlagelse, Næstved og Roskilde kommuner.\n\nBorgmester Tomas Breddam, Roskilde Kommune.\nDer er i modellen lagt op til, at politisk repræsentation i bestyrelsen går på skift mellem\nkommunerne i de 4 kommuneklynger, dette fremgår også af ejeraftalens punkt 10.1.6.\nDet fremgår af ejeraftalens punkt 10.1.7, at de udpegede politiske repræsentanter fra hver af\nde 4 kommunegrupper, afrapporterer hver især til de kommuner, der er med i\nkommunegrupperne. De 4 politiske bestyrelsesmedlemmer, der repræsenterer gruppen, skal\ninden for rammerne af gældende regler for tavshedspligt og bestyrelsens vedtægtsbestemte\nforpligtelser til rapportering til kommunerne, have løbende dialog med henblik på at sikre, at\nderes synspunkter bliver inddraget.\nModellen ser således ud:\n20.000 – 38.000 indbyggere (5 kommuner i kategorien med i alt 152.572 indbyggere).\n38.001 – 59.000 indbyggere (5 kommuner i kategorien med i alt 223.581 indbyggere).\n59.001 – 80.000 indbyggere (3 kommuner i kategorien med i alt 198.090 indbyggere).\n80.001 – 99.999 indbyggere (3 kommuner i kategorien med i alt 258.819 indbyggere).\n\nKommuneklynger – 4 i alt\n\nKommuner\n\nKategori – indbyggere pr. 1. januar 2026\n\nStevns\n\nLejre\n\nSorø\n\nOdsherred\n\nRingsted\n\nFaxe\n\nLolland\n\nVordingborg\n\nKalundborg\n\nGreve\n\nGuldborgsund\n\nKøge\n\nHolbæk\n\nSlagelse\n\nNæstved\n\nRoskilde\n\nOvenstående oplysninger om antal indbyggere er indhentet fra Danmarks Statistik, der er den\n\ncentrale myndighed for dansk statistik. Der er i alt 833.062 borgere fordelt i de 16 kommuner.\nDet bemærkes, at der pt. arbejdes på at rekruttere en ekstern bestyrelsesformand og det\nforventes, at sagen falder på plads inden udgangen af november 2026. Videre arbejdes der på\nrekruttering af eksternt menigt bestyrelsesmedlem. Vedkommende bliver 1 af de 3 fag-/IT\nprofessionelle medlemmer. Derudover har K16 (kommunaldirektørerne) udpeget 2\nkommunaldirektører. Udpegning af kommunaldirektører i de første 3 år giver sammen med de\nøvrige medlemmer af bestyrelsen den fornødne ledelsesmæssige tyngde og beslutningskraft,\nder skal til for at navigere i etableringsfasen. Videre sikres den strategiske tyngde og\neksekveringskraft ligeledes i opstartsfasen.\nDet bemærkes, at alle bestyrelsesmedlemmer vælges på den stiftende generalforsamling, der\nfinder sted umiddelbart efter årsskiftet."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Bestyrelsesmedlemmer vedlægges jf. stiftelsesdokument punkt 3.3 ”Formanden for\nbestyrelsen vederlægges med DKK 150.000 pr. år. Øvrige bestyrelsesmedlemmer\nvederlægges med DKK 35.000 pr. år.” Det bemærkes, at de udpegede kommunaldirektører\nfrasiger sig vederlaget.\nHonorar finansieres af KIT-ØST, og er indeholdt i kommunernes finansiering af KIT-ØST."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-19": {
+   "id": "koege-2026-12-07-oekonomiudvalget-19",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 19,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
+   "titel": "Godkendelse af korrigeret Skema B for 49 senioregnede boliger ved Ejbovænge i Bjæverskov",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Økonomi- og Koncernservice indstiller til Økonomiudvalget og Kommunalbestyrelsen, at\n1. godkende Skema B for opførelse af 49 senioregnede boliger med tilhørende\nfælleshus i Boligselskabet Sjælland, afdeling 01-303 Ejbovænge\n2. godkende en samlet anskaffelsessum på 130,844 mio. kr.\n3. godkende en tillægsbevilling på 2,399 mio. kr. til kommunalt grundkapitalindskud, så\ndet samlede grundkapitalindskud bliver på 10,468 mio. kr., svarende til 8 pct. af\nanskaffelsessummen\n4. godkende, at Køge Kommune stiller garanti for den del af det støttede realkreditlån,\nder efter den endelige vurdering ligger ud over 60 pct. af ejendommens værdi\n5. tage til efterretning, at den kommunale garantiforpligtelse foreløbigt er beregnet til\n64,42 pct. af realkreditlånet, svarende til ca. 75,865 mio. kr.\n6. godkende den foreløbige gennemsnitlige årlige husleje på 1.747 kr. pr. m² eksklusive\nforbrugsudgifter og øvrige udgifter\n7. godkende, at projektets samlede anskaffelsessum svarer til det bindende\nmaksimumsbeløb på 130,844 mio. kr.\n\nBaggrund og vurdering\nKommunalbestyrelsen godkendte den 21. december 2021 Skema A for projektet ved\nEjbovænge i Bjæverskov.\nEn ændring af projektet blev efterfølgende godkendt den 6. maj 2022.\nBoligselskabet Sjælland har den 3. september 2026 indsendt Skema B til BOSSINF. Den\nregistrerede frist for indsendelse er 1. oktober 2026, og ansøgningen er således indsendt\nrettidigt.\nProjektet omfatter opførelse af 49 senioregnede boliger samt fælleshus. Boligerne fordeler sig\nsåledes:\n27 boliger med 2 værelser, i alt 1.914 m².\n22 boliger med 3 værelser, i alt 1.998 m².\nSamlet boligareal: 3.912 m².\nFællesarealer: 229 m².\nSamlet areal anvendt i maksimumsberegningen: 4.141 m².\nFælleshuset skal blandt andet rumme fælles funktioner for beboerne. En del af fælleshuset\npåtænkes udlejet til Køge Kommune.\n\nÆndring i projektets økonomi\nSagen om godkendelse af Skema B blev behandlet af Økonomiudvalget den 16. november\nDerefter henvendte Boligselskabet Sjælland sig til forvaltningen vedrørende ændringer i de\nøkonomiske oplysninger i Skema B. Byggeomkostningerne er steget, og den samlede\nanskaffelsessum og grundkapitallån er som følge der af forhøjet. Sagen forelægges derfor til\nfornyet behandling i Økonomiudvalget.\nProjektet har gennemgået en væsentlig økonomisk udvikling fra Skema A til Skema B.\nForvaltningen vurderer, at Skema B kan godkendes med en samlet anskaffelsessum på\n130,844 mio. kr., idet anskaffelsessummen ligger inden for/på den gældende\nmaksimumsramme på 130,844 mio. kr.\nDet skal samtidig sikres, at:\nDe 4.141 m², der indgår i maksimumsberegningen, kan medregnes efter de gældende\nregler.\nKommunens brugsret til en del af fælleshuset behandles særskilt og indgår ikke i\nnærværende godkendelse af Skema B.\nFinansieringen er korrekt tilpasset den endelige anskaffelsessum.\nPå Skema A-tidspunktet udgjorde den godkendte anskaffelsessum 100,868 mio. kr. Den\nsamlede anskaffelsessum i Skema B udgør 130,844 mio. kr.\nDet svarer til en stigning på:\nStigningen fordeler sig blandt andet på:\nSkema A\n\nSkema B\n\nÆndring\n\nEntrepriseudgift\n\nGrundudgift\n\nOmkostninger\n\nGebyrer\n\n1,462 mio. kr.\n\n1,898 mio. kr.\n\nI alt\n\nProjektets finansiering ved Skema B er:\nStøttet realkreditlån: 117.760 mio. kr.\nKommunalt grundkapitallån: 10,468 mio. kr.\nBeboerindskud: 2,617 mio. kr.\nSamlet: 130,844mio. kr.\nMaksimumsbeløb\nMaksimumsbeløbet fastsættes efter de satser, der gælder på tidspunktet for\nKommunalbestyrelsens godkendelse af Skema B. Ved sagens behandling udgør den\n\ngældende maksimumsramme 130,844 mio. kr. Den samlede anskaffelsessum på 130,844 mio.\nkr. ligger således inden for/på maksimumsrammen.\nBoligselskabet Sjælland har opgjort det samlede areal, der indgår i maksimumsberegningen,\ntil 4.141 m², bestående af 3.912 m² boligareal og 229 m² fællesareal.\nDet skal sikres, at de 4.141 m², der indgår i maksimumsberegningen, kan medregnes efter de\ngældende regler.\nHusleje\nDen foreløbige gennemsnitlige husleje er beregnet til 1.747 kr. pr. m² årligt ekskl. forbrug og\nøvrige omkostninger.\nDerudover er der beregnet udgifter til blandt andet forsyning på ca. 151 kr. pr. m² årligt.\nDen endelige husleje fastlægges i forbindelse med den videre projektgennemførelse og under\nhensyntagen til den endelige anskaffelsessum og finansiering.\nTidsplan\nBoligselskabet Sjælland har oplyst, at byggeriet forventes påbegyndt efter 1. januar 2027.\nAnskaffelsessum og finansiering\nGrundkapitallånet er rentefrit og skal afdrages, når ejendommens økonomi efter\nLandsbyggefondens skøn tillader det, herunder når ejendommens værdi kan forbedres ved\nomprioritering. Tilbagebetaling skal dog påbegyndes senest 50 år efter ejendommens\nibrugtagelse.\nKommunens økonomiske engagement består af:\nGrundkapitallån: 10,468 mio. kr.\nForeløbig kommunal garantiforpligtelse: ca. 75.865 mio. kr.\nDen endelige garantiforpligtelse fastlægges på baggrund af den endelige låne- og\nejendomsvurdering i forbindelse med Skema C.\nForvaltningen vurderer, at projektet kan forelægges til godkendelse som Skema B med en\nanskaffelsessum på 130,844 mio. kr., under forudsætning af den endelige dokumentation fra\nBoligselskabet Sjælland."
+    },
+    {
+     "titel": "Videre proces",
+     "tekst": "Efter Kommunalbestyrelsens godkendelse kan Boligselskabet Sjælland arbejde videre med\nprojektet med henblik på byggestart efter 1. januar 2027.\nForvaltningen følger herefter projektets økonomi frem mod Skema C og sikrer, at de endelige\nprojekt- og finansieringsforudsætninger er i overensstemmelse med gældende regler."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Projektets samlede anskaffelsessum udgør 130,844 mio. kr. og finansieres således:\nFinansiering\n\nBeløb\n\nStøttet realkreditlån\n\nKommunalt grundkapitallån\n\nBeboerindskud\n\n2,617 mio. Kr.\n\nKommunens direkte økonomiske engagement udgør et grundkapitallån på 10,468 mio. kr.\nHerudover skal kommunen stille garanti for den del af det støttede realkreditlån, der ligger ud\n\nover 60 pct. af ejendommens værdi. Garantiforpligtelsen er foreløbigt beregnet til ca. 75,865\nmio. kr. Den endelige garantiforpligtelse fastsættes i forbindelse med Skema C.\nAnskaffelsessummen er steget med 29,976 mio. kr., svarende til 29,72 pct., siden\ngodkendelsen af Skema A. Det kommunale grundkapitallån er som følge heraf steget med ca.\n2,398 mio. kr.\nDen gældende maksimumsramme er oplyst til 130,844 mio. kr.\nMaksimumsbeløbet er således overholdt, forudsat at projektets areal- og beregningsgrundlag\nkan godkendes efter de gældende regler.\nDen foreløbige gennemsnitlige husleje er beregnet til 1,747 kr. pr. m² årligt eksklusive forbrug\nog øvrige omkostninger.\nØkonomisk Afdeling bemærker, at Kommunalbestyrelsen har givet fristforlængelse for skema B\ntil opførelse af boliger på Ejbovænget mange gange siden 2023 og senest på møde den 11.\nnovember 2025 blev fristen forlænget til den 1.\noktober 2026.\nNu har kommunen modtaget et revideret skema B, hvor anskaffelsessummen er steget til\n130,844 mio. kr. i stedet for de oprindelige 100,868 mio. kr., der blev godkendt ved skema A\nden 21. december 2021. Grundkapitallånet er derfor også steget fra det oprindelige\ngrundkapitallån på 8,069 mio. kr. til 10,468 mio. kr. svarende til 8 % af anskaffelsessummen.\nDer er allerede udbetalt 4.216 mio. kr. i grundkapitalindskud til Landsbyggefonden, og de\nresterende 3,853 mio. kr. er overført fra 2024 til 2025 og igen til 2026.\nDer søges nu en tillægsbevilling på 2,399 mio. kr. til grundkapitalindskud, idet det samlede\ngrundkapitalindskud er steget fra 8,069 mio. kr. til 10,468 mio. kr.\nDet påvirker derfor kassebeholdningen negativt svarende til beløbet på de 2,399 mio. kr., hvis\nKommunalbestyrelsen fastholder beslutningen om at opføre byggeriet."
+    }
+   ],
+   "bilag": []
+  },
+  "koege-2026-12-07-oekonomiudvalget-20": {
+   "id": "koege-2026-12-07-oekonomiudvalget-20",
+   "kommune": "Køge",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 20,
+   "kilde": "https://dagsordener.koege.dk/vis?id=04df350c-1681-4a5a-a355-2cb7c0d98bf4",
+   "hentet": "2026-12-03T17:00:48.365Z",
    "titel": "Eventuelt - åben",
    "afsnit": [],
    "bilag": []
@@ -11876,36 +12319,36 @@
  },
  "sitemaps": {
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=7365ad4c-714d-421a-a0f8-9be6d0d60aa1": {
-   "senest": "2026-11-17",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=41d1239a-c519-46c4-ae5f-e21eddf29bfd": {
    "senest": "2025-12-11",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=be6a6881-9377-4d7f-af5f-c498c75a4f88": {
    "senest": "2026-12-02",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=c6ea37ad-af34-42e5-b30c-3437a3859dff": {
    "senest": "2025-12-03",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=2026054a-b1ad-4bb9-94a8-9c3698188551": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=ad16dcc8-ff1b-4376-b2ff-6285cf84ed0f": {
-   "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=2de09cdf-e2c8-4ed0-8bfa-b4a32c7ab896": {
    "senest": "2025-12-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=869ae10c-4cce-4d26-bd82-ae75996be0e4": {
    "senest": "2026-08-27",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=8389d0fa-5531-4d1b-b6af-b68299f5db3c": {
    "senest": "2025-12-02",
@@ -11913,23 +12356,23 @@
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=5e44ac6b-00fb-4f9c-8059-a0ac2ce8d751": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=53843126-cfec-4241-a9cd-833db6e2d268": {
    "senest": "2025-12-04",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=61d78a51-c4ab-44d7-a828-55cbad27dacc": {
    "senest": "2026-11-16",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=9d917ec5-70c0-4ced-ac1c-a5432383510b": {
    "senest": "2026-11-27",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=643a04eb-deb8-4f3b-a9bd-a9e0a5138d4e": {
    "senest": "2026-08-19",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=e37c334c-198f-4f89-95cf-edc9b8c1975e": {
    "senest": "2025-08-20",
@@ -11941,55 +12384,55 @@
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=9b247e6e-c5d1-4f1e-9a49-9af58fd164bc": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=ce2d8f41-e20f-47e3-ac45-6e364d37977e": {
    "senest": "2025-12-03",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=6e1dcaab-5256-4773-b9c5-35c83de0a0a3": {
    "senest": "2025-12-17",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=6baf48d1-e3e2-414e-89b0-1bfc4a98919b": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=e076a563-0310-4d27-8a08-d5bb56104889": {
    "senest": "2025-12-04",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=50b0b586-d1a6-47dc-80c6-8234576b1741": {
    "senest": "2026-11-05",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=9ce55b75-3953-4b0a-98d6-be2fd2d036d1": {
    "senest": "2025-12-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=4f0579aa-e033-4589-8c46-faf215594afe": {
    "senest": "2026-11-09",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=1dc25907-1221-4f0a-9efa-b84fb11d5281": {
    "senest": "2026-11-10",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=54a3e767-c1f3-40ae-92e6-48f21192b8ec": {
    "senest": "2025-12-04",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=72284972-2fd5-4bce-846f-a2380a80c833": {
    "senest": "2025-12-04",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=6967b145-5a39-4ec8-b8f9-486ff18f114e": {
    "senest": "2026-11-26",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=01c92701-eb0c-42cc-b3cf-7c75cbf98373": {
    "senest": "2026-10-30",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.koege.dk/Sitemap/ForCommittee?committeeId=d6867e36-2890-4f3b-9823-aa1bfce0fcb4": {
    "senest": "2025-09-11",
@@ -12000,7 +12443,7 @@
    "tjekket": "2026-11-21"
   }
  },
- "opdateret": "2026-12-02T12:50:08.843Z",
+ "opdateret": "2026-12-03T17:01:09.860Z",
  "kommune": "Køge",
  "parser": 3
 }

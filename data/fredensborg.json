@@ -591,6 +591,38 @@
    "dato": "2026-12-01",
    "punkter": 14,
    "parser": 3
+  },
+  "b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5": {
+   "lastmod": "2026-12-03",
+   "type": "referat",
+   "udvalg": "Social, Ældre og Sundhedsudvalget",
+   "dato": "2026-12-02",
+   "punkter": 15,
+   "parser": 3
+  },
+  "2a30ea35-cbeb-4598-b0f7-4d4e4a069444": {
+   "lastmod": "2026-12-03",
+   "type": "dagsorden",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "punkter": 10,
+   "parser": 3
+  },
+  "b1234b83-291f-4da8-8712-8c1e21be97b2": {
+   "lastmod": "2026-12-02",
+   "type": "dagsorden",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "punkter": 10,
+   "parser": 3
+  },
+  "3659dcdf-632b-4473-a0d2-055fdfb3bf8a": {
+   "lastmod": "2026-12-03",
+   "type": "referat",
+   "udvalg": "Børne- og Skoleudvalget",
+   "dato": "2026-12-01",
+   "punkter": 11,
+   "parser": 3
   }
  },
  "sager": {
@@ -11035,12 +11067,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Træffetid",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Ingen mødt."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-02-social-aeldre-og-sundhedsudvalget-2": {
@@ -11048,12 +11085,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Godkendelse af dagsorden",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Dagsordenen blev godkendt.\nUdvalget besluttede at behandle sag 127 som den første sag på dagsordenen."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-02-social-aeldre-og-sundhedsudvalget-3": {
@@ -11061,10 +11103,10 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Beslutning om godkendelse af samarbejdsaftale med Frivilligcenteret 2027-2030",
    "afsnit": [
     {
@@ -11074,6 +11116,10 @@
     {
      "titel": "Indstilling",
      "tekst": "1. At udvalget godkender samarbejdsaftalen med Frivilligcenter Fredensborg for\nperioden 2027-2030."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Samarbejdsaftalen blev godkendt med de faldne bemærkninger. Udvalget anmoder\nadministrationen om i højere grad at have fokus på, hvor mange frivillige, der rekrutteres\nog hvilke effekter indsatsen har.\nUdvalget anmoder administrationen om at modtage en årlig evaluering i forbindelse med\nårsrapporten, hvor frivilligcenteret deltager."
     }
    ],
    "bilag": []
@@ -11083,10 +11129,10 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Godkendelse af hoveduddeling af §18 tilskud for 2027",
    "afsnit": [
     {
@@ -11096,6 +11142,10 @@
     {
      "titel": "Indstilling",
      "tekst": "1. At Social, Ældre og Sundhedsudvalget disponerer 40.000 kr. til nyt koncept til\nerstatning af Frivilligdagen.\n2. At Social, Ældre og Sundhedsudvalget disponerer 30.000 kr. til KURSEN.\n3. At Social, Ældre og Sundhedsudvalget disponerer 20.000 kr. til Solsikkesnorordningen.\n4. At Social, Ældre og Sundhedsudvalget godkender administrationens indstillinger til\nfordeling af midler i Puljen for frivilligt socialt arbejde, jf. bilag 1 og 2."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendte administrationens indstillinger."
     }
    ],
    "bilag": []
@@ -11105,15 +11155,23 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Orientering om evaluering af Fredensborgmodellen 2026",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At orienteringen om evalueringen af Fredensborgmodellen 2026 tages til\nefterretning."
+    },
+    {
+     "titel": "Behandling i Børne- og Skoleudvalget 1. december 2026",
+     "tekst": "Orienteringen blev taget til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
     }
    ],
    "bilag": []
@@ -11123,15 +11181,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Godkendelse af kvalitetsstandarder på det specialiserede børne- og voksenområde 2027",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At kvalitetsstandarderne for det specialiserede børne- og voksenområde 2027\ngodkendes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anbefaler administrationens indstilling med den tilføjelse af der på side 4 tilføjes\nsætningen:\n” Som borger (barn, ung, forælder eller voksen) har du ret til løbende og individuelt\ntilpasset opfølgning fra kommunen, når der er sat en indsats eller ydelse i gang i\noverensstemmelse med Barnets lov eller Serviceloven”.\nHøringssvar fra Handicaprådet indgik i sagens behandling."
     }
    ],
    "bilag": []
@@ -11141,15 +11203,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Godkendelse af kvalitetsstandarder på ældre og forebyggelsesområdet",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At Byrådet godkender kvalitetstandarderne for ældre- og forebyggelsesområdet for"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anbefaler administrationens indstillinger med den bemærkning, at formuleringen fra\nHandicaprådets høringssvar om klagevejledning indføjes i kvalitetsstandarderne.\nAdministrationen bemyndiges til at arbejde med præciseringen af målgruppen, som\nbeskrevet i Handicaprådets høringssvar.\nI forhold til kvalitetsstandarden om praktisk hjælp tilføjes det, at rengøringsmidlerne hos\nborgerne skal være svanemærkede.\nDet præciseres, at der ikke gives rengøring og praktisk hjælp i sommerferie og ved\nhelligdage.\nHøringssvar fra Seniorrådet indgik i sagens behandling."
     }
    ],
    "bilag": []
@@ -11159,15 +11225,23 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Beslutning om etablering af nødstrøm for sårbare borgere",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Administrationen indstiller\n1. At udvalget godkender, at administrationen iværksætter etablering af nødstrøm på\nkommunens 6 plejehjem for de tilbageværende midler fra akutpakken, svarende til\nca. 900.000 kroner\n2. At administrationen etablerer nødstrøm på Lindegården, som betales via en\nforhøjelse af taksterne"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "I UDVALGET FOR ERHVERV, BEREDSKAB OG BYLIV 2026-2029\nAnbefaler administrationens indstillinger"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anbefaler administrationens indstillinger."
     }
    ],
    "bilag": []
@@ -11177,15 +11251,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Godkendelse af forslag til anvendelse af Sundhedsrådets investeringsmidler",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At Byrådet godkender administrationens forslag til udmøntning af midler fra den\nkommunale investeringsmotor i 2027."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anbefaler administrationens indstilling."
     }
    ],
    "bilag": []
@@ -11195,15 +11273,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Orientering om status på implementeringen af sundhedsreformen",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Administrationen indstiller:\n1. at udvalget tager orienteringen til efterretning"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
     }
    ],
    "bilag": []
@@ -11213,15 +11295,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 11,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Orientering og godkendelse af Børnesagsbarometret 2026",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At orienteringen tages til efterretning.\n2. At den fremlagte handleplan godkendes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anbefaler administrationens indstillinger."
     }
    ],
    "bilag": []
@@ -11231,15 +11317,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 12,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Sager på vej 2. december 2026",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At orienteringen tages til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
     }
    ],
    "bilag": []
@@ -11249,12 +11339,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 13,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Meddelelser fra forkvinden og udvalgets medlemmer",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-02-social-aeldre-og-sundhedsudvalget-14": {
@@ -11262,12 +11357,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 14,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
    "titel": "Meddelelser fra administrationen",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-02-social-aeldre-og-sundhedsudvalget-15": {
@@ -11275,12 +11375,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Social, Ældre og Sundhedsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 15,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=970101d4-a5a5-4c65-9292-1a5e2720e7df",
-   "hentet": "2026-12-01T22:56:46.718Z",
-   "titel": "Digitalt underskriftblad 2. december 2026",
-   "afsnit": [],
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b0c63ae9-51d4-4cbd-90ad-caaa9b8c0fa5",
+   "hentet": "2026-12-03T16:59:10.586Z",
+   "titel": "Digitalt underskriftsblad 2. december 2026",
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt med digitalt underskriftsblad. Vedhæftet som bilag."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-01-boerne-og-skoleudvalget-1": {
@@ -11288,12 +11393,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "122. Godkendelse af dagsorden",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Dagsorden godkendt."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-01-boerne-og-skoleudvalget-2": {
@@ -11301,12 +11411,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "123. Træffetid",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Ingen mødt."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-01-boerne-og-skoleudvalget-3": {
@@ -11314,15 +11429,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "124. Godkendelse af ungdomsskoleplanen 2026-2029",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At Børne- og Skoleudvalget godkender Ungdomsskoleplanen 2026-2029."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Udvalget godkender administrationens indstilling."
     }
    ],
    "bilag": []
@@ -11332,15 +11451,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "125. Orientering om evaluering af Fredensborgmodellen 2026",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At orienteringen om evalueringen af Fredensborgmodellen 2026 tages til\nefterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
     }
    ],
    "bilag": []
@@ -11350,10 +11473,10 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "126. Godkendelse af strategi Alle børn med efter høring",
    "afsnit": [
     {
@@ -11362,7 +11485,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "At Børne- og Skoleudvalget tager orienteringen om de indkomne høringssvar til\nefterretning.\nAt Børne- og Skoleudvalget drøfter administrationens ændringsforslag til strategien\npå baggrund af høring og dialogmøde.\nAt Børne- og Skoleudvalget godkender den endelige strategi Alle børn med –\nsammen om bæredygtige børnefællesskaber med administrationens\nændringsforslag 1-10."
+     "tekst": "1. At Børne- og Skoleudvalget tager orienteringen om de indkomne høringssvar til\nefterretning.\n2. At Børne- og Skoleudvalget drøfter administrationens ændringsforslag til strategien\npå baggrund af høring og dialogmøde.\n3. At Børne- og Skoleudvalget godkender den endelige strategi Alle børn med –\nsammen om bæredygtige børnefællesskaber med administrationens\nændringsforslag 1-10."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ad 1) Udvalget tog orienteringen til efterretning og kvitterede for de mange indkomne\nhøringssvar.\nAd 2) Udvalget drøftede forslag til ændringer i strategien på baggrund af de indkomne\nhøringssvar og besluttede enkelte yderligere tilføjelser og præciseringer\nAd 3) Udvalget godkender strategien med de aftalte ændringer."
     }
    ],
    "bilag": []
@@ -11372,15 +11499,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "127. Beslutning om ændring af vedtagne takster for 2027 på daginstitutionsområdet",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At de korrigerede takster for 2027 vedtages og at de er gældende fra 1. januar"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Udvalget anbefaler administrationens indstilling."
     }
    ],
    "bilag": []
@@ -11390,10 +11521,10 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "128. Beslutning om udvidelse af ressourcegrupper på dagtilbudsområdet 2026",
    "afsnit": [
     {
@@ -11403,6 +11534,10 @@
     {
      "titel": "Indstilling",
      "tekst": "1.At udvalget beslutter, at model B skal danne grundlag for udmøntningen af midlerne fra\nbudgetforliget."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Administrationens indstilling kom til afstemning:\nFor stemte: Charlotte Sander (A), Laura Schrøder Mortensen (V), Mikkel Hartwich (O),\nBettina Bové (B) og Soma Mayel (B)\nImod stemte: Sarah Lykke (A), Bent Fischer-Nielsen (F), Joan Holte Biering (F) og Nikolai\nVisby Sandbæk (C)\nAdministrationens indstilling blev godkendt."
     }
    ],
    "bilag": []
@@ -11412,15 +11547,15 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "129. Meddelelser fra forpersonen og udvalgets medlemmer",
    "afsnit": [
     {
-     "titel": "Sagsfremstilling",
-     "tekst": "Sagsfremstilling og økonomi\nRegeringens Stormøde om Folkeskolens fremtid."
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
     }
    ],
    "bilag": []
@@ -11430,15 +11565,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "130. Meddelelser fra administrationen",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At orienteringen tages til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
     }
    ],
    "bilag": []
@@ -11448,15 +11587,19 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "131. Sager på vej",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "1. At orienteringen tages til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen blev taget til efterretning."
     }
    ],
    "bilag": []
@@ -11466,12 +11609,17 @@
    "kommune": "Fredensborg",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-01",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 11,
-   "kilde": "https://dagsordener.fredensborg.dk/vis?id=4cbc6921-15f4-4b06-a951-ccaac36ce876",
-   "hentet": "2026-11-27T14:06:59.076Z",
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=3659dcdf-632b-4473-a0d2-055fdfb3bf8a",
+   "hentet": "2026-12-03T16:59:43.763Z",
    "titel": "132. Digitalt underskriftblad 01-12-2026",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt med digitalt underskriftsblad. Vedhæftet som bilag."
+    }
+   ],
    "bilag": []
   },
   "fredensborg-2026-12-07-ungeraadet-1": {
@@ -11580,16 +11728,364 @@
     }
    ],
    "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-1": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-1",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "119. Godkendelse af dagsorden",
+   "afsnit": [],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-2": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-2",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "120. Træffetid",
+   "afsnit": [],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-3": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-3",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "121. Orientering om status på etablering af solenergianlæg på kommunale bygninger",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning.\n\n1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-4": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-4",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "122. Beslutning om etablering af yderligere anlæg ved Nivå-Kokkedal Tennisklub",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At Fritids- og Idrætsudvalget beslutter, om Fredensborg Kommune ønsker at der\netableres et lysanlæg ved pickleball-baner ved Nivå-Kokkedal Tennisklub, og at\nadministrationens ressourcer stilles til rådighed for projektet. Beslutningen vil være\nafhængig af, at foreningen fuldt ud finansierer anlæg og indkøb ved hjælp af\negenfinansiering og/eller fondsfinansiering.\n\nSåfremt indstilling 1 tiltrædes:\n\n2. At Fritids- og Idrætsudvalget beslutter, om Fredensborg Kommune ønsker at overtage\nlysanlægget efter etablering, overtage ansvar for drift og vedligeholdelse samt anvise\nfinansiering af dette.\n\n3. At Fritids- og Idrætsudvalget beslutter, om Fredensborg Kommune ønsker, at der\netableres en ekstra padelbane ved Nivå-Kokkedal Tennisklub, at der nedlægges en\nrødgrus-tennisbane samt at administrationens ressourcer stilles til rådighed for\nprojektet.\n\nSåfremt indstilling 3 tiltrædes:\n\n4. At Fritids- og Idrætsudvalget beslutter, om Fredensborg Kommune ønsker at overtage\nden ekstra padelbane efter etablering, overtage ansvar for drift og vedligeholdelse\nsamt anvise finansiering af dette. Beslutningen vil være afhængig af, at foreningen\nfuldt ud finansierer anlæg og indkøb ved hjælp af egenfinansiering og/eller\nfondsfinansiering.\n\n5. At Fritids- og Idrætsudvalget beslutter, at anbefale Plan, Trafik og Klimaudvalget at\nbehandle sagen om hvorvidt Fredensborg Kommune ønsker at der etableres en\ntilbygning til eksisterende klubhus ved Nivå-Kokkedal Tennisklub."
+    },
+    {
+     "titel": "Behandling i Fritids, og Idrætsudvalget 2. november 2026",
+     "tekst": "Ad 1. Udvalget beslutter, at Fredensborg Kommune ønsker at der etableres et lysanlæg\nved pickleball-baner ved Nivå-Kokkedal Tennisklub, og at administrationens ressourcer\nstilles til rådighed for projektet. Beslutningen vil være afhængig af, at foreningen fuldt ud\nfinansierer anlæg og indkøb ved hjælp af egenfinansiering og/eller fondsfinansiering.\nAd 2. Udvalget beslutter, at Fredensborg Kommune ønsker at overtage lysanlægget efter\netablering, og herunder ansvaret for drift og vedligeholdelse.\nAd 3. og 4. Udvalget ønsker ikke, at der etableres en ekstra padelbane ved NivåKokkedal Tennisklub eller at der nedlægges en rødgrus-tennisbane.\nAd 5. Udvalget anbefaler Plan, Trafik og Klimaudvalget at behandle sagen om, hvorvidt\nFredensborg Kommune ønsker at der etableres en tilbygning til eksisterende klubhus ved\nNivå-Kokkedal Tennisklub."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-6": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-6",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "125. Beslutning om igangsættelse af bevarende lokalplan for Grønholt landsby",
+   "afsnit": [
+    {
+     "titel": "Baggrund",
+     "tekst": "Plan, Trafik og Klimaudvalget besluttede på mødet den 10. marts 2026 at prioritere\nudarbejdelse af bevarende lokalplan for Grønholt landsby. Det er nu muligt at igangsætte\narbejdet.\nEfter dannelsen af et landsbylaug i Grønholt, er interessen for byen, dens udvikling og historie\ngradvis vokset hos beboerne. En gruppe har bl.a. arbejdet med at undersøge landsbyens\nhistorie, igennem de 900 år som landsbyen mindst har eksisteret, og landsbylauget har\nfremsendt et udkast til forslag til lokalplan som kan danne baggrund for det videre arbejde.\nLandsbyen er beliggende i landzone og er udpeget som kulturmiljø i Kommuneplan 2025.\nBevarende lokalplan for Grønholt landsby\nFormålet med lokalplanen er at sikre de kulturhistoriske og arkitektoniske kvaliteter, som\nkendetegner Grønholt Landsby. Lokalplanen kan fastlægge bestemmelser om\nbevaringsværdige bygninger, om- og tilbygninger og bygningernes ydre fremtræden. Den skal\ndesuden sikre landsbyens struktur, grønne træk og sammenhæng med landskabet. Mulighed\nfor at indpasse energi- og klimatiltag med respekt for bevaringsværdierne undersøges i\nlokalplanprocessen, og vil indgå som muligheder hvis det kan sikres at de kan indpasses med\nrespekt for landsbyens bærende værdier.\nKulturmiljø og bevaringsværdige bygninger\nGrønholts særlige kulturmiljø er knyttet til landsbyens velbevarede karakter som skovlandsby\nmed den slyngede landsbygade med bebyggelse, gadekær og de åbne kig til det omgivende\nlandskab. Grønholt Kirke, rytterskolen og præstegården udgør sammen med den ældre\nbebyggelsesstruktur centrale bevaringsværdier. Kulturmiljøet er især sårbart over for\nnedrivning samt nybyggeri og ombygninger, der ikke tilpasses landsbyens oprindelige struktur,\nbygningskultur og grønne præg.\nInden for landsbyafgrænsningen er der udpeget 11 bevaringsværdige bygninger i\nKommuneplanen med SAVE-værdier fra 2 til 4. Fire bygninger er registeret med værdier 5 og\n6. I lokalplanen vil bevaringsværdige bygninger blive udpegede og bygningerne i landsbyens\nbevaringsstatus vil blive vurderet.\nPlanmæssige forhold for rammeområde Grønholt landsby LL04 i Kommuneplan 2025\nKommuneplan 2025´s rammebestemmelser for Grønholt landsby fastlægger de overordnede\nprincipper for lokalplanlægning af området, og følgende emner fra rammeområdet LL04\nforeslås derfor at ligge til grund for udarbejdelsen af forslag til lokalplan:\n\na) Områdets anvendelse fastsættes til jordbrugsformål, boligformål og offentlige\nformål samt erhverv, som naturligt kan indgå i landsbymiljøet.\nb) De historiske, arkitektoniske, miljømæssige og landskabelige kvaliteter såvel i\nlandsbyen som ved overgangen mellem landsbyen og det åbne land bevares,\nplejes og forbedres,\nc) Den bevaringsværdige bebyggelse og karakteristiske beplantning fastholdes,\nd) Ny bebyggelse, må som udgangspunkt kun ske som huludfyldning, og skal\nplaceres og udformes i overensstemmelse med den stedlige byggetradition, så\nder opstår en god sammenhæng med den eksisterende bebyggelse og med\nlandskabet.\ne) Der kan gennemføres trafiksikkerhedsforanstaltninger på vejene gennem\nlandsbyen.\nf) Området overføres ikke til byzone\nTidsplan og borgerinddagelse\nUdarbejdelse af forslag til lokalplan og endelig vedtagelse af planen forventes at blive\ngennemført i løbet af 2027. Det prioriteres at inddrage landsbylauget i planarbejdet, hvor bl.a.\nstudie af landsbyen, og lokalplanens hovedindhold indgår.\nFakta om kulturmiljøer, SAVE-registrering og bevaringsværdige bygninger\nI Fredensborg Kommune findes 20 udpegede kulturmiljøer optaget i kommuneplanen. De\nkortlagte kulturmiljøer er valgt ud fra, at de afspejler centrale og væsentlige træk af\nsamfundsudviklingen, og de er alle med til at fortælle de særegne historier fra slotsby og\nkongemagt over kystsamfund, herregårdslandskaber og landsbyer til industri-, stations- og\nforstadsmiljøer. De er med til at definere vores lokale identitet.\nUdpegning af kulturmiljø i kommuneplanen er som udgangspunkt ikke tilstrækkelig til at sikre\nde bærende værdier inden for et område. Det er nødvendigt at følge op med udarbejdelse af\nlokalplan som administrationen foreslår i denne sag om Grønholt.\nSAVE-metoden anvendes til at registrere og vurdere bygningers bevaringsværdi. ”SAVE” står\nfor Survey of Architectural Values in the Environment. Vurderingen bygger på fem forhold:\nArkitektonisk værdi, Kulturhistorisk værdi, Miljømæssig værdi, Originalitet og Tilstand. Den\nsamlede bevaringsværdi angives på en skala fra 1 til 9, hvor 1 er den højeste og 9 den laveste\nværdi. I Fredensborg Kommune er omkring 1.400 bygninger med SAVE-værdi 1-4 udpeget\nsom bevaringsværdige i kommuneplanen.\nEn bygning er bevaringsværdig, når den er udpeget i kommuneplanen eller er omfattet af et\nnedrivningsforbud i en lokalplan eller byplanvedtægt, jf. bygningsfredningslovens § 17.\n\nBevilling\nSagen har ingen bevillingsmæssige konsekvenser\n\nRetsgrundlag\nPlanloven\n\nKompetence\nPlan, Trafik og Klimaudvalget"
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At udarbejdelsen af en bevarende lokalplan for Grønholt landsby sker på baggrund\naf de Planmæssige forhold for rammeområde Grønholt landsby LL04 i\nKommuneplan 2025\n2. At lokalplanarbejdet igangsættes."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-7": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-7",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "126. Beslutning om lys på juletræ og el til bylivs aktiviteter i Humlebæk Bymidte",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At der etableres et el-skab så der kan komme lys på juletræet i Humlebæk\nBymidte og skaffes el til bylivsaktiviteter finansieret ved at fremrykke\nanlægsmidlerne fra Udvikling af Byrum i Humlebæk fra 2029 til 2027."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-8": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-8",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "127. Orientering om servicemål i byggesagsbehandling, 3. kvartal 2026",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-9": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-9",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 9,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "128. Orientering til Plan, Trafik og Klimaudvalget 8. december 2026",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-10": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-10",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 10,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "129. Sager på vej 8. december 2026",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-11": {
+   "id": "fredensborg-2026-12-08-plan-trafik-og-klimaudvalget-11",
+   "kommune": "Fredensborg",
+   "udvalg": "Plan, Trafik og Klimaudvalget",
+   "dato": "2026-12-08",
+   "type": "dagsorden",
+   "nr": 11,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=2a30ea35-cbeb-4598-b0f7-4d4e4a069444",
+   "hentet": "2026-12-03T16:59:21.505Z",
+   "titel": "130. Digitalt underskriftsblad 8. december 2026",
+   "afsnit": [],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-1": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-1",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Godkendelse af dagsorden",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At udvalget godkender dagsordenen."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-2": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-2",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Træffetid",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-3": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-3",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Beslutning om godkendelse af revideret partnerskabsaftale med Foreningen Ragnarock",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Administrationen indstiller, at udvalget:\n1. tager orienteringen om den forhøjede bevilling til Foreningen Ragnarock til efterretning,\n2. godkender den reviderede partnerskabsaftale."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-4": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-4",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Beslutning om godkendelse af driftsaftale med Nivaagaards Malerisamling 2027-2030",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At udvalget godkender driftsaftalen med Nivaagaards Malerisamling 2027-2030."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-5": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-5",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Beslutning om Kulturpuljen 2026 - status og ansøgninger - 12/december",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At Kulturudvalget godkender at anvende restmidler fra Puljen til Kommunale og\nStørre Arrangementer til at tildele støtte til ansøgninger i en overgangsperiode\nmed den nye puljestruktur.\n2. At Kulturudvalget bevilger 13.000 kr. fra Kulturpuljen til Nivå Musiklaugs Kors to\njulekoncerter i december 2026.\n3. At Kulturudvalget bevilger 5.000 kr. til Nivåhøjtlæsning.\n4. At Kulturudvalget bevilger 8.000 kr. til Råcremes internationale korudveksling og\nkoncertaktivitet.\n5. At Kulturudvalget bevilger 35.000 kr. til CPH:DOX i Fredensborg Kommune.\n6. At Kulturudvalget giver afslag til Henrique Hinnerfeldts huskunstnerforløb og\nudstilling.\n7. At Kulturudvalget bevilger 5.000 kr. til Fredensborg-Humlebæk Røde Kors\nlokalafdelings foredrag.\n8. At Kulturudvalget bevilger 28.750 kr. til midsommerkoncerten med Slotskirkens\nPigekor.\n9. At Kulturudvalget bevilger 20.000 kr. til professionelle kunstnerhonorarer ved\nÆldre Sagen Fredensborgs koncertrække.\n10. At Kulturudvalget bevilger 6.000 kr. til pianisthonorar ved Kulturhuset Fredensborg\nGamle Bios fællessangsarrangementer.\n11. At Kulturudvalget giver afslag til Rahbeks Højskole.\n12. At Kulturudvalget giver afslag til Den Danske Filmskole.\n13. At Kulturudvalget giver afslag til Ældre Sagen Fredensborgs ansøgning om fortsat\ndrift af demenskoret."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-7": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-7",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Orientering om Kulturudvalgets litteraturarrangementer i 2026 og 2027",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At udvalget tager orienteringen til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-8": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-8",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Meddelelser fra administrationen",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-9": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-9",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 9,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Meddelelser fra formanden og udvalgets medlemmer",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-10": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-10",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 10,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Sager på vej",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "1. At orienteringen tages til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "fredensborg-2026-12-07-kulturudvalget-11": {
+   "id": "fredensborg-2026-12-07-kulturudvalget-11",
+   "kommune": "Fredensborg",
+   "udvalg": "Kulturudvalget",
+   "dato": "2026-12-07",
+   "type": "dagsorden",
+   "nr": 11,
+   "kilde": "https://dagsordener.fredensborg.dk/vis?id=b1234b83-291f-4da8-8712-8c1e21be97b2",
+   "hentet": "2026-12-03T16:59:34.064Z",
+   "titel": "Digitalt underskriftblad 07-12-2026",
+   "afsnit": [],
+   "bilag": []
   }
  },
  "sitemaps": {
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=fa505bc6-10d8-427f-b89c-d1dee403eec7": {
    "senest": "2026-11-17",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=d8b2d7e9-3182-4082-be21-157e1723ccd0": {
    "senest": "2025-12-16",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=4f0cd572-2f36-4a86-aaf5-f72b744b489b": {
    "senest": "2025-09-27",
@@ -11609,7 +12105,7 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=e68457f5-ace4-460a-8553-a716bf78fdbf": {
    "senest": "2026-04-28",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=5f05a451-2cf9-48fe-b9f8-a66ffeed81a3": {
    "senest": "2025-09-27",
@@ -11617,15 +12113,15 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=5cbfc01f-cf01-4298-b816-1b5133acdf79": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=eaaa8e6c-d523-4789-af40-e3ec652f8c08": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=3f828dfd-4074-469a-bd84-d2448373be3f": {
    "senest": "2025-12-11",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=96ca2063-1fbf-41e0-a57a-265ce83c3e6f": {
    "senest": "2017-12-13",
@@ -11633,15 +12129,15 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=d57b292f-8bec-43d3-9b9f-9d632e6ef97c": {
    "senest": "2026-12-02",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=b63b0c09-b4c5-4130-84f6-a3f218f4c046": {
-   "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=34ea45b2-8c8c-4a9e-9eaf-42830c2653d2": {
    "senest": "2025-12-05",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=03e7eeed-baa3-419c-a8bd-352224fe3835": {
    "senest": "2025-09-27",
@@ -11652,8 +12148,8 @@
    "tjekket": "2026-11-21"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=693c5a1f-09ee-4371-8002-eb846fbb7e2f": {
-   "senest": "2026-11-11",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=b4059209-0da3-4de9-8b2a-09de8eee3967": {
    "senest": "2025-12-02",
@@ -11669,23 +12165,23 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=55ff56fb-0c38-4d0f-8267-ab7edd20ef0a": {
    "senest": "2026-09-14",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=e9c61a00-c9f1-47f4-9b36-8abf9d064527": {
    "senest": "2025-12-08",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=9e8f8b6c-6108-460f-a5cf-cd010ab082fb": {
    "senest": "2022-04-28",
    "tjekket": "2026-11-21"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=5122e469-b474-4f2a-abb4-a4a7a93090c0": {
-   "senest": "2026-11-10",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-02",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=5ae7c16f-eb6a-419d-b885-634aa1556b19": {
    "senest": "2025-12-11",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=8dfe0bc7-9ead-4fa9-8c56-b0f1f6a87081": {
    "senest": "2025-09-27",
@@ -11697,7 +12193,7 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=67085377-795d-4def-b3ce-21cd270a12ba": {
    "senest": "2025-12-08",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=53a6d748-c1b7-44e2-b7c1-34a0f465dd39": {
    "senest": "2025-09-27",
@@ -11705,11 +12201,11 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=b95248fc-deeb-4e5b-a570-3c892eb339ec": {
    "senest": "2026-11-19",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=f2896b05-01fe-4edb-8933-833cc3b6eae3": {
    "senest": "2025-12-09",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=fe1071df-c269-4da2-9815-689c976d4fc9": {
    "senest": "2025-09-27",
@@ -11721,7 +12217,7 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=12be68de-0401-42b3-a644-bf999071262f": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=0b79c960-20b7-48a7-b0df-035905dd2828": {
    "senest": "2017-12-12",
@@ -11749,7 +12245,7 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=c2f66522-d5a9-4fc2-885e-bef78fd583be": {
    "senest": "2026-11-23",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=5bc70d52-4997-41ff-bc45-5b4dbcbc8035": {
    "senest": "2025-10-29",
@@ -11768,12 +12264,12 @@
    "tjekket": "2026-11-21"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=df6eb4a2-4678-4e79-9383-bd3be751e566": {
-   "senest": "2026-11-27",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=b5baefe9-60c6-4fe7-9d5a-c7dba328b2e0": {
    "senest": "2025-12-04",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=0b26998d-f5e9-4995-8a1a-6af12dec4287": {
    "senest": "2025-09-27",
@@ -11785,11 +12281,11 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=b11aa76e-37eb-4085-bfc3-02119ba9073c": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=d7a85a11-ab5d-47d3-ac47-7b684f3b56e0": {
    "senest": "2026-01-09",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=7294d0a6-8160-4073-bce6-8e040bad784c": {
    "senest": "2025-09-27",
@@ -11809,14 +12305,14 @@
   },
   "https://dagsordener.fredensborg.dk/Sitemap/ForCommittee?committeeId=e99db954-7bc1-48b4-a495-ad787f84ecf3": {
    "senest": "2025-12-03",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fredensborg.dk/Sitemap/StaticPages": {
    "senest": "",
    "tjekket": "2026-11-21"
   }
  },
- "opdateret": "2026-12-02T12:49:12.799Z",
+ "opdateret": "2026-12-03T16:59:43.766Z",
  "kommune": "Fredensborg",
  "parser": 3
 }

@@ -806,6 +806,30 @@
    "dato": "2026-12-02",
    "punkter": 12,
    "parser": 3
+  },
+  "dc18c3d6-29c3-48b0-a9f1-0c24cb361c46": {
+   "lastmod": "2026-12-03",
+   "type": "dagsorden",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "punkter": 13,
+   "parser": 3
+  },
+  "c284ad5e-c7ce-4863-ace0-81ef4741aadf": {
+   "lastmod": "2026-12-03",
+   "type": "referat",
+   "udvalg": "Klima- og Beredskabsudvalget",
+   "dato": "2026-12-02",
+   "punkter": 9,
+   "parser": 3
+  },
+  "7bb8c94e-8505-44f4-abda-bcae7f8d4a18": {
+   "lastmod": "2026-12-03",
+   "type": "referat",
+   "udvalg": "Børne- og Skoleudvalget",
+   "dato": "2026-12-02",
+   "punkter": 12,
+   "parser": 3
   }
  },
  "sager": {
@@ -18316,15 +18340,19 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Fraværende",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Sagsforløb: BS"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Anne Vejrum (V) var fraværende under punkt 13-16."
     }
    ],
    "bilag": []
@@ -18334,10 +18362,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Bemærkninger/ændringer til dagsordnen",
    "afsnit": [
     {
@@ -18347,6 +18375,10 @@
     {
      "titel": "Sagsfremstilling",
      "tekst": "Eventuelle bemærkninger/ændringer til dagsordnen."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ingen bemærkninger."
     }
    ],
    "bilag": []
@@ -18356,10 +18388,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Drøftelse af Budgetopfølgning 3 pr. 30. september 2026",
    "afsnit": [
     {
@@ -18373,6 +18405,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Staben indstiller, at Børne- og Skoleudvalget drøfter budgetopfølgningen."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
     }
    ],
    "bilag": []
@@ -18382,10 +18418,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Drøftelse af evaluering af budgetproces for budget 2027",
    "afsnit": [
     {
@@ -18399,6 +18435,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Staben indstiller, at fagudvalget drøfter og evaluerer udvalgets eget arbejde med\nbudgetprocessen 2027.\nBeslutning fra Ældre- og Sundhedsudvalget, den 26. november 2026, punkt 7:\nUdvalget noterer sig, at 2027 var et atypisk år med mange nye i udvalget\nkombineret med, at området var nødlidende og at der samtidig med\nbudgetafdækningen skulle laves et sparekatalog for 2026.\nGenerelt var der tilfredshed med, at der blev lagt en længere række\nafdækningsforslag frem til budgetseminaret.\nBeslutning fra Teknisk Udvalg, den 30. november 2026, punkt 11:\nDrøftet. Udvalget er enige om, at der ønskes bedre beskrivelser af konsekvenserne af\nomproriteringsforslagene som lægges frem for udvalget.\nBeslutning fra Beskæftigelses- og Uddannelsesudvalget, den 30. november 2026,\npunkt 9:\nDrøftet.\nChristina Eilers (Ø) var fraværende.\nBeslutning fra Social- og Handicapudvalget, den 2. december 2026, punkt 4:\nUdvalget udtrykker tilfredshed med informationsniveauet og tidsplanen. Processen er\noplevet meget inddragende.\nBeslutning fra Fritids-, Kultur- og Turismeudvalget, den 1. december 2026, punkt 8:\nDrøftet."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
     }
    ],
    "bilag": []
@@ -18408,10 +18448,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Drøftelse af anvendelse af budgetmidler til fraværsindsatser",
    "afsnit": [
     {
@@ -18425,6 +18465,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Børn, Unge og Beskæftigelse indstiller, at Børne- og\nSkoleudvalget drøfter retningen for anvendelse af midlerne til en styrket indsats mod\nskolefravær og trivsel med udgangspunkt i det udarbejdede forslag."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
     }
    ],
    "bilag": []
@@ -18434,10 +18478,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Orientering om skoleudviklingssamtaler",
    "afsnit": [
     {
@@ -18451,6 +18495,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Børn, Unge og Beskæftigelse indstiller, at Børne- og\nSkoleudvalget tager orienteringen til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orientering taget til efterretning."
     }
    ],
    "bilag": []
@@ -18460,10 +18508,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Orientering om status på Mod på livet",
    "afsnit": [
     {
@@ -18477,6 +18525,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Børn, Unge og Beskæftigelse indstiller, at Beskæftigelse- og\nUddannelsesudvalget, Fritid- Kultur- og Turismeudvalget og Børne- og Skoleudvalget\ntager orienteringen til efterretning.\nBeslutning fra Beskæftigelses- og Uddannelsesudvalget, den 30. november 2026,\npunkt 12:\nOrientering taget til efterretning.\nPræsentationen vedlægges som bilag.\nChristina Eilers (Ø) var fraværende.\nBeslutning fra Fritids-, Kultur- og Turismeudvalget, den 1. december 2026, punkt\nSagen udsat."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orientering taget til efterretning."
     }
    ],
    "bilag": []
@@ -18486,10 +18538,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Drøftelse af møder i Fælles Rådgivende Organ den 11. november 2026",
    "afsnit": [
     {
@@ -18503,6 +18555,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Børn, Unge og Beskæftigelse indstiller, at Børne- og\nSkoleudvalget drøfter opfølgning på møderne i Fælles Rådgivende Organ på henholdsvis\ndagtilbuds- og skoleområdet."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
     }
    ],
    "bilag": []
@@ -18512,10 +18568,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Godkendelse af tiltag på baggrund af Ankestyrelsens Børnesagsbarometer 2026",
    "afsnit": [
     {
@@ -18529,6 +18585,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Børn, Unge og Beskæftigelse indstiller, at Beskæftigelses- og\nUddannelsesudvalget og Børne- og Skoleudvalget godkender de foreslåede tiltag til\nsikring af den juridiske kvalitet af sagsbehandlingen på det specialiserede børne- og\nungeområde.\nBeslutning fra Beskæftigelses- og Uddannelsesudvalget, den 30. november 2026,\npunkt 10:\nGodkendt.\nChristina Eilers (Ø) var fraværende."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
     }
    ],
    "bilag": []
@@ -18538,10 +18598,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Orientering om status på Ungdommens Uddannelsesvejledning",
    "afsnit": [
     {
@@ -18555,6 +18615,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Børn, Unge og Beskæftigelse indstiller, at Beskæftigelses- og\nUddannelsesudvalget samt Børne- og Skoleudvalget tager orienteringen til efterretning.\nBeslutning fra Beskæftigelses- og Uddannelsesudvalget, den 30. november 2026,\npunkt 6:\nOrientering taget til efterretning.\nPræsentationen vedlægges som bilag.\nChristina Eilers (Ø) var fraværende."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orientering taget til efterretning."
     }
    ],
    "bilag": []
@@ -18564,10 +18628,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 11,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Orientering om årshjul for Børne- og Skoleudvalget",
    "afsnit": [
     {
@@ -18581,6 +18645,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Børn, Unge og Beskæftigelse indstiller, at Børne- og\nSkoleudvalget tager orienteringen om årshjul for udvalgets møder det kommende år til\nefterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orientering taget til efterretning."
     }
    ],
    "bilag": []
@@ -18590,10 +18658,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Børne- og Skoleudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 12,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=a6b52113-fa45-42cd-814b-755c74c4c793",
-   "hentet": "2026-12-02T12:47:25.186Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=7bb8c94e-8505-44f4-abda-bcae7f8d4a18",
+   "hentet": "2026-12-03T16:56:42.169Z",
    "titel": "Orientering",
    "afsnit": [
     {
@@ -18603,6 +18671,10 @@
     {
      "titel": "Sagsfremstilling",
      "tekst": "Børne- og Skoleudvalget orienteres om:\nBrønderslev Kommunes deltagelse i regeringens stormøde om Vores skole den 23.\nnovember 2026 i Fredericia."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orientering om kommunens deltagelse i regeringens stormøde i Fredericia, samt\norientering om Teknisk Udvalgs afslag på dispensationsansøgning om oprettelse af\nstordagpleje på Præstelunden 12 i Jerslev."
     }
    ],
    "bilag": []
@@ -18612,15 +18684,19 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Fraværende",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Sagsforløb: KB"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ingen fraværende."
     }
    ],
    "bilag": []
@@ -18630,10 +18706,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Bemærkninger/ændringer til dagsordenen",
    "afsnit": [
     {
@@ -18643,6 +18719,10 @@
     {
      "titel": "Sagsfremstilling",
      "tekst": "Eventuelle bemærkninger/ændringer til dagsordenen."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Ingen bemærkninger til dagsordenen."
     }
    ],
    "bilag": []
@@ -18652,10 +18732,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Godkendelse af kommissorium for Planstrategi 2027",
    "afsnit": [
     {
@@ -18669,6 +18749,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Klima, Teknik og Kultur indstiller, at Byrådet godkender\nkommissoriet for Planstrategi 2027."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles godkendt."
     }
    ],
    "bilag": []
@@ -18678,10 +18762,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Godkendelse af Miljøtilsynsplan 2027-2030",
    "afsnit": [
     {
@@ -18695,6 +18779,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Klima, Teknik og Kultur indstiller, at Klima- og\nBeredskabsudvalget beslutter:\nat godkende udkast til miljøtilsynsplan for perioden 2027-2030, og\nat udkastet sendes i offentlig høring i 4 uger i overensstemmelse med\nmiljøtilsynsbekendtgørelsens § 3."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Udkast til miljøtilsynsplan godkendt. Udkastet sender i offentlig høring i 4 uger."
     }
    ],
    "bilag": []
@@ -18704,10 +18792,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Drøftelse af evaluering af budgetproces for budget 2027",
    "afsnit": [
     {
@@ -18720,7 +18808,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Staben indstiller, at fagudvalget drøfter og evaluerer udvalgets eget arbejde med\nbudgetprocessen 2027."
+     "tekst": "Staben indstiller, at fagudvalget drøfter og evaluerer udvalgets eget arbejde med\nbudgetprocessen 2027.\nBeslutning fra Ældre- og Sundhedsudvalget, den 26. november 2026, punkt 7:\nUdvalget noterer sig, at 2027 var et atypisk år med mange nye i udvalget\nkombineret med, at området var nødlidende og at der samtidig med\nbudgetafdækningen skulle laves et sparekatalog for 2026.\nGenerelt var der tilfredshed med, at der blev lagt en længere række\nafdækningsforslag frem til budgetseminaret.\nBeslutning fra Teknisk Udvalg, den 30. november 2026, punkt 11:\nDrøftet. Udvalget er enige om, at der ønskes bedre beskrivelser af konsekvenserne af\nomproriteringsforslagene som lægges frem for udvalget.\nBeslutning fra Beskæftigelses- og Uddannelsesudvalget, den 30. november 2026,\npunkt 9:\nDrøftet.\nChristina Eilers (Ø) var fraværende.\nBeslutning fra Social- og Handicapudvalget, den 2. december 2026, punkt 4:\nUdvalget udtrykker tilfredshed med informationsniveauet og tidsplanen. Processen er\noplevet meget inddragende."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet.\nDer er opmærksomhed på, at der tidligt skal gøres opmærksom på krav udefra og\nforslagenes konsekvenser, skal beskrives tydeligt."
     }
    ],
    "bilag": []
@@ -18730,10 +18822,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Drøftelse af Budgetopfølgning 3 pr. 30. september 2026",
    "afsnit": [
     {
@@ -18747,6 +18839,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Staben indstiller, at Klima- og Beredskabsudvalget drøfter budgetopfølgningen."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
     }
    ],
    "bilag": []
@@ -18756,10 +18852,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Orientering om afgørelse fra Miljø- og Fødevareklagenævnet om byggeri i beskyttet overdrev",
    "afsnit": [
     {
@@ -18773,6 +18869,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Fagforvaltningen for Klima, Teknik og Kultur indstiller, at Klima- og\nBeredskabsudvalget tager orienteringen til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orienteringen taget til efterretning. Sagen fremsendes til det grønne råd til orientering."
     }
    ],
    "bilag": []
@@ -18782,10 +18882,10 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Orientering til Det Grønne Råd",
    "afsnit": [
     {
@@ -18795,6 +18895,10 @@
     {
      "titel": "Sagsfremstilling",
      "tekst": "Det drøftes, om der er sager, som har særlig interesse for Det Grønne Råd og som derfor skal\nvideresendes til høring, til orientering eller til opfølgning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Sag nr. 10 sendes pr. mail til Det Grønne Råd og sag nr. 12 fremsendes til det Grønne\nRåds kommende møde."
     }
    ],
    "bilag": []
@@ -18804,15 +18908,345 @@
    "kommune": "Brønderslev",
    "udvalg": "Klima- og Beredskabsudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 11,
-   "kilde": "https://dagsordener.bronderslev.dk/vis?id=8690244c-ab66-46c3-aa7c-5a29e43de94b",
-   "hentet": "2026-11-27T14:04:45.302Z",
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=c284ad5e-c7ce-4863-ace0-81ef4741aadf",
+   "hentet": "2026-12-03T16:56:33.830Z",
    "titel": "Orientering",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Sagsforløb: KB"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Orientering om verserende sag angående Øster Brønderslev Kraftvarmeværk.\nUdvalget afventer kommunaldirektørens kommende redegørelse."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-1": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-1",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Fraværende",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ØK"
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-2": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-2",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Bemærkninger/ændringer til dagsordnen",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ØK"
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Eventuelle bemærkninger/ændringer til dagsordnen."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-3": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-3",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Beslutning om anlægsbevilling til offentligt toilet i Hjallerup",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: TU/ØK/BY\nTeknisk Udvalg godkendte i april 2026 etableringen af et offentligt toilet i Hjallerup Midtby.\nToilettet skal indgå som en del af midtbyplaner. Toilettet skal være selvrensende og af\nsamme type som det toilet, der for nylig er etableret på Peder Nielsens Plads i\nBrønderslev.\nByrådet skal beslutte, om der kan meddeles anlægsbevilling på 800.000 kr. til etablering\naf selvrensende toilet i Hjallerup, samt den foreslåede placering ved cykelparkeringen på\nSøndergade nær Hjallerup Busterminal."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Teknisk Udvalg godkendte i april 2026, at der skal etableres et offentligt toilet i Hjallerup\nMidtby, som skal indarbejdes i planerne for midtbyen. Toilettet skal være selvrensende og af\nsamme type som det toilet, der for nylig er etableret på Peder Nielsens Plads i Brønderslev.\nFagforvaltningen for Klima, Teknik og Kultur foreslår på den baggrund, at der etableres et\ntilsvarende selvrensende toilet i Hjallerup. Løsningen består af et moderne og driftseffektivt\ntoiletrum, hvor der er fokus på tilgængelighed, miljø og lave drifts- og\nvedligeholdelsesomkostninger.\nToiletbygningen vil:\nvære tilgængelig for personer med handicap og opfylde bygningsreglementets krav til\ntilgængelighed\nautomatisk rengøre toilet og gulv mellem hvert besøg\nvære udstyret med energieffektive løsninger som sensorer til vand og belysning\nblive opført i materialer, der minimerer behovet for vedligeholdelse.\nFacaden vil bestå af lamelbeklædning og taget etableres som et grønt tag med sedum.\nPlacering\nToilettet foreslås placeret ved cykelparkeringen på Søndergade ved fodgængerfeltet.\nFagforvaltningen vurderer, at placeringen er hensigtsmæssig på grund af den korte afstand til\nHjallerup Busterminal og den gode synlighed for pendlere og rejsende. Samtidig vil toilettet\nvære centralt placeret i forhold til torvet og dermed kunne benyttes i forbindelse med\narrangementer og understøtte handelslivet omkring Hjallerup Centret.\nEtableringen af toilettet vil reducere antallet af cykelparkeringspladser med 12. Toilettet\n\nplaceres på kommunalt ejet vejareal, og der vil derfor ikke være udgifter til arealerhvervelse."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Den samlede anlægsudgift til det selvrensende toilet udgør 800.000 kr. Beløbet omfatter alle\nudgifter til etableringen, herunder tilslutningsbidrag til vand og kloak, udmatrikulering samt\nøvrige anlægsarbejder.\nDe årlige drifts- og vedligeholdelsesudgifter forventes at udgøre ca. 40.000 kr. til sanitet,\nhovedrengøring samt forbrug af vand og el, som medtages på opmærksomhedslisten for\nbudget 2028.\nHvis anlægsbevillingen og den foreslåede placering godkendes, forventes toilettet etableret i\napril-maj 2027 og efterfølgende taget i brug.\n\nPersonalemæssige konsekvenser\nIngen.\n\nØkonomi og finansiering\nØkonomi bemærker, at der er afsat 800.000 kr. på budget 2027 til \"Offentligt toilet i Hjallerup\".\n\nTidligere beslutning\nTeknisk Udvalg har den 13. april 2026, punkt 10, besluttet,\n1. at der fremsættes nyt forslag om, at der etableres et selvrensende toilet, som tænkes ind\ni Midtbyplanerne."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Fagforvaltningen for Klima, Teknik og Kultur indstiller, at Byrådet beslutter\n1. at godkende placeringen af toilettet,\n2. at frigive 800.000 kr. til et selvrensende toilet i Hjallerup, som er afsat i budget 2027.\nBeslutning fra Teknisk Udvalg, den 30. november 2026, punkt 8:\nPunkt 1 og 2: Indstilles godkendt."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-4": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-4",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Beslutning om udlån af Rhododendronparken til afholdelse af arrangement",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ØK\nBorger9700, CVR-nr. 35342850, har den 18. november 2026 ansøgt om tilladelse til at\nafholde Verdensballetten i Rhododendronparken i august 2028 samt om tilladelse til at\nopkræve entré ved arrangementet.\nArealet er omfattet af en tinglyst servitut, der begrænser anvendelsen til ”lystanlæg”, og\naf gældende planlægning som parkanlæg. På baggrund af kommunens servitutnotat,\nlokalplan/byplanvedtægt og Borger9700’s vedtægter vurderes det, at et enkeltstående\nkulturelt arrangement med entré kan rummes inden for disse rammer.\nØkonomiudvalget skal beslutte, om ansøgningen om udlån af Rhododendronparken til\nafholdelse af Verdensballetten og opkrævning af entré skal imødekommes."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Borger9700 har ved ansøgning af den 18. november 2026 anmodet Økonomiudvalget om\ntilladelse til at afholde Verdensballetten i Rhododendronparken i august 2028 samt om\ntilladelse til at opkræve entré ved arrangementet.\nAf ansøgningen fremgår det, at der er tale om et arrangement af en størrelse, som Borger9700\nikke tidligere har afviklet. Budgettet udgør 750.000 kr., og Borger9700 forudsættes at stille en\nunderskudsgaranti på 300.000 kr. Muligheden for at opkræve entré er en forudsætning for at\nkunne dække en del af udgifterne til arrangementet.\nBorger9700\nBorger9700 er en lokal borgerforening med hjemsted i Brønderslev Kommune. Ifølge\nvedtægterne er foreningens formål gennem de midler, der står til rådighed, samt gennem\nfrivilligt borgerarbejde, at styrke Brønderslev byområde med et kulturelt, socialt og praktisk\nfællesskab, der gør byen attraktiv at bo i. Foreningen er uafhængig af partipolitiske forhold.\nForeningens opgaver omfatter blandt andet aktiviteter og arrangementer, forskønnelse af byen,\ninformation og kommunikation, synliggørelse af Brønderslev by for omverdenen samt en fælles\nkontaktflade over for offentlige myndigheder og andre instanser. Medlemskredsen omfatter\nborgere, virksomheder og foreninger med postadresse i kommunen.\nForeningen fremstår dermed som en lokal, almennyttig aktør, der varetager opgaver, som\nkommunen selv lovligt kan varetage på kultur- og fritidsområdet, og som kan støttes efter\nkommunalfuldmagtsreglerne og folkeoplysningsloven.\n\nServitut for Rhododendronparken\nRhododendronparken er beliggende på Nørregade 45, 9700 Brønderslev. Kommunen\nerhvervede ejendommen ved skøde af den 8. august 1946. Skødet indeholder en tinglyst\nservitut, hvorefter det solgte ifølge selskabets love ikke må benyttes til andet end ”lystanlæg”.\nServitutten er en privatretlig anvendelsesservitut, der begrænser kommunens rådighed over\narealet, jf. tinglysningsloven.\nKommunens notat af den 3. november 2026 om fortolkning af servitutbestemmelsen lægger til\ngrund, at servitutten alene omfatter matr.nr. 22f. Begrebet ”lystanlæg” vurderes på baggrund af\nordlyd, stiftelsestidspunkt og formål at skulle forstås som et rekreativt park- og opholdsareal\nmed mulighed for tilknyttede aktiviteter, der understøtter det rekreative formål.\nDet vurderes på den baggrund, at enkeltstående rekreative eller kulturelle arrangementer af\nbegrænset varighed, som ikke ændrer parkens grundlæggende karakter, kan rummes inden\nfor servitutten.\nServitutten indeholder ikke bestemmelser om vederlagsfrihed eller forbud mod\ndeltagerbetaling. Ifølge notatet kan der efter almindelige principper for servitutfortolkning ikke\nindfortolkes et forbud mod arrangementer med entré, da dette vil indebære en væsentlig\nudvidelse af servitutbyrden uden støtte i ordlyden.\nPlanforhold\nOmrådet er samtidig omfattet af planlægning efter planloven. Den relevante lokalplan udlægger\nparkområdet til offentligt parkanlæg og giver mulighed for parkrelaterede anlæg som\nkoncerttribune, legehuse og toiletbygninger.\nAf Planklagenævnets praksis fremgår det, at enkeltstående, tidsbegrænsede arrangementer i\nbyparker normalt ikke udløser lokalplanpligt, når der ikke sker permanente ændringer af\narealet, jf. planloven § 13, stk. 2. Praksis omfatter blandt andet en festuge over fem dage med\nkoncerter og op til 12.000 gæster pr. dag.\nNyere afgørelser viser samtidig, at årligt tilbagevendende festuger med koncerter og mange\ntusinde gæster kan ligge uden for anvendelsesbestemmelser om ”offentligt grønt\nområde/bypark” og dermed kræve en ny lokalplan, hvis arrangementerne ikke kan rummes\ninden for planens principper.\nI den aktuelle sag er der tale om et enkeltstående arrangement i 2028, og det lægges til grund,\nat der ikke opføres permanente konstruktioner eller foretages varige ændringer af parken. Som\nejer kan kommunen således tillade en videregående brug af parken til organiserede\narrangementer, når det sker inden for rammerne af servitutten og den gældende planlægning.\nStabens vurdering\nKommunen har efter kommunalfuldmagtsreglerne adgang til at iværksætte aktiviteter, der\nfremmer borgernes fritids- og friluftsliv samt kultur og idræt, herunder støtte foreninger og\nkulturelle arrangementer.\n\nKommunen kan som led heri stille kommunale lokaler og arealer til rådighed for borgere og\nlokale foreninger vederlagsfrit eller mod betaling, der højst svarer til kommunens omkostninger,\nnår der er tale om lovlige kommunale formål.\nKommunen kan også støtte foreninger, der opkræver entré, når et eventuelt overskud\nanvendes til almennyttige formål og ikke til privat udbytte, jf. bl.a. folkeoplysningsloven § 5 og\ntilsynspraksis om støtte til festivaler og kulturelle arrangementer.\nBorger9700’s formål, opgaver og vedtægternes bestemmelser om anvendelse af foreningens\nformue ved opløsning understøtter vurderingen af, at foreningen har et almennyttigt formål\ninden for kommunens lovlige kultur- og fritidsopgaver. Det er derfor retligt muligt for\nØkonomiudvalget at imødekomme ansøgningen og stille parken til rådighed.\nSamlet vurderes det, at servitutten på matr.nr. 22f, som begrænser anvendelsen til ”lystanlæg”,\nikke hindrer kommunen i at udlåne arealet til et enkeltstående rekreativt/kulturelt arrangement\nmed entré, når der alene anvendes midlertidige installationer, og parkens karakter ikke ændres\nvarigt.\nDen gældende planlægning udlægger området til offentligt parkanlæg og giver mulighed for\nparkrelaterede kultur- og koncertaktiviteter, og der ses ikke plan- eller naturretlige hindringer\nfor det ansøgte arrangement.\n\nPersonalemæssige konsekvenser\nIngen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Staben indstiller, at Økonomiudvalget godkender\n1. at Borger9700 meddeles tilladelse til at afholde Verdensballetten som enkeltstående\narrangement i Rhododendronparken i august 2028,\n2. at Borger9700 meddeles tilladelse til at opkræve entré/billetbetaling ved\narrangementet,\n3. at tilladelsen gives på følgende vilkår:\narrangementet tidsbegrænses til den ansøgte periode,\nder ikke opføres permanente konstruktioner eller foretages varige ændringer af\nparkarealet,\nparkens rekreative funktion og offentlighedens adgang opretholdes i rimeligt\nomfang før og efter arrangementet,\nBorger9700 afholder udgifter til midlertidige installationer, oprydning og\nreetablering, og\nnødvendige tilladelser efter anden lovgivning (miljø, støj, brand mv.) indhentes."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-5": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-5",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Beslutning om deltagelse i projekt om Demokrati og Sammenhængskraft",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ØK/BY\nKL udbyder en række projekter under temaet \"Demokrati og Sammenhængskraft\" med\ntilmeldingsfrist den 21. december 2026.\nByrådet skal beslutte, om Brønderslev Kommune skal deltage i et af projekterne."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "KL's projektportefølje under temaet \"Demokrati og Sammenhængskraft\" omfatter en række\nprojekter med fokus på blandt andet lokaldemokrati, borgerinddragelse, civilsamfund og\nsamspillet mellem politikere og forvaltning.\nProjektporteføljen består af i alt 14 projekter. Det er muligt at tilmelde sig 13 af projekterne, da\nprojektet om chikane er en fælles kampagne mellem KL og Folketinget, som ikke er åben for\ntilmelding.\nTilmeldingsfristen for projekterne er den 21. december 2026.\nDer er ikke lagt op til deltagerbetaling eller andre økonomiske forpligtelser. Der kan være\nudgifter til transport til møder mv.\nDet er op til Byrådet at beslutte, hvilket eller hvilke projekter Brønderslev Kommune skal\ndeltage i.\nI bilaget fremgår en samlet oversigt over projekterne.\nDirektionens anbefalinger\nDirektionen anbefaler, at Brønderslev Kommune tilmelder sig ét projekt og peger på følgende\nprojekter som relevante:\nProjekt 1: Borgerinddragelse i kommunerne\nDirektionen anbefaler projektet, da det kan understøtte udviklingen af kommunens\nborgerinddragelse, herunder afholdelse af borgermøder, og styrke koblingen mellem borgernes\ninput og de lokale politiske beslutningsprocesser.\nProjekt 3: Stærkere sammenspil med civilsamfundet\nDirektionen anbefaler projektet, da det har en tydelig kobling til de aktuelle reformer på\nvelfærdsområderne, særligt ældrereformen, og det øgede fokus på lokale fællesskaber og\nsamarbejde med civilsamfundet.\n\nProjekt 4: Ungedeltagelse i kommunen\nDirektionen anbefaler projektet, da det kan understøtte arbejdet med at styrke unges\ndeltagelse og indflydelse i lokaldemokratiet, herunder gennem udvikling af ungeråd.\nProjekt 8: Perspektiver og erfaringer med samspillet mellem politikere og forvaltning\nDirektionen anbefaler projektet, da en ny byrådsperiode med flere nyvalgte byrådsmedlemmer\ngiver en naturlig anledning til at sætte fokus på roller, forventninger og et godt samspil mellem\ndet politiske og administrative niveau.\nProjekt 12: Demokratifestivaler, kulturmøder og andre demokratiske formater\nDirektionen anbefaler projektet, da det kan give inspiration til nye lokaler formater, der skaber\nbredere mulighed for demokratisk deltagelse og dialog mellem borgere og kommune. Det\nforventes, at der i finansloven afsættes midler til deltagelse i forskellige demokrati- og\nkulturprojekter.\n\nPersonalemæssige konsekvenser\nIngen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Kommunaldirektøren indstiller, at Byrådet beslutter, hvilket eller hvilke projekter\nBrønderslev Kommune skal deltage i."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-6": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-6",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Godkendelse af kommissorium for Planstrategi 2027",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: KB/ØK/BY\nFagforvaltningen for Klima, Teknik og Kultur har udarbejdet et forslag til kommissorium\nfor Planstrategi 2027. Kommissoriet indeholder blandt andet en beskrivelse af formålet\nmed planstrategien, projektorganisering samt proces- og tidsplan.\nByrådet skal godkende kommissoriet for Planstrategi 2027."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Byrådet godkendte den 29. april 2026 at igangsætte udarbejdelse af kommunens kommende\nplanstrategi. Samtidig blev det godkendt, at planstrategien skal indeholde omfanget af den\nkommende kommuneplanrevision og en model for en løbende revision af kommuneplanen,\nhvor det første tema, der vil blive revideret, er kommunens landskabsudpegninger. Dette er\nindeholdt i kommissoriet.\nDer er derfor blevet udarbejdet et forslag til et kommissorium for udarbejdelse af Planstrategi\n2027. Det foreslås heri, at Brønderslev Kommunes visionskompas skal danne afsæt for\nudarbejdelse af planstrategien, hvor visionskompassets pejlemærker omsættes til temaer og\nmålsætninger. På den måde kommer de overordnede rammer for den fysiske planlægning til at\nlægge sig op ad kommunens vision. I kommissoriet foreslås det, at Planstrategien forankres i\nKlima- og Beredskabsudvalget, og at Byrådet, direktionen og interessenter inddrages på en\nrække møder og workshops, så der sikres forankring af planstrategien.\nKommissoriet indeholder følgende:\nFormål\nOpgaven\nSucceskriterier\nProjektorganisering\nProces- og tidsplan\nAfgrænsning\n\nPersonalemæssige konsekvenser\nIngen.\n\nTidligere beslutning\nByrådet har den 29. april 2026, punkt 12, besluttet, at:\n\n1. igangsætte udarbejdelse af kommunens kommende planstrategi"
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Fagforvaltningen for Klima, Teknik og Kultur indstiller, at Byrådet godkender\nkommissoriet for Planstrategi 2027.\nBeslutning fra Klima- og Beredskabsudvalget, den 2. december 2026, punkt 3:\nIndstilles godkendt."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-8": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-8",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Godkendelse af overtagelse af Plejehjem Kornumgård",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ÆS/ØK/BY\nByrådet skal godkende, at Brønderslev Kommune overtager Plejehjem Kornumgård pr.\nårsskiftet 2026/2027."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Plejehjem Kornumgård overgår fra Danske Diakonhjem, som hidtil har drevet plejehjemmet\nefter reglerne om driftsoverenskomst, til Brønderslev Kommune pr. 1. januar 2027. Det\nbetyder, at Brønderslev Kommune fremadrettet skal drive plejehjemmet på samme vilkår som\nkommunens øvrige plejehjem samt, at Brønderslev Kommune overtager personale, inventar,\naftaler, forpligtigelser mv., som Danske Diakonhjem tidligere har haft.\nI forbindelse med forberedelsen af hjemtagelsen har Brønderslev Kommune arbejdet med at\nafklare og forberede de juridiske, personalemæssige, økonomiske, bygningsmæssige og\ndriftsmæssige forhold.\nBrønderslev Kommune og Danske Diakonhjem har været i dialog om udarbejdelsen af en\nformaliseret overdragelsesaftale, der beskriver parternes gensidige forpligtigelser. Det er ikke\nlykkes at opnå enighed om en aftale. I stedet arbejdes der på at sikre overgangen til\nkommunen via virksomhedsoverdragelsesloven og særskilte bilaterale aftaler.\nAdvokatfirmaet HjulmandKaptain og advokatfirmaet Vingårdshus har bistået Brønderslev\nKommune i processen.\nIT-forhold\nBrønderslev Kommune har etableret kommunalt netværk på Kornumgård i løbet af efteråret,\nsåledes personalet fremadrettet kan benytte de kommunikationskanaler, som er gældende for\nøvrige kommunale plejehjem. Der indkøbes IT-udstyr til personalet, således de kan registrere i\nkommunens relevante IT-systemer. Der er i Budget 2027 afsat 10 mio. kr., som forventes at\nkunne dække indkøb af IT-udstyr, etablering af netværk mv.\nServiceaftaler\nDanske Diakonhjem har en række service- og driftsaftaler på Kornumgård. Kommunen er i\ngang med at vurdere, hvilke aftaler der ønskes bevaret, og hvilke der ønskes opsagt. Da\nkommunen er forpligtet til at benytte sig af Statens og Kommunernes Indkøbsservice (SKIaftaler) skal service- og driftsaftaler fremadrettet indgås igennem denne indkøbsservice. Det\nnuværende serviceniveau på plejehjemmet vil være uændret efter indgåelse af eventuelle nye\naftaler.\n\nMadproduktion\nMadproduktionen foregår for nuværende på plejehjemmet. Denne søges omlagt til Nordjysk\nMad i løbet af 2027, således at produktionen af mad harmoniseres med de øvrige kommunale\nplejehjem.\nOvergangen til Nordjysk Mad effektueres først, når Nordjysk Mad har kapacitet til at levere mad\ntil hele plejehjemmet. Indtil da vil maden fortsat blive produceret på plejehjemmet.\nOvertagelse af ejendommen\nFrem mod overdragelsen af plejehjemmet skal Brønderslev Kommune overtage bygningen,\nsåledes at der fortsat kan drives plejehjem på matriklen.\nAdvokatfirmaet Vingårdhus har bistået kommunen med at udarbejde en købsaftale, som\nindgås mellem Danske Diakonhjem og Brønderslev Kommune.\nByrådet behandlede overtagelsen af bygningen på mødet den 25. november 2026."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Danske Diakonhjem har overfor kommunen oplyst, at der er budgetteret med et driftsresultat\npå 32,2 mio. kr. mod et forventet regnskab på 38,4 mio. kr. for 2026. Der er således et\nforventet merforbrug (omregnet til 12 måneder) på ca. 6,2 mio. kr. Byrådet orienteres om den\nøkonomiske situation i en selvstændig sag den 16. december 2026.\nDanske Diakonhjem har i overdragelsesprocessen foreslået, at Brønderslev Kommune skal\novertage dette underskud, som der er oparbejdet ved Kornumgård. HjulmandKaptain vurderer\nikke, at der er hjemmel for Brønderslev Kommune til at overtage det oparbejdede underskud.\nVurderingen støttes af retspraksis, hvor der ultimo oktober 2026 faldt dom i en tilsvarende sag\nved retten i Esbjerg. Kommunen ønsker, at spørgsmålet om det oparbejdede underskud\nudskydes indtil der foreligger en endelig og upåankelig dom i den verserende retssag.\nBrønderslev Kommune har fået oplyst, at Danske Diakonhjem har anket afgørelsen til\nLandsretten.\nErfaringer fra andre kommuner, som har været igennem en tilsvarende proces, viser, at der\nefterfølgende kan opstå drøftelser omkring forhold, som ikke har været på plads ved\noverdragelsen. Fagforvaltningen for Sundhed og Velfærd kan ikke udelukke, at noget\ntilsvarende kan ske her.\nPlejehjemmet Kornumgård vil fra 2027 budgetteknisk blive indplaceret på samme måde som\nde øvrige store plejehjem i Brønderslev Kommune.\n\nPersonalemæssige konsekvenser\nBrønderslev Kommune overtager personalet på Kornumgård efter reglerne i\nvirksomhedsoverdragelsesloven. Dette indebærer, at 76 månedslønnede medarbejdere\novergår til ansættelse i Brønderslev Kommune med virkning fra den 1. januar 2027.\nMedarbejderne bevarer som udgangspunkt deres eksisterende ansættelsesvilkår i\n\noverensstemmelse med virksomhedsoverdragelseslovens bestemmelser. Der henvises til\nbilag, hvor medarbejderne er oplistet efter stillingskategori.\n\nØkonomi og finansiering\nØkonomi bemærker, at der er en væsentlig økonomisk usikkerhed forbundet med\noverdragelsen af Kornumgård, herunder særligt det oparbejdede underskud og den fremtidige\ndriftsøkonomi.\nDet forventede merforbrug i 2026 på 6,2 mio. kr. understreger behovet for særlig\nopmærksomhed på den fremadrettede økonomiske drift. Kornumgård indgår fra 2027 i\nkommunens almindelige budget- og økonomiopfølgning på plejehjemsområdet.\nØkonomi bemærker endvidere, at der kan opstå yderligere økonomiske forhold i forbindelse\nmed eller efter overdragelsen, som på nuværende tidspunkt ikke kan opgøres.\nI budget 2027 er der afsat en pulje under Økonomiudvalget til finansiering af udgifter i\nforbindelse med overtagelsen af Kornumgård."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Fagforvaltningen for Sundhed og Velfærd indstiller, at Byrådet\n1. godkender, at Brønderslev Kommune afventer udfaldet af retssagen med henblik på\nat afklare, hvem der skal dække merforbruget.\n2. tager til efterretning, at Brønderslev Kommune anskaffer IT-udstyr til Kornumgård.\n3. tager til efterretning, at Brønderslev Kommune indgår serviceaftaler via SKI-aftalerne\npå Kornumgård.\n4. godkender, at Brønderslev Kommune arbejder på at omlægge madproduktionen til\nNordjysk Mad.\n5. godkender, at personalet virksomhedsoverdrages til Brønderslev Kommune.\nBeslutning fra Ældre- og Sundhedsudvalget, den 26. november 2026, punkt 6:\nForvaltningens forslag indstilles godkendt."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-9": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-9",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 9,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Orientering om økonomisk status for Plejehjem Kornumgård",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ÆS/ØK/BY\nDer gives en orientering om den økonomiske situation på Plejehjem Kornumgård.\nSagen fremsendes til Byrådet til orientering."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Plejehjem Kornumgård overgår fra Danske Diakoner til Brønderslev Kommune pr. årsskiftet\n2026/2027. Som led i forberedelserne frem mod overdragelsen følger Fagforvaltningen for\nSundhed og Velfærd udviklingen på Kornumgård tæt, herunder særligt den økonomiske\nudvikling.\nÆldre- og Sundhedsudvalget har i forbindelse med behandlingen af budgetopfølgning 2 pr. 30.\njuni 2026 bedt om, at konsekvenserne vedrørende Plejehjem Kornumgårds forventede\nårsregnskab tydeliggøres.\nDer pågår i indeværende år en proces i tæt samarbejde med Danske Diakoner med henblik på\nat sikre en grundig og ordentlig overdragelse. I processen gennemgås de relevante forhold\nomkring plejehjemmet systematisk, så der sikres det bedst mulige grundlag for kommunens\novertagelse pr. 1. januar 2027.\nBudgetopfølgningen pr. 31. oktober 2026 viser et forventet merforbrug (omregnet til 12\nmåneder) på ca. 6,2 mio. kr. Der er budgetteret med et driftsresultat på 32,2 mio. kr. mod\nforventet 38,4 mio. kr. Hovedsageligt vedrører merforbruget lønudgifter på ca. 5,8 mio. kr. Det\ner plejeudgifterne, der er årsag hertil.\nFagforvaltningen for Sundhed og Velfærd vil fortsat følge økonomien tæt frem mod\noverdragelsen. Når resultatet for 4. kvartal 2026 foreligger, vil Økonomiudvalget få forelagt en\nopfølgende sag med en fornyet vurdering af det forventede regnskabsresultat for året.\n\nPersonalemæssige konsekvenser\nIngen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Fagforvaltningen for Sundhed og Velfærd indstiller, at Byrådet tager orienteringen til\nefterretning.\nBeslutning fra Ældre- og Sundhedsudvalget, den 26. november 2026, punkt 4:\n\nMerforbruget på 6,2 mio.kr. indarbejdes i regnskabet, jf. gældende lovgivning. Dette er\nikke det samme som en accept af underskuddet, og at beløbet vil blive vurderet i forhold\ntil en evt. kommende retssag vedrørende den oparbejdede gæld."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-10": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-10",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 10,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Godkendelse af vedtægter og etablering af NORDIG I/S",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ØK/BY\nByrådet godkendte i maj 2026 oprettelsen af det fælleskommunale it-driftscenter\nNORDIG som § 60-selskab. Denne sag omhandler selskabets oprettelse, herunder\nvedtægter og økonomiske principper mv.\nByrådet skal godkende vedtægter for § 60-selskabet NORDIG I/S og den videre proces\nfrem mod stiftelsen af selskabet."
+    },
+    {
+     "titel": "Baggrund",
+     "tekst": "De nordjyske kommuner har længe ønsket et tættere IT-driftssamarbejde for at styrke de\nfaglige miljøer, gøre driften mere robust og imødegå udfordringer med at rekruttere og\nfastholde specialiserede medarbejdere. Samtidig stiger kravene til IT-sikkerhed.\nKommunaldirektørkredsen har derfor arbejdet for fælles løsninger frem for, at kommunerne\nløser udfordringerne hver for sig. Ønsket om tættere samarbejde er sammen med\nØkonomiaftalen for 2026 afsættet for NORDIG. I aftalen mellem Regeringen og KL blev det\naftalt at samle en række kommunale IT-driftsopgaver i fælleskommunale driftsenheder.\nNORDIG skal danne rammen om en fælles IT-driftsorganisation for de 11 nordjyske\nkommuner. Ambitionen er at styrke forudsætningerne for sikker og stabil drift og gøre det\nlettere at tiltrække og udvikle de nødvendige kompetencer.\nFælles faglige miljøer og lokal IT-support\nØkonomiaftalen 2026 fastsatte, at IT-serviceorganisationerne skal overtage kommunernes drift\naf server- og netværksinfrastruktur fra 2027. Af aftalen fremgår desuden, at enhederne frem\nmod 2030 også gradvist skal overtage driften af brugerstyring og monitorering, pc’er og øvrigt\nslutbrugerudstyr samt servicedesk og support. Denne del blev bekræftet med Økonomiaftalen\nKommunaldirektørkredsen anbefaler, at kommunerne allerede nu hæver ambitionsniveauet\nved at overdrage både server- og netværksinfrastruktur, drift af brugerstyring og monitorering,\npc’er og øvrigt slutbrugerudstyr samt servicedesk og support til NORDIG. Overdragelsen skal\nmed afsæt i Økonomiaftalen og ambitionen for NORDIG samle kræfterne om en mere robust,\nsikker og fremtidssikret IT-drift.\nFlere højt specialiserede IT-opgaver løses i dag af få medarbejdere i kommunerne. NORDIG\nskal skabe stærke faglige miljøer omkring opgaverne og mindske sårbarheden. Ledelsen og\nnogle medarbejdergrupper vil i NORDIG arbejde på et centralt domicil, mens supporten fortsat\n\nvil være decentral i kommunerne.\nOverordnede økonomiske rammer og principper for NORDIG\nFor at efterleve Økonomiaftalen foreslås NORDIG etableret pr. 1. januar 2027, mens\nkompetencen fra kommunerne overdrages pr. 31. december 2027. Den økonomiske model for\nNORDIG foreslås som følge heraf implementeret i tre faser:\n1. Pr. 1. januar 2027 finansierer ejerkommunernes kapitalindskud selskabets etablering og\ntransitionsaktiviteterne frem mod driftsstart.\n2. Pr. 1. januar 2028 sker finansieringen på baggrund af et fælles drifts- og\ninvesteringsbudget for NORDIG, som alene fordeles ud fra ejerkommunernes\nindbyggertal.\n3. Pr. 1. januar 2029 og frem sker finansieringen på baggrund af en fælles økonomi- og\nbetalingsmodel med flere parametre. Det foreslås, at modellen baseres på tre\noverordnede betalingselementer:\nBasisbidrag til finansiering af fælles og obligatoriske grundydelser: Fordeles mellem\nkommunerne via indbyggertal og dækker grundlæggende fælles IT-ydelser\nAktivitetsbestemt bidrag: Afspejler den enkelte kommunes forbrug af services og\nressourcer (enheder, licenser mv.). Bidraget er tilsvarende obligatorisk\nSæraftaler: Betaling for ydelser der ligger udover de i fællesskab aftalte ydelser.\nFinansieres af de kommuner, der vælger at benytte ydelserne.\nOvenstående udfoldes i bilag 4.\nVærdiansættelser og apportindskud\nI forbindelse med etableringen af NORDIG skal der ske en værdifastsættelse af de aktiver og\npassiver, som kommunerne senest den 31. december 2027 overdrager til NORDIG. Der må\nved oprettelse af selskabet ikke ske økonomisk udligning mellem kommunerne. Derfor er der\nopstillet en række principper og retningslinjer for værdiansættelsen i samarbejde med BDO.\nOpgørelsen over de enkelte kommuners aktiver og passiver forelægges kommunalbestyrelsen\ni foråret 2027. Principperne fremgår af bilag 5.\nVedtægter for NORDIG\nI bilag 2 ses forslag til vedtægter for NORDIG I/S. Disse er udarbejdet i samarbejde med\nKammeradvokaten. Vigtige elementer i vedtægterne er:\nAalborg Kommune foreslås som hjemsted og administrationskommune.\nNORDIG skal varetage fælles it-drift, sikkerhed, brugerstyring, slutbrugerudstyr og\nsupport.\nKommunernes ejerandele fastlåses på baggrund af indbyggertallet pr. 1. januar 2026.\n\nVedtægterne fastlægger rammerne for økonomi, budget, revision samt indtræden,\nudtræden og opløsning.\nIT-drift understøtter kommunens opgaveløsning på tværs af fagområder og er som\nudgangspunkt en administrativ opgave, ikke et selvstændigt politisk serviceområde. Derfor\nhåndteres den daglige drift og de tekniske valg administrativt inden for politisk fastlagte\nrammer. På den baggrund foreslås en administrativ bestyrelse indledningsvist bestående af\nkommunaldirektørerne.\nDet foreslås således, at Brønderslev Kommune indstiller Kommunaldirektør Vibeke Post\nMadsen til bestyrelsen. Bestyrelsen modtager ikke vederlag.\nVedtægterne giver mulighed for, at bestyrelsen kan nedsætte et advisory board og derigennem\nfå IT-kyndig rådgivning til udviklingen af NORDIG.\nUnder forudsætning af de 11 kommuners godkendelse, sendes udkast til vedtægter og\nstiftelsesdokumenter til Ankestyrelsen. De samlede vedtægter og bilag fremgår af bilag 2,\nmens stiftelsesdokument og anmodning om forhåndsgodkendelse til Ankestyrelsen fremgår af\nbilag 3. Staben foreslås bemyndiget til at indarbejde Ankestyrelsens eventuelle rettelser og\ngodkende stiftelsen med disse rettelser.\nVidere forløb\nHvis alle 11 kommuner og Ankestyrelsen godkender oprettelsen af NORDIG, stiftes selskabet\npr. 1. januar 2027.\nI foråret 2027 forelægges kommunalbestyrelsen en ny sag om kommunens økonomiske og\norganisatoriske konsekvenser samt den konkrete virksomhedsoverdragelse af årsværk,\nopgaver, aktiver og passiver samt kontrakter.\nLovgrundlag\nNORDIG etableres efter § 60 i lov om kommunernes styrelse. Vedtægterne skal godkendes af\nAnkestyrelsen.\n\nPersonalemæssige konsekvenser\nNORDIG påvirker medarbejdere i kommunerne gennem kommende virksomhedsoverdragelser\nog eventuelt ændrede ledelsesreferencer og opgaver. Derfor prioriteres løbende information,\ndialog og generel medarbejderinddragelse.\nI samarbejde med den kommende ledelse skal det sikres, at NORDIG bliver en attraktiv\narbejdsplads med gode, fleksible løsninger for medarbejderne, der sikrer de bedste\nforudsætninger for rekruttering og fastholdelse.\nDer har været lokale informationsmøder og drøftelser i MED-organisationen. Der er løbende\nudsendt fælleskommunalt informationsmateriale til medarbejderne, og der er nedsat et\nsparringsudvalg med ledelses- og medarbejderrepræsentanter. Medarbejderinddragelsen er\nnærmere beskrevet i bilag 6.\n\nDen 26. oktober 2026 drøftede Hoved MED i Brønderslev Kommune oprettelsen af NORDIG.\nHoved MED har følgende bemærkninger:\n\"Medarbejderrepræsentanterne tilkendegiver, at det er svært at forholde sig til processen, da\ndet virker som en stor proces. Det vil også være vigtigt, at der er fokus på, at både leder og\nmedarbejderrepræsentanter sammen får rammesat MED-involvering og -inddragelse (rette tid\nog sted). Det kvitteres for den løbende og grundige orientering fra chef til medarbejdere.\"\n\nØkonomi og finansiering\nKommunernes andel af startkapitalen på 6 mio. kr. beregnes efter den aftalte fordelingsmodel.\nBrønderslev Kommunes andel udgør 369.531 kr. Herudover estimeres der en overførsel fra\nTransitionssekretariatet på 1,7-2,0 mio. kr.\nDer bliver desuden behov for yderligere kapitalindskud fra ejerkommunerne i 2027 til blandt\nandet netværk og serverkapacitet. Kapitalbehovet og forslag til finansiering, eksempelvis via\nlåneadgang, forelægges kommunalbestyrelserne i foråret 2027.\nKommune\n\nBefolkning pr. 1. jan.\nFordelingsnøgle\n\n6,0 mio. kr. fordelt\n\nBrønderslev\n\nFrederikshavn\n\nHjørring\n\nJammerbugt\n\nLæsø\n\nMariagerfjord\n\nMorsø\n\nRebild\n\nThisted\n\nVesthimmerlands\n\nAalborg\n\nTotal\n\nDer er ikke afsat midler i Budget 2027 til etablering af NORDIG og udgiften vil derfor blive\nmedtaget i forbindelse med budgetopfølgningerne i 2027."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Staben indstiller, at Byrådet godkender\n\n1. vedtægter for § 60-selskabet NORDIG I/S, herunder overdragelse af kompetence fra\nkommunen, overdragelse af aktiver og passiver, økonomi- og betalingsmodel og\nudpegning til bestyrelsen jf. sagsbeskrivelsen.\n2. at Staben bemyndiges til at indarbejde eventuelle ændringer til vedtægterne og\ngodkende en stiftelse af selskabet.\n3. at Kommunaldirektør Vibeke Post Madsen indtræder i den administrative bestyrelse."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-11": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-11",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 11,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Godkendelse af Budgetopfølgning 3 pr. 30. september 2026",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: DIR/ØK/BY\nØkonomiafdelingen har i samarbejde med fagforvaltningerne udarbejdet budgetopfølgning 3 pr. 30\nseptember 2026.\nByrådet skal godkende budgetopfølgning 3 pr. 30. september 2026."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Ifølge Principperne for økonomistyring udarbejder Økonomiafdelingen kvartalsvise budgetopfølgninger til\nDirektionen, der fremsendes til fagudvalg, Økonomiudvalg og Byråd.\nSamlet resultat\nI budgetopfølgning 3 pr. 30. september 2026 på drift og finansiering, forventes der en årsafvigelse på 7,9 mio.\nkr. i mindreforbrug i forhold til korrigeret budget 2026.\nUdmøntningen af henholdsvis lov- og cirkulæreprogrammet samt ændringerne vedrørende det nye pris- og\nlønskøn for 2026 er behandlet i selvstændige sager i Byrådet den 16. september 2026. Derfor indgår dette ikke i\nbudgetopfølgningen 3.\nFinansiering\nSamlet viser finansieringen en merindtægt på -19,8 mio. kr., hvilket især relateres til midtvejsreguleringen og\nsærligt tilskud til kommuner med høj udvikling i ledigheden, som viser en forventet merindtægt på -18,3 mio. kr.\nDrift\nPå driftsområderne under ét forventes der et merforbrug på 11,9 mio. kr. Til budgetopfølgning 3 er der\nudarbejdet en samlet opfølgning på det specialiserede område - Børn og Familie, UngeCentret og Det\nSpecialiserede Område - som gør det muligt at identificere tendenser på tværs af målgrupper og områder.\nDe væsentligste årsager til afvigelse pr. udvalgsområde:\nØkonomiudvalget: Samlet set er der et merforbrug på 0,7 mio. kr. på Økonomiudvalgets område. Afvigelsen\nskyldes et mindreforbrug på 2,5 mio. kr. vedrørende puljen til befordring samt 0,6 mio. kr. som følge af\nlukningen af Asaa Skole og Børnehave. Der er merudgifter til Trepartsaftalen på 3,0 mio. kr., salg af\nsundhedskort på 0,4 mio. kr. samt et merforbrug på 0,4 mio.kr. vedrørende andel til NORDIG. NORDIG er\nnavnet på det fælleskommunale IT og Digitaliseringssamarbejde mellem de nordjyske kommuner som følge af\nøkonomiaftalen for 2026.\nBeskæftigelses- og Uddannelsesudvalget: Samlet set forventes Beskæftigelses- og Uddannelsesudvalget at\nhave et samlet mindreforbrug på 5,3 mio. kr. Job- og UngeCenter er inddelt i to lovgivninger, de\nbeskæftigelsesrettede udgifter viser et merforbrug på 2,4 mio. kr. svarende til 0,3%. Udgifterne til Servicelov\nsamt Barnet Lov forventer at levere et mindreforbrug på minimum 7,7 mio. kr. ved årets udgang. I\nBudgetopfølgning 3 er der er samlet råderum til at håndtere nye sager i resten af 2026. På de\nbeskæftigelsesrettede udgifter skønnes et merforbrug på 2,4 mio. kr. i 2026.\nÆldre- og Sundhedsudvalget: Udvalget forventer et samlet merforbrug på 12,6 mio. kr., hvor ældreområdet\nhar et merforbrug på 13,0 mio. kr. og sundhedsområdet et mindreforbrug på 0,4 mio. kr. I forhold til\nbudgetopfølgning 2 er det et forbedret skøn svarende til 2,8 mio. kr., og det kan primært henføres til en\n\nforbedret økonomi på de kommunale plejehjem, hvor der blandt andet har været en nedgang i forbruget\nvedrørende eksterne vikarer samt fuld effekt af lavere elevoptag. Skønnet for Sundhedsområdet er et\nmindreforbrug på 0,4 mio. kr., hvilket er en forværring på 0,7 mio. kr. kan henvises til, at Visitationen har\nmerforbrug vedrørende genoptræning. Som følge af budgetopfølgning 1 besluttede Ældre og Sundhedsudvalget\nen række besparelser på deres møde den 7. maj 2026, punkt 4. Effekten af disse besparelser er indregnet i det\nforventede resultat.\nForbrugsgoder med en anskaffelsessum op til 500 kr. stilles ikke længere til rådighed.\nDer optages ikke yderligere elever i 2026.\nKørsel til aktivitetscentre – beløb hæves til 50 kr.\nPlejehjemsområdets overførsel fra 2025 udgør et merforbrug på 6,2 mio. kr., hvoraf Plejehjem Kornumgård\nalene tegner sig for 6,9 mio. kr. I forlængelse af, at Kornumgård i 2025 har brugt flere penge end tildelt, så\nudestår der en drøftelse af, om der skal ske en delvis modregning i den beskrevne efterregulering.\nTeknisk Udvalg: Samlet set forventes der efter 3. kvartal 2026 et merforbrug på 4,4 mio. kr., som alene\nrelaterer sig til vintertjenesten. Der vil også i årets sidste kvartal være et øget fokus på de stigende priser på\nbrændstof og materialer i Vej og Park.\nSammendrag af de forventede budgetafvigelser:\n\nStatus på aftalepunkter vedrørende Budget 2026 er vedhæftet som bilag.\n\nPersonalemæssige konsekvenser\nIngen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Staben indstiller, at Byrådet godkender\n1. budgetopfølgning 3 pr. 30. september 2026.\n2. at der gives de anbefalede bevillinger:\na. Finansiering - merindtægt på 19,8 mio. kr.\nb. Økonomiudvalget – merforbrug på 0,7 mio. kr.\nc. Beskæftigelses- og Uddannelsesudvalget - mindreforbrug på 5,3 mio. kr.\nd. Ældre og Sundhedsudvalget - merforbrug på 12,6 mio. kr.\ne. Social- og Handicapudvalget - mindreforbrug på 0,5 mio. kr.\nf. Teknisk Udvalg – merforbrug på 4,4 mio. kr.\n3. at puljen til overførsler mellem årene på 25 mio. kr. nulstilles.\nBeslutning fra Direktionen, den 19. november 2026, punkt 4:\n\nDirektionen udtaler følgende:\nSom ved budgetopfølgning 1 og 2 er det fortsat på Ældre- og Sundhedsudvalgets område, at kommunen\nhar de største økonomiske udfordringer. Der ses dog en mindre forbedring i forhold til de tidligere\nbudgetopfølgninger.\nI forbindelse med vedtagelsen af Budget 2027 har Byrådet desuden taget stilling til, hvilke elementer fra\ngenopretningsplanen på ældreområdet der skal arbejdes videre med i den kommende periode.\nDen resterende del af budgetopfølgningen viser samlet set balance. Direktionen hæfter sig særligt ved, at\ndet fortsat er lykkedes at overholde budgetterne på det samlede specialiserede område.\nBorgmesteren var fraværende."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-12": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-12",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 12,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Godkendelse af aftalepunkter og status - Budget 2027",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ØK/ÆS/TU/BE/FKT/KB/SH/BS\nForslag til aftalepunkter og status for budget 2027 fremsendes til godkendelse."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "På baggrund af budgetaftalen 2027 er der udarbejdet et forslag med oversigt over afledte\nindsatser, opgaver og initiativer mv.\nHensigten med oversigten er:\nat skabe et samlet overblik over budgetaftalens afledte opgaver, indsatser initiativer mv.\nbåde på drift og anlæg\nat den danner udgangspunkt for løbende opfølgning på status for opgaverne mv. i\nforbindelse med de kvartalsvise budgetopfølgninger\nat den kan medvirke til en fælles fortolkning af, hvorledes de enkelte elementer i\nbudgetaftalen skal udmøntes konkret, og i forlængelse heraf, hvem der har ansvaret for\nhvad.\nDet bemærkes, at udmøntningen og iværksættelsen af indsatserne kan ske løbende i 2027.\nOversigten vil efterfølgende blive behandlet i de respektive fagudvalg med henblik på\nprioritering af indsatserne.\n\nPersonalemæssige konsekvenser\nIngen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Kommunaldirektøren indstiller, at oversigten drøftes og godkendes som udgangspunkt\nfor det videre arbejde med udmøntning af budget 2027."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-13": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-13",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 13,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Drøftelse af evaluering af budgetproces for budget 2027",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ÆS/TU/BE/FKT/SH/BS/KB/ØK\nØkonomiudvalget har ønsket en evaluering af budgetprocessen 2027 med henblik på at\nsamle erfaringer og foretage forbedringer til kommende års budgetprocesser. Udvalget\nskal i den forbindelse evaluere udvalgets eget arbejde i budgetprocessen."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Som led i evalueringen af budgetprocessen for 2027 skal de enkelte fagudvalg evaluere deres\neget arbejde og deltagelse i processen.\nEvalueringen kan blandt andet omfatte udvalgets arbejde med:\nOmprioriteringskataloget\nDriftsønsker\nAnlægsønsker\nFormålet er at få fagudvalgenes erfaringer og vurderinger af, hvad der har fungeret godt, og\nhvor der eventuelt er behov for justeringer eller forbedringer i fagudvalgets arbejde.\nFagudvalgenes evalueringer samles og forelægges herefter Økonomiudvalget.\nHerudover vil der blive fortaget en evaluering af den samlede budgetproces på Byrådets\ntemamøde i december måned, hvor der for eksempel bliver lejlighed for at drøfte:\nByrådets forårsseminar i april\nTemamøde om økonomiaftalen i juni, og temamøde om budgetoplæg i september\nBudgetseminar – program og proces\nAnvendelse af budgettekster og aftalepunkter\nHørings- og inddragelsesprocessen\nSpørgsmål/svarrunden\nDe forskellige budgetdokumenter\nUdvalgenes evaluering og input fra Byrådets temamøde vil herefter indgå i fastlæggelsen af\nbudgetprocessen for budget 2028.\n\nPersonalemæssige konsekvenser\nIngen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Staben indstiller, at fagudvalget drøfter og evaluerer udvalgets eget arbejde med\nbudgetprocessen 2027.\nBeslutning fra Ældre- og Sundhedsudvalget, den 26. november 2026, punkt 7:\nUdvalget noterer sig, at 2027 var et atypisk år med mange nye i udvalget\nkombineret med, at området var nødlidende og at der samtidig med\nbudgetafdækningen skulle laves et sparekatalog for 2026.\nGenerelt var der tilfredshed med, at der blev lagt en længere række\nafdækningsforslag frem til budgetseminaret.\nBeslutning fra Teknisk Udvalg, den 30. november 2026, punkt 11:\nDrøftet. Udvalget er enige om, at der ønskes bedre beskrivelser af konsekvenserne af\nomproriteringsforslagene som lægges frem for udvalget.\nBeslutning fra Beskæftigelses- og Uddannelsesudvalget, den 30. november 2026,\npunkt 9:\nDrøftet.\nChristina Eilers (Ø) var fraværende.\nBeslutning fra Fritids-, Kultur- og Turismeudvalget, den 1. december 2026, punkt 8:\nDrøftet.\nBeslutning fra Social- og Handicapudvalget, den 2. december 2026, punkt 4:\nUdvalget udtrykker tilfredshed med informationsniveauet og tidsplanen. Processen er\noplevet meget inddragende.\nBeslutning fra Klima- og Beredskabsudvalget, den 2. december 2026, punkt 7:\nDrøftet.\nDer er opmærksomhed på, at der tidligt skal gøres opmærksom på krav udefra og\nforslagenes konsekvenser, skal beskrives tydeligt.\nBeslutning fra Børne- og Skoleudvalget, den 2. december 2026, punkt 4:\nDrøftet."
+    }
+   ],
+   "bilag": []
+  },
+  "broenderslev-2026-12-09-oekonomiudvalget-14": {
+   "id": "broenderslev-2026-12-09-oekonomiudvalget-14",
+   "kommune": "Brønderslev",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 14,
+   "kilde": "https://dagsordener.bronderslev.dk/vis?id=dc18c3d6-29c3-48b0-a9f1-0c24cb361c46",
+   "hentet": "2026-12-03T16:56:25.462Z",
+   "titel": "Orientering",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sagsforløb: ØK"
     }
    ],
    "bilag": []
@@ -18829,11 +19263,11 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=a4676d9c-5124-476e-9f59-9d2cf9a0c1bb": {
    "senest": "2026-03-04",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=5bdce04c-a546-4b7c-8c90-16b6c60b1d8d": {
    "senest": "2025-12-08",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=316d069f-708d-4b79-a22b-d70e501d86a2": {
    "senest": "2025-09-27",
@@ -18841,11 +19275,11 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=454c40ad-c706-490c-9080-00a884c0dba0": {
    "senest": "2026-11-20",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=79cecdf1-e075-4840-9ce3-d6d371976489": {
    "senest": "2026-05-12",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=9d9fcc32-4fed-4517-a85e-765a43b74fa3": {
    "senest": "2025-09-27",
@@ -18861,15 +19295,15 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=c8eb8152-7beb-42ac-9431-cda59b64c5b6": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=9f1c2f22-61a9-475b-8855-8f79a7d48539": {
    "senest": "2026-03-20",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=5d65a527-d612-41ad-a8ec-1473437d3c1f": {
    "senest": "2026-11-16",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=cb449120-b820-4191-9c4e-460040de679f": {
    "senest": "2025-09-27",
@@ -18885,7 +19319,7 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=041c0177-59ba-4e27-9b81-c466619b0be3": {
    "senest": "2026-11-12",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=7db6239e-b299-4ddf-8641-7e7adfa7d390": {
    "senest": "2025-11-26",
@@ -18897,23 +19331,23 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=45a5e6e5-7206-40c9-86d6-463b843e93a3": {
    "senest": "2026-11-03",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=fcceeeab-e26a-450a-a009-50d9f5e361f5": {
    "senest": "2025-12-11",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=2abd9a55-c66f-4b3a-9cca-fb1e5f64fe59": {
    "senest": "2025-09-27",
    "tjekket": "2026-11-11"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=087e74ef-a467-45d5-a5e5-34c511a4e088": {
-   "senest": "2026-11-19",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=7b9b7999-15b8-4be3-a493-2cdbafbd982e": {
    "senest": "2025-12-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=30c48e0e-ab91-4cdc-b3d8-185e95caa8d8": {
    "senest": "2025-09-27",
@@ -18921,15 +19355,15 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=39024cb8-847e-45a3-8f8f-91bfde749674": {
    "senest": "2026-11-27",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=424dfa3e-828a-4049-b45b-0e7735c1abb1": {
    "senest": "2025-12-03",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=853ce7cd-f3bd-4642-a9a0-64b51710a3b5": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=0a2774f3-7e8e-4e3f-ad64-cc066e6360e8": {
    "senest": "2025-11-25",
@@ -18941,7 +19375,7 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=34c2e056-cd11-41c9-96f6-1fd66bf9ee67": {
    "senest": "2025-12-04",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=cf97ed06-f8a4-4e57-86ff-75c8b98bbe52": {
    "senest": "2025-09-27",
@@ -18949,11 +19383,11 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=524f10d4-d37f-4206-a3dc-5427487ea96c": {
    "senest": "2026-12-02",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=49d16607-e483-4a8a-bc38-500d97457935": {
-   "senest": "2026-11-27",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=ea8aa5c1-4ba7-4665-b494-173404d91e74": {
    "senest": "2025-09-27",
@@ -18965,11 +19399,11 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=1513d100-79bf-4f1c-b51f-840521a24407": {
    "senest": "2025-12-05",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=1e85299a-9aa2-45f9-8447-31bcf27718ca": {
    "senest": "2026-12-02",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=49ec38b0-0423-4196-aa74-2708927909a0": {
    "senest": "2025-09-27",
@@ -18977,19 +19411,19 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=941f7582-4ac3-46da-b475-403d850ebc95": {
    "senest": "2025-12-03",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=7648ae40-79c2-4d4a-b557-4849e5c1501e": {
    "senest": "2025-09-27",
    "tjekket": "2026-11-11"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=203592f6-5e4e-4093-b091-3013de6070f3": {
-   "senest": "2026-12-02",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=a8424bab-c58a-4b3a-b367-1dc267a5774d": {
    "senest": "2025-12-17",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=3a9cbe4c-bfbc-4118-9fc9-1120c6aa6398": {
    "senest": "2022-12-16",
@@ -19001,7 +19435,7 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=9c439c4c-746b-41d7-b144-b448afed9f15": {
    "senest": "2025-12-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=18be228c-ad6e-4a86-b1c3-3121f6232d25": {
    "senest": "2025-09-27",
@@ -19009,15 +19443,15 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=19dbad22-4c89-44ef-ba74-8ad351eb04ef": {
    "senest": "2026-11-26",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=917e6802-4c79-4f99-900c-0d07b686fae4": {
    "senest": "2026-10-23",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=7092ed8c-ea05-4069-8465-b616415c1de9": {
    "senest": "2025-12-05",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=40db4108-50e9-42e3-8037-f9d35fa809d2": {
    "senest": "2025-09-27",
@@ -19025,14 +19459,14 @@
   },
   "https://dagsordener.bronderslev.dk/Sitemap/ForCommittee?committeeId=dbc87158-533d-4526-b441-30dba014d86d": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.bronderslev.dk/Sitemap/StaticPages": {
    "senest": "",
    "tjekket": "2026-11-11"
   }
  },
- "opdateret": "2026-12-02T12:47:25.188Z",
+ "opdateret": "2026-12-03T16:56:42.173Z",
  "kommune": "Brønderslev",
  "parser": 3
 }

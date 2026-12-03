@@ -6106,16 +6106,29 @@
    "status": "Referatet viser ikke, hvad der blev besluttet."
   },
   "kk-2026-11-25-kontrol--og-rådgivningsudvalget-10": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Kontrol- og Rådgivningsudvalget skal godkende at flytte 4,5 mio. kr. til Økonomiudvalget",
+   "overskrift": "Kontroludvalget får orientering om whistleblowersager, og en oversigt skal vedlægges referatet",
    "resume": [
-    "Kontrol- og Rådgivningsudvalget skal godkende en ændring af sit budget på 4,5 mio. kr. i 2026.",
-    "Pengene flyttes til Økonomiudvalget, fordi der er brugt mindre end sat af. Det skyldes lavere udgifter til nye lokaler, løn og indkøb af hjælp. Efter ændringen har funktionen et budget på 35.895 t.kr.",
-    "Kommunen samler alle udvalgenes ændringer i én sag. Økonomiudvalget behandler sagen den 15. december, og Borgerrepræsentationen den 17. december 2026."
+    "Kontrol- og Rådgivningsudvalget skal følge med i, hvad den uafhængige kontrolfunktion laver. Funktionen behandler whistleblowersager, altså indberetninger om forhold i kommunen.",
+    "Sagerne er fortrolige. Medlemmerne har tavshedspligt, og de fleste oplysninger kan ikke offentliggøres.",
+    "Udvalget fik en mundtlig orientering om to afsluttede sager. Den skriftlige oversigt over indkomne og afsluttede sager er fortrolig."
    ],
-   "status": "Udvalget skal tage stilling til, om ændringen på 4,5 mio. kr. må indgå i den samlede sag. Ændringen må ikke gennemføres, før udvalget har godkendt den.",
+   "status": "Udvalget tog forslaget til efterretning. Der skal laves en ekstern oversigt over whistleblowersager, som vedlægges referatet.",
+   "naeste": "Den eksterne oversigt over whistleblowersager skal vedlægges referatet fra mødet."
+  },
+  "kk-2026-11-25-kontrol--og-rådgivningsudvalget-11": {
+   "type": "referat",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kontrol- og Rådgivningsudvalget godkendte flytning af 4,5 mio. kr. til kommunens økonomiudvalg",
+   "resume": [
+    "Kontrol- og Rådgivningsudvalget skulle godkende en ændring af sit budget. Ændringen flytter 4,5 mio. kr. fra udvalgets budget til Økonomiudvalget.",
+    "Pengene er ikke brugt. De blev sparet, fordi flytningen af to enheder blev billigere, flere stillinger var ledige i sommeren, og der blev brug for mindre hjælp udefra.",
+    "Ændringen indgår i en samlet sag for alle kommunens udvalg. Økonomiudvalget behandler den 15. december, og Borgerrepræsentationen den 17. december 2026."
+   ],
+   "status": "Udvalget godkendte forslaget om at flytte 4,5 mio. kr. Borgerrepræsentationen skal endelig godkende ændringen den 17. december 2026.",
    "naeste": "Økonomiudvalget behandler den samlede sag den 15. december, og Borgerrepræsentationen træffer den endelige beslutning den 17. december 2026."
   },
   "kk-2026-11-25-kontrol--og-rådgivningsudvalget-2": {
@@ -6131,46 +6144,53 @@
    "naeste": "Udvalget skal godkende eller afvise protokollen på mødet 25. november 2026."
   },
   "kk-2026-11-25-kontrol--og-rådgivningsudvalget-3": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Kontrol- og Rådgivningsudvalget skal beslutte, hvordan offentligheden kan følge med i sager",
+   "overskrift": "Udvalget godkendte referatet fra mødet den 30. oktober",
    "resume": [
-    "En journalist har spurgt, hvorfor udvalget ikke får samme oplysninger om Borgerrådgiverens sager som før. Journalisten spørger også til whistleblowerenheden, som tager imod indberetninger om forhold i kommunen.",
-    "Forslaget giver offentligheden en oversigt hvert kvartal over de sager, udvalget har fået at vide om. Oversigten bliver offentlig på dagsordenen. For whistleblowersager vises antal indberetninger, afviste indberetninger og politianmeldelser.",
-    "Forslaget skal samtidig beskytte private oplysninger og den, der har indberettet. Hvis udvalget godkender forslaget, træder det i kraft første kvartal 2027."
+    "Kontrol- og Rådgivningsudvalget godkendte referatet fra sit møde den 30. oktober 2026.",
+    "Punktet tog kun fem minutter, og ingen havde kommentarer til referatet."
    ],
-   "status": "Type: dagsorden. Udvalget skal tage stilling til forslaget om kvartalsvise offentlige oversigter over Borgerrådgiverens og whistleblowerenhedens sager. Udvalget skal også tage orienteringen om den nuværende praksis til efterretning.",
-   "naeste": "Hvis udvalget godkender forslaget, indføres den nye model fra 1. kvartal 2027."
+   "status": "Referatet fra mødet den 30. oktober blev godkendt. Ingen havde kommentarer til referatet."
   },
   "kk-2026-11-25-kontrol--og-rådgivningsudvalget-4": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Kontrol- og Rådgivningsudvalget får orientering om databeskyttelsesrådgiverens opgaver og tidsforbrug",
+   "overskrift": "Udvalget vil offentliggøre oversigter over sager fra borgerrådgiveren og whistleblowerenheden",
    "resume": [
-    "Kontrol- og Rådgivningsudvalget skal sikre, at Den Uafhængige Kontrol- og Rådgivningsfunktion gør de opgaver, den er pålagt. Derfor får udvalget løbende en oversigt over opgaverne, herunder tidsforbruget.",
-    "Databeskyttelsesrådgiveren for Københavns Kommune arbejder blandt andet med AI-løsninger, risikovurderinger og tilsyn. Der er også rådgivning om tv-overvågning og om persondatabrud i en institution for børn og unge.",
-    "Fra 01.01.2026 til 17.11.26 har funktionen leveret i alt 4834 timer."
+    "Udvalget drøftede, hvordan offentligheden kan følge med i borgerrådgiverens og whistleblowerenhedens arbejde. En journalist havde stillet spørgsmål om det.",
+    "Forslaget var en oversigt hvert kvartal over de sager, udvalget får at vide om. Oversigten skulle også vise, hvor mange indberetninger der kom ind, og hvor mange der blev afsluttet.",
+    "Udvalget ændrede forslaget. Oversigterne skal nu offentliggøres efter hvert møde, hvor disse punkter står på dagsordenen."
    ],
-   "status": "Forslaget er, at Kontrol- og Rådgivningsudvalget tager opgaverne og tidsforbruget til efterretning.",
-   "naeste": "Ingen",
-   "problemer": [
-    "Ordet \"herunder\" er et fagord. Skriv et almindeligt ord i stedet."
-   ]
+   "status": "Udvalget godkendte forslaget med en ændring: oversigterne offentliggøres efter hvert møde, ikke kun hvert kvartal. Den nye praksis gælder straks.",
+   "naeste": "Sagen angiver 1. kvartal 2027 som startdato, men beslutningen siger straks, så det er uklart, hvilken dato der gælder."
   },
   "kk-2026-11-25-kontrol--og-rådgivningsudvalget-5": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Intern revision: orientering om opgaver og tidsforbrug",
+   "overskrift": "Kontrol- og Rådgivningsudvalget får orientering om databeskyttelsesrådgiverens opgaver og tid",
    "resume": [
-    "Udvalget skal følge med i, at kontrolfunktionen gør det, den skal. Derfor får udvalget løbende en oversigt over funktionens opgaver og tid.",
-    "Oversigten viser igangværende revisioner, undersøgelser og rådgivningsopgaver. Der er tre afsluttede undersøgelser.",
-    "Fra 01.01.2026 til 13.11.2026 har funktionen brugt 8.028 timer. Af dem gik 4.555 timer til finansiel revision, og det inkluderer også bistand til den lovpligtige revision hos EY."
+    "Databeskyttelsesrådgiveren i Københavns Kommune arbejder med personoplysninger og beskyttelse af borgernes data. Udvalget skal følge med i, hvad rådgiveren laver.",
+    "Rådgiveren har blandt andet arbejdet med rådgivning om AI-løsninger, tilsyn med AI-styring og rådgivning om risikovurderinger. Der er også tilsyn med selvejende institutioner i 2026.",
+    "Fra 01.01.2026 til 17.11.26 har rådgiveren brugt i alt 4834 timer. Sagen er en orientering, og den koster ikke penge."
    ],
-   "status": "Udvalget skal tage oversigten over igangværende og afsluttede opgaver og tidsforbruget til efterretning.",
-   "naeste": "De tre afsluttede undersøgelser sendes til direktionen i Økonomi- og Kontraktforvaltningen, så økonomiudvalget kan behandle dem videre."
+   "status": "Udvalget tog forslaget til efterretning. Der blev ikke skrevet nogen særlige bemærkninger i referatet."
+  },
+  "kk-2026-11-25-kontrol--og-rådgivningsudvalget-6": {
+   "type": "referat",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kontrol- og Rådgivningsudvalget tog revisionsopgaver til efterretning",
+   "resume": [
+    "Kontrol- og Rådgivningsudvalget skal sikre, at kontrol- og rådgivningsfunktionen gør de opgaver, den har fået. Udvalget skal derfor løbende høre, hvad funktionen laver.",
+    "Flere revisioner og undersøgelser er i gang, blandt andet om kommunens regnskab, løn og tilsyn med almene boligselskaber. Tre undersøgelser er afsluttet. To af dem er udkast, blandt andet om regninger fra private leverandører af hjemmepleje.",
+    "Funktionen har brugt 8.028 timer fra 01.01.2026 til 13.11.2026. Af dem gik 4.555 timer til lovpligtig revision. Sagen har ingen økonomi."
+   ],
+   "status": "Udvalget tog forslaget til efterretning. Det betyder, at udvalget har hørt om opgaverne, men ikke har ændret noget.",
+   "naeste": "Tre af rapporterne sendes til direktionen i ØKF, og BUF-undersøgelsen om refusion forelægges på mødet i december 2026."
   },
   "kk-2026-11-25-kontrol--og-rådgivningsudvalget-7": {
    "type": "dagsorden",
@@ -6183,6 +6203,19 @@
     "Borgerrådgiveren hjælper borgere, mægler mellem kommunen og borgere og underviser. Der er ingen igangværende undersøgelser. En undersøgelse af private tilbud til børn og unge er afsluttet. Der er ingen penge forbundet med sagen."
    ],
    "status": "Udvalget skal tage orienteringen til efterretning. Der er ingen beslutning om penge eller nye tiltag."
+  },
+  "kk-2026-11-25-kontrol--og-rådgivningsudvalget-8": {
+   "type": "referat",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Borgerrådgiverens arbejde: udvalget fik en orientering",
+   "resume": [
+    "Borgerrådgiveren hjælper borgere og erhvervsdrivende, der har en henvendelse til kommunen. Den tager imod henvendelser, hjælper med at mægle mellem kommunen og borgeren og vejleder om forbedringer.",
+    "Borgerrådgiveren får flere sager end før. I 2025 kom der 1017 borgerklager. Den 10. november 2026 var der allerede 1139 sager, 12 % flere end hele 2025.",
+    "Udvalget hørte også om en afsluttet tværfaglig undersøgelse af private behandlings- og specialundervisningstilbud. Der var ingen igangværende undersøgelser. På mødet var der et oplæg om to borgersager."
+   ],
+   "status": "Udvalget tog orienteringen til efterretning.",
+   "naeste": "Fremover vedlægges slides fra punktet referatet fra udvalgsmøderne."
   },
   "kk-2026-11-25-kontrol--og-rådgivningsudvalget-9": {
    "type": "dagsorden",
@@ -6731,6 +6764,18 @@
    ],
    "status": "Borgerrepræsentationen godkendte forslaget med 31 stemmer mod 24. Socialdemokratiet, Konservative, Radikale Venstre, Venstre, Liberal Alliance, Alternativet og Dansk Folkeparti stemte for, mens Enhedslisten, SF og Frie Grønne stemte imod.",
    "naeste": "Kommunen går i gang med undersøgelsen, og resultatet kommer til Sundheds- og Omsorgsudvalget i 3. eller 4. kvartal 2027."
+  },
+  "kk-2026-11-26-borgerrepræsentationen-21": {
+   "type": "referat",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Plejehjem skal have besked om, at madstrategiens klimamål ikke er krav",
+   "resume": [
+    "Forslaget handler om mad til ældre på plejehjem og i eget hjem. Skattebetalerne har fortalt, at beboere har fået afvist en bøf til fødselsdag.",
+    "Forslaget vil have kommunen til at sende en påmindelse. Den siger, at Mad- og Måltidsstrategiens mål ikke er krav. Borgere skal kunne få deres madønske på fødselsdage, hvis det er muligt. Den går til alle plejehjem og madleverandører.",
+    "Venstre, Liberal Alliance og Dansk Folkeparti stemte imod. De vil fritage hele ældreområdet fra klimakravene."
+   ],
+   "status": "Borgerrepræsentationen godkendte forslaget med Radikale Venstres ændring, 29 stemmer mod 18. Tre forslag fra borgerlige partier blev vurderet uden for sagens ramme og blev ikke vedtaget."
   },
   "kk-2026-11-26-borgerrepræsentationen-22": {
    "type": "referat",
@@ -7483,175 +7528,172 @@
    "naeste": "Hvis udvalget godkender forslaget, sendes ansøgningen inden 30. november 2026."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-10": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Kommunen fratager en forening godkendelse og to foreninger svømmetider",
+   "overskrift": "Kommunen fører tilsyn med foreninger, der har kønsopdelt svømning",
    "resume": [
-    "Kommunen har kontrolleret foreninger, der tilbyder kønsopdelt svømning i kommunens svømmehaller. Den så på 20 foreninger efter sommerferien i 2026. Seks var ikke til stede ved besøget.",
-    "Dansk Syrisk Forening har ikke aktiviteter lige nu og har ikke holdt generalforsamling siden 2022. Kommunen foreslår, at foreningens godkendelse som folkeoplysende forening ophæves. Foreningen kan søge igen senere.",
-    "Mødestedet og Svømmeparadis forhindrede kommunens medarbejdere i at komme ind. Kommunen har derfor taget deres svømmetider. Foreningerne er blevet bedt om at svare."
+    "Kommunen kontrollerer foreninger, der tilbyder kønsopdelt svømning i kommunens svømmehaller. Tilsynet startede efter sommerferien og omfatter 20 foreninger.",
+    "Fire foreninger udeblev fra tilsynet uden at melde afbud, og kommunen har indledt sager mod dem. To foreninger hindrede kommunens medarbejdere i at komme ind, og de har fået frataget deres svømmetider.",
+    "Dansk Syrisk Forening har ingen aktiviteter og har ikke holdt generalforsamling siden 2022. Kommunen foreslår, at foreningen mister sin status som godkendt forening, der får støtte fra kommunen."
    ],
-   "status": "Folkeoplysningsudvalget skal tage stilling til, om Dansk Syrisk Forenings godkendelse skal ophæves. Udvalget skal også tage orienteringen om fratagelsen af svømmetiderne til efterretning.",
-   "naeste": "Kommunen fortsætter tilsynet og giver udvalget besked, når det er afsluttet."
+   "status": "Referatet viser ikke, hvad der blev besluttet.",
+   "naeste": "Kommunen fortsætter tilsynet og underretter udvalget, når det er afsluttet."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-11": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Folkeoplysningsudvalget skal beslutte medlemstilskud til foreningen NUBIM for 2026",
+   "overskrift": "Foreningen NUBIM søgte om medlemstilskud for 2026, men fik ikke udbetalt tilskuddet",
    "resume": [
-    "Foreningen NUBIM har søgt om penge til medlemstilskud for 2026. Tilskuddet er for de medlemmer, foreningen har.",
-    "Ansøgningen blev ved en fejl ikke sendt til Folkeoplysningsudvalget. Derfor er pengene ikke blevet udbetalt endnu.",
-    "Kommunens forslag er, at NUBIM får 4.700 kroner i medlemstilskud for hele 2026. Der er 279.043 kroner tilbage til medlemstilskud i år."
+    "Foreningen NUBIM har søgt om medlemstilskud for 2026. Ansøgningen blev sendt i tide, men kom ved en fejl aldrig til udvalget. Derfor er tilskuddet ikke blevet udbetalt.",
+    "Kommunens Kultur-, Fritids- og Borgerservice foreslår, at NUBIM får medlemstilskud for hele 2026. Det foreslåede beløb er 4.700 kr.",
+    "Der er 279.043 kr. tilbage af pengene til medlemstilskud i 2026, før dette beløb er trukket fra."
    ],
-   "status": "Udvalget skal tage stilling til forslaget om at give NUBIM medlemstilskud for hele 2026.",
-   "naeste": "Hvis udvalget siger ja, får foreningen besked, og pengene udbetales."
+   "status": "Referatet skriver ikke ud, hvad udvalget besluttede. Sagen siger, at NUBIM skal have 4.700 kr. i medlemstilskud for 2026.",
+   "naeste": "Foreningen skal have besked om udvalgets beslutning, og pengene skal udbetales til foreningen."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-12": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Udvalget skal godkende penge til Københavns foreninger for 2027",
+   "overskrift": "Penge til foreningers medlemmer og lokaler i 2027",
    "resume": [
-    "Folkeoplysningsudvalget skal godkende penge til foreningerne for 2027. Satsen pr. medlem stiger fra 235 kr. til 339 kr.",
-    "427 kendte foreninger og to nye foreninger har søgt. De fleste får penge for hele 2027. Elleve foreninger søgte for sent og får ti måneders penge. Syv får penge, hvis de sender mere materiale. Ni ro- og sejlklubber får justeret penge, fordi kommunen overtager deres lejeaftaler.",
-    "Kommunen må fordele restpenge som ekstra penge til medlemmerne. Tre foreninger har fået afslag på at blive godkendt."
+    "Kommunen skal fordele penge til foreninger for 2027. Foreningerne får penge for deres medlemmer og hjælp til lokaler. Pengene pr. medlem stiger til 339 kr., fra 335 kr. i 2026.",
+    "Elleve foreninger søgte for sent og får kun 10 måneders tilskud. Syv foreninger får tilskud, hvis de sender det materiale, der mangler.",
+    "Kommunen overtager lejeaftalerne for ni ro- og sejlklubber med By & Havn. Klubberne får mindre lokaletilskud i første halvår, mens aftalerne bliver færdige."
    ],
-   "status": "Udvalget skal på mødet tage stilling til forslagene om penge til foreningerne for 2027. Udvalget skal også tage til efterretning, at tre foreninger har fået afslag.",
-   "naeste": "Foreningerne skal acceptere betingelserne inden 1. november, og så får de besked på mail."
+   "status": "Beslutningen siger, at kommunen arbejder på at færdiggøre aftalerne med By & Havn inden 1. juli 2027. Der er afsat en reserve, hvis aftalerne ikke er klar til tiden.",
+   "naeste": "Foreningerne skal acceptere tilskudsbetingelserne inden 1. november, og de får besked om tilskuddet."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-13": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Aftenskole får op til 249.115 kroner til videoer for personer med hjernerystelse",
+   "overskrift": "Aftenskole vil have penge til videoer for borgere med hjernerystelse",
    "resume": [
-    "Aftenskolen Pas På Hovedet vil lave et videotek til personer med hjernerystelse. Folkeoplysningsudvalget skal tage stilling til ansøgningen.",
-    "Videoteket skal have 50 korte undervisningsvideoer. De skal hjælpe deltagerne med at lære og gøre det lettere at deltage.",
-    "Aftenskolen, Dansk Oplysningsforbund og frivillige betaler 102.500 kroner. Puljen kan give op til 249.115 kroner. Kommunens medarbejdere mener, at projektet passer til puljens formål."
+    "Aftenskolen Pas På Hovedet har søgt kommunen om støtte til et projekt. Projektet er et digitalt videotek for borgere med hjernerystelse.",
+    "Videoteket skal have 50 korte undervisningsvideoer. Det skal hjælpe borgere, der har svært ved at deltage i almindelige hold. Aftenskolen søger 249.115 kr. Hele projektet koster 349.473 kr.",
+    "Kultur-, Fritids- og Borgerserviceforvaltningen foreslår, at udvalget siger ja til støtten. Pengene tages fra puljens budget for 2027, fordi projektet starter i begyndelsen af 2027."
    ],
-   "status": "Forslaget er, at udvalget giver støtte på op til 249.115 kroner. Sagen siger ikke, om udvalget har besluttet det på mødet.",
-   "naeste": "Kommunen fortæller aftenskolen, hvad udvalget har besluttet."
+   "status": "Referatet viser ikke, hvad der blev besluttet.",
+   "naeste": "Kommunens medarbejdere giver aftenskolen besked om udvalgets beslutning."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-14": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Udvalget skal beslutte, om Amager SK får 142.667 kr. til et pigeprojekt",
+   "overskrift": "Amager SK søger 142.667 kr. til et projekt for piger",
    "resume": [
-    "Foreningen Amager SK har søgt om 142.667 kr. fra Udviklingspuljen for børn og unge. Pengene skal bruges til den sidste del af et treårigt projekt.",
-    "Projektet hedder Det trivselsfremmende Pigemiljø. Det skal styrke trivslen for piger i foreningen.",
-    "Projektet har nået målet for medlemmer i aldersgruppen 9-15 år. Det har også nået målet for kvindelige trænere og ledere. Målet for 17-19 år forventes ikke nået. Kommunens medarbejdere mener, at projektet hidtil har levet op til forudsætningerne."
+    "Amager SK har søgt om 142.667 kr. fra Udviklingspuljen for børn og unge. Pengene skal dække den sidste del af et treårigt projekt.",
+    "Projektet hedder Det trivselsfremmende Pigemiljø. Det har nået målene for medlemmer i gruppen U9-U15 og for kvindelige trænere og ledere. Målet for U17-U19 forventes ikke nået.",
+    "Kommunens medarbejdere mener, at projektet hidtil har fungeret. Foreningen har fået et stærkere pigemiljø, som også ser ud til at gavne gymnastikafdelingen."
    ],
-   "status": "Udvalget skal tage stilling til, om Amager SK får 142.667 kr. Kommunens medarbejdere foreslår, at udvalget giver pengene.",
-   "naeste": "Kommunens medarbejdere giver Amager SK besked om udvalgets beslutning."
+   "status": "Referatet siger, at der var ros til foreningen for projektets resultater. Det står ikke klart, om de 142.667 kr. blev givet.",
+   "naeste": "Kommunens medarbejdere skal meddele Amager SK, hvad udvalget besluttede."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-15": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Folkeoplysningsudvalget skal godkende sin mødeplan for 2027",
+   "overskrift": "Folkeoplysningsudvalget skulle godkende en mødeplan for 2027",
    "resume": [
-    "Udvalget skal godkende, hvornår det holder møder i 2027. Det er en fast regel, at planen laves året før.",
-    "Kultur- og Fritidsforvaltningen foreslår seks ordinære møder i 2027. Forslaget står i bilag 1. Møderne er tirsdage fra kl. 16.30 til 19.30 på Rådhuset. Aprilmødet er en lørdag i forbindelse med et seminar eller en studietur.",
-    "Ekstra møder kan holdes, hvis forpersonen finder det nødvendigt. Tre medlemmer kan også kræve et ekstra møde."
+    "Folkeoplysningsudvalget skulle godkende sin mødeplan for 2027. Udvalgets regler siger, at planen skal ligge fast senest på det sidste møde året før.",
+    "Forslaget er seks almindelige møder i 2027. Møderne er om tirsdagen fra kl. 16.30 til 19.30 på Rådhuset. Aprilmødet er en lørdag i forbindelse med et seminar eller en studietur, ikke på Rådhuset.",
+    "Udvalget kan også holde ekstra møder. Forpersonen kan kalde dem ind, eller tre medlemmer kan kræve det."
    ],
-   "status": "Udvalget skal tage stilling til forslaget om mødeplanen for 2027. Det er endnu ikke besluttet.",
-   "naeste": "Når planen er godkendt, bliver den lagt på kommunens hjemmeside."
+   "status": "Referatet viser ikke, hvad der blev besluttet.",
+   "naeste": "Den godkendte mødeplan skal offentliggøres på internettet."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-19": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Udvalget skal høre om penge til tre projekter for børn og unge",
+   "overskrift": "Udvalget får besked om tre små tilskud til børne- og ungeprojekter",
    "resume": [
-    "Folkeoplysningsudvalget har givet kommunen lov til selv at afgøre mindre ansøgninger, under 100.000 kr. Kultur- og Fritidsforvaltningen har afgjort tre sådanne sager.",
-    "MK31 svømning får 54.000 kr. til et svømmetilbud for børn med handicap i Ørestad. Tunnel Arena får 90.000 kr. til fitnesstilbud for unge i Nordhavn.",
-    "Hwarang Tigers får 74.847 kr. til et familiefitnessprojekt. Der er også træning for ukrainske børn og unge. Foreningen betaler selv 24.949 kr."
+    "Kommunen har givet penge fra en pulje for børn og unge til tre foreninger. Hver især under 100.000 kr. Kommunens medarbejdere har derfor selv godkendt dem.",
+    "MK31 svømning får 54.000 kr. til svømning for børn med handicap i Ørestad. Målet er 20 nye medlemmer.",
+    "Tunnel Arena får 90.000 kr. til fitnesstilbud for unge i Nordhavn. Hwarang Tigers får 74.847 kr. til et nyt tilbud for børn, unge og familier."
    ],
-   "status": "Forslaget er, at udvalget tager de tre afgørelser til efterretning. Det betyder, at udvalget bare bliver orienteret om pengene.",
-   "naeste": "Udvalget skal tage stilling til forslaget på mødet den 1. december 2026."
+   "status": "Udvalget godkendte forslaget om at tage de tre tilskud til efterretning."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-2": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Folkeoplysningsudvalget skal godkende plan for fire temaer i 2027",
+   "overskrift": "Folkeoplysningsudvalget godkendte plan for drøftelser om fire temaer i 2027",
    "resume": [
-    "Folkeoplysningsudvalget skal godkende en plan for, hvordan de fire temaer drøftes. Udvalget valgte temaerne på mødet 20. oktober 2026.",
-    "Temaerne er demokratisk dannelse, organisering af området, udsatte grupper og udvikling af aftenskoler og ikke-idrætslige foreninger. Den første drøftelse om demokratisk dannelse var 17. november.",
-    "De tre andre temaer drøftes i foråret og sommeren 2027. Den sidste drøftelse er 21. september 2027, hvor temaerne samles til folkeoplysningspolitikken."
+    "Folkeoplysningsudvalget skal arbejde videre med fire temaer om strategi og udvikling. Temaerne blev valgt på et møde den 20. oktober 2026.",
+    "Temaerne er demokratisk dannelse, organisering af foreningslivet, folkeoplysning og udsatte grupper, og udvikling af aftenskoler og andre foreninger uden idræt. En følgegruppe drøfter temaerne med kommunens medarbejdere. Første drøftelse om demokratisk dannelse var den 17. november 2026.",
+    "Følgegruppens drøftelser kommer på udvalgets møder i 2027. Første møde er den 2. marts, og det sidste er den 21. september."
    ],
-   "status": "Udvalget skal tage stilling til, om planen skal godkendes. Hvis den godkendes, drøftes temaerne på møderne i 2027, som planen viser.",
-   "naeste": "Udvalgets mødedatoer for 2027 skal først godkendes i en separat sag."
+   "status": "Udvalget godkendte forslaget om plan for drøftelse af temaerne på kommende møder. Datoerne for 2027 afhænger af, at udvalgets mødedatoer godkendes i en separat sag.",
+   "naeste": "Følgegruppen drøfter temaet demokratisk dannelse på udvalgets møde den 2. marts 2027."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-20": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Tre foreninger skal godkendes til at låne kommunens lokaler",
+   "overskrift": "Tre foreninger får lov til at bruge kommunens lokaler",
    "resume": [
-    "Folkeoplysningsudvalget skal godkende tre foreninger. Foreningerne vil bruge kommunens ledige lokaler til deres aktiviteter.",
-    "Ifølge loven skal ledige offentlige lokaler stilles til rådighed for folkeoplysende foreninger. En forening skal opfylde krav om formål og vedtægter for at blive godkendt.",
-    "To andre foreninger har fået afslag på at blive godkendt. Det står i bilag 1, hvorfor de fik afslag."
+    "Folkeoplysningsudvalget skulle vurdere, om tre foreninger må godkendes. De vil bruge offentlige lokaler til deres aktiviteter.",
+    "Kommunens medarbejdere mener, at de tre foreninger opfylder kravene. Kravene står i folkeoplysningsloven og kommunens retningslinjer.",
+    "To andre foreninger har fået afslag. Udvalget har kun fået at vide om det."
    ],
-   "status": "Forslaget er, at udvalget godkender tre foreninger. Udvalget tager samtidig til efterretning, at to foreninger har fået afslag.",
+   "status": "Udvalget godkendte forslaget på mødet den 1. december 2026. Dermed blev de tre foreninger godkendt.",
    "naeste": "Kommunen giver foreningerne besked om udvalgets beslutning."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-21": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Frister og priser for foreninger og aftenskoler godkendes i 2027",
+   "overskrift": "Kommunen fastsætter frister og takster for foreninger og aftenskoler i 2027",
    "resume": [
-    "Folkeoplysningsudvalget skal godkende, hvornår foreninger og aftenskoler skal søge penge i 2027. Det skal også godkende priserne, kaldet takster, for næste år.",
-    "Fristerne er kl. 23.59 den angivne dag. Ansøgning om ledig lokaletid kan ske hele året.",
-    "Nogle takster er fastsat af loven og er markeret med en stjerne. Timesatsen til lokaletilskud er 168,73 kr. Kultur- og Fritidsforvaltningen foreslår, at udvalget godkender priserne for aftenskoler."
+    "Folkeoplysningsudvalget skal fastsætte, hvornår foreninger og aftenskoler skal søge om penge i 2027. Udvalget fastsætter også priserne, kaldet takster, for området. Fristerne er kl. 23.59 på de angivne dage.",
+    "For eksempel skal nye foreninger, der søger tilskud for hele 2028, søge senest 1. oktober. Medlemstilskuddet for 2027 er 339 kr. Takster markeret med stjerne er fastsat af loven.",
+    "Tilskud til lokaler for aftenskoler er 168,73 kr. pr. time. Forslaget har ingen økonomiske konsekvenser for kommunen."
    ],
-   "status": "Udvalget skal tage stilling til fristerne og priserne på mødet. Forvaltningen foreslår, at de godkendes.",
-   "naeste": "Fristerne og priserne offentliggøres på kommunens hjemmeside, hvis udvalget godkender dem.",
-   "problemer": [
-    "Ordet \"forvaltning\" er et fagord. Skriv et almindeligt ord i stedet."
-   ]
+   "status": "Udvalget godkendte forslaget på mødet den 1. december 2026. Det gælder både fristerne og taksterne.",
+   "naeste": "Frister og takster offentliggøres på kommunens hjemmeside."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-22": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Oversigt over kommende sager i Folkeoplysningsudvalget",
+   "overskrift": "Folkeoplysningsudvalget tog en oversigt over kommende sager til efterretning",
    "resume": [
-    "Dette er en oversigt over sager, som Folkeoplysningsudvalget skal behandle på sit næste møde. Forslaget er, at udvalget tager oversigten til efterretning.",
-    "Sagerne handler blandt andet om frivillighed i idrætsforeninger, regler for støtte til folkeoplysning i København og tilskud til foreninger. Der er også puljer for børn, unge og aftenskoler.",
-    "Sagerne kan få nyt tidspunkt, hvis der mangler oplysninger."
+    "Folkeoplysningsudvalget behandlede en oversigt over sager, der kommer på næste møde.",
+    "Kommunens Kultur- og Fritidsforvaltning foreslog, at udvalget tager oversigten til efterretning. Det betyder, at udvalget bare noterer den.",
+    "Sagen siger, at tidspunkterne for sagerne kan ændre sig, hvis der mangler oplysninger. Blandt de kommende sager er blandt andet støtte til foreninger og puljer for børn, unge og aftenskoler."
    ],
-   "status": "Udvalget skal tage stilling til, om det vil tage oversigten til efterretning.",
-   "naeste": "Sagerne behandles på udvalgets næste møde, hvis tidspunktet ikke ændrer sig."
+   "status": "Udvalget godkendte forslaget den 1. december 2026. Oversigten blev taget til efterretning.",
+   "naeste": "De opførte sager skal behandles på udvalgets næste møde, men tidspunkterne kan ændre sig."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-3": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Folkeoplysningsudvalget skal drøfte, hvad det vil have med til et fælles møde i januar",
+   "overskrift": "Folkeoplysningsudvalget drøfter ønsker til fællesmøde med kultur- og fritidsudvalget",
    "resume": [
-    "Folkeoplysningsudvalget skal på et møde den 7. januar 2027 kl. 15-16 mødes med Kultur-, Fritids- og Borgerserviceudvalget.",
-    "Kommunen foreslår, at udvalget først drøfter, hvilke emner det ønsker at tage op.",
-    "Forslagene er samarbejdsaftalen med Børne- og Ungdomsforvaltningen, fælles strategiske linjer, aftenskolernes samarbejde med kulturhuse og biblioteker, Vision Nordhavn og samarbejdet mellem de to udvalg fremover."
+    "Folkeoplysningsudvalget skal drøfte, hvilke emner det vil have med til et fællesmøde med Kultur-, Fritids- og Borgerserviceudvalget.",
+    "Mødet er aftalt til torsdag den 7. januar 2027 kl. 15-16. Kommunens medarbejdere foreslår fem emner, blandt andet samarbejdsaftalen mellem to kommunale afdelinger og aftenskolernes samarbejde med kulturhuse og biblioteker.",
+    "Emnerne er fælles strategiske linjer, Vision Nordhavn og det fremtidige samarbejde mellem de to udvalg. Forslaget har ingen økonomiske konsekvenser."
    ],
-   "status": "Udvalget skal drøfte sine ønsker til emner til mødet. Sagen er en dagsorden, så der er ikke truffet en endelig beslutning endnu.",
-   "naeste": "Kommunens medarbejdere arbejder videre med at forberede det fælles møde."
+   "status": "Udvalget ønskede at prioritere det videre samarbejde mellem de to udvalg og fælles strategiske linjer på fællesmødet.",
+   "naeste": "Kommunens medarbejdere arbejder videre med forberedelsen af fællesmødet."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-4": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Folkeoplysningsudvalget skal give ønsker til kultur- og fritidsfaciliteter i Nordsøkvarteret",
+   "overskrift": "Folkeoplysningsudvalget giver ønsker til kultur- og fritidstilbud i Nordsøkvarteret",
    "resume": [
-    "Den næste bydel i Nordhavn, Nordsøkvarteret, skal udvikles de kommende år. Området er cirka 74 hektar. By & Havn vil starte en konkurrence om at planlægge det. Københavns Kommune kan melde ind, hvilke kultur- og fritidstilbud der mangler. Der mangler i dag et kommunalt kulturhus.",
-    "Kvarteret skal have cirka 40.000 indbyggere frem mod 2040. Folkeoplysningsudvalget kan komme med ønsker og bemærkninger. De sendes med til Kultur-, Fritids- og Borgerserviceudvalget, som behandler sagen 10. december 2026."
+    "Nordsøkvarteret i Nordhavn skal udvikles frem mod 2040. Kvarteret skal have ca. 40.000 indbyggere.",
+    "By & Havn vil igangsætte en konkurrence om en plan for området. Kommunen kan give ønsker til kultur- og fritidstilbud.",
+    "Folkeoplysningsudvalget drøftede, at kultur-, fritids- og idrætstilbud bør samles og bygges sammen. Det skal ses sammen med behovene i resten af byen og økonomien. Der blev også ønsket fleksible lokaler, som kan bruges til flere formål."
    ],
-   "status": "Udvalget skal drøfte, om det har ønsker til kultur- og fritidsfaciliteter i Nordsøkvarteret. Sagen er en dagsorden, og der er ikke truffet en beslutning endnu.",
-   "naeste": "Udvalgets ønsker og bemærkninger bliver en del af sagen, som Kultur-, Fritids- og Borgerserviceudvalget behandler 10. december 2026."
+   "status": "Udvalget har drøftet ønskerne og sendt dem videre. Ønskerne indgår i en sag, som Kultur-, Fritids- og Borgerserviceudvalget behandler den 10. december 2026.",
+   "naeste": "Kultur-, Fritids- og Borgerserviceudvalget behandler sagen den 10. december 2026."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-5": {
    "type": "dagsorden",
@@ -7667,56 +7709,56 @@
    "naeste": "Hvis udvalget siger ja, skal kommunens medarbejdere undersøge, om de to foreninger skal miste deres status."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-6": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Hvilke foreninger skal have penge til bedre lokaler og faciliteter?",
+   "overskrift": "Folkeoplysningsudvalget behandlede ansøgninger om penge til foreningers faciliteter",
    "resume": [
-    "Foreninger og aftenskoler kan søge kommunen om penge til bedre fysiske rammer. Der kom 31 ansøgninger før fristen i oktober. 29 skal behandles nu.",
-    "To ansøgninger fra samme forening er sat på pause. Foreningen har ikke sagt ja til betingelserne fra sidste runde. Behandlingen genoptages, når den siger ja.",
-    "Der er søgt om 2.980.057 kr. Følgegruppen foreslår 1.604.829 kr. Følges forslaget om Kanalbyens IF, kommer der 122.504 kr. mere."
+    "Kommunen har fået 31 ansøgninger fra foreninger og aftenskoler om penge til bedre faciliteter.",
+    "Pengene kommer fra Forenings- og aftenskolepakken. Foreningerne har søgt om 2.980.057 kr., men følgegruppen foreslår 1.604.829 kr. To ansøgninger fra samme forening er sat på pause, fordi foreningen ikke har sagt ja til betingelserne.",
+    "Kommunens medarbejdere foreslår ja til 21 ansøgninger og nej til 6. De foreslår også ja til to ansøgninger fra Kanalbyens IF, selvom følgegruppen sagde nej. Grunden er, at behovet er større end det, kommunen normalt betaler til vedligeholdelse."
    ],
-   "status": "Udvalget skal tage stilling til, om 21 ansøgninger får støtte, og om 6 ansøgninger bliver afvist. Udvalget skal også beslutte, om to ansøgninger fra Kanalbyens IF får støtte, selvom følgegruppen vil afvise dem.",
-   "naeste": "Når udvalget har besluttet, udmønter kommunens medarbejdere pengene efter udvalgets beslutning."
+   "status": "Referatet viser ikke, hvad udvalget besluttede om ansøgningerne. Der står kun, at to medlemmer forlod mødet, fordi de var inhabile.",
+   "naeste": "Kommunen udmønter pengene ud fra udvalgets beslutning."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-7": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Folkeoplysningsudvalget skal godkende fusion mellem SUKA og Skolen for Skabertrang",
+   "overskrift": "Sammenlægning af SUKA og Skolen for Skabertrang",
    "resume": [
-    "Kommunen foreslår, at SUKA og Skolen for Skabertrang slår sig sammen. Fusionen skal gælde fra 1. januar 2027, og SUKA bliver den juridiske enhed.",
-    "Skolen for Skabertrang vil have svært ved at fortsætte i sin nuværende form. Med fusionen kan skolens aktiviteter fortsætte. Skolens gæld på 147.137,66 kr. trækkes fra tilskuddet for 2027, og resten overgår til SUKA. Ansøgningen for 2028 og lokaletilskuddet til psykisk sårbare deltagere overgår også til SUKA.",
-    "SUKA skal også overtage alle skolens forpligtelser over for Københavns Kommune. Forslaget har ifølge sagen ingen økonomiske konsekvenser."
+    "Folkeoplysningsudvalget skulle behandle en fusion, altså en sammenlægning, af SUKA og Skolen for Skabertrang. Skolen har svært ved at fortsætte i sin nuværende form. Fusionen skal træde i kraft 1. januar 2027.",
+    "SUKA bliver den juridiske enhed og overtager skolens aktiviteter. Skolens gæld skal trækkes fra tilskuddet for 2027. Skolens restgæld er 147.137,66 kr.",
+    "Kommunen foreslår at godkende fusionen, hvis SUKA også overtager skolens forpligtelser over for Københavns Kommune."
    ],
-   "status": "Udvalget skal beslutte, om fusionen godkendes. Godkendelsen forudsætter, at SUKA overtager alle skolens rettigheder og forpligtelser over for kommunen.",
-   "naeste": "Kommunen melder udvalgets beslutning til SUKA og Skolen for Skabertrang."
+   "status": "Referatet viser ikke, hvad udvalget besluttede. Der står kun, at Henriette Lykke forlod mødet under punktet, fordi hun var inhabil.",
+   "naeste": "Kommunen meddeler udvalgets beslutning til SUKA og Skolen for Skabertrang."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-8": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Budget for voksenundervisning i aftenskoler i 2027",
+   "overskrift": "Kommunens penge til voksenundervisning i 2027 og tilskud til aftenskoler",
    "resume": [
-    "Udvalget skal tage stilling til pengene til voksenundervisning i aftenskoler i 2027. Kommunen foreslår et budget på 48.778.872 kr.",
-    "51 kendte aftenskoler og tre nye søger om tilskud for 2027. Pengene fordeles efter deres regnskab og aktivitet for 2025.",
-    "Aktiviteten er faldet. Fra 2022 til 2025 er antallet af aktive aftenskoler faldet med 21 procent."
+    "Folkeoplysningsudvalget behandlede ansøgninger om tilskud til voksenundervisning i 2027. 51 kendte aftenskoler og tre nye aftenskoler søger om tilskud.",
+    "Kommunen har sat 48.778.872 kr. af til området. Det er 1.955.997 kr. mere end først sat af, så aftenskolerne kan få fuld løn til lærere og ledere.",
+    "Tilskuddet fordeles ud fra aftenskolernes regnskab og aktivitet for 2025. Antallet af aktive aftenskoler er faldet med 21 % fra 2022 til 2025."
    ],
-   "status": "Udvalget skal godkende budgettet på 48.778.872 kr. og fordelingen af pengene til aftenskolerne. Udvalget skal også give fire aftenskoler tilskud til aktiviteter for børn og unge og tage udviklingen til efterretning.",
-   "naeste": "I foråret 2027 behandler udvalget den nedadgående udvikling på aftenskoleområdet som en særskilt sag."
+   "status": "Referatet viser ikke, hvad der blev besluttet.",
+   "naeste": "Aftenskolerne skal acceptere tilskudsbetingelserne senest 1. september 2027, ellers bortfalder tilskuddet."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-9": {
-   "type": "dagsorden",
-   "lavet": "2026-12-02",
+   "type": "referat",
+   "lavet": "2026-12-03",
    "model": "claude-haiku-5-5",
-   "overskrift": "Skal klatreklubber have penge til at leje lokaler i kommunen?",
+   "overskrift": "Folkeoplysningsudvalget sagde nej til lokaletilskud til klatring i betalingshaller",
    "resume": [
-    "Dansk Bjerg og Klatreklub har søgt om penge til at bruge Refshaleøens Klatrehal. Pengene kaldes lokaletilskud og er støtte til leje af lokaler.",
-    "Klatrehallen sælger dagskort og 10-turskort. Den tilbyder også events for firmaer og skoleforløb, så andre kan betale for at komme ind.",
-    "Udvalget har tidligere besluttet, at padelbaner ikke får penge, når andre også kan betale for adgang. Kommunens medarbejdere foreslår det samme for klatring og afslag til klubben."
+    "Folkeoplysningsudvalget skulle tage stilling til, om klatreforeninger kan få penge til lokaler.",
+    "Dansk Bjerg og Klatreklub havde søgt lokaletilskud til Refshaleøens Klatrehal. Hallen sælger dagskort og 10-turskort, og den tilbyder også firmaevents og skoleforløb.",
+    "Udvalget besluttede, at der ikke ydes tilskud til klatrefaciliteter, hvor andre samtidig har adgang mod betaling. Forslaget om at give afslag til Dansk Bjerg og Klatreklub blev godkendt."
    ],
-   "status": "Udvalget skal tage stilling til, om klatrefaciliteter skal have penge til lokaler, og om Dansk Bjerg og Klatreklub får afslag. Kommunens medarbejdere foreslår afslag, ligesom for padelbaner, hvor andre også kan betale for adgang.",
-   "naeste": "Kommunens medarbejdere giver Dansk Bjerg og Klatreklub besked om udvalgets beslutning."
+   "status": "Udvalget besluttede, at der ikke ydes tilskud til klatrefaciliteter, hvor andre også kan komme ind mod betaling. Foreningen fik dermed afslag på lokaletilskud.",
+   "naeste": "Kommunens medarbejdere meddeler Dansk Bjerg og Klatreklub udvalgets beslutning."
   },
   "kk-2026-12-04-børne--og-ungdomsudvalget-1": {
    "type": "dagsorden",
@@ -8447,6 +8489,334 @@
    ],
    "status": "Udvalget skal vælge mellem to forslag: at gå i dialog med Finansministeriet om at overdrage tilladelserne, eller at ikke arbejde videre med det.",
    "naeste": "Hvis udvalget vælger dialog, undersøger Økonomiforvaltningen sammen med Finansministeriet, hvordan ændringen kan gennemføres."
+  },
+  "kk-2026-12-09-socialudvalget-10": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen vil undersøge seks småboliger til udsatte borgere på Hyrdevangen 10a",
+   "resume": [
+    "Socialudvalget skal beslutte, om kommunen skal arbejde videre med seks skæve boliger på Hyrdevangen 10a i Brønshøj. Skæve boliger er små boliger til borgere, der har svært ved at bo almindeligt.",
+    "Kommunen mangler boliger, efter elleve boliger blev fjernet fra planen. En undersøgelse viser, at seks boliger kan være plads på grunden.",
+    "Lokaludvalget er bekymret for tryghed. Politiet siger, at der ikke sælges flere euforiserende stoffer her end andre steder."
+   ],
+   "status": "Udvalget skal tage stilling til, om kommunen må søge penge til at udvikle projektet. Der er ingen udgifter lige nu.",
+   "naeste": "Hvis udvalget siger ja, søger kommunen penge til planlægning i Overførselssagen 2026/27."
+  },
+  "kk-2026-12-09-socialudvalget-11": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen foreslår 2,7 mio. kr. til Hjælp Din Næste for at hjælpe tidligere hjemløse med indbo",
+   "resume": [
+    "Socialudvalget skal tage stilling til penge til Genskabet. Genskabet skaffer indbo, så tidligere hjemløse kan blive i egen bolig.",
+    "Kommunen foreslår 675.000 kr. om året i fire år til Hjælp Din Næste, i alt 2,7 mio. kr.",
+    "To organisationer søgte: Hjælp Din Næste og WeShelter. Kommunen foreslår nej til WeShelter, fordi Hjælp Din Næste har en mere ambitiøs plan. Pengene er afsat i Budget 2027 og tages ikke fra den almindelige pulje."
+   ],
+   "status": "Sagen er en dagsorden, så udvalget skal tage stilling. Forslaget er, at Hjælp Din Næste får pengene, og WeShelter får afslag.",
+   "naeste": "Hvis udvalget siger ja, orienterer kommunen begge ansøgere og sender bevillingsbrev.",
+   "problemer": [
+    "Ordet \"bevilling\" er et fagord. Skriv et almindeligt ord i stedet."
+   ]
+  },
+  "kk-2026-12-09-socialudvalget-2": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Socialudvalget skal se på kommunens svar til Ankestyrelsen om botilbud",
+   "resume": [
+    "Ankestyrelsen har set på, hvordan Københavns Kommune sørger for botilbud. Efter tilsynet har den givet en udtalelse.",
+    "Forsyningspligt betyder, at kommunen skal sørge for, at borgere, der har brug for det, får et botilbud.",
+    "Nu skal Socialudvalget tage stilling til kommunens svar på Ankestyrelsens udtalelse. Sagen siger ikke, hvad svaret går ud på."
+   ],
+   "status": "Udvalget skal tage stilling til kommunens svar på Ankestyrelsens udtalelse. Sagen viser ikke, om der er enighed eller uenighed.",
+   "naeste": "Socialudvalget skal behandle sagen på et kommende møde."
+  },
+  "kk-2026-12-09-socialudvalget-3": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen svarer Ankestyrelsen om ventetid på hjælp til familier",
+   "resume": [
+    "Politikerne skal godkende kommunens svar til Ankestyrelsen. Svaret handler om hjælp til familier med børn med handicap eller langvarig sygdom: afløsning i hjemmet og aflastning udenfor.",
+    "Ankestyrelsen mener, at kommunen venter for længe med at starte hjælpen. Socialforvaltningen mener, tre måneders ventetid er normalt, fordi der skal findes det rette tilbud.",
+    "Kommunen vil blandt andet forbedre registrering og sagsgange. Pr. 15. maj 2026 venter 24 på afløsning og 17 på aflastning."
+   ],
+   "status": "Socialudvalget skal tage stilling til, om svaret skal anbefales. Økonomiudvalget og Borgerrepræsentationen godkender svaret endeligt.",
+   "naeste": "Sagen går videre til Økonomiudvalget og derefter til Borgerrepræsentationen."
+  },
+  "kk-2026-12-09-socialudvalget-4": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen vil godkende ny kvalitetsstandard for stofbehandling for 2027-2028",
+   "resume": [
+    "Københavns Kommune skal have en ny kvalitetsstandard for behandling af stofmisbrug for 2027-2028. Den beskriver, hvilken hjælp borgerne kan forvente. Den nuværende standard udløber ved årsskiftet.",
+    "Standarden har været i høring. Ændringerne er mest sproglige og tekniske rettelser. Afsnittet om borgere med både stofmisbrug og psykisk lidelse er ændret mest.",
+    "Der er nu et tilbud til unge op til 24 år. Færre end ventet bruger det regionale tilbud for borgere med både stofmisbrug og psykisk lidelse."
+   ],
+   "status": "Socialudvalget skal anbefale standarden over for Borgerrepræsentationen. Det er forslaget, udvalget skal tage stilling til på mødet.",
+   "naeste": "Hvis udvalget anbefaler forslaget, skal Borgerrepræsentationen godkende kvalitetsstandarden."
+  },
+  "kk-2026-12-09-socialudvalget-5": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen skal styrke tilsynet med private behandlings- og specialundervisningstilbud",
+   "resume": [
+    "Den uafhængige kontrolfunktion har undersøgt, hvordan kommunen fører tilsyn med private tilbud til børn og unge. Tilbuddene giver både behandling og specialundervisning.",
+    "De vigtigste dele af tilsynet er på plads. Kommunen har lavet kvalitetsaftaler med alle 15 tilbud i kommunen.",
+    "Der mangler skriftlige regler for, hvornår tilsynet skal føre til opfølgning. Samarbejdet mellem kommunens to ansvarlige afdelinger skal også skrives ned. Arbejdet skal være klart i første halvår af 2027."
+   ],
+   "status": "Udvalget skal tage undersøgelsen til efterretning og godkende handleplanen for at styrke tilsynet. Begge udvalg skal tage stilling til forslaget.",
+   "naeste": "Hvis udvalgene godkender handleplanen, går kommunens afdelinger i gang, og udvalgene får et notat om status om et år."
+  },
+  "kk-2026-12-09-socialudvalget-6": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Skal Socialudvalget godkende plan for penge fra andre kommuner?",
+   "resume": [
+    "Den uafhængige kontrol- og rådgivningsfunktion har undersøgt, om Socialforvaltningen får de penge, kommunen har ret til. Det drejer sig om betaling fra andre kommuner for hjælp til borgere.",
+    "Pengene gælder blandt andet beskyttet beskæftigelse, ledsagerordning og hjælpemidler. Salg af pladser gav 172 millioner kroner i 2025.",
+    "Undersøgelsen siger, at kommunen får pengene på en betryggende måde. Der er dog nogle små ting, der kan blive bedre. Socialforvaltningen har lavet en plan for at rette dem."
+   ],
+   "status": "Socialudvalget skal tage stilling til, om planen godkendes, og om revisionsrapporten tages til efterretning. Sagen har ingen økonomiske konsekvenser.",
+   "naeste": "Hvis udvalget godkender planen, sendes rapporten til Økonomiforvaltningens direktion, som kan sende den videre til Økonomiudvalget."
+  },
+  "kk-2026-12-09-socialudvalget-7": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen vil betale huslejetilskud i første kvartal 2027 med egne penge",
+   "resume": [
+    "Socialudvalget skal tage stilling til, om kommunen skal fortsætte med at betale et midlertidigt huslejetilskud til de mest udsatte borgere. Det gælder første kvartal af 2027.",
+    "Det er kun, hvis Folketinget vedtager lovforslaget om at gøre ordningen varig. Lovforslaget forventes behandlet den 17. december 2026.",
+    "Udgiften er 1,1 mio. kr. Kommunen foreslår at betale den midlertidigt af sin egen ramme, indtil statens penge til ordningen er fordelt. Pengene skal sikre, at borgerne ikke mister deres tilskud undervejs."
+   ],
+   "status": "Socialudvalget skal tage stilling til forslaget. Hvis udvalget ikke siger ja, stopper udbetalingerne med udgangen af 2026.",
+   "naeste": "Hvis udvalget siger ja, skal Økonomiudvalget og Borgerrepræsentationen godkende de økonomiske konsekvenser."
+  },
+  "kk-2026-12-09-socialudvalget-8": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Socialudvalget skal godkende tekniske flytninger af penge i 2026",
+   "resume": [
+    "Socialudvalget skal sige ja til, at kommunen flytter penge mellem poster. Flytningerne er tekniske, ikke nye politiske valg.",
+    "De sker, fordi ansvar eller organisation har ændret sig, eller fordi der er rettet fejl. Der er 19 flytninger inden for udvalget og 38 mellem udvalg.",
+    "Hjemmepleje er flyttet til en anden del af kommunen. Der flyttes 2 t.kr. i 2026 og 16 t.kr. fra 2027. T.kr. betyder tusinde kroner. Direktionen giver også en mundtlig status om økonomien."
+   ],
+   "status": "Udvalget skal godkende de tekniske flytninger af penge. De går så med i den samlede sag til Økonomiudvalget og Borgerrepræsentationen.",
+   "naeste": "Økonomiudvalget behandler den samlede sag 15. december 2026, og Borgerrepræsentationen behandler den 17. december 2026."
+  },
+  "kk-2026-12-09-socialudvalget-9": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Nye tidsfrister for sagsbehandling på socialområdet i København",
+   "resume": [
+    "Kommunen mangler frister for nogle sagstyper, har Ankestyrelsen peget på. Nu foreslås frister for blandt andet VISO-forløb og hjemmetræning.",
+    "Hjemmetræning foreslås at tage syv måneder, fordi sagen kræver grundig udredning.",
+    "Fristen for kompensationsydelse til forældre med børn med handicap foreslås ændret fra 8 til 12 uger. Kommunen kan ikke nå 8 uger i dag. Sagerne bliver ikke længere, fristen bliver bare mere ærlig."
+   ],
+   "status": "Udvalget skal sige ja til, at forslagene sendes i høring hos brugerrådene, altså at de får lov at give deres mening. Den endelige godkendelse kommer senere.",
+   "naeste": "Fristerne sendes i høring hos brugerrådene og kommer derefter tilbage til udvalget til endelig godkendelse."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-10": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen skal vælge, hvor et fodboldcenter og en hockeybane skal ligge i Valby Idrætspark",
+   "resume": [
+    "Dansk Boldspil-Union (DBU) har et program, der hedder Hele Danmarks Klubhus. Det skal udvikle foreningsfodbold med nye baner og et klubhus.",
+    "Udvalget skal vælge, hvor et regionalt fodboldcenter skal ligge i Valby Idrætspark. Foreningerne og DBU København foretrækker den vestlige del af parken. Kommunens medarbejdere foreslår det samme.",
+    "Hockeybanen skal også flyttes. Den nye plads ligger på en eksisterende kunstgræsbane syd for Valby Vandkulturhus. Dermed forsvinder en stor kunstgræsbane, og kommunen skal finde penge til en ny."
+   ],
+   "status": "Udvalget skal tage stilling til placeringen af fodboldcenteret og hockeybanen. Forslaget er at vælge den vestlige del af parken og flytte hockeybanen syd for Vandkulturhuset.",
+   "naeste": "Hvis udvalget siger ja, arbejder kommunen videre med en lokalplan, som sendes i høring i efteråret 2027."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-11": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen undersøger, om DGI Byen kan bygges ud",
+   "resume": [
+    "Udvalget får resultatet af en undersøgelse af en udvidelse af DGI Byen på Vesterbro. Undersøgelsen er lavet af DGI Byen, kommunen og DGI Storkøbenhavn.",
+    "Undersøgelsen anbefaler en fase i 2027, hvor man undersøger planerne og pengene. Det kan koste cirka 600.000 kr.",
+    "Byggeriet kan betales ved at sælge byggeret eller ved lån. Tinglyste regler på grunden kan kræve nye aftaler."
+   ],
+   "status": "Udvalget skal tage undersøgelsen til efterretning. Kommunen skal også vurdere, om der skal laves et budgetnotat på 600.000 kr. til Overførselssagen 2026/2027.",
+   "naeste": "Kommunen laver et budgetnotat, hvis udvalget beslutter det."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-12": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kultur-, Fritids- og Borgerserviceudvalget skal ændre sin mødeplan for 2027",
+   "resume": [
+    "Udvalget skal ændre sin mødeplan for 2027. Ændringerne skal mindske fredagsmøder og give tid til en studietur.",
+    "Der kommer et ekstra møde 25. januar kl. 16.00-20.00. Mødet 26. februar flyttes til kl. 10.30-14.30. Mødet 5. marts, en fredag, flyttes til tirsdag 16. marts kl. 16.00-20.00.",
+    "Et fællesmøde med Ungeråd KBH bliver 11. juni kl. 16.30-17.30. Der reserveres også tid til en studietur 8.-12. november 2027. Destinationen besluttes senere. Sagen har ingen økonomiske konsekvenser."
+   ],
+   "status": "Udvalget skal tage stilling til forslaget om at godkende ændringerne i mødeplanen. Ændringerne kræver enstemmighed i udvalget.",
+   "naeste": "Hvis udvalget godkender forslaget, opdaterer kommunen mødeplanen og sender nye kalenderindkaldelser."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-15": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kultur- og Fritidsudvalget skal godkende flytning af anlægspenge mellem årene",
+   "resume": [
+    "Kultur-, Fritids- og Borgerserviceudvalget skal godkende kommunens fjerde og sidste anlægsoversigt for 2026. Anlægsoversigten flytter penge til byggeri og projekter mellem årene.",
+    "Udvalgets samlede grænse for anlæg i 2026 er 569,5 mio. kr. Af dem er 48,2 mio. kr. til kultur, fritid og borgerservice, og 521,4 mio. kr. til bygninger fra Københavns Ejendomme.",
+    "Årsagen er, at nogle anlægsprojekter bliver forsinket. Forsinkelserne skyldes ikke en politisk beslutning. Forslaget skal også godkendes af Økonomiudvalget og Borgerrepræsentationen."
+   ],
+   "status": "Udvalget skal tage stilling til, om forslaget om at flytte anlægspenge mellem årene skal godkendes. Udvalget kan også bede om flere forklaringer eller sende sagen tilbage.",
+   "naeste": "Økonomiudvalget behandler den samlede sag den 15. december 2026, og Borgerrepræsentationen den 17. december 2026."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-16": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kultur-, Fritids- og Borgerserviceudvalget skal godkende budgetflytninger for 2026",
+   "resume": [
+    "Udvalget skal godkende budgetflytninger for 2026. Det er årets fjerde sag af denne type. Udvalgets budget falder netto med 67,3 mio. kr.",
+    "Den største post er 45,4 mio. kr. til otte igangværende renoveringer, som Byggeri København gennemfører. Der sendes også 15,4 mio. kr. tilbage til kassen, så pengene kan bruges i 2027.",
+    "Sagen flytter desuden penge mellem Kultur og Fritid og Københavns Ejendomme. Udvalgets samlede ramme ændres ikke af disse flytninger."
+   ],
+   "status": "Udvalget skal tage stilling til, om flytningerne godkendes, og om taksten for \"Book en giftefoged\" rettes i takstkataloget. Udvalget kan også vælge ikke at godkende enkelte flytninger.",
+   "naeste": "Økonomiudvalget behandler den samlede sag den 14. december 2026, og Borgerrepræsentationen behandler den den 16. december 2026."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-17": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kultur- og fritidsudvalget får besked om studietur til Oslo",
+   "resume": [
+    "Udvalget var på studietur til Oslo 28.-30. september 2026. Turen skulle give ideer til den kommende strategi for kultur og fritid.",
+    "Udvalget mødtes med kulturinstitutioner, et bibliotek og Norges Idrettsforbund. Kommunens medarbejdere har skrevet en rapport om turen.",
+    "Medarbejderne mener, at erfaringerne kan bruges til samarbejde på tværs, tilbud til børn og unge, partnerskaber og data. Turens regnskab står i sagen, blandt andet hotel for 59.678,5 kr."
+   ],
+   "status": "Forslaget er, at udvalget tager orienteringen til efterretning. Udvalget skal tage stilling til forslaget på mødet.",
+   "naeste": "Kommunens medarbejdere vil bruge erfaringerne fra turen i arbejdet med den nye strategi."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-18": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Udvalget får en oversigt over kommende sager",
+   "resume": [
+    "Udvalget får en oversigt over de sager, der kommer op senere. Oversigten viser, hvilke sager der skal behandles, og hvornår.",
+    "Den første dato er 7. januar 2027. Her skal udvalget blandt andet se på et forsøg med nye gebyrer på bibliotekerne og fordelingen af penge til idrætsfaciliteter.",
+    "Mange sager har endnu ingen dato. Tidspunkterne kan ændre sig, fx hvis der mangler oplysninger i en sag."
+   ],
+   "status": "Udvalget skal tage oversigten til orientering. Det betyder, at de bare får den at vide, uden at træffe beslutninger om de enkelte sager nu.",
+   "naeste": "Den første sag på listen kommer op 7. januar 2027, medmindre tidspunktet ændrer sig."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-2": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Politikerne skal drøfte kirkegårdene i København",
+   "resume": [
+    "Udvalget skal drøfte kirkegårdene i København. Området blev flyttet til udvalget ved årsskiftet 2026. Kommunen har fem kirkegårde: Assistens, Bispebjerg, Vestre, Sundby og Brønshøj.",
+    "En undersøgelse viser, at 68 % af københavnerne har besøgt en kirkegård inden for det seneste år. Mange kommer for at få ro.",
+    "Der forventes flere kremationer i fremtiden. Kommunen foreslår blandt andet tydeligere skilte og en skovafdeling på Vestre Kirkegård. Tiltagene er ikke finansierede."
+   ],
+   "status": "Sagen er en drøftelse, og der træffes ingen beslutning. Kommunen foreslår, at udvalget drøfter kirkegårdsområdet.",
+   "naeste": "Kommunen arbejder videre med det, udvalget drøfter."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-3": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Politikerne skal godkende regler for Boligpatruljen mod ulovlig korttidsudlejning",
+   "resume": [
+    "Boligpatruljen er en ny indsats mod ulovlig korttidsudlejning i København. Den starter 1. januar 2027.",
+    "Boligpatruljen skal være én indgang for anmeldelser. Kommunens medarbejdere må kun føre tilsyn til dørtærsklen. Fællesarealer må de gå ind i, hvis ejeren eller brugeren siger ja.",
+    "Kommunen vil også have lov til selv at føre tilsyn med korttidsudlejning af helårsboliger. Det kræver, at staten godkender det, efter en ny lov træder i kraft."
+   ],
+   "status": "Udvalget skal godkende regelgrundlaget for Boligpatruljen. Forslaget om at søge om tilsynet skal Klima-, Miljø- og Teknikudvalget tage stilling til.",
+   "naeste": "Hvis udvalget godkender, starter Boligpatruljen 1. januar 2027, og kommunen søger om tilsynet, når loven træder i kraft."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-4": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Status på Københavns samarbejdsaftaler med tre idrætsorganisationer",
+   "resume": [
+    "Kultur-, Fritids- og Borgerserviceudvalget får en årlig status på tre aftaler med store idrætsorganisationer: DIF, DGI og DBU. Aftalerne skal hjælpe flere med at dyrke idræt i København.",
+    "Aftalen \"10.000 flere børn og unge i foreningerne\" får 2,9 mio. kr. årligt i 2024-2027. Efter 2027 er der ikke afsat flere penge.",
+    "Aftalen med DBU København udløber i 2026. En ny aftale kræver penge, og der findes ingen endnu."
+   ],
+   "status": "Forslaget er, at udvalget tager statusen til efterretning. En forlængelse af aftalerne kræver senere en politisk beslutning.",
+   "naeste": "Udvalget holder en frivillig drøftelse om Idrætsplanen og samarbejdet i april 2027."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-5": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Udvalget skal vurdere 12 mio. kr. til madeventet COOKTOGETHER",
+   "resume": [
+    "Food Organisation of Denmark (FOOD) søger 12 mio. kr. fra kommunens pulje til store events for 2027-2030.",
+    "COOKTOGETHER er en madbegivenhed i København, der varer ca. en uge i februar. Den har en brancheevent for kokke og madfolk som hovedpunkt. Kommunens medarbejdere mener, at ansøgningen opfylder flere af puljens krav.",
+    "Udvalget anbefaler, at ansøgningen gives, men med forbehold. Der skal føres dialog om, at branchen selv betaler mere. Eventet ligner Copenhagen Cooking, som kommunen allerede støtter med 0,8 mio. kr. om året."
+   ],
+   "status": "Udvalget skal godkende et høringssvar til Økonomiudvalget. Svaret anbefaler, at tilskuddet gives, men med flere forbehold.",
+   "naeste": "Høringssvaret sendes med til Økonomiudvalgets behandling den 15. december."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-6": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Nye regler for, hvem der får tid på kommunens stadions",
+   "resume": [
+    "Københavns Kommune har fem stadions til fodboldkampe i de øverste rækker. Kun ét lever op til kravene for 1. division.",
+    "Kommunen foreslår nye regler for, hvem der får tid på stadionerne. Klubber skal helst have tid på et stadion, der lever op til kravene. Lokal tilknytning og tilskuertal tæller også med.",
+    "Opgradering af Østerbro Stadion til hybridgræs koster 3-5 mio. kr. B.93, Boldklubben Skjold og F.C. København støtter det. Sparta Atletik og KIF Atletik gør ikke."
+   ],
+   "status": "Udvalget skal tage stilling til udkastet til reglerne og godkende dialog med klubberne. Det skal også beslutte, om der skal laves to undersøgelser til budgettet for 2027, og godkende, at et forslag fra SF, Det Konservative Folkeparti og Radikale Venstre er håndteret.",
+   "naeste": "Hvis udvalget godkender, indkalder kommunen klubberne til dialog, og et nyt forslag kommer i februar."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-7": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Kommunen vil fordele restpenge fra 2026 på kultur, fritid og borgerservice",
+   "resume": [
+    "Udvalget skal drøfte, hvordan kommunen fordeler de penge, der er tilbage fra 2026.",
+    "Sagens resumé er endnu ikke klar. Det kommer senere.",
+    "Der står ikke, hvor mange penge det drejer sig om."
+   ],
+   "status": "Politikerne skal tage stilling til, hvordan restpengene fra 2026 skal bruges. Der er ikke truffet beslutning endnu.",
+   "naeste": "Udvalget skal tage stilling til forslaget på mødet den 10. december 2026."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-8": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Udvalget skal tage stilling til 11 ansøgninger om brug af kommunale lokaler",
+   "resume": [
+    "Udvalget skal tage stilling til 11 ansøgninger om brugsret. Brugsret betyder, at en forening får et kommunalt lokale for sig selv, hele døgnet og hele året.",
+    "Seks foreninger og aktører bruger allerede lokaler uden den rigtige aftale. Forslaget gør deres brug lovlig, og de skal ikke længere betale for lokalerne. Kommunen skal i stedet betale bydelene ca. 595.860 kr. om året.",
+    "Forslaget vil også give Strøm brugsret. Parallax får afslag, fordi kommunen ikke kan sikre, at aktiviteterne er lovlige. Pandoras Teaterskole behandles i en særskilt sag."
+   ],
+   "status": "Udvalget skal stemme om forslagene. Sagen blev udskudt fra mødet den 19. november 2026.",
+   "naeste": "Hvis udvalget siger ja, laver kommunen brugsaftaler med ansøgerne, når pengene er afsat."
+  },
+  "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-9": {
+   "type": "dagsorden",
+   "lavet": "2026-12-03",
+   "model": "claude-haiku-5-5",
+   "overskrift": "Hvilke kultur- og fritidsfaciliteter skal med i Nordsøkvarteret?",
+   "resume": [
+    "Nordsøkvarteret udvikles i Nordhavn frem mod 2040. Det får cirka 40.000 indbyggere. Udvalget skal sige, hvilke kultur- og fritidstilbud der skal med.",
+    "Kommunens medarbejdere foreslår et kulturhus på 2.900 kvadratmeter og en skoleidrætshal i stedet for tre idrætssale. Der foreslås også et foreningshus ved vandet i Færgehavn Nord.",
+    "Udvalget ønsker, at faciliteterne bygges sammen og kan bruges til flere ting. Det vil også se på, om foreningsliv skal støttes."
+   ],
+   "status": "Udvalget skal tage stilling til tre forslag, som sendes videre til Overførselssagen 26/27. Der skal her besluttes penge til faciliteterne.",
+   "naeste": "Sagen kan derefter drøftes i Klima-, Miljø- og Teknikudvalget i december 2026 og Økonomiudvalget i januar 2027."
   }
  }
 }

@@ -725,6 +725,38 @@
    "dato": "2026-12-09",
    "punkter": 18,
    "parser": 3
+  },
+  "33b012cb-9e4d-4bdc-a04c-d4758fcf521b": {
+   "lastmod": "2026-12-03",
+   "type": "referat",
+   "udvalg": "Økonomi- Erhvervs- og Turismeudvalget",
+   "dato": "2026-11-30",
+   "punkter": 1,
+   "parser": 3
+  },
+  "7f95287e-7b1d-4371-a761-448c4979dd20": {
+   "lastmod": "2026-12-03",
+   "type": "dagsorden",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "punkter": 14,
+   "parser": 3
+  },
+  "e89953ba-63cd-46b3-b947-da3d88f5b89c": {
+   "lastmod": "2026-12-03",
+   "type": "dagsorden",
+   "udvalg": "Kommunalbestyrelsen",
+   "dato": "2026-12-09",
+   "punkter": 18,
+   "parser": 3
+  },
+  "4cabd013-8030-4d88-9f6d-0a2920681ed5": {
+   "lastmod": "2026-12-02",
+   "type": "referat",
+   "udvalg": "Folkeoplysningsudvalget",
+   "dato": "2026-11-25",
+   "punkter": 8,
+   "parser": 3
   }
  },
  "sager": {
@@ -18631,12 +18663,25 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Godkendelse af dagsorden",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Godkendelse af dagsorden"
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Folkeoplysningsudvalget skal kunne godkende dagsorden"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Dagsorden godkendt"
+    }
+   ],
    "bilag": []
   },
   "faaborg-midtfyn-2026-11-25-folkeoplysningsudvalget-3": {
@@ -18644,10 +18689,10 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Halmodellens pulje 2. runde - Høring",
    "afsnit": [
     {
@@ -18665,6 +18710,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Støtte kan bevilges inden for Halmodellens pulje 2026. Der er samlet ansøgt om\n1.137.184 kr., mens de ansøgte projekters samlede anlægsudgifter udgør 1.512.655 kr.\nForvaltningens samlede indstillinger til støtte udgør i alt 975.677 kr. til anden\nansøgningsrunde.\nI første runde blev der givet tilsagn om støtte på i alt 1.004.625 kr. I Halmodellens pulje er\nder 2 mio. kr. i 2026."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Afbud: Peder og Marianne\nFolkeoplysningsudvalget anbefaler forvaltningens indstillinger."
     }
    ],
    "bilag": []
@@ -18674,10 +18723,10 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Forlængelse af Faaborg-Midtfyn Kommunes Folkeoplysningspolitik 2026",
    "afsnit": [
     {
@@ -18690,11 +18739,15 @@
     },
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Den nuværende Folkeoplysningspolitik beskriver rammer og målsætninger for borgernes\ndeltagelse i det folkeoplysende foreningsliv og voksenundervisningen (aftenskoler), samt\nsamspillet til andre aktivitets- og organiseringsformer end det organiserede foreningsarbejde.\nDerudover angiver den muligheder for samspil og partnerskaber med andre politikområder i\nkommunen. Endelig beskriver Folkeoplysningspolitikken inddragelse af brugere i arbejdet med\nden folkeoplysende virksomhed i kommunen – dvs. rammerne for arbejdet med et\nFolkeoplysningsudvalg (jf. § 34 i Folkeoplysningsloven).\nFolkeoplysningspolitikken er tæt forbundet med tre andre områder, der aktuelt er under fokus\nog forandring:\nFaaborg-Midtfyns kommunes udviklingsstrategi (afsluttes 2027)\nFritids- og Friluftsstrategien (der blev forlænget til og med 2027.\nEndvidere er det vurderingen, at kommende års arbejde med Folkeoplysningsudvalgets fokus\n'Folkeoplysning inden for skiven' også vil kunne give gode input til en ny Folkeoplysningspolitik\ngældende fra 2028.\nI lyset af ovenstående er det Forvaltningens vurdering, at det giver god mening at\nsammentænke en ny eller revideret Folkeoplysningspolitik med ovenstående tre igangværende\nudviklingsprocesser."
+     "tekst": "Den nuværende Folkeoplysningspolitik beskriver rammer og målsætninger for borgernes\ndeltagelse i det folkeoplysende foreningsliv og voksenundervisningen (aftenskoler), samt\nsamspillet til andre aktivitets- og organiseringsformer end det organiserede foreningsarbejde.\nDerudover angiver den muligheder for samspil og partnerskaber med andre politikområder i\nkommunen. Endelig beskriver Folkeoplysningspolitikken inddragelse af brugere i arbejdet med\nden folkeoplysende virksomhed i kommunen – dvs. rammerne for arbejdet med et\nFolkeoplysningsudvalg (jf. § 34 i Folkeoplysningsloven).\nFolkeoplysningspolitikken er tæt forbundet med tre andre områder, der aktuelt er under fokus\nog forandring:\nFaaborg-Midtfyns kommunes udviklingsstrategi (afsluttes 2027)\nFritids- og Friluftsstrategien (der blev forlænget til og med 2027).\nEndvidere er det vurderingen, at kommende års arbejde med Folkeoplysningsudvalgets fokus\n'Folkeoplysning inden for skiven' også vil kunne give gode input til en ny Folkeoplysningspolitik\ngældende fra 2028.\nI lyset af ovenstående er det Forvaltningens vurdering, at det giver god mening at\nsammentænke en ny eller revideret Folkeoplysningspolitik med ovenstående tre igangværende\nudviklingsprocesser."
     },
     {
      "titel": "Økonomi",
      "tekst": "Intet at bemærke"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Afbud: Peder og Marianne\nFolkeoplysningsudvalget godkender forvaltningens indstilling.\n\nEt mindretal i Folkeoplysningsudvalget ønsker ført til referat, at 1) udvalget skulle have\nhaft mulighed for at afgive høringssvar i forbindelse med Kultur- Fritids- og\nLokalsamfundsudvalgets beslutning om at forlænge Fritids- og Friluftsstrategien et år og\n2) at man gerne vil inddrages yderligere i Faaborg-Midtfyn Kommunes igangværende\narbejde med en ny udviklingsstrategi."
     }
    ],
    "bilag": []
@@ -18704,10 +18757,10 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Ansøgning til Moderniseringspuljen ang. Ringe Atletikstadion",
    "afsnit": [
     {
@@ -18724,7 +18777,11 @@
     },
     {
      "titel": "Økonomi",
-     "tekst": "Der kan udbetales støtte til projektet \"Modernisering af Ringe Atletikstadion\" på 500.000\nkr. fra Moderniseringspuljen, hvor der en restsum på 504.313 kr. i puljen i 2026.\nRestsummen kommer fra tilbageførsel af 500.000 kr. fra projektet \"Bevægelse på Hjul\",\nsom Midtfyns Pumptrackforening ikke vil gennemføre på nuværende tidspunkt."
+     "tekst": "Afbud: Peder og Marianne\nDer kan udbetales støtte til projektet \"Modernisering af Ringe Atletikstadion\" på 500.000\nkr. fra Moderniseringspuljen, hvor der en restsum på 504.313 kr. i puljen i 2026.\nRestsummen kommer fra tilbageførsel af 500.000 kr. fra projektet \"Bevægelse på Hjul\",\nsom Midtfyns Pumptrackforening ikke vil gennemføre på nuværende tidspunkt."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Folkeoplysningsudvalget anbefaler forvaltningens indstilling"
     }
    ],
    "bilag": []
@@ -18734,10 +18791,10 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Status på økonomifunktion | Liv i lokalsamfundene og på øerne",
    "afsnit": [
     {
@@ -18755,6 +18812,10 @@
     {
      "titel": "Økonomi",
      "tekst": "I budgettet for 2025–2028 er der afsat i alt 300.000 kr. til økonomifunktionen under Liv i\nlokalsamfundene og på øerne.\nBeløbet dækker hele indsatsen til og med 2028.\nDer er i 2026 anvendt 50.000 kr. af den samlede ramme. Heraf vedrører 10.000 kr. støtte\ntil regnskabshjælp til to foreninger. Det øvrige forbrug vedrører regnskabskurser og\nforeningsværksteder, som er afholdt i samarbejde med SJ-Hjælp i foråret og igen den 4.\nnovember. Der resterer herefter 250.000 kr. af den samlede ramme.\nKommunens tilskud dækker 80 pct. af udgiften til regnskabshjælp, dog højst 5.000 kr. pr.\nforening. Foreningen betaler den resterende del. Samarbejdsaftalen med SJ-Hjælp\ngælder i en forsøgsperiode på ét år med mulighed for forlængelse."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Afbud: Peder og Marianne\nDrøftet og taget til efterretning"
     }
    ],
    "bilag": []
@@ -18764,10 +18825,10 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Kommunale lokaler på Kultur- og Fritidsområdet",
    "afsnit": [
     {
@@ -18780,7 +18841,11 @@
     },
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Faaborg-Midtfyn Kommune stiller en række lokaler og faciliteter til rådighed for foreninger og\nøvrige aktører. Kommunen skal stille lokaler til rådighed til folkeoplysende foreninger jf.\nFolkeoplysningsloven, men har ikke pligt til at gøre det for andre typer af foreninger. Over tid er\nder indgået forskellige særordninger og individuelle drifts- og brugsaftaler, som afspejler lokale\nforhold og historiske beslutninger på trods af et stort arbejde med at harmonisere området\nsiden kommunesammenlægningen i 2007.\nKommunen har beskrevet ordninger/regler for folkeoplysende foreninger og aftenskolers brug\naf kommunale lokaler på hjemmesiden:\nForeninger og aftenskoler - Faaborg-Midtfyn Kommune\nI 2015 blev det politisk besluttet, at folkeoplysende, kulturelle og sociale foreninger kan benytte\nkommunale lokaler på lige vilkår. Dette er et væsentligt udgangspunkt for den videre drøftelse\naf fremtidens kommunale faciliteter og rammer.\nUdviklingen af Slagteribygningen giver samtidig anledning til at drøfte, hvordan kommunens\nfaciliteter i fremtiden bedst understøtter foreningsliv, kultur og fællesskaber, og hvordan\nkommunens samlede bygningsmasse anvendes mest hensigtsmæssigt.\nKommunen dækker en stor geografi og kommunens kvadratmeterprojekt sat i verden for at\nsamle aktiviteter mest muligt på eksisterende matrikler, samt begrænse antallet af kommunale\nejendomme - på kultur og fritidsområdet gælder det bl.a. Direktøren (ved Slagteribygningen i\nFaaborg), Fløjte Emils hus i Ryslinge og Søllinge Gamle skole/museum.\nForvaltningen oplever derfor et behov for at drøfte, hvordan der kan skabes større\ngennemsigtighed, mere ensartede vilkår, en bedre udnyttelse af de kommunale faciliteter samt\nen effektivisering af forvaltningens arbejde med dette område gennem mere struktur og\nensartede rammer. Samtidig er det et mål, at det skal være enkelt for brugerne at forstå\nrammerne.\n\nHvor den nuværende gebyrmodel primært tager udgangspunkt i foreningernes anvendelse af\nkvadratmeter (bilag 1 side 14), kan en fremtidig model i højere grad understøtte kommunens\nmål om gennemsigtighed, fælles brug og effektiv udnyttelse af faciliteterne ved at skabe\nøkonomiske incitamenter til at dele lokaler frem for at have eksklusiv råderet over egne arealer.\nUdvalgets drøftelse skal bidrage med politiske perspektiver på de hensyn og prioriteringer, der\nbør indgå i det fremadrettede arbejde med kommunale faciliteter.\nAfdelingsleder for Kultur og Fritid deltager i punktet."
+     "tekst": "Faaborg-Midtfyn Kommune stiller en række lokaler og faciliteter til rådighed for foreninger og\nøvrige aktører. Kommunen skal stille lokaler til rådighed til folkeoplysende foreninger jf.\nFolkeoplysningsloven, men har ikke pligt til at gøre det for andre typer af foreninger. Over tid er\nder indgået forskellige særordninger og individuelle drifts- og brugsaftaler, som afspejler lokale\nforhold og historiske beslutninger på trods af et stort arbejde med at harmonisere området\nsiden kommunesammenlægningen i 2007.\nKommunen har beskrevet ordninger/regler for folkeoplysende foreninger og aftenskolers brug\naf kommunale lokaler på hjemmesiden:\nForeninger og aftenskoler - Faaborg-Midtfyn Kommune\nI 2015 blev det politisk besluttet, at folkeoplysende, kulturelle og sociale foreninger kan benytte\nkommunale lokaler på lige vilkår. Dette er et væsentligt udgangspunkt for den videre drøftelse\naf fremtidens kommunale faciliteter og rammer.\nUdviklingen af Slagteribygningen giver samtidig anledning til at drøfte, hvordan kommunens\nfaciliteter i fremtiden bedst understøtter foreningsliv, kultur og fællesskaber, og hvordan\nkommunens samlede bygningsmasse anvendes mest hensigtsmæssigt.\nKommunen dækker en stor geografi og kommunens kvadratmeterprojekt sat i verden for at\nsamle aktiviteter mest muligt på eksisterende matrikler, samt begrænse antallet af kommunale\nejendomme - på kultur og fritidsområdet gælder det bl.a. Direktøren (ved Slagteribygningen i\nFaaborg), Fløjte Emils hus i Ryslinge og Søllinge Gamle skole/museum.\nForvaltningen oplever derfor et behov for at drøfte, hvordan der kan skabes større\ngennemsigtighed, mere ensartede vilkår, en bedre udnyttelse af de kommunale faciliteter samt\nen effektivisering af forvaltningens arbejde med dette område gennem mere struktur og\nensartede rammer. Samtidig er det et mål, at det skal være enkelt for brugerne at forstå\nrammerne.\n\nHvor den nuværende gebyrmodel primært tager udgangspunkt i foreningernes anvendelse af\nkvadratmeter, kan en fremtidig model i højere grad understøtte kommunens mål om\ngennemsigtighed, fælles brug og effektiv udnyttelse af faciliteterne ved at skabe økonomiske\nincitamenter til at dele lokaler frem for at have eksklusiv råderet over egne arealer.\nUdvalgets drøftelse skal bidrage med politiske perspektiver på de hensyn og prioriteringer, der\nbør indgå i det fremadrettede arbejde med kommunale faciliteter.\nAfdelingsleder for Kultur og Fritid deltager i punktet."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Afbud: Peder og Marianne\nDrøftet og taget til efterretning"
     }
    ],
    "bilag": []
@@ -18790,10 +18855,10 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Prioritering af særlige indsatsområder på folkeoplysningsområdet",
    "afsnit": [
     {
@@ -18811,6 +18876,10 @@
     {
      "titel": "Økonomi",
      "tekst": "Udviklingspuljen har en årlig budgetramme på 600.000 kr.\nEn eventuel prioritering af særlige indsatsområder eller målgrupper forudsættes afholdt\ninden for Udviklingspuljens eksisterende økonomiske ramme og medfører således ikke i\nsig selv yderligere kommunale udgifter."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Afbud: Peder og Marianne\nIndstillingspunkt 1 og 2 drøftet"
     }
    ],
    "bilag": []
@@ -18820,12 +18889,17 @@
    "kommune": "Faaborg-Midtfyn",
    "udvalg": "Folkeoplysningsudvalget",
    "dato": "2026-11-25",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=6877c556-a9b3-4e8a-b1e8-3fcd15f65831",
-   "hentet": "2026-11-20T23:24:18.249Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=4cabd013-8030-4d88-9f6d-0a2920681ed5",
+   "hentet": "2026-12-03T17:06:55.154Z",
    "titel": "Eventuelt og oplæsning af referat - Folkeoplysningsudvalget",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Intet at bemærke"
+    }
+   ],
    "bilag": []
   },
   "faaborg-midtfyn-2026-11-30-oekonomi-erhvervs-og-turismeudvalget-1": {
@@ -18835,13 +18909,25 @@
    "dato": "2026-11-30",
    "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=1ce157c8-2ab6-4891-aba0-c4a8b0c17f2b",
-   "hentet": "2026-12-01T23:02:10.337Z",
-   "titel": "Godkendelse af dagsorden",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=33b012cb-9e4d-4bdc-a04c-d4758fcf521b",
+   "hentet": "2026-12-03T17:06:23.359Z",
+   "titel": "Evaluering af budgetproces 2026",
    "afsnit": [
     {
+     "titel": "Resumé",
+     "tekst": "Jf. aftale i budgetproceduren for budget 2027 afholdes fællesmøde mellem Økonomi,\nErhvervs- og Turismeudvalget og Hovedudvalget, hvor budgetprocessen evalueres og\nden konkrete udmøntning af budgetaftalen drøftes."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller, at Hovedudvalget drøfter og evaluerer processen."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Jf. aftale i budgetproceduren for budget 2027 afholdes fællesmøde mellem Økonomi, Erhvervsog Turismeudvalget og Hovedudvalget, hvor budgetprocessen evalueres og den konkrete\nudmøntning af budgetaftalen drøftes.\nBudgettet for 2027-2030 er 2. behandlet den 7. oktober i kommunalbestyrelsen.\nHovedudvalget har til dagens møde følgende emner som de vil omkring:\nIDA processen - Information, drøftelse og anbefaling af MED-systemet – hvordan har\nprocessen fungeret? Oplevelser fra politisk side og medarbejderperspektiv? Hvad kan\ngøres bedre næste år?\nSærlige opmærksomhedspunkter fra hhv. ØET-udvalget og Hovedudvalget i forhold til\nimplementering af budget 2027."
+    },
+    {
      "titel": "Beslutning",
-     "tekst": "Godkendt."
+     "tekst": "Mødet blev indledt af næstformanden i Hovedudvalget, Mette Marhauer, som kort\nopridsede budgetprocessen fra opstarten medio august til kommunalbestyrelsens\nendelige budgetvedtagelse i oktober.\nDer var fra både politiker- og medarbejderside tilfredshed med budgetprocessen og det\ngode samarbejde. Politikerne efterlyste samtidig, at Hovedudvalgets bidrag i højere grad\nnuancerer konsekvenser og mulige alternativer i budgetforslagene, inden for rammerne\naf MED-aftalen.\nMedarbejdersiden pegede på, at der allerede er skåret tæt ind til benet, og at drøftelserne\nderfor i høj grad handler om at synliggøre konsekvenserne af de forskellige prioriteringer.\nDer var enighed om at overveje en anden form for Hovedudvalgets deltagelse på\nbudgetseminaret, så gentagelser begrænses, og dialogen i højere grad koncentreres om\n\nkonsekvenser, alternativer og valgmuligheder. Der er som udgangspunkt mulighed for at\ntilrettelægge en proces på op til tre timer.\nNår omfanget af budgetforslagene for 2028 kendes, vil medarbejdersiden tage stilling til\nprocessen for budgetseminaret i 2027.\nBåde Hovedudvalget og Økonomiudvalget fremhævede afslutningsvis den fortsatte\ntilfredshed med det gode samarbejde."
     }
    ],
    "bilag": []
@@ -19653,8 +19739,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 1,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Godkendelse af dagsorden",
    "afsnit": [],
    "bilag": []
@@ -19666,8 +19752,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 2,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Budgetopfølgning 30.9.2026 - Hele kommunen og risikovurdering af budget 2027",
    "afsnit": [
     {
@@ -19696,8 +19782,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 4,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Revision af FFV Spildevand A/S Betalingsvedtægt for spildevand",
    "afsnit": [
     {
@@ -19726,8 +19812,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 5,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Revision af Regulativ for tømning af bundfældningstanke FFV Spildevand A/S",
    "afsnit": [
     {
@@ -19756,8 +19842,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 6,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Fastlæggelse af spildevandstakster for 2027",
    "afsnit": [
     {
@@ -19786,8 +19872,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 7,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Fastlæggelse af affaldstakster for 2027",
    "afsnit": [
     {
@@ -19816,8 +19902,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 8,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Vandværkstakster 2027 - FFV Vand A/S",
    "afsnit": [
     {
@@ -19846,8 +19932,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 9,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Danmarks Naturstier - Anlægsbevilling til Faaborg-Ringe Stien",
    "afsnit": [
     {
@@ -19876,8 +19962,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 10,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Forslag til Tillæg nr. 42 til Kommuneplan 2019 - Digital skiltning",
    "afsnit": [
     {
@@ -19902,8 +19988,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 11,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Stormflodssikring Faaborg – Projektforslag og miljøvurdering",
    "afsnit": [
     {
@@ -19932,8 +20018,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 12,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Stormflodssikring Faaborg – Justering af principper for bidragsfordeling",
    "afsnit": [
     {
@@ -19962,8 +20048,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 13,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Tillæg nr. 53 til Kommuneplan 2019, Faa.R.15, Faa.R.18 og Faa.C.2, Faaborg havn",
    "afsnit": [
     {
@@ -19992,8 +20078,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 14,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Forslag til Lokalplan 2026-6, Stormflodsikring, Faaborg havn",
    "afsnit": [
     {
@@ -20022,8 +20108,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 15,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Revidering af beboernes betaling på plejehjem i 2027",
    "afsnit": [
     {
@@ -20032,11 +20118,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Forvaltningen indstiller, at Sundheds- og Ældreudvalget og Økonomi- Erhvervs- og\nTurismeudvalget anbefaler kommunalbestyrelsen at godkende den reviderede\nborgertakst for 2027 for servicepakke 4.\nBeslutning fra Sundheds- og Ældreudvalget 2026-2029, den 19. november 2026,\npunkt 126:\nAfbud fra René Jørgensen (I).\nIndstillingen anbefales overfor Økonomi- Erhvervs- og Turismeudvalget og\nkommunalbestyrelsen.\nBeslutning fra Økonomi- Erhvervs- og Turismeudvalget 2026-2029, den 30.\nnovember 2026, punkt 407:\nSundheds- og Ældreudvalgets indstilling anbefales overfor kommunalbestyrelsen.\nForvaltningen er blevet bekendt med, at en ændring af planloven om klimatilpasning\nforventes at træde i kraft den 1. januar 2027. Planforslag, der ikke er offentliggjort inden\ndenne dato, forventes at skulle forholde sig til de nye regler om fareområder for\noversvømmelse og erosion.\nDet har hidtil været hensigten at sende kommuneplantillægget og lokalplanforslaget i\noffentlig høring samtidig med ansøgningen om tilladelse efter kystbeskyttelsesloven, som\nforventes sendt i høring i januar 2027.\nFor at undgå en forsinkelse af stormflodsprojektet anbefaler forvaltningen, at\nkommuneplantillægget og lokalplanforslaget offentliggøres og sendes i høring inden den\n1. januar 2027. Høringsfristen koordineres fortsat med høringen efter\nkystbeskyttelsesloven."
+     "tekst": "Forvaltningen indstiller, at Sundheds- og Ældreudvalget og Økonomi- Erhvervs- og\nTurismeudvalget anbefaler kommunalbestyrelsen at godkende den reviderede\nborgertakst for 2027 for servicepakke 4.\nBeslutning fra Sundheds- og Ældreudvalget 2026-2029, den 19. november 2026,\npunkt 126:\nAfbud fra René Jørgensen (I).\nIndstillingen anbefales overfor Økonomi- Erhvervs- og Turismeudvalget og\nkommunalbestyrelsen.\nBeslutning fra Økonomi- Erhvervs- og Turismeudvalget 2026-2029, den 30.\nnovember 2026, punkt 407:\nSundheds- og Ældreudvalgets indstilling anbefales overfor kommunalbestyrelsen"
     },
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Kommunalbestyrelsen godkendte den 7. oktober 2026, pkt. 212, servicepakketaksterne for\n2027 på kommunens plejehjem.\nI forbindelse med en efterfølgende gennemgang af beregningsgrundlaget har forvaltningen\nkonstateret, at merindtægter fra tidligere år ved en fejl ikke var indregnet i beregningen af\ntaksten for servicepakke 4. På den baggrund er beregningen gennemgået og revideret.\nDen reviderede beregning medfører følgende ændring af taksten for servicepakke 4:\n\nTaksttype\nServicepakke 4\n\nGodkendt takst 2027\n\nRevideret takst 2027\n265 kr./mnd.\n\n209 kr./mnd.\n\nÆndringen medfører således en nedsættelse af taksten på 56 kr. pr. måned."
+     "tekst": "Kommunalbestyrelsen godkendte den 7. oktober 2026, pkt. 212, servicepakketaksterne for\n2027 på kommunens plejehjem.\nI forbindelse med en efterfølgende gennemgang af beregningsgrundlaget har forvaltningen\nkonstateret, at merindtægter fra tidligere år ved en fejl ikke var indregnet i beregningen af\ntaksten for servicepakke 4. På den baggrund er beregningen gennemgået og revideret.\nDen reviderede beregning medfører følgende ændring af taksten for servicepakke 4:\n\nTaksttype\nServicepakke 4\n\nGodkendt takst 2027\n\nRevideret takst 2027\n265 kr./mnd.\n\nÆndringen medfører således en nedsættelse af taksten på 56 kr. pr. måned.\n\n209 kr./mnd."
     },
     {
      "titel": "Økonomi",
@@ -20052,8 +20138,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 16,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "KL's Kommunalpolitiske Topmøde - delegeretmøde 2027",
    "afsnit": [
     {
@@ -20078,8 +20164,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 17,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Kommunalbestyrelsen - temamøder 2027",
    "afsnit": [
     {
@@ -20104,8 +20190,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 18,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Spørgetid",
    "afsnit": [],
    "bilag": []
@@ -20117,17 +20203,309 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 22,
-   "kilde": "https://dagsordener.fmk.dk/vis?id=19444bc9-a99b-47a8-8321-123ac1fce49c",
-   "hentet": "2026-12-02T12:54:30.719Z",
+   "kilde": "https://dagsordener.fmk.dk/vis?id=e89953ba-63cd-46b3-b947-da3d88f5b89c",
+   "hentet": "2026-12-03T17:06:47.604Z",
    "titel": "Godkendelse af protokol",
    "afsnit": [],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-1": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-1",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Godkendelse af dagsorden",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Dagsorden fremlægges til kommentering og godkendelse."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-2": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-2",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Godkendelse af referat",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Referat fra seneste møde fremlægges til kommentering og godkendelse."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-3": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-3",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Orientering fra formand og næstformand",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Formand og næstformand orienterer om aktuelle tiltag."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Aktuelt nyt fra formand og næstformand, herunder:\n1. Konsekvens af svar fra vicekommunaldirektør vedr. Ældrerådets reviderede vedtægter\n2. Valg til Danske Ældreråd. Kandidater?\n3. Orientering fra dialogmøde med Teknik, Plan, og Havneudvalget v. næstformand\n4. Status fra udvalgets arbejde vedr. Demensugen i 2027 (uge 19)"
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-4": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-4",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Indsendte høringssvar og Ældrerådets kommentarer til Sundheds- og Ældreudvalgets dagsorden",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Der indstilles til, at orienteringen tages til efterretning."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Ældrerådet har afgivet følgende høringssvar:\nOpgavevaretagelse i Rusmiddelcenter Faaborg-Midtfyn\nPå forslag til håndtering af den resterende budgetreduktion i Rusmiddelcenter Faaborg-Midtfyn\nsom følge af regionsaftalen om dobbeltdiagnosebehandling.\nÆldrerådet anerkender intentionen i forslaget, dog ser vi med bekymring generelt på\nbesparelser på forebyggelse.\nGratisbusser\nBeboer i Haastrup:\nmener ikke at de gratis bustilbud vi har i dag, er et tilbud der rigtig kan bruges til noget.\nBusserne kører efter skolernes ringetider med få afgange og skoledage, det er i sig selv\nbegrænsningen\nFor den der skal på besøg skal det være tidligt op og hjem over middag, ellers skal man\novernatte eller finde andre muligheder ud eller hjem\nDer er ingen gratis busser om aftenen, weekend og helligdage, derfor dette svar fra os i\nHaastrup.\nUdsagn:\nHører ingen tale om det - de ved det måske ikke.\nGenerelt:\nVi i Ældrerådet anerkender intentionen om gratis bus, dog er der manglende markedsføring,\nmange kender ikke produktet, desuden kører Busserne på uhensigtsmæssige tider, hvorfor de\nikke kan benyttes af de 60+ årige, til at komme til læge, apotek, fysioterapi, frisør m.m.\nDet opleves ikke som en succes, trods prisen.\nKommentarer til Sundheds- og Ældreudvalgets dagsorden 17. december 2026:\n\n•Pkt. 129: Ældrerådet anerkender udfordringer i det kommunale budget 2027, dog er vi dybt\nbekymret, tager afstand fra en reduktion på 350.000 kr med et stigende beløb, for den\nvedligeholdende træning. Træningen er også forebyggelse, hvilket er fokusområde i Ældrelov\nog Folkesundhedslov\n•Pkt. 130: Ældrerådet anerkender præmissen for en besparelse, dog tager vi afstand fra en\nannullering af opskrivning på normering af aftenvagt på plejehjemmene. Ældrerådet ser med\nstor bekymring på kvaliteten af udøvelse af hjælp til de flere komplekse borgere, samt\narbejdsmiljøet, ikke mindst set ud fra tidligere bekymringsbrev fra medarbejderne."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-5": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-5",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Orientering om Fynbus (09.30-10.00)",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Der indstilles til, at orienteringen tages til efterretning. Der er mulighed for spørgsmål og\nkorte drøftelser."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Som medlem af bestyrelsen i Fynbus, orienterer Erling Bonnesen sammen med repræsentant\nfra Fynbus om:\nDe igangværende forsøgsordninger om gratis bus, som kører nogle steder\nNyt rutenummer-system og køreplaner\nSpecialkørsel og flextrafik\nMobilitetsplan 2027-og fremover"
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-6": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-6",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Orientering fra Sundhed og Ældres forvaltning (10.00 - 10.30)",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Chef for Sundhed og Ældre orienterer om aktuelle tiltag, herunder:\n1. Uddybning af høringssag vedr. reviderede Ældrelovsforløb, jf. pkt. 120.\n2. Visitationsprocedure vedr. genoptræning og vedligeholdende træning på Tømmergården,\nog hvad er tidshorisonten.\n3. Status på etablering af friplejehjem. Ældrerådet oplever et stigende antal henvendelser\nomkring dette."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-7": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-7",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Reviderede Ældrelovsforløb i høring",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller, at Ældrerådet afgiver høringssvar til reviderede ældrelovsforløb\nfor borgere i eget hjem og på plejehjem."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Reviderede ældrelovsforløb\nForvaltningen har udarbejdet forslag til reviderede ældrelovsforløb for borgere i eget hjem.\nUdkastet er vedlagt som bilag.\nÆldreloven trådte i kraft 1. juli 2025 og bygger på, at hjælpen tilrettelægges som\nsammenhængende forløb, der tager udgangspunkt i den enkelte borgers ressourcer, ønsker\nog behov. Hjælpen skal kunne tilpasses løbende, når borgerens situation ændrer sig, og\nunderstøtte, at borgeren kan leve et selvstændigt liv længst muligt.\nDe foreslåede forløb består af:\nAfklaringsforløb for nye borgere, der søger hjælp.\nHelhedsplejeforløb 1 for borgere med behov for hjælp til praktiske opgaver.\nHelhedsplejeforløb 2 for borgere med behov for hjælp til både praktiske opgaver og\npersonlig pleje.\nPlejehjemsforløb for borgere på plejehjem\nFor alle forløb gælder, at hjælpen tager udgangspunkt i dialog med borgeren, og at der\nløbende følges op på behov, ønsker og udvikling. Der er samtidig fokus på at understøtte den\nenkelte borgers mulighed for at klare sig selv, hvor det er muligt.\nBaggrund for revidering\nDe nuværende ældrelovsforløb består af ét afklaringsforløb og fem helhedsplejeforløb.\nForvaltningen foreslår at samle de nuværende helhedsplejeforløb i to forløb for borgere i eget\nhjem og et plejehjemsforløb. Formålet er at gøre forløbene mere enkle og lettere at forstå for\nborgerne.\nDe hidtidige erfaringer viser, at nogle borgere oplever usikkerhed, når de modtager nye\nafgørelser med ændrede forløbsnumre, selvom hjælpen fortsætter uændret. Med de foreslåede\nforløb vil hjælpen fortsat kunne tilpasses borgerens behov inden for det samme forløb. Det skal\nunderstøtte større fleksibilitet og reducere antallet af forløbsskift.\n\nFor borgere, der allerede modtager hjælp efter ældreloven, ændres den konkrete hjælp ikke\nsom følge af forslaget. Hjælp til personlig pleje, praktisk hjælp og genoptræning videreføres\nsom i dag. Ændringen består alene i en ny, administrativ forløbsstruktur og nye betegnelser for\nforløbene.\nForventningen er, at med få, og mere rummelige forløb, vil der være færre forløbsskifte og\ndermed frigive ressourcer til visitatorerne. De frigivne ressourcer skal anvendes til\nsagsbehandling og opfølgning på tildelte forløb."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-8": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-8",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Prioritering af indsatsen for tilgængelighed (10.30 - 11.15)",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "I budgetaftalen for 2026-2029 er det aftalt, at de relevante udvalg skal drøfte, hvordan\nindsatsen for borgere med særlige tilgængelighedsbehov bedst prioriteres. Forvaltningen\nforelægger sagen for Ældrerådet, før den behandles i Sundheds- og Ældreudvalget og\nTeknik-, Plan- og Havneudvalget. Ældrerådets anbefalinger indgår i grundlaget for\nudvalgenes behandling."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller, at Ældrerådet:\n1. drøfter, hvordan indsatsen for borgere med særlige tilgængelighedsbehov bedst\nprioriteres, med udgangspunkt i refleksionsspørgsmålene i sagsfremstillingen\n2. på baggrund af drøftelsen udpeger tre indsatsområder, som rådet anbefaler\nSundheds- og Ældreudvalget og Teknik-, Plan- og Havneudvalget at et særligt fokus på."
+    },
+    {
+     "titel": "Baggrund",
+     "tekst": "Det fremgår af budgetaftalen for 2026-2029 (s. 4): “Vi arbejder løbende med forbedring af\nfortove, stier, offentlige toiletter med mere. Nogle borgere har særlige tilgængelighedsbehov.\nDette vil vi gerne imødekomme i videst mulige omfang og de relevante kommende udvalg skal\nderfor drøfte, hvordan vi bedst prioriterer indsatsen.”\nSundheds- og Ældreudvalget godkendte den 22. oktober 2025 (pkt. 113), at tilgængelighed\nskulle behandles i en særskilt sag i 2026. Teknik-, Plan- og Havneudvalget og Sundheds- og\nÆldreudvalget er begge ansvarlige for opfølgningen.\nFor at skabe det bedst mulige grundlag for udvalgenes drøftelse forelægger forvaltningen\nsagen for Ældrerådet og Handicaprådet, før den behandles i de to udvalg. Formålet er, at\nrådenes erfaringer og anbefalinger indgår i udvalgenes prioritering.\nStatus på tilgængelighed i Sundhed og Ældre\nNår der bygges nyt eller bygges om i Sundhed og Ældre, inddrages\ntilgængelighedskoordinatoren i By, Land og Kultur. Det sker aktuelt ved udvidelsen og\nombygningen af Tømmergården, hvor der er løbende dialog i projektforløbet.\nMed budget 2025 blev der afsat i alt 0,505 mio. kr. til at gøre sansehaverne på Lykkevalg,\nÅløkkeparken og Prices Have Centeret mere tilgængelige, sikre og bæredygtige for beboere\nog borgere. Omdannelsen blev gennemført i 2025.\n\nForvaltningen vurderer, at der fortsat er udfordringer med tilgængeligheden på Tingager.\nSygeplejeklinikkerne er for små til at leve op til de arbejdsmiljømæssige krav og til at give plads\ntil fx borgere i kørestol. Undersøgelsesrummene til træning er ligeledes for små, når der er\nbriks, kørestol eller rollator i rummet, og når der skal foretages forflytninger. Der er igangsat en\nundersøgelse af, hvor der kan etableres en ny træningsenhed, samt af mulighederne for\nombygning af sygeplejeklinikkerne. Resultaterne forventes fremlagt i forbindelse med\nforberedelserne til budget 2028.\nDrøftelsens afgrænsning\nDrøftelsen handler om prioritering af forbedringer i eksisterende byrum og anlæg. Lovbestemte\nkrav til tilgængelighed skal overholdes og indgår derfor ikke i prioriteringen. Det, der kan\nprioriteres, er, hvor Faaborg-Midtfyn Kommune først skal sætte ind med yderligere\nforbedringer.\nForvaltningen vurderer, at det er væsentligt, at tilgængeligheden er sammenhængende. Et\ntilgængeligt offentligt toilet har fx begrænset værdi, hvis adgangsvejen dertil ikke er tilgængelig.\nRefleksionsspørgsmål\nForvaltningen foreslår, at Ældrerådets drøftelse tager udgangspunkt i følgende spørgsmål:\n1. Hvor oplever borgere med særlige tilgængelighedsbehov de største barrierer i det\noffentlige rum? Tænk f.eks. på fortove, stier, belægninger, niveauforskelle, offentlige\ntoiletter, adgangsforhold og muligheder for at hvile undervejs.\n2. Hvilke tilgængelighedsbehov oplever rådene, at der i dag ikke bliver taget tilstrækkeligt\nhensyn til? Er der særlige udfordringer for f.eks. kørestolsbrugere, gangbesværede,\nsynshandicappede eller borgere med kognitive udfordringer?\n3. Hvilke konkrete steder eller typer af steder bør prioriteres først, og hvorfor? Her tænkes\nder især på steder, der har stor betydning for borgernes dagligdag, og på\nsammenhængende tilgængelige forbindelser mellem vigtige funktioner.\n4. Hvilke kriterier bør kommunen lægge størst vægt på, når tilgængelighedsforbedringer\nskal prioriteres? F.eks. sikkerhed, selvhjulpenhed, ligeværdig adgang, antal berørte\nborgere og muligheden for at deltage i samfundslivet.\nDen videre proces\nForvaltningen beder både Ældrerådet og Handicaprådet om at udpege tre indsatsområder, så\nrådenes anbefalinger kan sammenlignes og anvendes i den videre prioritering. Ældrerådets og\nHandicaprådets anbefalinger indgår i kommende sager til Sundheds- og Ældreudvalget og\nTeknik-, Plan- og Havneudvalget.\nTilgængelighedskoordinator Heidi Bruhn Jensen fra By, Land og Kultur deltager under\npunktet."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-9": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-9",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 9,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Lovpligtige kvalitetsstandarder i høring",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Der indstilles til drøftelse med efterfølgende udarbejdelse af høringssvar."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen forelægger følgende 6 kvalitetsstandarder på Sundheds- og Ældreområdet med\nhenblik på høring hos Ældrerådet:\n\nKvalitetsstandard for praktisk hjælp 2027\nKvalitetsstandard for rehabiliteringsforløb 2027\nKvalitetsstandard for genoptræning 2027\nKvalitetsstandard for madservice for borgere i eget hjem 2027\nKvalitetsstandard for personlig hjælp og pleje 2027\nKvalitetsstandard for vedligeholdende træning 2027\nTekst markeret med rødt fjernes, og tekst markeret med grønt tilføjes de reviderede\nkvalitetsstandarder.\nHøringsfristen er mandag den 4. januar 2027.\nHøringssvaret sendes af formanden for Ældrerådet til Anne-Mette Kjær Kristensen\nannkk@fmk.dk"
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-10": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-10",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 10,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Fritvalgsbevis i høring",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "I Faaborg-Midtfyn Kommune har der indtil 31. december 2025 været to leverandører at\nvælge imellem for både servicelov og ældrelov. Fra 1. januar 2026 har der ikke været en\nprivat leverandør i den sydlige del af kommunen, hvorfor det fra 31. oktober 2026 har\nværet muligt at få et fritvalgsbevis.\nForvaltningen foreslår, at alle borgere i Faaborg-Midtfyn Kommune skal kunne få et\nfritvalgsbevis, således borgernes i den nordlige del af kommunen også kan gøre brug af\nde muligheder, som et frivalgsbevis giver."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller, at forslag om at tilbyde fritvalgsbevis til alle borgere i målgruppen\ni Faaborg-Midtfyn Kommune sendes i høring i Ældrerådet forud for politisk behandling."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Kommunalbestyrelsen har pligt til at sikre borgernes frie valg af leverandør af hjælp og pleje på\nældreområdet.\nEfter servicelovens § 91 skal kommunalbestyrelsen skabe grundlag for, at borgere visiteret til\npersonlig pleje og praktisk hjælp efter servicelovens §§ 83 og 83 b skal kunne vælge mellem to\neller flere leverandører af hjælpen.\nTilsvarende skal der efter ældrelovens § 18 sikres frit valg af leverandør for borgere visiteret til\nhelhedspleje efter ældrelovens § 10.\nDet betyder, borgeren skal kunne vælge mellem mindst to leverandører, hvoraf den ene kan\nvære den kommunale leverandør. Hvis der ikke er to leverandører at vælge imellem, skal\nborgerne have mulighed for at benytte et fritvalgsbevis.\nEt fritvalgsbevis giver borgeren mulighed for selv at vælge en privat, CVR-registreret\nleverandør til at levere den visiterede hjælp.\nForskellen er, at borger ikke er begrænset til kommunens godkendte leverandører. Borger kan\nselv finde og vælge en privat virksomhed.\nBorger kan vælge:\nen privat virksomhed, som ikke på forhånd er godkendt af kommunen.\nen virksomhed, der kan levere den hjælp, borger er bevilget\n\nBorger skal selv indgå aftale med virksomheden."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-11": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-11",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 11,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Orientering fra udvalg og plejehjemsråd",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Udvalgene og plejehjemsråd orienterer om aktuelle aktiviteter og tiltag."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-12": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-12",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 12,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Drøftelse om forenkling af kvalitetsstandarder",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Der indstilles til drøftelse med efterfølgende udarbejdelse af forslag til forvaltningen."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "På oplæg fra repræsentanter i Samarbejdsforum drøftes gruppens forslag til en forenkling af af\nindholdet i kvalitetsstandarder, så indholdet bliver mere brugervenligt. Se bilag.\nHerefter udarbejdes et endeligt forslag om forenkling, som videresendes til forvaltningen."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-13": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-13",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 13,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Økonomi",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Budgetopfølgning 2026 til orientering og evt. drøftelse jf bilag, som er vedhæftet eller\neftersendes hurtigst muligt."
+    }
+   ],
+   "bilag": []
+  },
+  "faaborg-midtfyn-2026-12-10-aeldreraadet-14": {
+   "id": "faaborg-midtfyn-2026-12-10-aeldreraadet-14",
+   "kommune": "Faaborg-Midtfyn",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-10",
+   "type": "dagsorden",
+   "nr": 14,
+   "kilde": "https://dagsordener.fmk.dk/vis?id=7f95287e-7b1d-4371-a761-448c4979dd20",
+   "hentet": "2026-12-03T17:06:33.538Z",
+   "titel": "Eventuelt",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Korte orienteringer og koordineringer.\nDer føres ikke referat under dette punkt. Emner, der kræver drøftelse og / eller beslutninger,\nbedes sendt til formand som punkt til kommende møde.\nForvaltningen deltager ikke under punktet."
+    }
+   ],
    "bilag": []
   }
  },
  "sitemaps": {
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=f89af074-2144-4217-8373-96fbb52570ac": {
    "senest": "2026-11-27",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=ece07e04-0bbc-4f8d-bf70-d5f81921e9c0": {
    "senest": "2025-12-02",
@@ -20146,20 +20524,20 @@
    "tjekket": "2026-11-22"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=56d67f01-da3f-4787-b986-cbe3fba2dffb": {
-   "senest": "2026-12-01",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=6a1c11fd-da59-4758-8727-7915a13aaafb": {
-   "senest": "2026-11-17",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=38359e55-77e4-4a5d-a5b5-916c7351ede2": {
    "senest": "2026-11-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=da8f877b-a1b9-442f-b7a0-afe2ebbdd408": {
    "senest": "2025-12-19",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=c1da8795-7f25-4e42-9256-650a568fe21a": {
    "senest": "2025-09-27",
@@ -20179,11 +20557,11 @@
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=bdd6f889-c9e8-4119-a899-8616179d4511": {
    "senest": "2026-11-20",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=1f880b47-4457-4199-aa31-ab936f469784": {
    "senest": "2025-12-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=578ee40a-6547-4eb9-bf52-50a2ef99dbab": {
    "senest": "2025-09-27",
@@ -20195,7 +20573,7 @@
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=8bd2d7b1-43eb-4e67-ba7b-a76cfa84c15b": {
    "senest": "2025-12-17",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=8d4e76a8-1087-4c45-93d5-4bf0fdc3520d": {
    "senest": "2016-12-07",
@@ -20203,15 +20581,15 @@
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=fba2908d-b20c-4c9c-bb13-e9cd5e2880db": {
    "senest": "2026-11-17",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=5ac821d3-0efa-4dbe-9a85-de1a14d10ca1": {
    "senest": "2026-11-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=8e173a78-9033-41d6-8e16-3d628749c5eb": {
    "senest": "2025-12-19",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=9d0e2202-f939-4619-9e75-afc7e9180e75": {
    "senest": "2025-09-27",
@@ -20223,11 +20601,11 @@
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=a3603119-da37-4e20-b424-a1bae3e57aca": {
    "senest": "2026-11-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=63c4d2f0-74ba-4a99-ab3f-8871287b9c0e": {
    "senest": "2025-12-18",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=7393a133-b0b6-47ce-8d56-703534a523a0": {
    "senest": "2025-09-27",
@@ -20239,15 +20617,15 @@
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=2eaa9c4b-f6a0-4218-9359-3c78be66cd94": {
    "senest": "2026-11-19",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=484cc56d-07ba-44e8-87dd-ff0b49a1fb7c": {
-   "senest": "2026-12-02",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-03",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=0462bba4-2f0a-4d8a-80cf-65f1781a8019": {
    "senest": "2025-12-11",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=29ffe563-1ca3-4046-bce5-bec402c42122": {
    "senest": "2025-09-27",
@@ -20263,19 +20641,19 @@
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=17a39ecc-54e2-4b13-8bbb-6f89182a1938": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=4d39e6bb-aef0-4c22-b7fa-a492dfac5e1f": {
    "senest": "2025-09-27",
    "tjekket": "2026-11-22"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=e80f9a77-aee0-416a-baee-d9ebed30b08a": {
-   "senest": "2026-11-20",
-   "tjekket": "2026-12-02"
+   "senest": "2026-12-02",
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=ee235af0-e817-4114-9971-6f1089d346a9": {
    "senest": "2025-12-17",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=a944508d-c463-48cb-96af-7d807626149c": {
    "senest": "2025-09-27",
@@ -20323,10 +20701,10 @@
   },
   "https://dagsordener.fmk.dk/Sitemap/ForCommittee?committeeId=a3201df3-93ae-43d5-96de-086408e59f3e": {
    "senest": "2026-10-23",
-   "tjekket": "2026-12-02"
+   "tjekket": "2026-12-03"
   }
  },
  "parser": 3,
- "opdateret": "2026-12-02T12:54:30.720Z",
+ "opdateret": "2026-12-03T17:06:55.157Z",
  "kommune": "Faaborg-Midtfyn"
 }
