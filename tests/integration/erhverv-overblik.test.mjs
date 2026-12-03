@@ -197,7 +197,12 @@ test("fortsaet med faktureringsoplysninger: gemmes, valideres og kan hentes af h
   }
   assert.equal(kaldPhp(`${PHP} echo db()->query('SELECT COUNT(*) FROM erhverv_bestillinger')->fetchColumn();`).trim(), "0");
   assert.equal((await post(god)).status, 200);
-  assert.equal((await post({ ...god, reference: "PO-8", betaling: "md" })).status, 200);       // et nyt tryk erstatter
+  const tilAsger = () => readdirSync(join(SITE, "mails")).map((f) => readFileSync(join(SITE, "mails", f), "utf8")).filter((m) => m.startsWith("To: mansa@sagsvagt.dk\r\n")).length;
+  const foerRet = tilAsger();
+  assert.equal((await post(god)).status, 200);                                                  // samme oplysninger igen: ingen ny mail
+  assert.equal(tilAsger(), foerRet);
+  assert.equal((await post({ ...god, reference: "PO-8", betaling: "md" })).status, 200);       // et nyt tryk erstatter, og Asger får de rettede
+  assert.equal(tilAsger(), foerRet + 1);
   const liste = JSON.parse(kaldPhp(`${PHP} echo json_encode(er_bestillinger(db()));`));
   const b = liste.find((x) => x.firma === "Bestiller ApS");
   assert.equal(liste.filter((x) => x.firma === "Bestiller ApS").length, 1);

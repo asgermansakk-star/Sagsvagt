@@ -80,15 +80,24 @@ if ($handling === 'fortsaet') {
         if (!filter_var($b['fakturamail'], FILTER_VALIDATE_EMAIL)) fejl(400, 'Skriv den e-mail, fakturaen skal sendes til.');
         if ($b['ean'] !== '' && !preg_match('/^\d{13}$/', $b['ean'])) fejl(400, 'EAN-nummeret skal være 13 cifre. Lad feltet være tomt, hvis I ikke har et.');
         if (!in_array($b['betaling'], ['md', 'aar'], true)) fejl(400, 'Vælg, om I vil betale pr. måned eller pr. år.');
+        // Har kunden allerede sendt formularen, og er oplysningerne nu anderledes, får Asger en ny mail (se nedenfor)
+        $q = $db->prepare('SELECT firma, cvr, fakturamail, ean, reference, kontakt, betaling, kommentar FROM erhverv_bestillinger WHERE kunde_id = ?'); $q->execute([$id]);
+        $gammel = $q->fetch() ?: null;
+        $rettet = $gammel !== null && array_map('strval', $gammel) !== array_map('strval', $b);
+        $db->beginTransaction();
         $db->prepare('DELETE FROM erhverv_bestillinger WHERE kunde_id = ?')->execute([$id]);
         $db->prepare('INSERT INTO erhverv_bestillinger (kunde_id, firma, cvr, fakturamail, ean, reference, kontakt, betaling, kommentar, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
            ->execute([$id, $b['firma'], $b['cvr'], $b['fakturamail'], $b['ean'], $b['reference'], $b['kontakt'], $b['betaling'], $b['kommentar'], nu()]);
         if (empty($kunde['cvr'])) $db->prepare('UPDATE erhverv_kunder SET cvr = ? WHERE id = ?')->execute([$b['cvr'], $id]);
         // Fik kunden linket som sms, har vi ingen mail endnu: fakturamailen bliver kundens mail
         if (trim((string)$kunde['email']) === '') { $db->prepare('UPDATE erhverv_kunder SET email = ? WHERE id = ?')->execute([$b['fakturamail'], $id]); $kunde['email'] = $b['fakturamail']; }
+        $db->commit();
     }
+    // Én mail pr. døgn; retter kunden oplysningerne samme døgn, kommer der en ny med de rettede (højst tre rettelser pr. døgn)
     $n = 'erhverv-fortsaet:' . $id;
-    if (!for_mange($n, 1, 86400)) {
+    $foerste = !for_mange($n, 1, 86400);
+    $ret = !$foerste && !empty($rettet) && !for_mange("erhverv-fortsaet-ret:$id", 3, 86400);
+    if ($foerste || $ret) {
         $navne = array_column(er_indeks()['kommuner'], 'navn', 'slug');
         $t = "{$kunde['firma']} vil gerne fortsætte efter prøven.\n\nKontakt: " . ($kunde['kontakt'] ?: '-') . " <{$kunde['email']}>\nProdukt: " . (ER_PRODUKTER[$kunde['produkt']] ?? $kunde['produkt'])
            . "\nKommuner: " . implode(', ', array_map(fn($s) => $navne[$s] ?? $s, er_liste((string)$kunde['kommuner'])))
@@ -97,10 +106,11 @@ if ($handling === 'fortsaet') {
                . "\nKontaktperson: " . ($b['kontakt'] ?: '-') . "\nBetaling: " . ($b['betaling'] === 'aar' ? 'pr. år' : 'pr. måned') . ($b['kommentar'] !== '' ? "\nBesked: {$b['kommentar']}" : '')
                . "\n\nHjernen laver ordrebekræftelse, velkomst og fakturagrundlag som kladder næste morgen (salg.py bestillinger)." : '')
            . "\n\nKunden har fået at vide, at du skriver eller ringer inden for én hverdag om pris og vilkår. Tryk svar for at skrive til kunden.\n";
-        if (!send_mail(TILMELDINGER_TIL, "Erhverv: {$kunde['firma']} vil gerne fortsætte", '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</pre>', $t, (string)$kunde['email']))
+        if ($ret) $t = "{$kunde['firma']} har rettet faktureringsoplysningerne. Brug disse i stedet for dem i den første mail.\n\n" . $t;
+        if (!send_mail(TILMELDINGER_TIL, $ret ? "Erhverv: {$kunde['firma']} har rettet faktureringsoplysningerne" : "Erhverv: {$kunde['firma']} vil gerne fortsætte", '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</pre>', $t, (string)$kunde['email']))
             fejl(502, 'Beskeden kom ikke frem. Skriv til mansa@sagsvagt.dk, så svarer vi inden for én hverdag.');
-        noter_forsoeg($n);
-        $db->prepare('UPDATE erhverv_kunder SET noter = ? WHERE id = ?')->execute([trim((string)($kunde['noter'] ?? '') . "\n" . nu() . ': vil gerne fortsætte (knappen i rapporten)'), $id]);
+        noter_forsoeg($ret ? "erhverv-fortsaet-ret:$id" : $n);
+        $db->prepare('UPDATE erhverv_kunder SET noter = ? WHERE id = ?')->execute([trim((string)($kunde['noter'] ?? '') . "\n" . nu() . ($ret ? ': rettede faktureringsoplysningerne' : ': vil gerne fortsætte (knappen i rapporten)')), $id]);
     }
     svar(200, ['ok' => true]);
 }
