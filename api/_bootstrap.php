@@ -97,6 +97,9 @@ function db(): PDO {
     // 'mandag' eller 'andre' = kun det ene (Min avis), 'nej' = ingen af dem. NULL = skrevet op før 22/11-2026, hvor man kun sagde
     // ja til mandagsmailen. Hvert svar gemmes også i samtykker med tid og tekstens udgave, så det kan dokumenteres.
     try { $pdo->query('SELECT samtykke FROM abonnenter LIMIT 1'); } catch (PDOException $e) { $pdo->exec('ALTER TABLE abonnenter ADD COLUMN samtykke VARCHAR(10) NULL'); }
+    // bekraeft_senest: en konto, der blev logget ind med det samme ved tilmeldingen (Asger 2/12-2026), skal bekræfte sin
+    // e-mail inden dette tidspunkt, ellers slettes den (api/_sletning.php). NULL = bekræftet, eller oprettet på den gamle måde.
+    try { $pdo->query('SELECT bekraeft_senest FROM abonnenter LIMIT 1'); } catch (PDOException $e) { $pdo->exec('ALTER TABLE abonnenter ADD COLUMN bekraeft_senest VARCHAR(25) NULL'); }
     $pdo->exec("CREATE TABLE IF NOT EXISTS samtykker (id $id, abonnent_id INT NOT NULL, svar VARCHAR(10) NOT NULL, tekst VARCHAR(20) NOT NULL, sted VARCHAR(20) NOT NULL, tid VARCHAR(25) NOT NULL)");
     $pdo->exec('CREATE TABLE IF NOT EXISTS indstillinger (noegle VARCHAR(50) NOT NULL PRIMARY KEY, vaerdi VARCHAR(255) NOT NULL)');
     $pdo->exec("CREATE TABLE IF NOT EXISTS tokens (
@@ -272,23 +275,35 @@ function mails_af(array $b): array {
     return ['mandag' => $til && in_array($b['samtykke'], [null, 'ja', 'mandag'], true), 'andre' => $til && in_array($b['samtykke'], ['ja', 'andre'], true)];
 }
 
+// Antal dage, en ny konto har til at bekræfte sin e-mail, før den slettes (privatliv.html siger det samme)
+const BEKRAEFT_FRIST_DAGE = 7;
+function bekraeft_frist(): string { return gmdate('Y-m-d\TH:i:s\Z', time() + BEKRAEFT_FRIST_DAGE * 86400); }
+// "9. december" til mails og sider
+function dansk_dato(string $iso): string {
+    $m = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+    $t = strtotime($iso) ?: time();
+    return (int)date('j', $t) . '. ' . $m[(int)date('n', $t) - 1];
+}
+
 // Dobbelt opt-in: mail med et link, der bekræfter adressen (api/bekraeft.php). $konto: tilmeldt med adgangskode.
-function send_bekraeftelse(int $id, string $email, bool $konto = false): bool {
+// $senest: kontoen er allerede logget ind (tilmeldt med det samme) og slettes, hvis mailen ikke er bekræftet inden da.
+function send_bekraeftelse(int $id, string $email, bool $konto = false, ?string $senest = null): bool {
     global $K;
     $q = db()->prepare('SELECT samtykke FROM abonnenter WHERE id = ?'); $q->execute([$id]);
     $samtykke = $q->fetchColumn();
     $mandag = !in_array($samtykke, ['nej', 'andre'], true);
     $link = $K['site_url'] . 'api/bekraeft.php?t=' . lav_token($id, 'bekraeft', 24 * 14);
     [$html, $tekst] = mail_skabelon($konto ? 'Velkommen til Sagsvagt' : 'Bekræft, at du vil have Sagsvagt',
-        ($konto ? "Bekræft din e-mail med knappen herunder. Så er din konto klar, og du bliver logget ind på Min avis med det samme."
-                : "Tryk på knappen for at bekræfte, at det er dig, der har skrevet dig op.")
+        ($senest ? 'Du er allerede logget ind på avisen. Bekræft din e-mail med knappen herunder senest ' . dansk_dato($senest) . '. Ellers sletter vi din konto.'
+         : ($konto ? "Bekræft din e-mail med knappen herunder. Så er din konto klar, og du bliver logget ind på Min avis med det samme."
+                : "Tryk på knappen for at bekræfte, at det er dig, der har skrevet dig op."))
         . ($mandag ? ($konto ? ' Du får også' : ' Derefter får du') . ' én mail hver mandag kl. 7 med de sager fra byråd, udvalg og lokaludvalg, der handler om dine emner.'
                    : ' Du har ikke sagt ja til mandagsmailen.' . ($konto ? ' Den kan du slå til under Tilpas i Min avis.' : ''))
         . ($konto ? '' : ' Er din kommune ikke åben endnu, giver vi besked, når den er klar.') . "\n\n"
         . ($samtykke === 'ja' ? "Du har sagt ja til, at Sagsvagt må sende dig mandagsmailen og andre informationer på mail om nye funktioner, Plus, Pro og arrangementer. Du kan sige nej igen når som helst i Min avis, via afmeldingslinket i mailen eller ved at svare på en mail fra os.\n\n" : '')
         . "Har du ikke skrevet dig op, så gør ingenting. Så får du ingen mails fra os.",
         $konto || !$mandag ? 'Bekræft min e-mail' : 'Ja, send mig mandagsmailen', $link,
-        "Du får denne mail, fordi $email er skrevet op til Sagsvagt. Linket virker i 14 dage.");
+        "Du får denne mail, fordi $email er skrevet op til Sagsvagt. Linket virker i " . ($senest ? BEKRAEFT_FRIST_DAGE : 14) . " dage.");
     return send_mail($email, $konto ? 'Din konto på Sagsvagt' : 'Bekræft din tilmelding til Sagsvagt', $html, $tekst);
 }
 

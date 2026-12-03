@@ -1,0 +1,35 @@
+/* Menuen nederst (Asger 2/12-2026): øverst står kun Forside, Erhverv og Søg, resten åbnes med knappen nederst på skærmen.
+   Bygges af avis/byg.mjs (bundMenu) i avishovedet og i del/menu.html til forsiden (vagt.html).
+   På telefonen ligger menuen i avisens tab-bjælke i stedet; på forsiden står knappen alene. */
+/* Ingen transform på .bundmenu: så ville arket (position:fixed) placeres i forhold til knappen */
+.bundmenu{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;z-index:45;font-family:var(--sans,"Montserrat",system-ui,sans-serif)}
+.bundmenu summary{pointer-events:auto;list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:8px;cursor:pointer;
+  background:#0E0F14;color:#EEE8DE;border:1px solid rgba(238,232,222,.3);font-weight:700;font-size:1rem;line-height:1;white-space:nowrap;
+  box-shadow:0 12px 30px -10px rgba(14,15,20,.6);transition:transform .2s ease,opacity .2s ease}
+.bundmenu summary::-webkit-details-marker{display:none}
+.bundmenu summary:hover{background:#1c1d24}
+.bundmenu summary:focus-visible{outline:2px solid #EEE8DE;outline-offset:3px}
+.bundmenu summary svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bundmenu .bm-luk,.bundmenu[open] .bm-aaben{display:none}
+.bundmenu[open] .bm-luk{display:inline}
+.bundmenu[open]::before{content:"";position:fixed;inset:0;pointer-events:auto;background:rgba(14,15,20,.5);z-index:-1}
+.bm-ark{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 120px);overflow-y:auto;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;padding:24px 28px;border-radius:8px;background:#EEE8DE;color:#0E0F14;box-shadow:0 24px 60px -20px rgba(14,15,20,.7);pointer-events:auto}
+.bm-titel{margin:0 0 4px;font-size:.8125rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#8A2430}
+.bm-gruppe a{display:flex;align-items:center;min-height:44px;color:#0E0F14;text-decoration:none;font-weight:600;font-size:1rem;border-bottom:1px solid rgba(14,15,20,.1)}
+.bm-gruppe a:hover{color:#8A2430}
+.bm-gruppe a[aria-current]{color:#8A2430;box-shadow:inset 3px 0 0 #8A2430;padding-left:10px}
+.bm-gruppe a:focus-visible{outline:2px solid #8A2430;outline-offset:2px}
+/* Plads nederst, så knappen ikke dækker det sidste på siden */
+body:has(> .bundmenu){padding-bottom:84px}
+/* Forsiden: knappen kommer først frem, når toppen er rullet forbi (vagt.html), og skjules, når tilmeldingen er åben */
+.bundmenu.gemt:not([open]) summary{opacity:0;transform:translateY(24px);pointer-events:none}
+.tak-aaben .bundmenu{display:none}
+@media (max-width:720px){
+  .bm-ark{grid-template-columns:1fr;gap:14px;padding:18px 20px;bottom:calc(80px + env(safe-area-inset-bottom))}
+  /* Avisens sider: menuen ligger i tab-bjælken (Menu) */
+  .tabbar ~ .bundmenu{display:none}
+  body:has(> .tabbar){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.bundmenu summary{transition:none}}
+@media print{.bundmenu{display:none}}

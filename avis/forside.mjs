@@ -72,7 +72,7 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   ${indhold}
   <p class="hvornaar">${esc(hvornaar(leder))} · ${esc(hvorNavn(leder.udvalg))}</p></div></section>
 <section class="papir-m" aria-labelledby="sker-h"><img class="kant vend" src="/assets/nyt/kant-kalkmoerk.webp" alt="" width="1440" height="120" loading="lazy">
-  <div class="wrap papirafsnit sidste"><div class="rubrikker"><span class="maerke bred"><img src="/assets/nyt/label-indigo.webp" alt="" width="460" height="138"><b>FRA DAGSORDENERNE</b></span><h2 id="sker-h">Det sker i København</h2></div>
+  <div class="wrap papirafsnit sidste"><div class="hoved"><div class="rubrikker"><span class="maerke bred"><img src="/assets/nyt/label-indigo.webp" alt="" width="460" height="138"><b>FRA DAGSORDENERNE</b></span><h2 id="sker-h">Det sker i København</h2></div><a class="laes" href="/kommune/">Find din kommune →</a></div>
     <div class="kort-gitter">
 ${kort.map(kortHtml).join("\n")}
     </div><a class="knap moerk" href="/index.html">Vis flere sager</a></div></section>

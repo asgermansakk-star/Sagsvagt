@@ -1,9 +1,13 @@
 <?php
 // Tilmelding fra sagsvagt.dk: gemmer den tilmeldte, giver redaktionen besked og sender en mail med et link, der bekræfter
-// adressen (dobbelt opt-in). Mandagsmailen sendes, og en konto med adgangskode åbnes, først når linket er brugt (api/bekraeft.php).
+// adressen (dobbelt opt-in). Mandagsmailen sendes først, når linket er brugt (api/bekraeft.php).
+// En ny konto med adgangskode logges ind med det samme (Asger 2/12-2026: på højskolen nåede mailen ikke frem). Kontoen kan
+// læse avisen, men får ingen mails og kan ikke få ny adgangskode, før mailen er bekræftet, og den slettes, hvis det ikke sker
+// inden BEKRAEFT_FRIST_DAGE (api/_sletning.php). Kun en helt ny e-mail logges ind; findes adressen, sker der ingenting nyt,
+// så ingen kan komme ind på en andens konto ved at skrive sig op med den.
 // Tilmelder samme e-mail sig igen, før den er bekræftet, gælder de nye valg. En bekræftet tilmelding ændres aldrig herfra
 // (ellers kunne enhver, der kender en e-mail, ændre en andens valg); man får i stedet en mail om, hvordan man retter dem.
-// Svaret er det samme i alle tilfælde, så ingen kan teste, hvem der er skrevet op.
+// Svaret er det samme i alle tilfælde, bortset fra at en ny konto bliver logget ind.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
@@ -62,14 +66,14 @@ if ($laast) {
         status = CASE WHEN status IN ('afmeldt', 'medlem') THEN 'tilmeldt' ELSE status END WHERE id = ?")
        ->execute([$kommuner, $alleEmner, $rolle, $navn, $profil, $fandtes['id']]);
 } elseif ($konto) {
-    // Ny konto i en åben kommune: adgangskoden gemmes, men kontoen bliver først aktiv, når e-mailen er bekræftet (bekraeft.php)
-    $db->prepare("INSERT INTO abonnenter (email, kommuner, emner, rolle, kilde, oprettet, status, adgangskode, navn, profil) VALUES (?, ?, ?, ?, ?, ?, 'tilmeldt', ?, ?, ?)")
-       ->execute([$email, $kommuner, $alleEmner, $rolle, $kilde, nu(), password_hash($kode, PASSWORD_DEFAULT), $navn ?: null, $profil]);
+    // Ny konto i en åben kommune: aktiv med det samme, men ubekræftet med en frist (se øverst)
+    $db->prepare("INSERT INTO abonnenter (email, kommuner, emner, rolle, kilde, oprettet, status, adgangskode, navn, profil, bekraeft_senest) VALUES (?, ?, ?, ?, ?, ?, 'aktiv', ?, ?, ?, ?)")
+       ->execute([$email, $kommuner, $alleEmner, $rolle, $kilde, nu(), password_hash($kode, PASSWORD_DEFAULT), $navn ?: null, $profil, bekraeft_frist()]);
 } else {
     $db->prepare('INSERT INTO abonnenter (email, kommuner, emner, rolle, kilde, oprettet, navn, profil) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
        ->execute([$email, $kommuner, $alleEmner, $rolle, $kilde, nu(), $navn ?: null, $profil]);
 }
-$q = $db->prepare('SELECT id, bekraeftet FROM abonnenter WHERE email = ?'); $q->execute([$email]);
+$q = $db->prepare('SELECT id, bekraeftet, bekraeft_senest FROM abonnenter WHERE email = ?'); $q->execute([$email]);
 $raekke = $q->fetch();
 // Samtykket gælder først, når linket i mailen er brugt, for ellers kan enhver sige ja på en andens vegne
 if (!$laast) gem_samtykke($db, (int)$raekke['id'], $samtykke ?? 'mandag', $samtykke === null ? 'gammel side' : 'tilmelding');
@@ -83,12 +87,14 @@ if (!$laast) {
 }
 if ($raekke['bekraeftet'] === null) {
     // Ny eller tilbage efter afmelding: mail med bekræftelseslinket (og velkomst til en ny konto)
-    @send_bekraeftelse((int)$raekke['id'], $email, $konto);
+    @send_bekraeftelse((int)$raekke['id'], $email, $konto, $konto ? $raekke['bekraeft_senest'] : null);
 } else {
     [$html, $tekst] = mail_skabelon('Du er allerede skrevet op',
         "Nogen (sikkert dig selv) har skrevet $email op til Sagsvagt igen. Du er allerede skrevet op, så intet er ændret.\n\nVil du ændre dine kommuner, emner eller mails, så log ind på Min avis, eller svar på denne mail.",
         'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi $email er skrevet op til Sagsvagt.");
     @send_mail($email, 'Du er allerede skrevet op til Sagsvagt', $html, $tekst);
 }
+// En ny konto logges ind nu; inde: siden sender den videre til avisen
+if ($konto) { log_ind((int)$raekke['id']); svar(200, ['ok' => true, 'bekraeft' => true, 'inde' => true, 'senest' => $raekke['bekraeft_senest']]); }
 // bekraeft: der er sendt en mail; svaret er det samme, uanset hvad der stod i databasen i forvejen
 svar(200, ['ok' => true, 'bekraeft' => true]);

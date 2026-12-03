@@ -232,7 +232,8 @@ async function bygRapport({ fil, titel, segment = "signaler", kommuner: slugs, e
 async function bygIndeks(aabne, { gem = true } = {}) {
   const setFil = join(ROD, "data", "erhverv-foerst-set.json");
   let set = null;
-  try { set = JSON.parse(await readFile(setFil, "utf8")); } catch {}
+  // Linjeskift fjernes før læsning, så en fil med linjeskift midt i en nøgle (fejlen 1/12-2026) stadig kan læses
+  try { set = JSON.parse((await readFile(setFil, "utf8")).replace(/\n/g, "")); } catch {}
   const foersteGang = !set; set ||= {};
   // Projektkortene (avis/erhverv-fakta.mjs) og kommunernes EU-udbud (avis/udbud.mjs), hvis de findes
   let fakta = {}, udbud = { udbud: [], grupper: [] };

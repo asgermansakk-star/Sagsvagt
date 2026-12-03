@@ -9,6 +9,9 @@ $b = bruger();
 if (!$b) fejl(401, 'Ikke logget ind');
 svar(200, [
     'email' => $b['email'],
+    // Logget ind ved tilmeldingen, men mailen er ikke bekræftet: linjen øverst (assets/konto.js) og fristen
+    'bekraeftet' => $b['bekraeftet'] !== null,
+    'bekraeft_senest' => $b['bekraeftet'] === null ? ($b['bekraeft_senest'] ?? null) : null,
     'profil' => $b['profil'] ? json_decode($b['profil'], true) : null,
     'tilmelding' => ['kommuner' => $b['kommuner'], 'emner' => $b['emner'], 'rolle' => $b['rolle']],
     // Hvad læseren får på mail (api/samtykke.php). Uden svar (skrevet op før 22/11-2026): kun mandagsmailen

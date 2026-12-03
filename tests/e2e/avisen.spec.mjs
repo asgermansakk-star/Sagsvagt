@@ -7,6 +7,9 @@ test.beforeEach(async ({ page }, info) => {
   await page.route((url) => !["127.0.0.1", "localhost"].includes(url.hostname), (r) => r.abort());
   page.on("pageerror", (e) => fejl.push(e.message));
   info.fejl = fejl;
+  // Avisen kræver login (assets/konto.js, 2/12-2026). Testserveren har ingen PHP, så "logget ind" er flaget i browseren.
+  // try: init-scriptet kører også i sandboxede rammer (mailen i Min avis), hvor localStorage kaster en fejl
+  if (!info.title.includes("uden login")) await page.addInitScript(() => { try { localStorage.setItem("sv-inde", "1"); } catch {} });
 });
 test.afterEach(async ({}, info) => {
   expect(info.fejl, "JavaScript-fejl på siden").toEqual([]);
@@ -73,6 +76,58 @@ test("en ukendt adresse giver Sagsvagts egen 404-side", async ({ page }) => {
   const svar = await page.goto("/findes-ikke.html");
   expect(svar.status()).toBe(404);
   await expect(page).toHaveTitle(/Siden findes ikke/);
+});
+
+test("uden login dækker et login-lag avisens forsider, men siden bliver liggende, og sagerne er åbne", async ({ page }) => {
+  // Laget i stedet for at sende videre til login, så Google stadig kan finde forsiderne (3/12-2026)
+  await page.goto("/index.html");
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await expect(page.locator("#login-lag")).toBeVisible();
+  await expect(page.locator("#login-lag a", { hasText: "Log ind" })).toHaveAttribute("href", "/min/?til=%2Findex.html");
+  await page.goto("/kommune/aarhus.html");
+  await expect(page).toHaveURL(/\/kommune\/aarhus\.html$/);
+  await expect(page.locator("#login-lag a", { hasText: "Log ind" })).toHaveAttribute("href", "/min/?til=%2Fkommune%2Faarhus.html");
+  await page.goto("/kommune/");
+  await expect(page.locator("#login-lag")).toHaveCount(0);
+  await page.goto("/hoeringer.html");
+  await expect(page.locator("#login-lag")).toHaveCount(0);
+  // Dagens sag fra forsiden åbner uden login
+  await page.goto("/");
+  const sag = await page.locator("#dagens-h a").getAttribute("href");
+  await page.goto(sag);
+  await expect(page).toHaveURL(new RegExp(sag.replace(/[.]/g, "\\.") + "$"));
+});
+
+test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("header nav[aria-label=Hovedmenu] a")).toHaveText(["Forside", "Erhverv", "Søg"]);
+  await page.setViewportSize({ width: 375, height: 800 });
+  const hoejre = await page.locator("header nav[aria-label=Hovedmenu] a").last().evaluate((a) => a.getBoundingClientRect().right);
+  expect(hoejre).toBeLessThanOrEqual(375);
+});
+
+test("resten af menuen ligger i menuen nederst, og avisen har også kun Forside, Erhverv og Søg øverst", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#sker-h").scrollIntoViewIfNeeded();
+  await page.locator(".bundmenu summary").click();
+  await expect(page.locator(".bm-ark")).toContainText("Avisen");
+  await expect(page.locator(".bm-ark")).toContainText("Høringer");
+  await page.goto("/index.html");
+  await expect(page.locator(".mh-nav a")).toHaveText(["Forside", "Erhverv", "Søg"]);
+  // Computer: knappen nederst. Telefon: Menu i tab-bjælken
+  await page.locator(".bundmenu summary:visible, .tab-menu summary:visible").first().click();
+  await expect(page.locator(".bm-ark:visible, .tab-menu > div:visible").first()).toContainText("Emner");
+});
+
+test("forsidens store ord viser hele kommunens navn, også på en telefon", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await expect(page.locator("#hero-ord")).toHaveText("DIN KOMMUNE");
+  await page.evaluate(() => localStorage.setItem("svKommune", JSON.stringify({ s: "ringkoebing-skjern", n: "Ringkøbing-Skjern" })));
+  await page.reload();
+  await expect(page.locator("#hero-ord")).toHaveText("RINGKØBING-SKJERN");
+  const hoejre = await page.locator("#hero-ord").evaluate((o) => o.getBoundingClientRect().right);
+  expect(hoejre).toBeLessThanOrEqual(375);
 });
 
 test("avisen flyder ikke ud over skærmen", async ({ page }) => {

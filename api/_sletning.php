@@ -4,6 +4,7 @@
 // før redaktionen også satte det), begynder de 30 dage, første gang rutinen ser rækken.
 // Er man også medlem af Sæt Dagsordenen, slettes kun Sagsvagt-delen (som i api/slet-konto.php), og rækken får status 'medlem'.
 // Konti, der kun har slået mandagsmailen fra, beholdes, til man selv sletter dem under Min avis.
+// Ubekræftede konti (logget ind ved tilmeldingen, api/tilmeld.php) slettes, når fristen i bekraeft_senest er gået (Asger 2/12-2026).
 declare(strict_types=1);
 
 const SLET_EFTER_DAGE = 30;
@@ -34,7 +35,12 @@ function slet_maaske_koer(): int {
     $q = $db->prepare("SELECT id, medlem FROM abonnenter WHERE status = 'afmeldt' AND mail_afmeldt < ?"); $q->execute([$graense]);
     $n = 0;
     foreach ($q->fetchAll() as $a) { slet_abonnent($db, (int)$a['id'], !empty($a['medlem'])); $n++; }
+    // Ubekræftede konti, hvis frist er gået. Er de også medlem af Sæt Dagsordenen, beholdes medlemskabet som ovenfor.
+    $q = $db->prepare("SELECT id, medlem FROM abonnenter WHERE status = 'aktiv' AND bekraeftet IS NULL AND bekraeft_senest IS NOT NULL AND bekraeft_senest < ?"); $q->execute([nu()]);
+    $u = 0;
+    foreach ($q->fetchAll() as $a) { slet_abonnent($db, (int)$a['id'], !empty($a['medlem'])); $u++; }
+    if ($u) { $tekst = "$u konti er slettet, fordi e-mailen ikke blev bekræftet inden for " . BEKRAEFT_FRIST_DAGE . " dage.\n"; @send_mail(TILMELDINGER_TIL, "Ubekræftede konti slettet: $u", '<p style="font:14px/1.5 Arial,sans-serif">' . $tekst . '</p>', $tekst); }
     // Kun antallet, ikke adresserne, så de ikke bliver liggende i redaktionens indbakke
     if ($n) { $tekst = "$n afmeldte er slettet fra databasen " . SLET_EFTER_DAGE . " dage efter afmeldingen.\n"; @send_mail(TILMELDINGER_TIL, "Afmeldte slettet: $n", '<p style="font:14px/1.5 Arial,sans-serif">' . $tekst . '</p>', $tekst); }
-    return $n;
+    return $n + $u;
 }

@@ -10,6 +10,8 @@ $d = kraev_post();
 $db = db(); pakker_tabeller($db);
 $b = bruger();
 if (!$b) fejl(401, 'Log ind først.');
+// Kvitteringen og fakturaen går til e-mailen, så den skal være bekræftet først
+if ($b['bekraeftet'] === null) fejl(403, 'Bekræft din e-mail først. Tryk på knappen øverst på siden, hvis du ikke har fået mailen.');
 $ny = (string)($d['pakke'] ?? '');
 if (!isset(PAKKER[$ny])) fejl(400, 'Ukendt pakke.');
 $nu = pakke_af($b);
