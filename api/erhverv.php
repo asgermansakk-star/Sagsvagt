@@ -4,7 +4,8 @@
 //            Plus overblikket: tilJer, maaske, aaben og kommuner (api/_erhverv.php, "Overblikket").
 //   vurder:  kunden markerer et signal som relevant (ja), ikke relevant (nej) eller fjerner markeringen ('').
 //   mail:    kunden slår den ugentlige mail til eller fra.
-//   fortsaet: kunden i prøve trykker "Vi vil gerne fortsætte". Asger får en mail med svar-til kunden.
+//   fortsaet: kunden i prøve trykker "Vi vil gerne fortsætte" og udfylder faktureringsoplysningerne (CVR, fakturamail, EAN,
+//            reference, kontakt, betaling pr. måned eller år). De gemmes i erhverv_bestillinger, og Asger får en mail med svar-til kunden.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_erhverv.php';
@@ -68,12 +69,31 @@ if ($handling === 'fortsaet') {
     // "Vi vil gerne fortsætte" i prøven. Asger får en mail med kundens adresse som svar-til og tager kontakten om pris og vilkår.
     // Prøven, prisen og status ændres ikke her: det beslutter Asger. Højst én mail pr. kunde pr. døgn; trykker de igen, er svaret bare ok.
     if ($kunde['status'] !== 'proeve') fejl(400, 'I er allerede kunde. Skriv til mansa@sagsvagt.dk, hvis noget skal ændres.');
+    // Faktureringsoplysningerne (formularen i rapporten). Uden dem virker knappen som før: Asger får kun en mail.
+    $b = null;
+    if (isset($d['cvr']) || isset($d['fakturamail'])) {
+        $ren = fn(string $f, int $max) => mb_substr(trim(preg_replace('/[\x00-\x1f\x7f]+/u', ' ', (string)($d[$f] ?? ''))), 0, $max);
+        $b = ['firma' => $ren('firma', 120) ?: (string)$kunde['firma'], 'cvr' => preg_replace('/\s+/', '', (string)($d['cvr'] ?? '')),
+              'fakturamail' => $ren('fakturamail', 254), 'ean' => preg_replace('/\s+/', '', (string)($d['ean'] ?? '')), 'reference' => $ren('reference', 60),
+              'kontakt' => $ren('kontakt', 100), 'betaling' => (string)($d['betaling'] ?? 'md'), 'kommentar' => $ren('kommentar', 1000)];
+        if (!preg_match('/^\d{8}$/', $b['cvr'])) fejl(400, 'CVR-nummeret skal være 8 cifre.');
+        if (!filter_var($b['fakturamail'], FILTER_VALIDATE_EMAIL)) fejl(400, 'Skriv den e-mail, fakturaen skal sendes til.');
+        if ($b['ean'] !== '' && !preg_match('/^\d{13}$/', $b['ean'])) fejl(400, 'EAN-nummeret skal være 13 cifre. Lad feltet være tomt, hvis I ikke har et.');
+        if (!in_array($b['betaling'], ['md', 'aar'], true)) fejl(400, 'Vælg, om I vil betale pr. måned eller pr. år.');
+        $db->prepare('DELETE FROM erhverv_bestillinger WHERE kunde_id = ?')->execute([$id]);
+        $db->prepare('INSERT INTO erhverv_bestillinger (kunde_id, firma, cvr, fakturamail, ean, reference, kontakt, betaling, kommentar, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+           ->execute([$id, $b['firma'], $b['cvr'], $b['fakturamail'], $b['ean'], $b['reference'], $b['kontakt'], $b['betaling'], $b['kommentar'], nu()]);
+        if (empty($kunde['cvr'])) $db->prepare('UPDATE erhverv_kunder SET cvr = ? WHERE id = ?')->execute([$b['cvr'], $id]);
+    }
     $n = 'erhverv-fortsaet:' . $id;
     if (!for_mange($n, 1, 86400)) {
         $navne = array_column(er_indeks()['kommuner'], 'navn', 'slug');
         $t = "{$kunde['firma']} vil gerne fortsætte efter prøven.\n\nKontakt: " . ($kunde['kontakt'] ?: '-') . " <{$kunde['email']}>\nProdukt: " . (ER_PRODUKTER[$kunde['produkt']] ?? $kunde['produkt'])
            . "\nKommuner: " . implode(', ', array_map(fn($s) => $navne[$s] ?? $s, er_liste((string)$kunde['kommuner'])))
            . "\nPrøven slutter: " . ($kunde['proeve_slut'] ? mm_dato((string)$kunde['proeve_slut']) : '-') . "\nBesøg på rapporten: " . (int)$kunde['besoeg']
+           . ($b ? "\n\nFakturering\nFirma: {$b['firma']}\nCVR: {$b['cvr']}\nFakturamail: {$b['fakturamail']}\nEAN: " . ($b['ean'] ?: '-') . "\nReference: " . ($b['reference'] ?: '-')
+               . "\nKontaktperson: " . ($b['kontakt'] ?: '-') . "\nBetaling: " . ($b['betaling'] === 'aar' ? 'pr. år' : 'pr. måned') . ($b['kommentar'] !== '' ? "\nBesked: {$b['kommentar']}" : '')
+               . "\n\nHjernen laver ordrebekræftelse, velkomst og fakturagrundlag som kladder næste morgen (salg.py bestillinger)." : '')
            . "\n\nKunden har fået at vide, at du skriver eller ringer inden for én hverdag om pris og vilkår. Tryk svar for at skrive til kunden.\n";
         if (!send_mail(TILMELDINGER_TIL, "Erhverv: {$kunde['firma']} vil gerne fortsætte", '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</pre>', $t, (string)$kunde['email']))
             fejl(502, 'Beskeden kom ikke frem. Skriv til mansa@sagsvagt.dk, så svarer vi inden for én hverdag.');
@@ -101,6 +121,7 @@ $tilJer = er_til_jer_liste($kunde, $signaler);
 svar(200, [
     'kunde' => ['firma' => $kunde['firma'], 'produkt' => $kunde['produkt'], 'produktnavn' => ER_PRODUKTER[$kunde['produkt']] ?? '',
         'kommuner' => array_map(fn($s) => ['slug' => $s, 'navn' => $navne[$s] ?? $s], er_liste((string)$kunde['kommuner'])),
+        'kontakt' => (string)$kunde['kontakt'], 'email' => (string)$kunde['email'], 'cvr' => (string)($kunde['cvr'] ?? ''),
         'ord' => er_liste((string)$kunde['ord']), 'brancher' => er_brancher($kunde), 'status' => $kunde['status'], 'proeve_slut' => $kunde['proeve_slut'], 'mail' => (int)$kunde['mail'], 'varsel' => (int)($kunde['varsel'] ?? 1),
         'modtagere' => er_modtagere($kunde), 'forrige' => $forrige],
     'meta' => ['genereret' => $i['genereret'] ?? null, 'dage' => $i['dage'] ?? 90, 'raekke' => $i['raekke'], 'stadier' => $i['stadier'], 'typer' => er_navne()['typer']],

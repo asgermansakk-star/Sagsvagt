@@ -184,3 +184,31 @@ test("fortsaet: én mail til Asger pr. døgn, kun i prøven, og prøven ændres 
   assert.equal(aktiv.status, 400);
   assert.equal(mails().length, foer + 1);
 });
+
+// "Vi vil gerne fortsætte" med faktureringsoplysninger: gemmes i erhverv_bestillinger (én pr. kunde), CVR sættes på kunden,
+// mailen til Asger har oplysningerne, og hjernens liste (er_bestillinger, api/admin/bestillinger.php) har det, salg.py skal bruge
+test("fortsaet med faktureringsoplysninger: gemmes, valideres og kan hentes af hjernen", async () => {
+  const k = kaldPhp(`${PHP} db()->exec("INSERT INTO erhverv_kunder (firma, kontakt, email, produkt, kommuner, status, proeve_slut, oprettet) VALUES ('Bestiller ApS', 'Bo Bestil', 'bo@example.test', 'signaler', 'vejle,kolding', 'proeve', '${dag(3)}', '2026-11-26T00:00:00Z')");
+    echo er_noegle(db()->query('SELECT * FROM erhverv_kunder ORDER BY id DESC LIMIT 1')->fetch());`).trim();
+  const god = { k, handling: "fortsaet", firma: "Bestiller ApS", cvr: "12 34 56 78", fakturamail: "faktura@example.test", kontakt: "Bo Bestil", ean: "", reference: "PO-7", betaling: "aar", kommentar: "Start\u0000 gerne 1/1" };
+  for (const [felt, vaerdi, fejl] of [["cvr", "1234", /CVR/], ["fakturamail", "ikke-en-mail", /e-mail/], ["ean", "123", /EAN/], ["betaling", "uge", /måned eller pr\. år/]]) {
+    const r = await post({ ...god, [felt]: vaerdi });
+    assert.equal(r.status, 400, felt); assert.match((await r.json()).fejl, fejl);
+  }
+  assert.equal(kaldPhp(`${PHP} echo db()->query('SELECT COUNT(*) FROM erhverv_bestillinger')->fetchColumn();`).trim(), "0");
+  assert.equal((await post(god)).status, 200);
+  assert.equal((await post({ ...god, reference: "PO-8", betaling: "md" })).status, 200);       // et nyt tryk erstatter
+  const liste = JSON.parse(kaldPhp(`${PHP} echo json_encode(er_bestillinger(db()));`));
+  const b = liste.find((x) => x.firma === "Bestiller ApS");
+  assert.equal(liste.filter((x) => x.firma === "Bestiller ApS").length, 1);
+  assert.equal(b.cvr, "12345678"); assert.equal(b.reference, "PO-8"); assert.equal(b.betaling, "md"); assert.equal(b.fakturamail, "faktura@example.test");
+  assert.equal(b.kommentar, "Start  gerne 1/1"); assert.deepEqual(b.kommuner, ["Vejle", "Kolding"]); assert.equal(b.produkt, "signaler");
+  assert.equal(b.status, "proeve"); assert.equal(b.proeve_slut, dag(3));
+  assert.equal(kaldPhp(`${PHP} echo db()->query("SELECT cvr FROM erhverv_kunder WHERE firma = 'Bestiller ApS'")->fetchColumn();`).trim(), "12345678");
+  // Rapporten giver kontakt, e-mail og CVR til formularen
+  const r = await (await post({ k, handling: "rapport" })).json();
+  assert.equal(r.kunde.kontakt, "Bo Bestil"); assert.equal(r.kunde.email, "bo@example.test"); assert.equal(r.kunde.cvr, "12345678");
+  // Admin-adressen kræver nøglen
+  const a = await fetch(URL_ + "api/admin/bestillinger.php");
+  assert.equal(a.status, 403);
+});

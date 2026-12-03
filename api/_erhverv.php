@@ -55,6 +55,11 @@ function er_tabeller(PDO $db): void {
     // "Book en gennemgang" fra salgssiden (api/erhverv-book.php)
     $db->exec("CREATE TABLE IF NOT EXISTS erhverv_henvendelser (id $id, firma VARCHAR(120) NOT NULL, navn VARCHAR(100) NOT NULL DEFAULT '',
         email VARCHAR(254) NOT NULL, tlf VARCHAR(30) NOT NULL DEFAULT '', produkt VARCHAR(40) NOT NULL, besked $tekst NULL, oprettet VARCHAR(25) NOT NULL)");
+    // "Vi vil gerne fortsætte" med faktureringsoplysninger (api/erhverv.php, handling fortsaet). Én række pr. kunde: et nyt tryk
+    // erstatter den. Hjernen på Mac'en henter dem (api/admin/bestillinger.php) og laver salgskladderne med salg.py.
+    $db->exec("CREATE TABLE IF NOT EXISTS erhverv_bestillinger (kunde_id INT NOT NULL PRIMARY KEY, firma VARCHAR(120) NOT NULL, cvr VARCHAR(8) NOT NULL,
+        fakturamail VARCHAR(254) NOT NULL, ean VARCHAR(13) NOT NULL DEFAULT '', reference VARCHAR(60) NOT NULL DEFAULT '', kontakt VARCHAR(100) NOT NULL DEFAULT '',
+        betaling VARCHAR(3) NOT NULL DEFAULT 'md', kommentar VARCHAR(1000) NOT NULL DEFAULT '', oprettet VARCHAR(25) NOT NULL)");
     $db->exec('CREATE TABLE IF NOT EXISTS erhverv_uger (uge VARCHAR(10) NOT NULL PRIMARY KEY, planlagt VARCHAR(25) NOT NULL, antal INT NOT NULL DEFAULT 0, stoppet VARCHAR(25) NULL)');
 }
 
@@ -587,4 +592,20 @@ function er_stop(PDO $db, string $uge): int {
     try { $db->prepare('INSERT INTO erhverv_uger (uge, planlagt, stoppet) VALUES (?, ?, ?)')->execute([$uge, nu(), nu()]); }
     catch (PDOException $e) { $db->prepare('UPDATE erhverv_uger SET stoppet = ? WHERE uge = ?')->execute([nu(), $uge]); }
     return $q->rowCount();
+}
+
+// Bestillingerne til hjernen (api/admin/bestillinger.php): faktureringsoplysningerne plus det, salg.py skal bruge fra kunden
+// (produkt, kommunernes navne, prøvens slutdato og status). Kun kunder, der stadig er i prøve eller lige er blevet aktive.
+function er_bestillinger(PDO $db): array {
+    $navne = array_column(er_indeks()['kommuner'] ?? [], 'navn', 'slug');
+    $ud = [];
+    foreach ($db->query('SELECT b.*, k.produkt, k.kommuner, k.status, k.proeve_slut, k.email AS kunde_email FROM erhverv_bestillinger b
+                         JOIN erhverv_kunder k ON k.id = b.kunde_id ORDER BY b.oprettet') as $r) {
+        if (!in_array($r['status'], ['proeve', 'aktiv'], true)) continue;
+        $ud[] = ['kunde_id' => (int)$r['kunde_id'], 'firma' => $r['firma'], 'cvr' => $r['cvr'], 'fakturamail' => $r['fakturamail'], 'ean' => $r['ean'],
+            'reference' => $r['reference'], 'kontakt' => $r['kontakt'], 'betaling' => $r['betaling'], 'kommentar' => $r['kommentar'], 'oprettet' => $r['oprettet'],
+            'produkt' => $r['produkt'], 'kommuner' => array_map(fn($s) => $navne[$s] ?? $s, er_liste((string)$r['kommuner'])),
+            'status' => $r['status'], 'proeve_slut' => $r['proeve_slut']];
+    }
+    return $ud;
 }
