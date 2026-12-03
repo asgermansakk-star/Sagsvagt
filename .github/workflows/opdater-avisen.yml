@@ -139,6 +139,18 @@ jobs:
           RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
           MAKS: ${{ vars.PERSPEKTIV_MAKS || '10' }}
 
+      # Resuméer i almindeligt sprog til nye sager fra København (avis/resume-lav.mjs) med Claude Haiku 5.5, så en elev i
+      # 9. klasse kan forstå dem. Asgers ja 3/12-2026. Hvert resumé tjekkes for tal, der ikke står i sagen, og fagord, og
+      # rettes én gang. Gemmes i avis/resume.json og vises på sagssiderne. Ca. 0,13 cent pr. sag; loftet er 0,50 dollar pr. kørsel.
+      - name: Resuméer i almindeligt sprog
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
+        continue-on-error: true
+        run: node avis/resume-lav.mjs
+        env:
+          RELEVANS_NOEGLE: ${{ secrets.RELEVANS_NOEGLE }}
+          RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
+          RESUME_DOLLAR: ${{ vars.RESUME_DOLLAR || '0.5' }}
+
       # "Det skrev medierne" (avis/medier.mjs): lokale mediers RSS matches med sagerne, og kun overskrift, medie, dato og link
       # gemmes i data/medier.json. Feedene har kun det seneste døgn, så den kører hver gang. Fejler et feed, bygges avisen som før.
       - name: Find mediernes artikler om sagerne
