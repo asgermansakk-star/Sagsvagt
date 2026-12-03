@@ -274,7 +274,6 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
       </div>
     </div>
     <h1 id="titel">Signaler, pipeline og udbud</h1>
-    <p class="eks glas" id="eks" hidden></p>
     <div class="tal" id="tal" role="group" aria-label="Hurtige filtre" hidden>
       <button type="button" class="glas" data-vis="nye" aria-pressed="false"><b id="n-nye">0</b><span id="t-nye">nye de sidste 7 dage</span></button>
       <button type="button" class="glas" data-vis="kommende" aria-pressed="false"><b id="n-kommende">0</b><span>på møder de næste 14 dage</span></button>
@@ -453,7 +452,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
     $("#firma").textContent = k.firma || "";
     var navne = kommuner.map(function (x) { return x.navn; });
     $("#titel").textContent = "Signaler, pipeline og udbud i " + (navne.length > 4 ? navne.length + " kommuner" : navne.length ? navne.join(", ").replace(/, ([^,]*)$/, " og $1") : "jeres kommuner");
-    if (EKS) { $("#eks").hidden = false; $("#eks").textContent = "Eksempel med rigtige sager fra " + datoL(idag) + ". Det, I markerer her, gemmes ikke."; }
+    // Ingen undertekst (Asgers regel 8/11): toppen siger allerede "Eksempel", og at intet gemmes, siger beskeden ved den første markering
     if (D.kort && D.kort.fil) $("#top-kort").style.backgroundImage = "url(" + D.kort.fil + ")";
     $("#til-overblik").href = "overblik.html" + (noegle ? "#k=" + noegle : "");
     $("#skriv").href = "mailto:mansa@sagsvagt.dk?subject=" + encodeURIComponent("Sagsvagt Erhverv" + (k.firma && !EKS ? " til " + k.firma : ""));

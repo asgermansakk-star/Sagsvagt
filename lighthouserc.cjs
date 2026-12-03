@@ -10,7 +10,9 @@ const { sager } = JSON.parse(readFileSync(join(__dirname, "assets", "sager.json"
 const sag = sager[0].url;
 // Den nyeste sag med luftfoto: den tungeste slags sagsside (luftfotoet er det store billede øverst)
 const luft = sager.find((s) => /plankort\//.test(s.b || "") && existsSync(join(__dirname, s.b.replace("plankort", "luftfoto"))))?.url;
-const sider = ["", "index.html", sag, ...(luft && luft !== sag ? [luft] : []), "kommune/aarhus.html", "soeg.html"];
+// "opvarmning" (forsiden med ?opvarmning) måles først og kun for at varme testmaskinen op: den allerførste måling i en kørsel
+// er langsom (TBT 1.095–1.535 ms 2/12 og 3/12-2026), og ingen grænser gælder for den (se assertMatrix).
+const sider = ["?opvarmning", "", "index.html", sag, ...(luft && luft !== sag ? [luft] : []), "kommune/aarhus.html", "soeg.html"];
 
 // Lokalt bruges Playwrights Chromium; i GitHub Actions den Chrome, der følger med maskinen
 let chromePath = process.env.CHROME_PATH;
@@ -41,7 +43,7 @@ module.exports = {
     },
     assert: {
       assertMatrix: [
-        { matchingUrlPattern: "^(?!.*soeg\\.html)", assertions: grænser(0.1) },
+        { matchingUrlPattern: "^(?!.*(soeg\\.html|opvarmning))", assertions: grænser(0.1) },
         // Søgesiden flytter sig lidt, når resultaterne kommer (0,12 på GitHub 9/11-2026). Googles grænse for "dårlig" er 0,25.
         { matchingUrlPattern: "soeg\\.html", assertions: grænser(0.25) },
       ],

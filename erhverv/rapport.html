@@ -134,7 +134,6 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
   <div class="brand"><a href="../erhverv.html"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"></a><span id="firma"></span></div>
   <p class="k" id="produkt"></p>
   <h1 id="titel"></h1>
-  <p class="u" id="under"></p>
   <span class="pilot" id="pilot" hidden></span>
   <div class="tal">
     <button type="button" data-fane="alle"><b id="n-alle">0</b><span>signaler i alt</span></button>
@@ -230,9 +229,8 @@ footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:
     $("#produkt").textContent = k.produktnavn;
     var navne = k.kommuner.map(function (x) { return x.navn; });
     $("#titel").textContent = navne.length > 3 ? navne.length + " kommuner" : navne.join(", ").replace(/, ([^,]*)$/, " og $1");
-    $("#under").textContent = (navne.length > 3 ? navne.join(", ").replace(/, ([^,]*)$/, " og $1") + ". " : "")
-      + "Sager fra byråd og udvalg de seneste " + m.dage + " dage og kommende møder" + (k.ord.length ? ", alt med jeres søgeord (" + k.ord.join(", ") + ")" : "") + " og kommunernes EU-udbud."
-      + (m.genereret ? " Opdateret " + dato(m.genereret.slice(0, 10)) + "." : "");
+    // Ingen undertekst (Asgers regel 8/11); er der mere end tre kommuner, står navnene, når man holder over titlen
+    if (navne.length > 3) $("#titel").title = navne.join(", ").replace(/, ([^,]*)$/, " og $1");
     if (EKS) { $("#pilot").hidden = false; $("#pilot").textContent = "Eksempel"; }
     else if (k.status === "proeve") { $("#pilot").hidden = false; $("#pilot").textContent = "Gratis prøve" + (k.proeve_slut ? " til " + dato(k.proeve_slut) : ""); }
     $("#feedback").href = "mailto:mansa@sagsvagt.dk?subject=" + encodeURIComponent("Rapporten til " + k.firma);
