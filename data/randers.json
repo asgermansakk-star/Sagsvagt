@@ -1079,6 +1079,70 @@
    "dato": "2026-12-09",
    "punkter": 7,
    "parser": 3
+  },
+  "c0d8a44a-5249-4d4f-8bc0-787871796637": {
+   "lastmod": "2026-12-04",
+   "type": "dagsorden",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-07",
+   "punkter": 17,
+   "parser": 3
+  },
+  "91394ba4-b9ec-4ddf-82fe-766338967d99": {
+   "lastmod": "2026-12-04",
+   "type": "dagsorden",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "punkter": 8,
+   "parser": 3
+  },
+  "a42b5401-5ae8-4a41-862b-986dc8da90b0": {
+   "lastmod": "2026-12-04",
+   "type": "referat",
+   "udvalg": "Skolerådet",
+   "dato": "2026-11-30",
+   "punkter": 8,
+   "parser": 3
+  },
+  "67f7b634-1bbf-4c66-8ceb-3c54873e2169": {
+   "lastmod": "2026-12-04",
+   "type": "dagsorden",
+   "udvalg": "MED Hovedudvalg",
+   "dato": "2026-12-09",
+   "punkter": 7,
+   "parser": 3
+  },
+  "98894c25-329c-4572-bb73-0ffed20fa937": {
+   "lastmod": "2026-12-04",
+   "type": "referat",
+   "udvalg": "Landdistriktsudvalget",
+   "dato": "2026-12-03",
+   "punkter": 11,
+   "parser": 3
+  },
+  "2187000e-5570-4929-97e7-19f5d555528a": {
+   "lastmod": "2026-12-04",
+   "type": "dagsorden",
+   "udvalg": "Bygningsforbedringsudvalg",
+   "dato": "2026-12-09",
+   "punkter": 3,
+   "parser": 3
+  },
+  "89efa329-5b73-41a0-b0ba-2defa5f16fe6": {
+   "lastmod": "2026-12-04",
+   "type": "dagsorden",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "punkter": 8,
+   "parser": 3
+  },
+  "6a976d6a-cc76-4211-8b39-d1c64ec16854": {
+   "lastmod": "2026-12-04",
+   "type": "dagsorden",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "punkter": 8,
+   "parser": 3
   }
  },
  "sager": {
@@ -21676,10 +21740,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Fællesmøde Landdistriktsudvalget og LAG Randers-Favrskov",
    "afsnit": [
     {
@@ -21689,6 +21753,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Forvaltningen indstiller til landdistriktsudvalget,\n1. at drøftelsen med LAG Randers-Favrskov tages til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Taget til efterretning."
     },
     {
      "titel": "Sagsfremstilling",
@@ -21706,12 +21774,17 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Godkendelse af dagsorden",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
+    }
+   ],
    "bilag": []
   },
   "randers-2026-12-03-landdistriktsudvalget-3": {
@@ -21719,10 +21792,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Ny tværgående civilsamfundsstrategi",
    "afsnit": [
     {
@@ -21734,8 +21807,12 @@
      "tekst": "Forvaltningen indstiller til landdistriktsudvalget\n1. at drøfte den overordnede retning og afgrænsning af den kommende\ncivilsamfundsstrategi med afsæt i de opstillede spørgsmål."
     },
     {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Med byrådets beslutning om oprettelse af §17 stk. 4 udvalget for Fremtidens Randers\nKommune blev der samtidigt vedtaget et kommissorium for udvalgets arbejde. Det fremgår af\nkommissoriet at udvalget blandt andet skal:\nSikre engagering af frivillige, civilsamfund, foreningsliv, boligforeninger, erhvervsliv mv. i\nrelation til Fremtidens Randers Kommune.\n§17 stk.4 udvalget har på den baggrund besluttet, at der igangsættes en proces med henblik\npå udarbejdelse af et forslag til en tværgående civilsamfundsstrategi for Randers Kommune.\nArbejdet med en civilsamfundsstrategi skal blandt andet ses i lyset af behovet for en højere\ngrad af mobilisering af civilsamfundet i Randers Kommune, hvis ambitionerne for Fremtidens\nRanders Kommune skal lykkes.\nDet fremgår således som en grundlæggende forudsætning i den strategiske plan for\nFremtidens Randers Kommune, at løbende kommunikation og fortsat inddragelse af borgerne,\nforeninger og erhvervslivet skal være en integreret del af det videre arbejde med Fremtidens\nRanders Kommune.\nUnder overskriften ’Et aktivt civilsamfund’ fremgår det endvidere, at civilsamfundet – sammen\nmed kommunen og erhvervslivet – har en central rolle i arbejdet med Fremtidens Randers\nKommune og realiseringen af de overordnede målsætninger. Det kræver dog, at endnu flere\nskal være frivillige, tage et medansvar og bidrage med det, de kan til fællesskabet og deres\n\nlokalsamfund og opleve glæden ved at kunne gøre en forskel.\nSamtidigt skal det sikres, at de frivillige og foreningerne får den nødvendige støtte. Kommunen\nskal facilitere og understøtte de mange frivillige ildsjæle og skal bane vejen for, at det er så\nnemt, fleksibelt og nærværende som muligt at være frivillig, både som forening og som borger.\nDen nye civilsamfundsstrategi bør sætte retning for, hvordan dette arbejde gribes an, hvad\nmålene skal være og hvilke indsatser der konkret skal gennemføres.\nSom første del af processen gennemføres en politisk dialog med fagudvalgene. Formålet er\ndels at skabe en fælles forståelse af arbejdet, dels at få input til den overordnede retning for\nstrategien. Inputtene fra fagudvalgene skal efterfølgende danne ramme for dialogen med\ncivilsamfundets aktører og det videre arbejde med strategien.\nSpørgsmål til drøftelse:\n\n1. Hvordan skal civilsamfund og samarbejdet med civilsamfundet forstås og\nafgrænses i den kommende strategi?\nSkal strategien primært have fokus på civilsamfundets bidrag til Fremtidens Randers\nKommune og de fem overordnede målsætninger, eller bør den have et bredere sigte?\n2. Hvilke centrale spørgsmål bør den nye civilsamfundsstrategi adressere?\nHvad skal strategien sætte en tydelig retning for i kommunens fremtidige samarbejde\nmed civilsamfundet?\n3. Hvad bør det betyde i praksis, at det skal være nemt at være frivillig i Randers\nKommune.\nHvilke udfordringer, muligheder eller barrierer bør strategien særligt adressere?"
+     "tekst": "Med byrådets beslutning om oprettelse af §17 stk. 4 udvalget for Fremtidens Randers\nKommune blev der samtidigt vedtaget et kommissorium for udvalgets arbejde. Det fremgår af\nkommissoriet at udvalget blandt andet skal:\nSikre engagering af frivillige, civilsamfund, foreningsliv, boligforeninger, erhvervsliv mv. i\nrelation til Fremtidens Randers Kommune.\n§17 stk.4 udvalget har på den baggrund besluttet, at der igangsættes en proces med henblik\npå udarbejdelse af et forslag til en tværgående civilsamfundsstrategi for Randers Kommune.\nArbejdet med en civilsamfundsstrategi skal blandt andet ses i lyset af behovet for en højere\ngrad af mobilisering af civilsamfundet i Randers Kommune, hvis ambitionerne for Fremtidens\nRanders Kommune skal lykkes.\nDet fremgår således som en grundlæggende forudsætning i den strategiske plan for\nFremtidens Randers Kommune, at løbende kommunikation og fortsat inddragelse af borgerne,\nforeninger og erhvervslivet skal være en integreret del af det videre arbejde med Fremtidens\nRanders Kommune.\n\nUnder overskriften ’Et aktivt civilsamfund’ fremgår det endvidere, at civilsamfundet – sammen\nmed kommunen og erhvervslivet – har en central rolle i arbejdet med Fremtidens Randers\nKommune og realiseringen af de overordnede målsætninger. Det kræver dog, at endnu flere\nskal være frivillige, tage et medansvar og bidrage med det, de kan til fællesskabet og deres\nlokalsamfund og opleve glæden ved at kunne gøre en forskel.\nSamtidigt skal det sikres, at de frivillige og foreningerne får den nødvendige støtte. Kommunen\nskal facilitere og understøtte de mange frivillige ildsjæle og skal bane vejen for, at det er så\nnemt, fleksibelt og nærværende som muligt at være frivillig, både som forening og som borger.\nDen nye civilsamfundsstrategi bør sætte retning for, hvordan dette arbejde gribes an, hvad\nmålene skal være og hvilke indsatser der konkret skal gennemføres.\nSom første del af processen gennemføres en politisk dialog med fagudvalgene. Formålet er\ndels at skabe en fælles forståelse af arbejdet, dels at få input til den overordnede retning for\nstrategien. Inputtene fra fagudvalgene skal efterfølgende danne ramme for dialogen med\ncivilsamfundets aktører og det videre arbejde med strategien.\nSpørgsmål til drøftelse:\n\n1. Hvordan skal civilsamfund og samarbejdet med civilsamfundet forstås og\nafgrænses i den kommende strategi?\nSkal strategien primært have fokus på civilsamfundets bidrag til Fremtidens Randers\nKommune og de fem overordnede målsætninger, eller bør den have et bredere sigte?\n2. Hvilke centrale spørgsmål bør den nye civilsamfundsstrategi adressere?\nHvad skal strategien sætte en tydelig retning for i kommunens fremtidige samarbejde\nmed civilsamfundet?\n3. Hvad bør det betyde i praksis, at det skal være nemt at være frivillig i Randers\nKommune.\nHvilke udfordringer, muligheder eller barrierer bør strategien særligt adressere?"
     },
     {
      "titel": "Økonomi",
@@ -21753,10 +21830,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Uddeling af Landsbypuljens 2. runde",
    "afsnit": [
     {
@@ -21768,8 +21845,12 @@
      "tekst": "Forvaltningen indstiller til landdistriktsudvalget\n1. at de ubrugte midler på samlet 145.076 kr. fra tre landsbypuljeprojekter, der afsluttes,\ntilbageføres til landsbypuljen,\n2. at udvalget beslutter, hvilke ansøgninger der skal imødekommes,\n3. at udvalget beslutter, hvilke beløb de enkelte ansøgninger skal imødekommes med,\n4. at udgifterne til projekterne finansieres af Landsbypuljen."
     },
     {
+     "titel": "Beslutning",
+     "tekst": "1. at godkendt,\n2. at indstilling to vedtages,\n3. at ansøgningerne imødekommes med beløbet som er angivet i indstilling to,\n4. at godkendt."
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Landdistriktsudvalget har besluttet, at der årligt afholdes to ansøgningsrunder til\nLandsbypuljen. Ansøgningsfristen for 2. ansøgningsrunde i 2026 er nu udløbet.\nDer er i 2026 afsat ca. 1,8 mio. kr. til uddeling fra Landsbypuljen. Hertil kommer en overførsel\nfra 2025 på 0,1 mio. kr.\nPå udvalgsmødet den 12. marts besluttede landdistriktsudvalget at overføre 250.000 kr. fra\nLandsbypuljen til Landdistriktspuljen, da der på daværende tidspunkt var forventet et\nunderskud i Landdistriktspuljen for 2026. I samme forbindelse besluttede udvalget, at\neventuelle ikke-udmøntede midler i Landdistriktspuljen skulle tilbageføres til Landsbypuljen og\nindgå i udmøntningen af 2. ansøgningsrunde 2026.\nDer resterer ca. 210.000 kr. i landdistriktspuljen for 2026. Disse midler tilbageføres derfor til\nLandsbypuljen og indgår i det disponible beløb til 2. ansøgningsrunde.\nI 1. ansøgningsrunde 2026 blev der uddelt 898.701 kr. fra Landsbypuljen til 15 projekter.\nPå den baggrund ville der ca. være 960.000 kr. til rådighed til uddeling i 2. ansøgningsrunde af\nLandsbypuljen i 2026.\nStatus på eksisterende landsbyprojekter\n\nForvaltningen er i løbende kontakt med de aktive projekter, der har modtaget tilsagn fra\n\nLandsbypuljen. Formålet er dels at følge projekternes fremdrift, dels at sikre, at projekterne\ngennemføres inden for de gældende rammer og vilkår for tilsagn fra Landsbypuljen.\nI forbindelse med den seneste status kan det konstateres, at midler fra tre projekter enten kan\ntilbageføres helt eller delvist til Landsbypuljen.\nDet drejer sig om projekterne ”Renovering af ydermure på Råby Forsamlingshus” fra Råby\nForsamlingshus \"Madpakkehus ved Enslev Forsamlingshus\" fra Enslev Forsamlingshus og\n”Folkemøde – Randers på landet” fra Foreningen Fussingø-Gruppen.\nProjektet ”Renovering af ydermure på Råby Forsamlingshus” modtog i 2. ansøgningsrunde\n2023 et tilsagn på 60.000 kr. til renovering af forsamlingshusets ydermure. Projektet opnåede\nimidlertid ikke den nødvendige eksterne medfinansiering og er derfor ikke blevet igangsat.\nSamtidig er det tilbud, der lå til grund for projektet, ikke længere aktuelt. Forvaltningen og Råby\nForsamlingshus er derfor enige om, at tilsagnet på 60.000 kr. bortfalder.\nProjektet ”Madpakkehus ved Enslev Forsamlingshus” modtog i 2. ansøgningsrunde 2025 et\ntilsagn på 75.000 kr. til etablering af et madpakkehus ved forsamlingshuset. Projektet opnåede\nimidlertid ikke den nødvendige eksterne finansiering og er derfor ikke blevet igangsat. Enslev\nForsamlingshus har derfor valgt at aflyse deres tilsagn efter konsultation med forvaltningen.\nEnslev Forsamlingshus ønsker i stedet at søge Landsbypuljen om støtte til et alternativt projekt\npå udearealet ved forsamlingshuset. Ansøgningen fremgår af bilag 14.\nProjektet ”Folkemøde – Randers på landet” fra Foreningen Fussingø-Gruppen modtog i 1.\nansøgningsrunde 2026 et tilsagn på 17.500 kr. Arrangementet blev efterfølgende aflyst som\nfølge af et utilstrækkeligt antal tilmeldinger. Foreningen har dog haft dokumenterede udgifter på\n7.424 kr. til annoncering af arrangementet. Der resterer derfor ca. 10.000 kr. af tilsagnet, som\nikke anvendes.\nSamlet kan der dermed tilbageføres ca. 145.000 kr. til Landsbypuljen, som kan indgå i\nudmøntningen af 2. ansøgningsrunde 2026.\nDet betyder, at der samlet vil være ca. 1.105.000 kr. til rådighed til uddeling i 2.\nansøgningsrunde af Landsbypuljen i 2026.\n2. runde af Landsbypuljen 2026\n\nVed ansøgningsfristens udløb den 1. november 2026 var der modtaget 17 ansøgninger til\nLandsbypuljen. Der er samlet ansøgt om 1.457.283 kr., og de ansøgte projekter har en samlet\nprojektsum på 2.686.385 kr.\nDe enkelte ansøgninger fremgår af bilag 1-17, som indeholder ansøgningsskema og tilhørende\nbudget for hvert projekt. Forvaltningen er derudover i besiddelse af kontroltilbud,\nforeningsvedtægter og øvrig relevant dokumentation.\nForvaltningen har vurderet ansøgningerne med udgangspunkt i de vurderingskriterier for\nLandsbypuljen, som landdistriktsudvalget har vedtaget. Vurderingen skal give udvalget et\ngrundlag for at sammenligne ansøgningerne og vurdere projekternes potentiale for at styrke\ndet enkelte lokalområde.\n\nDe anvendte vurderingskriterier fremgår af bilag 18.\nBilag 19 indeholder en oversigt over samtlige ansøgninger og forvaltningens vurdering af disse\npå de enkelte kriterier. Bilag 20 indeholder en samlet oversigt over ansøgningernes samlede\nscore samt forvaltningens indstilling.\nForvaltningen har modtaget ansøgninger fra Værum Ørum Fællesrum og Sødring\nForsamlingshus. Begge foreninger har igangværende projekter, som i forbindelse med\ngennemførelsen er blevet ramt af uforudsete merudgifter. De nye ansøgninger vedrører derfor\nsupplerende støtte, som foreningerne vurderer, er nødvendig for at kunne færdiggøre\nprojekterne.\nEfter de gældende rammer for Landsbypuljen kan en forening som udgangspunkt kun have ét\nigangværende projekt ad gangen, og et projekt kan maksimalt modtage 150.000 kr. i støtte fra\nLandsbypuljen. Begge projekter er det samme projekt som allerede har modtaget støtte fra\nLandsbypuljen.\nHvis ansøgningen fra Værum Ørum Fællesrum imødekommes, vil den samlede støtte til\nprojektet overstige grænsen på 150.000 kr. pr. projekt.\nLanddistriktsudvalget skal derfor tage stilling til, om der kan dispenseres fra de gældende\nrammer, så projekterne kan modtage yderligere støtte fra Landsbypuljen.\nProjekterne er blevet vurderet på lige fod med de andre landsbypuljeprojekter og indgår i\nforvaltningens vurdering.\nForslag til fordeling af midler\n\nPå baggrund af vurderingen af ansøgningerne har forvaltningen udarbejdet tre forslag til\nfordeling af de tilgængelige midler:\nForslag 1:\nAnsøgninger med en score på 12 eller derover tildeles tilsagn på det fulde ansøgte beløb.\nAnsøgninger med en score på otte til ti tildeles tilsagn på 90 % af det ansøgte beløb.\nAnsøgninger med en score på seks og syv tildeles tilsagn på 70 % af det ansøgte beløb.\nAnsøgninger med en score under seks får afslag.\nHermed anvendes 1.098.448 kr. ud af de 1.105.000 kr., der er tilbage af Landsbypuljens\nrådighedsbeløb i 2025 efter tilbageførelsen af de tre landsbypuljeprojekter.\nForslag 2:\nAnsøgninger med en score på otte eller derover tildeles tilsagn på det fulde ansøgte\nbeløb.\n\nAnsøgninger med en score på seks og syv tildeles tilsagn på 65 % af det ansøgte beløb.\nAnsøgninger med en score under seks får afslag.\nHermed anvendes 1.098.234 kr. ud af de 1.105.000 kr., der er tilbage af Landsbypuljens\nrådighedsbeløb i 2025 efter tilbageførelsen af de tre landsbypuljeprojekter.\nForslag 3:\nAnsøgninger med en score på syv eller derover tildeles tilsagn på det fulde ansøgte\nbeløb.\nAnsøgninger med en score under syv får afslag.\nHermed anvendes 1.102.874 kr. ud af de 1.105.000 kr., der er tilbage af Landsbypuljens\nrådighedsbeløb i 2025 efter tilbageførelsen af de tre landsbypuljeprojekter."
+     "tekst": "Landdistriktsudvalget har besluttet, at der årligt afholdes to ansøgningsrunder til\nLandsbypuljen. Ansøgningsfristen for 2. ansøgningsrunde i 2026 er nu udløbet.\nDer er i 2026 afsat ca. 1,8 mio. kr. til uddeling fra Landsbypuljen. Hertil kommer en overførsel\nfra 2025 på 0,1 mio. kr.\nPå udvalgsmødet den 12. marts besluttede landdistriktsudvalget at overføre 250.000 kr. fra\nLandsbypuljen til Landdistriktspuljen, da der på daværende tidspunkt var forventet et\nunderskud i Landdistriktspuljen for 2026. I samme forbindelse besluttede udvalget, at\neventuelle ikke-udmøntede midler i Landdistriktspuljen skulle tilbageføres til Landsbypuljen og\nindgå i udmøntningen af 2. ansøgningsrunde 2026.\nDer resterer ca. 210.000 kr. i landdistriktspuljen for 2026. Disse midler tilbageføres derfor til\nLandsbypuljen og indgår i det disponible beløb til 2. ansøgningsrunde.\n\nI 1. ansøgningsrunde 2026 blev der uddelt 898.701 kr. fra Landsbypuljen til 15 projekter.\nPå den baggrund ville der ca. være 960.000 kr. til rådighed til uddeling i 2. ansøgningsrunde af\nLandsbypuljen i 2026.\nStatus på eksisterende landsbyprojekter\n\nForvaltningen er i løbende kontakt med de aktive projekter, der har modtaget tilsagn fra\nLandsbypuljen. Formålet er dels at følge projekternes fremdrift, dels at sikre, at projekterne\ngennemføres inden for de gældende rammer og vilkår for tilsagn fra Landsbypuljen.\nI forbindelse med den seneste status kan det konstateres, at midler fra tre projekter enten kan\ntilbageføres helt eller delvist til Landsbypuljen.\nDet drejer sig om projekterne ”Renovering af ydermure på Råby Forsamlingshus” fra Råby\nForsamlingshus \"Madpakkehus ved Enslev Forsamlingshus\" fra Enslev Forsamlingshus og\n”Folkemøde – Randers på landet” fra Foreningen Fussingø-Gruppen.\nProjektet ”Renovering af ydermure på Råby Forsamlingshus” modtog i 2. ansøgningsrunde\n2023 et tilsagn på 60.000 kr. til renovering af forsamlingshusets ydermure. Projektet opnåede\nimidlertid ikke den nødvendige eksterne medfinansiering og er derfor ikke blevet igangsat.\nSamtidig er det tilbud, der lå til grund for projektet, ikke længere aktuelt. Forvaltningen og Råby\nForsamlingshus er derfor enige om, at tilsagnet på 60.000 kr. bortfalder.\nProjektet ”Madpakkehus ved Enslev Forsamlingshus” modtog i 2. ansøgningsrunde 2025 et\ntilsagn på 75.000 kr. til etablering af et madpakkehus ved forsamlingshuset. Projektet opnåede\nimidlertid ikke den nødvendige eksterne finansiering og er derfor ikke blevet igangsat. Enslev\nForsamlingshus har derfor valgt at aflyse deres tilsagn efter konsultation med forvaltningen.\nEnslev Forsamlingshus ønsker i stedet at søge Landsbypuljen om støtte til et alternativt projekt\npå udearealet ved forsamlingshuset. Ansøgningen fremgår af bilag 14.\nProjektet ”Folkemøde – Randers på landet” fra Foreningen Fussingø-Gruppen modtog i 1.\nansøgningsrunde 2026 et tilsagn på 17.500 kr. Arrangementet blev efterfølgende aflyst som\nfølge af et utilstrækkeligt antal tilmeldinger. Foreningen har dog haft dokumenterede udgifter på\n7.424 kr. til annoncering af arrangementet. Der resterer derfor ca. 10.000 kr. af tilsagnet, som\nikke anvendes.\nSamlet kan der dermed tilbageføres ca. 145.000 kr. til Landsbypuljen, som kan indgå i\nudmøntningen af 2. ansøgningsrunde 2026.\nDet betyder, at der samlet vil være ca. 1.105.000 kr. til rådighed til uddeling i 2.\nansøgningsrunde af Landsbypuljen i 2026.\n2. runde af Landsbypuljen 2026\n\nVed ansøgningsfristens udløb den 1. november 2026 var der modtaget 17 ansøgninger til\nLandsbypuljen. Der er samlet ansøgt om 1.457.283 kr., og de ansøgte projekter har en samlet\nprojektsum på 2.686.385 kr.\n\nDe enkelte ansøgninger fremgår af bilag 1-17, som indeholder ansøgningsskema og tilhørende\nbudget for hvert projekt. Forvaltningen er derudover i besiddelse af kontroltilbud,\nforeningsvedtægter og øvrig relevant dokumentation.\nForvaltningen har vurderet ansøgningerne med udgangspunkt i de vurderingskriterier for\nLandsbypuljen, som landdistriktsudvalget har vedtaget. Vurderingen skal give udvalget et\ngrundlag for at sammenligne ansøgningerne og vurdere projekternes potentiale for at styrke\ndet enkelte lokalområde.\nDe anvendte vurderingskriterier fremgår af bilag 18.\nBilag 19 indeholder en oversigt over samtlige ansøgninger og forvaltningens vurdering af disse\npå de enkelte kriterier. Bilag 20 indeholder en samlet oversigt over ansøgningernes samlede\nscore samt forvaltningens indstilling.\nForvaltningen har modtaget ansøgninger fra Værum Ørum Fællesrum og Sødring\nForsamlingshus. Begge foreninger har igangværende projekter, som i forbindelse med\ngennemførelsen er blevet ramt af uforudsete merudgifter. De nye ansøgninger vedrører derfor\nsupplerende støtte, som foreningerne vurderer, er nødvendig for at kunne færdiggøre\nprojekterne.\nEfter de gældende rammer for Landsbypuljen kan en forening som udgangspunkt kun have ét\nigangværende projekt ad gangen, og et projekt kan maksimalt modtage 150.000 kr. i støtte fra\nLandsbypuljen. Begge projekter er det samme projekt som allerede har modtaget støtte fra\nLandsbypuljen.\nHvis ansøgningen fra Værum Ørum Fællesrum imødekommes, vil den samlede støtte til\nprojektet overstige grænsen på 150.000 kr. pr. projekt.\nLanddistriktsudvalget skal derfor tage stilling til, om der kan dispenseres fra de gældende\nrammer, så projekterne kan modtage yderligere støtte fra Landsbypuljen.\nProjekterne er blevet vurderet på lige fod med de andre landsbypuljeprojekter og indgår i\nforvaltningens vurdering.\nForslag til fordeling af midler\n\nPå baggrund af vurderingen af ansøgningerne har forvaltningen udarbejdet tre forslag til\nfordeling af de tilgængelige midler:\nForslag 1:\nAnsøgninger med en score på 12 eller derover tildeles tilsagn på det fulde ansøgte beløb.\nAnsøgninger med en score på otte til ti tildeles tilsagn på 90 % af det ansøgte beløb.\nAnsøgninger med en score på seks og syv tildeles tilsagn på 70 % af det ansøgte beløb.\nAnsøgninger med en score under seks får afslag.\n\nHermed anvendes 1.098.448 kr. ud af de 1.105.000 kr., der er tilbage af Landsbypuljens\nrådighedsbeløb i 2026 efter tilbageførelsen af de tre landsbypuljeprojekter.\nForslag 2:\nAnsøgninger med en score på otte eller derover tildeles tilsagn på det fulde ansøgte\nbeløb.\nAnsøgninger med en score på seks og syv tildeles tilsagn på 65 % af det ansøgte beløb.\nAnsøgninger med en score under seks får afslag.\nHermed anvendes 1.098.234 kr. ud af de 1.105.000 kr., der er tilbage af Landsbypuljens\nrådighedsbeløb i 2026 efter tilbageførelsen af de tre landsbypuljeprojekter.\nForslag 3:\nAnsøgninger med en score på syv eller derover tildeles tilsagn på det fulde ansøgte\nbeløb.\nAnsøgninger med en score under syv får afslag.\nHermed anvendes 1.102.874 kr. ud af de 1.105.000 kr., der er tilbage af Landsbypuljens\nrådighedsbeløb i 2026 efter tilbageførelsen af de tre landsbypuljeprojekter."
     },
     {
      "titel": "Økonomi",
@@ -21783,10 +21864,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Mellemfinansiering - Langå i Udvikling",
    "afsnit": [
     {
@@ -21796,6 +21877,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Forvaltningen indstiller til byrådet via landdistriktsudvalget og økonomiudvalget\n1. at byrådet beslutter, hvorvidt projektet ”Langå Vandtårn – forprojekt” kan modtage\nmellemfinansiering på 243.750 kr. efter nærmere aftale med forvaltningen"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles godkendt."
     },
     {
      "titel": "Sagsfremstilling",
@@ -21813,10 +21898,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Klimasikring i Landdistrikterne",
    "afsnit": [
     {
@@ -21825,11 +21910,15 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Forvaltningen indstiller til Landdistriksudvalget\n1. at sagen drøftes."
+     "tekst": "Forvaltningen indstiller til Landdistriktsudvalget\n1. at sagen drøftes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Drøftet."
     },
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Med baggrund i EU’s oversvømmelsesdirektiv er Randers Fjord og Randers by blevet udpeget\nsom særligt truet af ekstreme oversvømmelser, som kan medføre negative følger for sundhed,\nmiljø, kulturarv eller økonomi. Kommunen er derfor forpligtet til at udarbejde en\nrisikostyringsplan, der skal revideres hvert 6. år. Risikostyringsplan 2027 - 2033 erstatter den\neksisterende plan, som er fra oktober 2021. Den nye risikostyringsplan skal være endelig\nvedtaget af byrådet senest den 22. oktober 2027, og forinden skal planen i høring i 6 måneder.\nDen nye risikostyringsplan forelægges Miljø- og teknikudvalget den 5 ja. 2027.\nSom grundlag for udarbejdelse af planen har Kystdirektoratet stillet ny kortlægning til rådighed.\n\nDer er udpeget 20 delområder i Randers Kommune, hvor der er risiko for skader som følge af\noversvømmelse ved forhøjet vandstand. Dette er 1 mindre end i den foregående plan, hvilket\nskyldes, at det færdigetablerede Storkeengsprojekt beskytter det bagvedliggende område, der\nvar udpeget i sidste planperiode.\nDen nye risikostyringsplan\nForvaltningen har i 1 og 2. planperiode været i dialog med en del borgere, foreninger og\nvirksomheder, som ligger i de udpegede delområder. Beskyttelse mod stormflod er indarbejdet\ni Kommuneplan 2025 og i udviklingsplanen for Flodbyen Randers. Dermed er der en langsigtet\nplan for at nedbringe en stor del af risikoen, som knytter sig til Randers By.\nDen kommunale kommune- og lokalplanlægning sikrer generelt, at der ikke foretages større\nnye investeringer i risikoområder, som er områder, der ligger under kote 3 m, og som ikke på\nsigt beskyttes af klimabåndet. Der vil dog blive foretaget en konkret vurdering af det enkelte\nprojekt i forhold til beskyttelseshøjden, anlæggets levetid, anvendelse og sårbarhed over for\noversvømmelse samt muligheden for at forhøje beskyttelsesniveauet over tid. Den nye\nrisikostyringsplan indeholder en beskrivelse af konsekvenserne ved stormflodshændelse\nsvarende til en 1000 års hændelse i år 2100.\nPlanen kommer til at indeholde en beskrivelse af, hvilke klimasikringstiltag der skal ske i\nperioden 2027 – 2033 for at reducere skaderne fra ekstreme oversvømmelser, som kan\nmedføre negative følger for sundhed, miljø, kulturarv eller økonomi.\nI forbindelse med planen er der 2 væsentlige opmærksomhedspunkter.\nByudviklingsprojektet Flodbyen Randers vil ved fuld udbygning beskytte Randers by mod\nstormfloder – svarende til en vandstand på 3 m. I dag er Randers midtby beskyttet til ca. 1,71\nm, hvilket ca. svarer til en 20 årshændelse i 2025. De nordlige havnearealer langs kajen, vil\ndog allerede ved 1,35 m blive oversvømmet. De eksisterende erhverv i området er sikret enten\nmed høj sokkel eller individuel beredskabsplan. Planen beskriver, hvilke tiltag der iværksættes\ni perioden 2027 – 2033 og hvilke konsekvenser det har for byens beskyttelse.\nRisikostyringsplanen beskriver også, hvilke tiltag Byrådet påtænker at iværksætte for at\nreducere risikoen for oversvømmelse i områderne udenfor Randers by. De detaljerede forslag\nvil blive forelagt miljø- og teknikudvalget på mødet den 5 januar 2027. Miljø- og teknikudvalget\ner ressortudvalg for planen jf. byrådets kompetenceplan.\nDisse indsatser vil i planperioden primært omfatte information og rådgivning til borgerne, der\nbor i de udpegede risikoområder.\nI forhold til områderne udenfor Randers by indeholder risikostyringsplanen 9 områder, der er\ntruede i forbindelse med høj vandstand. Nedenfor har forvaltningen opsummeret den\nkommende risikostyringsplans centrale forslag til indsatser udenfor Randers byområde.\nUdbyhøj\nPotentielt oversvømmet areal omkring Udbyhøj ved en stormflod i kote 2,37, svarende til en\n1000 års hændelse i år 2100.\n\nDigerne omkring Udbyhøj er forhøjet over de sidste år, så de i dag har en topkote på 2,8 m.\nUndtaget er dog overkørslen til havnen, som ligger ca. i kote 2,2.\nDette betyder at hele området er sikret til en 20’års hændelse i 2100.\nKonsekvensen ved et evt. digebrud i området vil være betydelig, og der bør derfor fortsat være\nopmærksomhed på oversvømmelsesrisikoen i Udbyhøj, særligt fordi adgangen til og fra\nområdet under en stormflod er dårlig.\nDiget er placeret bag færgehavn og lystbådehavn, hvilket betyder, at lystbådehavn og dele af\nfærgehavnen vil blive oversvømmet ved en 20 års hændelse i 2025, svarende en vandstand på\n1,69 m. Aktiviteter i disse områder bør fortsat planlægges, så de er resiliente over for en\noversvømmelse.\n\nTiltag i planlægningen\nI den komende 3. planperiode følges der op på den lokale beredskabsplan udarbejdet af\nborgerforeningen i tidligere planperiode. Færgehavn og lystbådehavn bør indrettes, så de er\nresiliente og kan modstå oversvømmelse.\nForvaltningen vil have løbende dialog med det lokale digelag med henblik på at følge op på\ndigernes tilstand og mindske risikoen for digebrud. Der er i øvrigt behov for at afklare, om der\ner andre svage punkter på digestrækningen nord for Udbyhøj, hvor vandet kan løbe bag om\ndiget og alligevel oversvømme Udbyhøj ved en kraftig og lang-varig stormflod. Dette\nundersøges videre i 3. planperiode.\nSødring Sommerhuse\nPotentielt oversvømmet areal ved Sødring sommerhuse under kote 2,37, svarende til en 1000\nårs hændelse i år 2100. Ved denne hændelse er der risiko for, at flere af fritidsgrundene\noversvømmes. Det er dog kun enkelte huse der anslås til at blive oversvømmet.\nTiltag i planlægningen\nForvaltningen vil i 3. planperiode arbejde videre med kommunikationsindsatsen til relevante\nborgere med henblik på at understøtte, at alle får mulighed for at iværksætte nødvendige tiltag\ntil at beskytte egne værdier, herunder at udbrede kendskabet til varslingssystemet.\nDerudover er det vigtigt at informere borgerne om vigtigheden i at digets stand er altafgørende\nfor hvorvidt de bliver oversvømmet. Området er ligeledes afhængigt af at diget ved Udbyhøj er\nfunktionelt, da et digebrud her, kan resultere i at vandet løber bagom sommerhusområdet,\nhvorfra flere huse vil oversvømmes.\nDiget der løber sydvest for området er essentielt for om området beskyttes, da vandet ved et\ndigebrud kan løbe bagom og oversvømme sommerhusområdet. Diget yder umiddelbart\nbeskyttelse til kote 2,7.\nAlbæk\nPotentielt oversvømmet areal ved Albæk under kote 2,37, svarende til en 1000 års hændelse i\når 2100. Først i tilfælde af en 100 års hændelse i 2100 (kote 2,28) vil bebyggelsen syd for\nlandevejen blive berørt.\nTiltag i planlægningen\n\nDe oversvømmelsestruede værdier i byen kan på sigt beskyttes ved at etablere et mindre dige\numiddelbart syd for byen ud imod landbrugsarealerne i pumpelaget. Implementeringen af Grøn\nTrepartprojektet og Gudenåplanprojektet \" Albæk-Tjæreby vådområde\" vil indeholde den\nnødvendige klimasikring af Albæk.\nForvaltningen vil derudover i denne 3. planperiode fortsætte kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslingssystemet og det kommende vådområdeprojekt og koblingen til\nklimasikring.\nMellerup\nPotentielt oversvømmet areal ved Mellerup under kote 2,37, svarende til en 1000 års\nhændelse i år 2100.\nDer er risiko for, at Mellerup Lystbådehavn og Mellerup Færgehavn oversvømmes ved en 20\nårs stormflodshændelse i 2025, svarende til en vandstand i kote 1,69 m. Ved en 1000 års\nhændelse i 2100, som svarer til en vandstand på 2,37 meter, vil et par parcelhuse blive\noversvømmet samt hvad der i dag er en erhvervsbygning.\nTiltag i planlægningen\nLystbådehavn og Færgehavn bør indrettes, så alle værdier er resiliente og ikke tager skade af\nen oversvømmelse. De østligste huse i Mellerup, der kan blive påvirket af en 1000 års\nhændelse i 2100, kan evt. beskyttes ved etablering af et mindre tilbagetrukket dige.\nForvaltningen vil i 3. planperiode fortsætte kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslingssystemet.\nUggelhuse\nPotentielt oversvømmet areal ved Uggelhuse under kote 2,37, svarende til en 1000 års\nhændelse i år 2100. Der er risiko for, at ca. 15 parcelgrunde i den nordlige del af byen\noversvømmes ved en 20 års hændelse svarende til en vandstand i kote 1,69 m. Ved en\n1000’års hændelse i 2100, som svarer til en vandstand på 2,37 meter, vil ca. 25 parcelgrunde\nvære oversvømmet. Skaderne vurderes umiddelbart primært at ramme landbrugsejendomme\nforuden marinaen.\nTiltag i planlægningen\nHusene kan beskyttes ved etablering af lave diger tæt på byen, ligesom det kan undersøges,\nom eksisterende veje kan ombygges til at indgå i højvandsbeskyttelsen. Randers Kommune vil\ni 3. planperiode styrke kommunikationsindsatsen omkring oversvømmelsesrisikoen til relevante\nborgere med henblik på at understøtte, at alle får mulighed for at iværksætte nødvendige tiltag\ntil at beskytte egne værdier, herunder at udbrede kendskabet til varslingssystemet.\nSvinget\nPotentielt oversvømmet areal ved Svinget under kote 1,69, svarende til en 20 års hændelse i\n\nFritidshusene er delvist privatejede grunde og delvist på lejet grund. Alle husene ligger tæt på\nvandet samt i en lav kote og er derfor meget udsatte i forbindelse med stormflod allerede.\nEnkelte huse er konstrueret på en sådan måde, at de er resiliente over for oversvømmelser, fx\nfordi de flyder eller er hævet fra grunden. Oversvømmelsesudfordringen er kendt i området, da\nder allerede i dag optræder oversvømmelser. En 20 års hændelse i 2025 vil betyde at mere\neller mindre alle huse bliver oversvømmet.\nTiltag i planlægningen\nDet vil ikke være muligt at bygge diger til at beskytte husene imod stormflodshændelser. For at\nnedsætte sårbarheden kan man derfor tilpasse bebyggelsen, så den bedre kan modstå\noversvømmelse. Et kommende vådområdeprojekt i området som del af den Grønne Trepart og\ngudenåplanen vil omfatte den nødvendige klimasikring i muligt omfang.\nForvaltningen vil i 3. planperiode styrke kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslings-systemet og mulige grøn trepart projekter.\nØvrige områder i landdistrikterne\nPotentielt oversvømmet areal ved øvrig åben land under kote 2,37, svarende til en 1000 års\nhændelse i år 2100.\nI det øvrige landdistrikt er der enkelte ejendomme, som i dag kan blive berørt af en 1000 års\nstormflodshændelse, svarende til en vandstand på 2,37 m.\nTiltag i planlægningen\nNogle oversvømmelsestruede ejendomme kan beskyttes ved mindre lokale terrænhævninger.\nDet kræver en mere detaljeret analyse af hvert enkelt ejendoms konkrete placering for at\nidentificere kilden til oversvømmelsesfaren samt de mulige løsninger.\nForvaltningen vil i denne 3. planperiode styrke kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslingssystemet."
+     "tekst": "Med baggrund i EU’s oversvømmelsesdirektiv er Randers Fjord og Randers by blevet udpeget\nsom særligt truet af ekstreme oversvømmelser, som kan medføre negative følger for sundhed,\nmiljø, kulturarv eller økonomi. Kommunen er derfor forpligtet til at udarbejde en\nrisikostyringsplan, der skal revideres hvert 6. år. Risikostyringsplan 2027 - 2033 erstatter den\n\neksisterende plan, som er fra oktober 2021. Den nye risikostyringsplan skal være endelig\nvedtaget af byrådet senest den 22. oktober 2027, og forinden skal planen i høring i 6 måneder.\nDen nye risikostyringsplan forelægges Miljø- og teknikudvalget den 5 ja. 2027.\nSom grundlag for udarbejdelse af planen har Kystdirektoratet stillet ny kortlægning til rådighed.\nDer er udpeget 20 delområder i Randers Kommune, hvor der er risiko for skader som følge af\noversvømmelse ved forhøjet vandstand. Dette er 1 mindre end i den foregående plan, hvilket\nskyldes, at det færdigetablerede Storkeengsprojekt beskytter det bagvedliggende område, der\nvar udpeget i sidste planperiode.\nDen nye risikostyringsplan\nForvaltningen har i 1 og 2. planperiode været i dialog med en del borgere, foreninger og\nvirksomheder, som ligger i de udpegede delområder. Beskyttelse mod stormflod er indarbejdet\ni Kommuneplan 2025 og i udviklingsplanen for Flodbyen Randers. Dermed er der en langsigtet\nplan for at nedbringe en stor del af risikoen, som knytter sig til Randers By.\nDen kommunale kommune- og lokalplanlægning sikrer generelt, at der ikke foretages større\nnye investeringer i risikoområder, som er områder, der ligger under kote 3 m, og som ikke på\nsigt beskyttes af klimabåndet. Der vil dog blive foretaget en konkret vurdering af det enkelte\nprojekt i forhold til beskyttelseshøjden, anlæggets levetid, anvendelse og sårbarhed over for\noversvømmelse samt muligheden for at forhøje beskyttelsesniveauet over tid. Den nye\nrisikostyringsplan indeholder en beskrivelse af konsekvenserne ved stormflodshændelse\nsvarende til en 1000 års hændelse i år 2100.\nPlanen kommer til at indeholde en beskrivelse af, hvilke klimasikringstiltag der skal ske i\nperioden 2027 – 2033 for at reducere skaderne fra ekstreme oversvømmelser, som kan\nmedføre negative følger for sundhed, miljø, kulturarv eller økonomi.\nI forbindelse med planen er der 2 væsentlige opmærksomhedspunkter.\nByudviklingsprojektet Flodbyen Randers vil ved fuld udbygning beskytte Randers by mod\nstormfloder – svarende til en vandstand på 3 m. I dag er Randers midtby beskyttet til ca. 1,71\nm, hvilket ca. svarer til en 20 årshændelse i 2025. De nordlige havnearealer langs kajen, vil\ndog allerede ved 1,35 m blive oversvømmet. De eksisterende erhverv i området er sikret enten\nmed høj sokkel eller individuel beredskabsplan. Planen beskriver, hvilke tiltag der iværksættes\ni perioden 2027 – 2033 og hvilke konsekvenser det har for byens beskyttelse.\nRisikostyringsplanen beskriver også, hvilke tiltag Byrådet påtænker at iværksætte for at\nreducere risikoen for oversvømmelse i områderne udenfor Randers by. De detaljerede forslag\nvil blive forelagt miljø- og teknikudvalget på mødet den 5 januar 2027. Miljø- og teknikudvalget\ner ressortudvalg for planen jf. byrådets kompetenceplan.\nDisse indsatser vil i planperioden primært omfatte information og rådgivning til borgerne, der\nbor i de udpegede risikoområder.\nI forhold til områderne udenfor Randers by indeholder risikostyringsplanen 9 områder, der er\ntruede i forbindelse med høj vandstand. Nedenfor har forvaltningen opsummeret den\nkommende risikostyringsplans centrale forslag til indsatser udenfor Randers byområde.\n\nUdbyhøj\nPotentielt oversvømmet areal omkring Udbyhøj ved en stormflod i kote 2,37, svarende til en\n1000 års hændelse i år 2100.\nDigerne omkring Udbyhøj er forhøjet over de sidste år, så de i dag har en topkote på 2,8 m.\nUndtaget er dog overkørslen til havnen, som ligger ca. i kote 2,2.\nDette betyder at hele området er sikret til en 20’års hændelse i 2100.\nKonsekvensen ved et evt. digebrud i området vil være betydelig, og der bør derfor fortsat være\nopmærksomhed på oversvømmelsesrisikoen i Udbyhøj, særligt fordi adgangen til og fra\nområdet under en stormflod er dårlig.\nDiget er placeret bag færgehavn og lystbådehavn, hvilket betyder, at lystbådehavn og dele af\nfærgehavnen vil blive oversvømmet ved en 20 års hændelse i 2025, svarende en vandstand på\n1,69 m. Aktiviteter i disse områder bør fortsat planlægges, så de er resiliente over for en\noversvømmelse.\n\nTiltag i planlægningen\nI den komende 3. planperiode følges der op på den lokale beredskabsplan udarbejdet af\nborgerforeningen i tidligere planperiode. Færgehavn og lystbådehavn bør indrettes, så de er\nresiliente og kan modstå oversvømmelse.\nForvaltningen vil have løbende dialog med det lokale digelag med henblik på at følge op på\ndigernes tilstand og mindske risikoen for digebrud. Der er i øvrigt behov for at afklare, om der\ner andre svage punkter på digestrækningen nord for Udbyhøj, hvor vandet kan løbe bag om\ndiget og alligevel oversvømme Udbyhøj ved en kraftig og lang-varig stormflod. Dette\nundersøges videre i 3. planperiode.\nSødring Sommerhuse\nPotentielt oversvømmet areal ved Sødring sommerhuse under kote 2,37, svarende til en 1000\nårs hændelse i år 2100. Ved denne hændelse er der risiko for, at flere af fritidsgrundene\noversvømmes. Det er dog kun enkelte huse der anslås til at blive oversvømmet.\nTiltag i planlægningen\nForvaltningen vil i 3. planperiode arbejde videre med kommunikationsindsatsen til relevante\nborgere med henblik på at understøtte, at alle får mulighed for at iværksætte nødvendige tiltag\ntil at beskytte egne værdier, herunder at udbrede kendskabet til varslingssystemet.\nDerudover er det vigtigt at informere borgerne om vigtigheden i at digets stand er altafgørende\nfor hvorvidt de bliver oversvømmet. Området er ligeledes afhængigt af at diget ved Udbyhøj er\nfunktionelt, da et digebrud her, kan resultere i at vandet løber bagom sommerhusområdet,\nhvorfra flere huse vil oversvømmes.\nDiget der løber sydvest for området er essentielt for om området beskyttes, da vandet ved et\ndigebrud kan løbe bagom og oversvømme sommerhusområdet. Diget yder umiddelbart\nbeskyttelse til kote 2,7.\nAlbæk\nPotentielt oversvømmet areal ved Albæk under kote 2,37, svarende til en 1000 års hændelse i\n\når 2100. Først i tilfælde af en 100 års hændelse i 2100 (kote 2,28) vil bebyggelsen syd for\nlandevejen blive berørt.\nTiltag i planlægningen\nDe oversvømmelsestruede værdier i byen kan på sigt beskyttes ved at etablere et mindre dige\numiddelbart syd for byen ud imod landbrugsarealerne i pumpelaget. Implementeringen af Grøn\nTrepartprojektet og Gudenåplanprojektet \" Albæk-Tjæreby vådområde\" vil indeholde den\nnødvendige klimasikring af Albæk.\nForvaltningen vil derudover i denne 3. planperiode fortsætte kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslingssystemet og det kommende vådområdeprojekt og koblingen til\nklimasikring.\nMellerup\nPotentielt oversvømmet areal ved Mellerup under kote 2,37, svarende til en 1000 års\nhændelse i år 2100.\nDer er risiko for, at Mellerup Lystbådehavn og Mellerup Færgehavn oversvømmes ved en 20\nårs stormflodshændelse i 2025, svarende til en vandstand i kote 1,69 m. Ved en 1000 års\nhændelse i 2100, som svarer til en vandstand på 2,37 meter, vil et par parcelhuse blive\noversvømmet samt hvad der i dag er en erhvervsbygning.\nTiltag i planlægningen\nLystbådehavn og Færgehavn bør indrettes, så alle værdier er resiliente og ikke tager skade af\nen oversvømmelse. De østligste huse i Mellerup, der kan blive påvirket af en 1000 års\nhændelse i 2100, kan evt. beskyttes ved etablering af et mindre tilbagetrukket dige.\nForvaltningen vil i 3. planperiode fortsætte kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslingssystemet.\nUggelhuse\nPotentielt oversvømmet areal ved Uggelhuse under kote 2,37, svarende til en 1000 års\nhændelse i år 2100. Der er risiko for, at ca. 15 parcelgrunde i den nordlige del af byen\noversvømmes ved en 20 års hændelse svarende til en vandstand i kote 1,69 m. Ved en\n1000’års hændelse i 2100, som svarer til en vandstand på 2,37 meter, vil ca. 25 parcelgrunde\nvære oversvømmet. Skaderne vurderes umiddelbart primært at ramme landbrugsejendomme\nforuden marinaen.\nTiltag i planlægningen\nHusene kan beskyttes ved etablering af lave diger tæt på byen, ligesom det kan undersøges,\nom eksisterende veje kan ombygges til at indgå i højvandsbeskyttelsen. Randers Kommune vil\ni 3. planperiode styrke kommunikationsindsatsen omkring oversvømmelsesrisikoen til relevante\nborgere med henblik på at understøtte, at alle får mulighed for at iværksætte nødvendige tiltag\ntil at beskytte egne værdier, herunder at udbrede kendskabet til varslingssystemet.\n\nSvinget\nPotentielt oversvømmet areal ved Svinget under kote 1,69, svarende til en 20 års hændelse i\nFritidshusene er delvist privatejede grunde og delvist på lejet grund. Alle husene ligger tæt på\nvandet samt i en lav kote og er derfor meget udsatte i forbindelse med stormflod allerede.\nEnkelte huse er konstrueret på en sådan måde, at de er resiliente over for oversvømmelser, fx\nfordi de flyder eller er hævet fra grunden. Oversvømmelsesudfordringen er kendt i området, da\nder allerede i dag optræder oversvømmelser. En 20 års hændelse i 2025 vil betyde at mere\neller mindre alle huse bliver oversvømmet.\nTiltag i planlægningen\nDet vil ikke være muligt at bygge diger til at beskytte husene imod stormflodshændelser. For at\nnedsætte sårbarheden kan man derfor tilpasse bebyggelsen, så den bedre kan modstå\noversvømmelse. Et kommende vådområdeprojekt i området som del af den Grønne Trepart og\ngudenåplanen vil omfatte den nødvendige klimasikring i muligt omfang.\nForvaltningen vil i 3. planperiode styrke kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslings-systemet og mulige grøn trepart projekter.\nØvrige områder i landdistrikterne\nPotentielt oversvømmet areal ved øvrig åben land under kote 2,37, svarende til en 1000 års\nhændelse i år 2100.\nI det øvrige landdistrikt er der enkelte ejendomme, som i dag kan blive berørt af en 1000 års\nstormflodshændelse, svarende til en vandstand på 2,37 m.\nTiltag i planlægningen\nNogle oversvømmelsestruede ejendomme kan beskyttes ved mindre lokale terrænhævninger.\nDet kræver en mere detaljeret analyse af hvert enkelt ejendoms konkrete placering for at\nidentificere kilden til oversvømmelsesfaren samt de mulige løsninger.\nForvaltningen vil i denne 3. planperiode styrke kommunikationsindsatsen omkring\noversvømmelsesrisikoen til relevante borgere med henblik på at understøtte, at alle får\nmulighed for at iværksætte nødvendige tiltag til at beskytte egne værdier, herunder at udbrede\nkendskabet til varslingssystemet."
     },
     {
      "titel": "Økonomi",
@@ -21843,10 +21932,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "LAG projekt 2026 - Fællesskabets køkken, det der binder os sammen",
    "afsnit": [
     {
@@ -21858,8 +21947,12 @@
      "tekst": "Forvaltningen indstiller til landdistriktsudvalget\n1. at der bevilliges 498.412 kr. til projektet \"Fællesskabets køkken, det der binder os\nsammen” fra den kommunale pulje til medfinansiering af LAG-projekter."
     },
     {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Bestyrelsen i LAG Randers-Favrskov har behandlet en ansøgning fra Randers Kommune om\ntilskud til projektet \"Fællesskabets køkken, det der binder os sammen” fra BjerregravOverfussing Beboerforening.\nLAG Randers-Favrskov indstiller projektet til finansiering fra LAGs kommunale pulje i Randers\nKommune, for derved at reservere de fleste EU-midler til erhvervsprojekter. Projektet indstilles\nderfor til finansiering på 498.412 kr. fra den kommunale pulje til medfinansiering af LAGprojekter.\nDa der ikke indgår EU LAG-midler i projektet i Langå, vil legalitetskontrollen blive varetaget af\nLAG Randers-Favrskov fremfor Erhvervsstyrelsen.\nProjektets indhold\n\nI mere end 100 år har Øster Bjerregrav Forsamlingshus fungeret som et centralt samlingspunkt\nfor landsbyens borgere på tværs af generationer. Forsamlingshuset danner ramme om en\nrække aktiviteter, arrangementer og traditioner, der bidrager til at styrke det lokale fællesskab.\nDer er lokalt stor interesse for og opbakning til, at forsamlingshuset fortsat udvikles og\nmoderniseres. Som næste led i denne udvikling ønsker forsamlingshuset at gennemføre en\nomfattende renovering af husets køkken og tilhørende opbevaringsfaciliteter.\nDet nuværende køkken er cirka 50-60 år gammelt og fremstår nedslidt. En renovering vurderes\nderfor nødvendig for at forbedre de ergonomiske og hygiejniske forhold samt imødekomme\n\nden stigende aktivitet og benyttelse af huset.\nProjektet skal dermed bidrage til at fremtidssikre forsamlingshusets faciliteter, så huset også i\nde kommende år kan danne ramme om aktiviteter og fællesskaber i Øster Bjerregrav.\nLAG-temaer og udviklingsstrategi\n\nProjektet passer i LAGs lokale udviklingsstrategi under følgende indsatsområde: Aktive\nmødesteder\nAktive mødesteder skal opfattes bredt. Det er altid spændende med innovation og nye tiltag\nder kan bidrage til involvering af lokalområdet. Indsatsområdet omfatter også social inklusion i\nsociale fællesskaber. Aktive mødesteder for alle er med til at skabe tryghed, oparbejde tillid og\nmodvirke ensomhed. Det er også muligt at fokusere på sundhed som en del af fællesskaber.\nEn del af denne brede indsats er desuden at støtte grøn omstilling og bæredygtig udvikling i\nlokalområderne."
+     "tekst": "Bestyrelsen i LAG Randers-Favrskov har behandlet en ansøgning fra Randers Kommune om\ntilskud til projektet \"Fællesskabets køkken, det der binder os sammen” fra BjerregravOverfussing Beboerforening.\nLAG Randers-Favrskov indstiller projektet til finansiering fra LAGs kommunale pulje i Randers\nKommune, for derved at reservere de fleste EU-midler til erhvervsprojekter. Projektet indstilles\nderfor til finansiering på 498.412 kr. fra den kommunale pulje til medfinansiering af LAGprojekter.\nDa der ikke indgår EU LAG-midler i projektet i Langå, vil legalitetskontrollen blive varetaget af\nLAG Randers-Favrskov fremfor Erhvervsstyrelsen.\nProjektets indhold\n\nI mere end 100 år har Øster Bjerregrav Forsamlingshus fungeret som et centralt samlingspunkt\nfor landsbyens borgere på tværs af generationer. Forsamlingshuset danner ramme om en\nrække aktiviteter, arrangementer og traditioner, der bidrager til at styrke det lokale fællesskab.\nDer er lokalt stor interesse for og opbakning til, at forsamlingshuset fortsat udvikles og\nmoderniseres. Som næste led i denne udvikling ønsker forsamlingshuset at gennemføre en\n\nomfattende renovering af husets køkken og tilhørende opbevaringsfaciliteter.\nDet nuværende køkken er cirka 50-60 år gammelt og fremstår nedslidt. En renovering vurderes\nderfor nødvendig for at forbedre de ergonomiske og hygiejniske forhold samt imødekomme\nden stigende aktivitet og benyttelse af huset.\nProjektet skal dermed bidrage til at fremtidssikre forsamlingshusets faciliteter, så huset også i\nde kommende år kan danne ramme om aktiviteter og fællesskaber i Øster Bjerregrav.\nLAG-temaer og udviklingsstrategi\n\nProjektet passer i LAGs lokale udviklingsstrategi under følgende indsatsområde: Aktive\nmødesteder\nAktive mødesteder skal opfattes bredt. Det er altid spændende med innovation og nye tiltag\nder kan bidrage til involvering af lokalområdet. Indsatsområdet omfatter også social inklusion i\nsociale fællesskaber. Aktive mødesteder for alle er med til at skabe tryghed, oparbejde tillid og\nmodvirke ensomhed. Det er også muligt at fokusere på sundhed som en del af fællesskaber.\nEn del af denne brede indsats er desuden at støtte grøn omstilling og bæredygtig udvikling i\nlokalområderne."
     },
     {
      "titel": "Økonomi",
@@ -21873,10 +21966,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Landdistriktsudvalgets besøg 2027",
    "afsnit": [
     {
@@ -21888,8 +21981,12 @@
      "tekst": "Forvaltningen indstiller til landdistriktsudvalget\n1. at udvalget drøfter forvaltningens forslag til besøg i 2027\n2. at der afsættes 60.000 kr. til gaver til de besøgte foreninger finansieret af\nLanddistriktspuljen 2027."
     },
     {
+     "titel": "Beslutning",
+     "tekst": "1. Udvalget vil i forbindelse med udvalgsmøderne besøge flere lokale erhverv i\nlanddistriktet,\n2. at godkendt."
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Landdistriktsudvalget har besluttet, at cirka hvert andet udvalgsmøde afholdes et sted i\nkommunens landdistrikt.\nSiden 2022 har udvalget besøgt 22 forskellige byer og områder i kommunens landdistrikter. I\nbilag 1 fremgår et grafisk overblik over de gennemførte besøg.\nBesøgene er blevet planlagt af forvaltningen med fokus på blandt andet aktualitet, geografisk\nplacering og lokal aktivitet.\nByer og områder med aktuelle projekter eller indsatser under landdistriktsudvalget er blandt\nandet blevet prioriteret. Det gælder eksempelvis byer, hvor et områdefornyelsesprogram skulle\nbehandles af udvalget.\nDerudover har forvaltningen haft fokus på en geografisk spredning af besøgene, så udvalget\nfår mulighed for at besøge dele af landdistriktet, hvor der ikke tidligere har været afholdt\nudvalgsmøder.\nEndelig har der været fokus på både at besøge byer med et højt lokalt aktivitetsniveau og byer\nog lokalområder, som landdistriktsudvalget i mindre grad har kontakt med eller kendskab til.\nBesøg i 2027\n\nForvaltningen har med udgangspunkt i de ovenstående overvejelser udarbejdet et forslag til\nmulige besøgssteder for landdistriktsudvalgets udvalgsmøder i landdistriktet i 2027. De\nforeslåede byer og områder fremgår nedenfor i vilkårlig rækkefølge. Udvalget skal besøge\n\ncirka seks steder i løbet af 2027.\nFårup\nGassum\nSpentrup\nHørning\nLangkastrup\nÅrslev\nLinde\nLem\nEnslev\nForvaltningen har på nuværende tidspunkt ikke været i kontakt med de foreslåede byer og\nområder om muligheden for at afholde et udvalgsmøde.\nDer kan desuden i løbet af året opstå andre relevante muligheder for besøg, som ikke fremgår\naf ovenstående forslag.\nVed besøg hos foreninger uddeler landdistriktsudvalget som udgangspunkt en gave på 10.000\nkr. Den besøgte forening beslutter selv, hvad beløbet skal anvendes til. Det kan blandt andet\nvære nye lamper eller et arrangement for byens borgere. Forvaltningen indstiller at udvalget\nafsætter 60.000 kr. finansieret af Landdistriktspuljen hertil."
+     "tekst": "Landdistriktsudvalget har besluttet, at cirka hvert andet udvalgsmøde afholdes et sted i\nkommunens landdistrikt.\nSiden 2022 har udvalget besøgt 22 forskellige byer og områder i kommunens landdistrikter. I\nbilag 1 fremgår et grafisk overblik over de gennemførte besøg.\nBesøgene er blevet planlagt af forvaltningen med fokus på blandt andet aktualitet, geografisk\nplacering og lokal aktivitet.\nByer og områder med aktuelle projekter eller indsatser under landdistriktsudvalget er blandt\nandet blevet prioriteret. Det gælder eksempelvis byer, hvor et områdefornyelsesprogram skulle\nbehandles af udvalget.\nDerudover har forvaltningen haft fokus på en geografisk spredning af besøgene, så udvalget\nfår mulighed for at besøge dele af landdistriktet, hvor der ikke tidligere har været afholdt\nudvalgsmøder.\nEndelig har der været fokus på både at besøge byer med et højt lokalt aktivitetsniveau og byer\nog lokalområder, som landdistriktsudvalget i mindre grad har kontakt med eller kendskab til.\n\nBesøg i 2027\n\nForvaltningen har med udgangspunkt i de ovenstående overvejelser udarbejdet et forslag til\nmulige besøgssteder for landdistriktsudvalgets udvalgsmøder i landdistriktet i 2027. De\nforeslåede byer og områder fremgår nedenfor i vilkårlig rækkefølge. Udvalget skal besøge\ncirka seks steder i løbet af 2027.\nFårup\nGassum\nSpentrup\nHørning\nLangkastrup\nÅrslev\nLinde\nLem\nEnslev\nForvaltningen har på nuværende tidspunkt ikke været i kontakt med de foreslåede byer og\nområder om muligheden for at afholde et udvalgsmøde.\nDer kan desuden i løbet af året opstå andre relevante muligheder for besøg, som ikke fremgår\naf ovenstående forslag.\nVed besøg hos foreninger uddeler landdistriktsudvalget som udgangspunkt en gave på 10.000\nkr. Den besøgte forening beslutter selv, hvad beløbet skal anvendes til. Det kan blandt andet\nvære nye lamper eller et arrangement for byens borgere. Forvaltningen indstiller at udvalget\nafsætter 60.000 kr. finansieret af Landdistriktspuljen hertil."
     },
     {
      "titel": "Økonomi",
@@ -21903,10 +22000,10 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "§11 anmodning fra Erik Bo Andersen vedr. færdsel og udvikling",
    "afsnit": [
     {
@@ -21914,8 +22011,12 @@
      "tekst": "Sagen forelægges til beslutning."
     },
     {
+     "titel": "Beslutning",
+     "tekst": "Udvalget anmoder forvaltningen om en tilbagemelding vedrørende de gældende regler\nfor anvendelse af offentlige stier."
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Erik Bo Andersen har i mail af d. 17. november fremsendt følgende:\n\nForslag til dagsordenspunkt: Landdistriktsudvalget\nTitel: Klarhed om færdsel på stier, markveje og i naturområder – samt udvikling af\nsammenhængende ridestier i landdistrikterne\n1. Sagsfremstilling Der opleves i stigende grad usikkerhed og lokale gnidninger mellem\nforskellige brugergrupper (gående, cyklister, hundeluftere, ryttere og lodsejere) om, hvem der\nmå færdes hvor i det åbne land, på markveje, i skove og på privatejede eller kommunale stier.\nSærligt for ryttere og hesteejere er reglerne i naturbeskyttelsesloven og mark- og vejfredsloven\nofte uklare i praksis (f.eks. forskellen på private fællesveje, ubefæstede markveje, offentlige og\nprivate skove samt kommunale naturarealer). Manglende og utydelig skiltning medfører, at\nryttere enten uforvarende rider steder, hvor det ikke er tilladt, eller afholder sig fra at bruge\nnaturen af frygt for konflikter. Samtidig er hestesport og fritidsridning en væsentlig aktivitet i\nmange af kommunens landsbyer og landdistrikter, som bidrager til bosætning, turisme og lokalt\nfællesskab.\n2. Formål med sagen At skabe fuld gennemsigtighed om færdselsreglerne for alle\nbrugergrupper i naturen, forebygge konflikter mellem lodsejere og brugere samt undersøge\nmulighederne for at etablere og synliggøre sammenhængende ridestier/hesteruter med\nudgangspunkt omkring kommunens landsbyer.\n3. Indstilling Det indstilles til Landdistriktsudvalget, at forvaltningen anmodes om at udarbejde\net oplæg til næste møde, som belyser:\n1. Kortlægning og digital synliggørelse: Muligheden for at opdatere kommunens digitale\nkort (f.eks. på hjemmesiden og via eksisterende friluftskort/apps), så det tydeligt fremgår,\nhvilke stier, veje og naturområder der er åbne for henholdsvis gående, cyklister, hunde (i\nsnor/fritløb) og ryttere.\n2. Ensartet og tydelig skiltning: En vurdering af behovet for fysisk skiltning ved centrale\nindfaldsveje til skove, stisystemer og markveje – herunder klare piktogrammer, der fjerner\ntvivl om, hvor ridning er tilladt eller forbudt.\n3. Samarbejde om hesteruter ved landsbyerne: En procesplan for, hvordan kommunen i\ndialog med lokale landsbyråd, rideklubber, friluftsråd og lodsejere kan kortlægge\neksisterende ridemuligheder og identificere \"missing links\" (manglende forbindelser), så\nder kan skabes sikre, sammenhængende ridestier uden om tung trafik.\n4. Kommunikation og adfærdskodeks: Udarbejdelse af en letforståelig folder/oversigt\n(\"Hvem må hvad i naturen?\"), som formidles til både borgere, foreninger og lodsejere\nmed fokus på gensidig hensyntagen."
+     "tekst": "Erik Bo Andersen har i mail af d. 17. november fremsendt følgende:\n\nForslag til dagsordenspunkt: Landdistriktsudvalget\nTitel: Klarhed om færdsel på stier, markveje og i naturområder – samt udvikling af\nsammenhængende ridestier i landdistrikterne\n1. Sagsfremstilling Der opleves i stigende grad usikkerhed og lokale gnidninger mellem\nforskellige brugergrupper (gående, cyklister, hundeluftere, ryttere og lodsejere) om, hvem der\nmå færdes hvor i det åbne land, på markveje, i skove og på privatejede eller kommunale stier.\nSærligt for ryttere og hesteejere er reglerne i naturbeskyttelsesloven og mark- og vejfredsloven\nofte uklare i praksis (f.eks. forskellen på private fællesveje, ubefæstede markveje, offentlige og\nprivate skove samt kommunale naturarealer). Manglende og utydelig skiltning medfører, at\nryttere enten uforvarende rider steder, hvor det ikke er tilladt, eller afholder sig fra at bruge\nnaturen af frygt for konflikter. Samtidig er hestesport og fritidsridning en væsentlig aktivitet i\nmange af kommunens landsbyer og landdistrikter, som bidrager til bosætning, turisme og lokalt\nfællesskab.\n2. Formål med sagen At skabe fuld gennemsigtighed om færdselsreglerne for alle\nbrugergrupper i naturen, forebygge konflikter mellem lodsejere og brugere samt undersøge\nmulighederne for at etablere og synliggøre sammenhængende ridestier/hesteruter med\nudgangspunkt omkring kommunens landsbyer.\n3. Indstilling Det indstilles til Landdistriktsudvalget, at forvaltningen anmodes om at udarbejde\net oplæg til næste møde, som belyser:\n1. Kortlægning og digital synliggørelse: Muligheden for at opdatere kommunens digitale\nkort (f.eks. på hjemmesiden og via eksisterende friluftskort/apps), så det tydeligt fremgår,\nhvilke stier, veje og naturområder der er åbne for henholdsvis gående, cyklister, hunde (i\nsnor/fritløb) og ryttere.\n2. Ensartet og tydelig skiltning: En vurdering af behovet for fysisk skiltning ved centrale\nindfaldsveje til skove, stisystemer og markveje – herunder klare piktogrammer, der fjerner\ntvivl om, hvor ridning er tilladt eller forbudt.\n3. Samarbejde om hesteruter ved landsbyerne: En procesplan for, hvordan kommunen i\ndialog med lokale landsbyråd, rideklubber, friluftsråd og lodsejere kan kortlægge\neksisterende ridemuligheder og identificere \"missing links\" (manglende forbindelser), så\n\nder kan skabes sikre, sammenhængende ridestier uden om tung trafik.\n4. Kommunikation og adfærdskodeks: Udarbejdelse af en letforståelig folder/oversigt\n(\"Hvem må hvad i naturen?\"), som formidles til både borgere, foreninger og lodsejere\nmed fokus på gensidig hensyntagen."
     },
     {
      "titel": "Økonomi",
@@ -21929,12 +22030,17 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 12,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Forvaltningen og formanden orienterer",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Intet særskilt at berette."
+    }
+   ],
    "bilag": []
   },
   "randers-2026-12-03-landdistriktsudvalget-13": {
@@ -21942,15 +22048,19 @@
    "kommune": "Randers",
    "udvalg": "Landdistriktsudvalget",
    "dato": "2026-12-03",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 13,
-   "kilde": "https://dagsordener.randers.dk/vis?id=f23a6692-7e72-4207-84f6-a59bcdced46e",
-   "hentet": "2026-11-27T14:17:59.042Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=98894c25-329c-4572-bb73-0ffed20fa937",
+   "hentet": "2026-12-04T22:34:28.433Z",
    "titel": "Digital underskrift for tilstedeværelse",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Forvaltningen indstiller til landdistriktsudvalget\n1. at der underskrives digitalt for tilstedeværelse på mødet."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
     }
    ],
    "bilag": []
@@ -21960,12 +22070,16 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Formanden byder velkommen",
    "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Formanden bød velkommen, og der var en kort præsentationsrunde."
+    },
     {
      "titel": "Sagsfremstilling",
      "tekst": "Formanden byder velkommen og præsenterer dagsordenen"
@@ -21978,15 +22092,19 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Budget 2027-2030",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Det indstilles til skolerådet,\n1. at sagen drøftes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Formand for børne- og skoleudvalget Kasper Fuhr Christensen gennemgik Budget 20272028 på skoleområdet.\nSkolerådet drøftede sagen, og der blev udtrykt opbakning til analyser og udskudte\nbesparelser/effektiviseringer.\nSlides er vedlagt som bilag."
     },
     {
      "titel": "Sagsfremstilling",
@@ -22004,10 +22122,10 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Overbygning på Østervangsskolen - i høring",
    "afsnit": [
     {
@@ -22015,8 +22133,12 @@
      "tekst": "Det indstilles til skolerådet,\n1. at sagen drøftes"
     },
     {
+     "titel": "Beslutning",
+     "tekst": "Formand for børne- og skoleudvalget Kasper Fuhr Christensen gennemgik sagen.\nBørne- og skoleudvalget har den 9. november 2026 besluttet at sende forslaget om en\noverbygning på Østervangsskolen og dermed en ændring af skolestrukturen og\nskoledistrikterne i høring frem til den 18. december 2026.\nHøringssvar gives via Randers Kommunes høringsportal.\nSkolerådet drøftede sagen og gjorde opmærksom på, at flere skoler, herunder Bjerregrav\nSkole, også kunne ønske en overbygning tilbage.\nDer blev gjort opmærksom på, at der stadig skal være fokus på, at skabe gode og\nbæredygtige ungemiljøer."
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Byrådet har i forbindelse med vedtagelsen af Budget 2027-2030 besluttet, at der fra skoleåret\n2027/28 skal etableres en overbygning med 7.-9. klasse på Østervangsskolen.\nBørne- og skoleudvalget har den 9. november 2026 besluttet at sende forslaget om ændring af\nskolestrukturen og skoledistrikterne i høring frem til den 18. december 2026.\nDagsordenspunktet er vedhæftet som bilag.\nDet foreslås, at overbygningen indfases gradvist over tre skoleår:\nMed etableringen af overbygningen vil Østervangsskolen fremover være distriktsskole for\nelever i 0.-9. klasse. I dag fortsætter eleverne fra Østervangsskolen på Rismølleskolen efter 6.\nklasse.\nDen gradvise indfasning betyder, at elever, der allerede går i 7.-9. klasse på Rismølleskolen i\nskoleåret 2026/27, som udgangspunkt færdiggør deres skolegang på Rismølleskolen.\nEfter høringen forelægges sagen til politisk behandling i januar 2027. Byrådet træffer den\nendelige beslutning den 25. januar 2027.\nDe formelle høringsparter er skolebestyrelserne og MED-udvalgene på Østervangsskolen og\nRismølleskolen, Sektor-MED Skole samt Skolerådet.\nAlle interesserede har desuden også mulighed for at afgive høringssvar.\nHøringssvar gives via Randers Kommunes høringsportal."
+     "tekst": "Byrådet har i forbindelse med vedtagelsen af Budget 2027-2030 besluttet, at der fra skoleåret\n2027/28 skal etableres en overbygning med 7.-9. klasse på Østervangsskolen.\nBørne- og skoleudvalget har den 9. november 2026 besluttet at sende forslaget om ændring af\nskolestrukturen og skoledistrikterne i høring frem til den 18. december 2026.\nDagsordenspunktet er vedhæftet som bilag.\nDet foreslås, at overbygningen indfases gradvist over tre skoleår:\nMed etableringen af overbygningen vil Østervangsskolen fremover være distriktsskole for\nelever i 0.-9. klasse. I dag fortsætter eleverne fra Østervangsskolen på Rismølleskolen efter 6.\nklasse.\n\nDen gradvise indfasning betyder, at elever, der allerede går i 7.-9. klasse på Rismølleskolen i\nskoleåret 2026/27, som udgangspunkt færdiggør deres skolegang på Rismølleskolen.\nEfter høringen forelægges sagen til politisk behandling i januar 2027. Byrådet træffer den\nendelige beslutning den 25. januar 2027.\nDe formelle høringsparter er skolebestyrelserne og MED-udvalgene på Østervangsskolen og\nRismølleskolen, Sektor-MED Skole samt Skolerådet.\nAlle interesserede har desuden også mulighed for at afgive høringssvar.\nHøringssvar gives via Randers Kommunes høringsportal."
     },
     {
      "titel": "Økonomi",
@@ -22030,10 +22152,10 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Forslag om procedure for skoler i bekymrende kvalitet - i høring",
    "afsnit": [
     {
@@ -22041,8 +22163,12 @@
      "tekst": "Det indstilles til skolerådet,\n1. at sagen drøftes"
     },
     {
+     "titel": "Beslutning",
+     "tekst": "Formand for børne- og skoleudvalget Kasper Fuhr Christensen gennemgik sagen.\nHøringssvar sendes til Kristian.Hvid.Andersen@randers.dk senest onsdag d. 16.\ndecember 2026 kl. 15.00.\nSkolerådet drøftede:\nTidsrammer i proceduren - der kunne evt. være en tidsramme for, hvornår et\nrammesættende møde afholdes\nFokus på både kvantitative og kvalitative data\nKommunikation - internt og eksternt ved bekymrende kvalitet\nSkolebestyrelsens rolle - skolebestyrelsen orienteres og følger op"
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "I forbindelse med afskaffelsen af det statslige lovbestemte tilsyn med skolernes kvalitet, som\nStyrelsen for Undervisning og Kvalitet (STUK) tidligere udførte, har kommunalbestyrelsen fået\ndet fulde ansvar for kvaliteten af kommunens folkeskoler.\nSTUK udpeger fortsat skoler med bekymrende kvalitet ud fra en række indikatorer, og STUK\nhar samtidigt styrket denne ordning. Det betyder, at:\nskoler udpeges på baggrund af data fra de seneste to skoleår frem for det seneste\nskoleår som hidtil.\nder indføres nye og yderligere indikatorer til udpegningen af bekymrende kvalitet, så det\nnu omfatter bundne prøver i dansk og matematik i 9. klasse, socioøkonomisk reference,\nobligatoriske test i dansk og matematik i 2.-6. klasse, elevfravær og elevtrivsel.\nskoler med bekymrende kvalitet på specialområdet nu også indgår i udpegningen i\nforhold til elevfravær og elevtrivsel\nForvaltningen har udarbejdet et forslag til en procedure for understøttelse af skoler i Randers\nKommune, der udpeges af STUK som følge af bekymrende kvalitet. Forslaget til proceduren er\nvedhæftet som bilag.\nI bilaget beskrives forslaget til proceduren, der består af 4 trin, fra en skole udpeges, og til der\ner sket de ønskede forbedringer i praksis. Hvis der dog på baggrund af det første trin i\nproceduren vurderes, at skolen allerede har tilstrækkelige igangsatte initiativer målrettet den\nbekymrende kvalitet, kan forvaltningen beslutte, at der ikke er behov for at gå videre i\nprocessen.\nKommunen skal ikke orientere STUK om initiativer eller indsatser, men børne- og\nskoleudvalget orienteres om de udvalgte skoler samt de overordnede tiltag for at skabe de\nnødvendige forandringer.\nForslaget til proceduren er med denne sag i høring hos Skolerådet.\nHøringssvar sendes til Kristian.Hvid.Andersen@randers.dk senest onsdag d. 16. december\nHøringssvarene kommer til at indgå i den politiske behandling af proceduren, der forventeligt\n\nsker primo 2027."
+     "tekst": "I forbindelse med afskaffelsen af det statslige lovbestemte tilsyn med skolernes kvalitet, som\nStyrelsen for Undervisning og Kvalitet (STUK) tidligere udførte, har kommunalbestyrelsen fået\ndet fulde ansvar for kvaliteten af kommunens folkeskoler.\nSTUK udpeger fortsat skoler med bekymrende kvalitet ud fra en række indikatorer, og STUK\nhar samtidigt styrket denne ordning. Det betyder, at:\nskoler udpeges på baggrund af data fra de seneste to skoleår frem for det seneste\nskoleår som hidtil.\nder indføres nye og yderligere indikatorer til udpegningen af bekymrende kvalitet, så det\nnu omfatter bundne prøver i dansk og matematik i 9. klasse, socioøkonomisk reference,\nobligatoriske test i dansk og matematik i 2.-6. klasse, elevfravær og elevtrivsel.\nskoler med bekymrende kvalitet på specialområdet nu også indgår i udpegningen i\nforhold til elevfravær og elevtrivsel\nForvaltningen har udarbejdet et forslag til en procedure for understøttelse af skoler i Randers\nKommune, der udpeges af STUK som følge af bekymrende kvalitet. Forslaget til proceduren er\nvedhæftet som bilag.\n\nI bilaget beskrives forslaget til proceduren, der består af 4 trin, fra en skole udpeges, og til der\ner sket de ønskede forbedringer i praksis. Hvis der dog på baggrund af det første trin i\nproceduren vurderes, at skolen allerede har tilstrækkelige igangsatte initiativer målrettet den\nbekymrende kvalitet, kan forvaltningen beslutte, at der ikke er behov for at gå videre i\nprocessen.\nKommunen skal ikke orientere STUK om initiativer eller indsatser, men børne- og\nskoleudvalget orienteres om de udvalgte skoler samt de overordnede tiltag for at skabe de\nnødvendige forandringer.\nForslaget til proceduren er med denne sag i høring hos Skolerådet.\nHøringssvar sendes til Kristian.Hvid.Andersen@randers.dk senest onsdag d. 16. december\nHøringssvarene kommer til at indgå i den politiske behandling af proceduren, der forventeligt\nsker primo 2027."
     },
     {
      "titel": "Økonomi",
@@ -22056,10 +22182,10 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Erfaringer fra fælles budgetmøde mellem dagtilbuds- og skolerådet",
    "afsnit": [
     {
@@ -22067,8 +22193,12 @@
      "tekst": "Det indstilles til skolerådet,\n1. at de foreløbige erfaringer fra det fælles budgetmøde drøftes."
     },
     {
+     "titel": "Beslutning",
+     "tekst": "Skolerådet drøftede de foreløbige erfaringer fra det fælles budgetmøde mellem\ndagtilbuds- og skolerådet med udgangspunkt i mødet i september 2026.\nErfaringerne:\nDet er vigtigt, at se perspektiver på tværs af dagtilbuds- og skoleområdet - tingene\nhænger sammen, men det er ikke sikkert, at budgetmødet er det bedste\nDet er samtidig vigtigt, at kunne have fokus på skoleområdet alene\nDet må ikke blive et \"dem og os\", og det kan det blive, når der skal tages fra det\nene område og gives til det andet\nDet skal faciliteres og afvikles på en anden måde"
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Skolebestyrelsesformændene har ønsket en evaluering af det fælles budgetmøde mellem\ndagtilbudsrådet og skolerådet.\nDet fælles budgetmøde er en del af den justerede mødestruktur for de to råd. Børne- og\nskoleudvalget har i den forbindelse godkendt følgende mødeplan:\n30. november 2026 - skolerådsmøde efter udvalgsmøde\n11. januar 2027 - dagtilbudsrådsmøde efter udvalgsmøde\n8. marts 2027 - skolerådsmøde efter udvalgsmøde\n10. maj 2027 - dagtilbudsrådsmøde efter udvalgsmøde\nSeptember 2027 - fælles budgetmøde i høringsperioden (ikke i forlængelse af et\nudvalgsmøde).\nI forbindelse med justeringen af mødestrukturen har børne- og skoleudvalget besluttet, at den\nnye struktur skal evalueres efter et år. Evalueringen gennemføres efter følgende plan\nEvalueringen foretages i form af et spørgeskema udsendt til alle medlemmer i de to råd,\neksklusiv forvaltning.\nFormandskaberne i de to råd godkender spørgerammen.\nSpørgeskemaet udsendes i maj 2027\nResultaterne af evalueringen præsenteres for børne- og skoleudvalget i august 2027,\nsom her tager stilling til eventuelle justeringer på baggrund af evalueringen\nFællesmødet om budget vil således indgå i den samlede evaluering af den nye mødestruktur.\nSkolerådet har med dette dagsordenspunkt mulighed for at drøfte de foreløbige erfaringer fra\nfællesmødet, herunder eventuelle opmærksomhedspunkter, som kan indgå i den kommende\nevaluering."
+     "tekst": "Skolebestyrelsesformændene har ønsket en evaluering af det fælles budgetmøde mellem\ndagtilbudsrådet og skolerådet.\nDet fælles budgetmøde er en del af den justerede mødestruktur for de to råd. Børne- og\nskoleudvalget har i den forbindelse godkendt følgende mødeplan:\n30. november 2026 - skolerådsmøde efter udvalgsmøde\n11. januar 2027 - dagtilbudsrådsmøde efter udvalgsmøde\n8. marts 2027 - skolerådsmøde efter udvalgsmøde\n10. maj 2027 - dagtilbudsrådsmøde efter udvalgsmøde\nSeptember 2027 - fælles budgetmøde i høringsperioden (ikke i forlængelse af et\nudvalgsmøde).\nI forbindelse med justeringen af mødestrukturen har børne- og skoleudvalget besluttet, at den\nnye struktur skal evalueres efter et år. Evalueringen gennemføres efter følgende plan\nEvalueringen foretages i form af et spørgeskema udsendt til alle medlemmer i de to råd,\neksklusiv forvaltning.\n\nFormandskaberne i de to råd godkender spørgerammen.\nSpørgeskemaet udsendes i maj 2027\nResultaterne af evalueringen præsenteres for børne- og skoleudvalget i august 2027,\nsom her tager stilling til eventuelle justeringer på baggrund af evalueringen\nFællesmødet om budget vil således indgå i den samlede evaluering af den nye mødestruktur.\nSkolerådet har med dette dagsordenspunkt mulighed for at drøfte de foreløbige erfaringer fra\nfællesmødet, herunder eventuelle opmærksomhedspunkter, som kan indgå i den kommende\nevaluering."
     },
     {
      "titel": "Økonomi",
@@ -22082,15 +22212,19 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Skolernes sikkerheds- og kriseberedskab",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Det indstilles til skolerådet,\n1. at det godkendes, at emnet behandles på mødet den 8. marts 2027."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Skolerådet drøftede sagen kort og godkendte, at emnet behandles på mødet den 8.\nmarts 2027."
     },
     {
      "titel": "Sagsfremstilling",
@@ -22108,10 +22242,10 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Resultater fra Ungeprofilundersøgelsen 2025/2026",
    "afsnit": [
     {
@@ -22119,8 +22253,12 @@
      "tekst": "Det indstilles til skolerådet,\n1. at sagen drøftes."
     },
     {
+     "titel": "Beslutning",
+     "tekst": "Sundhedskonsulent Søren Lanng orienterede om udvalgte data fra\nUngeprofilundersøgelsen 2025/2026.\nSlides er vedlagt som bilag.\nSkolerådet drøftedes sagen, og nedenfor findes afklaring på rådets spørgsmål.\nSpecialskoler - BørnUngeLiv har svaret, at Ungeprofilundersøgelsen ikke er\nanvendt på specialskoler, da den er udviklet til og testet blandt elever i almene\nfolkeskoleklasser. Derfor har vi i Randers ikke valgt at inkludere specialskoler indtil\nvidere. Nogle kommuner vælger dog at inkludere elevgrupper fra specialskoler. I så\nfald er det vigtigt at afsætte ekstra tid til at gennemførelse undersøgelsen, da\nspørgeskemaet indeholder mange obligatoriske spørgsmål. Samtidig er det vigtigt\nogså at være opmærksom på, at et lavt elevtal kan gøre det svært at trække\nsærskilte rapporter for specialskoler, da anonymitetsreglerne kan medføre, at\nresultaterne sløres.\nYderligere resultater fra undersøgelsen - de samlede resultater tidligere blevet\npræsenteret for SIK-udvalget. Link til dagsordenspunktet: Sundheds- idræts- og\nkulturudvalget - C.2.25"
+    },
+    {
      "titel": "Sagsfremstilling",
-     "tekst": "Sundhedskonsulent Søren Lanng vil på mødet orientere om udvalgte data fra\nUngeprofilundersøgelsen 2025/2026. Slides fra mødet udsendes med referatet.\nFormålet med Ungeprofilundersøgelsen er at bidrage til at skabe de bedste betingelser for et\ngodt ungeliv. Undersøgelsen giver de unge et talerør og skoler og kommuner ny viden om\nunges hverdagsliv. Undersøgelsen omhandler følgende hovedemner:\nTrivsel\nSundhed\nHverdagsliv\nRusmidler\nRisikoadfærd\nResultaterne kan anvendes til at styrke den forebyggende indsats på skolen og i kommunen og\ndermed bidrage til at fremme de unges sundhed og trivsel. På sigt vil den også kunne bruges til\nat følge udviklingen af de forskellige hovedemner, både kommunalt og lokalt.\nUngeprofilundersøgelsen 2026/2027 er i gang i. Det er anden gang at undersøgelsen\ngennemføres i Randers Kommune."
+     "tekst": "Sundhedskonsulent Søren Lanng vil på mødet orientere om udvalgte data fra\nUngeprofilundersøgelsen 2025/2026. Slides fra mødet udsendes med referatet.\nFormålet med Ungeprofilundersøgelsen er at bidrage til at skabe de bedste betingelser for et\ngodt ungeliv. Undersøgelsen giver de unge et talerør og skoler og kommuner ny viden om\nunges hverdagsliv. Undersøgelsen omhandler følgende hovedemner:\nTrivsel\nSundhed\n\nHverdagsliv\nRusmidler\nRisikoadfærd\nResultaterne kan anvendes til at styrke den forebyggende indsats på skolen og i kommunen og\ndermed bidrage til at fremme de unges sundhed og trivsel. På sigt vil den også kunne bruges til\nat følge udviklingen af de forskellige hovedemner, både kommunalt og lokalt.\nUngeprofilundersøgelsen 2026/2027 er i gang i. Det er anden gang at undersøgelsen\ngennemføres i Randers Kommune."
     },
     {
      "titel": "Økonomi",
@@ -22134,12 +22272,16 @@
    "kommune": "Randers",
    "udvalg": "Skolerådet",
    "dato": "2026-11-30",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.randers.dk/vis?id=0c1b72ba-5b31-4170-a8b6-2983b292a6de",
-   "hentet": "2026-11-30T15:49:05.445Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=a42b5401-5ae8-4a41-862b-986dc8da90b0",
+   "hentet": "2026-12-04T22:34:12.658Z",
    "titel": "Eventuelt",
    "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Der var intet til eventuelt."
+    },
     {
      "titel": "Sagsfremstilling",
      "tekst": "Eventuelt"
@@ -22258,8 +22400,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 2,
-   "kilde": "https://dagsordener.randers.dk/vis?id=e448cd41-8bc5-460b-a6b9-9f181ee0297e",
-   "hentet": "2026-12-04T05:39:18.965Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=67f7b634-1bbf-4c66-8ceb-3c54873e2169",
+   "hentet": "2026-12-04T22:34:20.339Z",
    "titel": "Planlægning af dialogmøde m. Økonomiudvalget d. 15. marts 2027 v. Lars Sønderby",
    "afsnit": [
     {
@@ -22284,8 +22426,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 3,
-   "kilde": "https://dagsordener.randers.dk/vis?id=e448cd41-8bc5-460b-a6b9-9f181ee0297e",
-   "hentet": "2026-12-04T05:39:18.965Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=67f7b634-1bbf-4c66-8ceb-3c54873e2169",
+   "hentet": "2026-12-04T22:34:20.339Z",
    "titel": "Pause (Kl. 10.45-11.00)",
    "afsnit": [
     {
@@ -22302,8 +22444,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 4,
-   "kilde": "https://dagsordener.randers.dk/vis?id=e448cd41-8bc5-460b-a6b9-9f181ee0297e",
-   "hentet": "2026-12-04T05:39:18.965Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=67f7b634-1bbf-4c66-8ceb-3c54873e2169",
+   "hentet": "2026-12-04T22:34:20.339Z",
    "titel": "Status på Fremtidens Randers v. Lars Sønderby",
    "afsnit": [
     {
@@ -22328,8 +22470,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 5,
-   "kilde": "https://dagsordener.randers.dk/vis?id=e448cd41-8bc5-460b-a6b9-9f181ee0297e",
-   "hentet": "2026-12-04T05:39:18.965Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=67f7b634-1bbf-4c66-8ceb-3c54873e2169",
+   "hentet": "2026-12-04T22:34:20.339Z",
    "titel": "Justering af Personale- og Ledelsespolitikken v. Maria Schou",
    "afsnit": [
     {
@@ -22354,13 +22496,13 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 6,
-   "kilde": "https://dagsordener.randers.dk/vis?id=e448cd41-8bc5-460b-a6b9-9f181ee0297e",
-   "hentet": "2026-12-04T05:39:18.965Z",
-   "titel": "Anmodning om tilpasning af MED-struktur på omsorgsområdet v. Maria Schou",
+   "kilde": "https://dagsordener.randers.dk/vis?id=67f7b634-1bbf-4c66-8ceb-3c54873e2169",
+   "hentet": "2026-12-04T22:34:20.339Z",
+   "titel": "Anmodning om tilpasning af MED-struktur på omsorgsområdet v. Ditte Bach Sørensen",
    "afsnit": [
     {
      "titel": "Resumé",
-     "tekst": "Den 15. december 2025 vedtog byrådet en ny organisering af distrikter for\nomsorgsområdet i Randers Kommune. Den nye organisering betyder, at antallet af\ndistrikter reduceres fra nuværende 11 distrikter til 9 distrikter, at de tre sygeplejegrupper\nnedlægges og integreres i de 9 distrikter. Herudover ændres boligkategorien på center\nBakkegården og boligerne integreres med distrikt Bakkegården. Det betyder at Center\nBakkegården nedlægges som organisationsenhed.\nSom led i Sundhedsreform 2024 skal omsorgsområdet overdrage opgaver til regionen pr.\n1. januar 2027. Det omhandler bl.a. midlertidige pladser, hvor Hospice Randers,\nDøgngenoptræningen, Tryghedshotellet og Træningshøjskolen vil blive nedlagt, da\nomsorgsområdet ikke skal varetage denne opgave fremadrettet.\nDisse organisatoriske ændringer skal afspejles i MED-strukturen."
+     "tekst": "Den 15. december 2025 vedtog byrådet en ny organisering af distrikter for\nomsorgsområdet i Randers Kommune. Den nye organisering betyder, at antallet af\ndistrikter reduceres fra nuværende 11 distrikter til 9 distrikter, at de tre sygeplejegrupper\nnedlægges og integreres i de 9 distrikter. Herudover skal center Bakkegården nedlægges\nog integreres med distrikt Bakkegården.\nSom led i Sundhedsreform 2024 skal omsorgsområdet overdrage opgaver til regionen pr.\n1. januar 2027. det omhandler bl.a. midlertidige pladser, hvor Hospice Randers,\nDøgngenoptræningen, Tryghedshotellet og Træningshøjskolen vil blive nedlagt, da\nomsorgsområdet ikke skal varetage denne opgave fremadrettet.\nDisse organisatoriske ændringer skal afspejles i MED-strukturen."
     },
     {
      "titel": "Indstilling",
@@ -22368,7 +22510,11 @@
     },
     {
      "titel": "Sagsfremstilling",
-     "tekst": "Som følge af overdragelse af sundhedsopgaver til regionen som en del af sundhedsreform\n2024 samt ny organisering af distrikter som følge af ældrereformen skal MED-Strukturen\ntilpasses disse organisatoriske ændringer. Bilag 1 indeholder en oversigt med tilpasninger i\nMED-strukturen som følge af den ændrede organisering.\nFølgende lokal-MED nedlægges:\nDistrikt Langå, område Vest\nDistrikt Tørvebryggen, Område Syd\nCenter Bakkegården, Område Nord\nFølgende enheder med personalemøder med MED-status nedlægges:\nSygeplejegruppe Syd\nSygeplejegruppe Vest\nSygeplejegruppe Nord\nTryghedshotellet\n\nHospice Randers\nTabel 1 viser, hvad ændringerne betyder for den samlede MED-struktur i område Nord, Syd og\nVest på omsorgsområdet.\nTabel 1: Ændringer i MED-struktur i områderne\n\nOmråde Nord\nOmråde Syd\nOmråde Vest\nI alt\n\nNuværende organisering\nPersonalemøde\nLokal-MED\nmed MED-status\n\nNy organisering\nPersonalemøde\nLokal-MED\nmed MED-status\n\nMedarbejdere sundhedsreform\nPr. 1. januar overdrages medarbejdere fra Hospice Randers, Tryghedshotellet,\nDøgngenoptræning og Træningshøjskolen til regionen. På nuværende tidspunkt\nomhandler det 54 medarbejdere.\n\nMedarbejdere ældrereform\nNuværende medarbejdere i de enheder, der nedlægges, bliver flyttet til andre enheder.\nStørstedelen af medarbejderne flyttes til den enhed som pilene indikerer i bilag 1.\nMedarbejderne vil fremadrettet være dækket af lokal-MED i deres nye enhed.\nMedarbejdere, der er valgt som tillidsrepræsentanter, AMR og medarbejderrepræsentanter vil\nautomatisk være medlem af lokal-MED i den enhed de flyttes til indtil deres valgperiode\nudløber. Det betyder, at nogle lokal-MED vil have flere medlemmer end normalen, men dette\nvil blive tilpasset løbende som der er nye valg til MED-posterne. AMR og TR vil også have\nfunktion som AMR og TR i deres nye enhed.\nDen 17. november er sagens indhold behandlet og godkendt i sektor-MED omsorg.\nI løbet af 2027 udarbejdes et forslag til den konkrete sammensætning af distrikternes lokalMED. Forslaget behandles i lokal-MED, område-MED, sektor-MED samt HMU med henblik på\ndrøftelse og godkendelse. Sammensætningen skal være godkendt forud for valghandling i"
+     "tekst": "Den 15. december 2025 vedtog byrådet en ny organisering af distrikter for omsorgsområdet i\nRanders Kommune. Den nye organisering betyder, at antallet af distrikter reduceres fra\nnuværende 11 distrikter til 9 distrikter, at de tre sygeplejegrupper nedlægges og integreres i de\n9 distrikter. Herudover skal center Bakkegården nedlægges og integreres med distrikt\nBakkegården.\nSom led i Sundhedsreform 2024 skal omsorgsområdet overdrage opgaver til regionen pr. 1.\njanuar 2027. det omhandler bl.a. midlertidige pladser, hvor Hospice Randers,\nDøgngenoptræningen, Tryghedshotellet og Træningshøjskolen vil blive nedlagt, da\nomsorgsområdet ikke skal varetage denne opgave fremadrettet.\nDisse organisatoriske ændringer skal afspejles i MED-strukturen.\n\nMED-struktur\nBilag 1 indeholder en oversigt med de ændringer, der skal foretages i MED-strukturen som\nfølge af den nye organisering. Enheder i grå nuancer nedlægges. Side 2 i bilaget viser den nye\norganisering fra 2027.\nFølgende lokal-MED nedlægges:\n\nDistrikt Langå\nDistrikt Tørvebryggen eller Midtbyen\nCenter Bakkegården\nFølgende enheder med personalemøder med MED-status nedlægges:\nSygeplejegruppe Syd\nSygeplejegruppe Vest\nSygeplejegruppe Nord\nTryghedshotellet\nHospice Randers\nFølgende enheder opstarter personalemøder med MED-status:\nKvalitetsenheden\nTabel 1 viser, hvad ændringerne betyder for den samlede MED-struktur i område Nord, Syd og\nVest.\nTabel 1: Ændringer i MED-struktur i områderne\n\nOmråde Nord\n\nNuværende organisering\nPersonalemøde\nLokalmed MEDMED\nstatus\n\nNy organisering\n\nOmråde Syd\n\nOmråde Vest\n\nI alt\n\nPersonalemøde\nmed MED-status\n\nLokal-MED\n\nMedarbejdere\nMedarbejderne i de pågældende enheder vil blive flyttet til andre enheder. Størstedelen af\nmedarbejderne flyttes til den enhed som pilene indikerer i figur 1. Medarbejderne vil\nfremadrettet være dækket af lokal-MED i deres nye enhed.\nMedarbejdere, der er valgt ind i et lokal-MED, der nedlægges, vil blive medlem af lokal-MED i\nden enhed de hører til fra 1. januar 2027 og indtil deres valgperiode udløber. Det betyder, at\nnogle lokal-MED vil have flere medlemmer end normalen, men dette vil blive tilpasset løbende\nsom der er nye valg til MED-posterne. Medarbejdere, der er valgt som tillidsrepræsentanter,\nAMR og medarbejderrepræsentanter vil automatisk være medlem af lokal-MED i den enhed de\nflyttes til."
+    },
+    {
+     "titel": "Videre proces",
+     "tekst": "I efteråret 2027 udarbejdes et forslag til den konkrete sammensætning af distrikternes lokalMED. Forslaget behandles i lokal-MED, område-MED, sektor-MED samt HMU med henblik på\ndrøftelse og godkendelse.\nForslaget skal være godkendt inden valg i februar 2028."
     }
    ],
    "bilag": []
@@ -22380,8 +22526,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 8,
-   "kilde": "https://dagsordener.randers.dk/vis?id=e448cd41-8bc5-460b-a6b9-9f181ee0297e",
-   "hentet": "2026-12-04T05:39:18.965Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=67f7b634-1bbf-4c66-8ceb-3c54873e2169",
+   "hentet": "2026-12-04T22:34:20.339Z",
    "titel": "Foreløbige punkter til kommende møde v. Jesper Kaas Schmidt",
    "afsnit": [
     {
@@ -22398,8 +22544,8 @@
    "dato": "2026-12-09",
    "type": "dagsorden",
    "nr": 9,
-   "kilde": "https://dagsordener.randers.dk/vis?id=e448cd41-8bc5-460b-a6b9-9f181ee0297e",
-   "hentet": "2026-12-04T05:39:18.965Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=67f7b634-1bbf-4c66-8ceb-3c54873e2169",
+   "hentet": "2026-12-04T22:34:20.339Z",
    "titel": "Evaluering af mødet med udgangspunkt i kodeks v. Ditte Bach Sørensen",
    "afsnit": [
     {
@@ -22424,8 +22570,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 1,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Godkendelse af dagsorden",
    "afsnit": [
     {
@@ -22446,8 +22592,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 2,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Kvalitetsstandarder for Omsorg efter Serviceloven 2027",
    "afsnit": [
     {
@@ -22476,8 +22622,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 3,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Team Danmark aftale 2027-2030",
    "afsnit": [
     {
@@ -22506,8 +22652,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 5,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "BDO-analyse på socialområdet - initiativ 10 - Afvikling af særligt huslejetilskud",
    "afsnit": [
     {
@@ -22536,8 +22682,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 6,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Placering af nye vuggestuer og §83 specialdagtilbud",
    "afsnit": [
     {
@@ -22546,7 +22692,7 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Forvaltningen indstiller til byrådet via børne- og skoleudvalget og økonomiudvalget,\n1. at der etableres en almen vuggestue i Dagtilbud Sydvest på et areal på hjørnet af Gl.\nViborgvej og Skovhulevej i Over Hornbæk, der ejes af Randers Kommune.\n2. at der i tilknytning til den almene vuggestue i Dagtilbud Sydvest på hjørnet af Gl.\nViborgvej og Skovhulevej i Over Hornbæk opføres et §83 specialdagtilbud.\n3. at Specialbørnehaven Lucernevej ombygges til almen vuggestue, når institutionens\nbørn er flyttet ind i det nybyggede §83 specialdagtilbud.\n4. at der etableres en almen vuggestue i Dagtilbud Sydøst på et areal ved\nHammelvej/Clausholmvej/Paderup Boulevard, der ejes af Randers Kommune.\n5. at der etableres en almen vuggestue i Dagtilbud Sydøst ved at ombygge lokaler / en\nfløj på Tirsdalens Skole, R. Hougårdsvej i Kristrup. Den konkrete placering af\nvuggestuen på Tirsdalens Skole skal efterfølgende afklares i dialog med skolen.\n6. at placeringen af to midlertidige pasningsløsninger (let-byg) i Dagtilbud Sydvest og\nDagtilbud Sydøst behandles på møde i børne- og skoleudvalget den 11. januar 2027.\nBeslutning fra Børn- og Skoleudvalget, den 30. november 2026, punkt 136:\n1. Indstilles forkastet.\nKasper Fuhr Christensen, Martin Guldmann og Magnus Bigum stemte for.\nMerete Bak Laustsen, Tommy Bødker, Anne Hjortshøj og Lise-Lotte Leervad\n\nLarsen stemte imod.\n2. Indstilles forkastet.\nKasper Fuhr Christensen, Martin Guldmann og Magnus Bigum stemte for.\nMerete Bak Laustsen, Tommy Bødker, Anne Hjortshøj og Lise-Lotte Leervad\nLarsen stemte imod.\n3. Indstilles godkendt\n4. Indstilles forkastet.\nKasper Fuhr Christensen og Merete Bak Laustsen stemte for.\nTommy Bødker, Magnus Bigum, Martin Guldmann, Lise-Lotte Leervad Larsen og\nAnne Hjortshøj stemte imod.\n5. Socialdemokratiet og Venstre fremstiller følgende ændringsforslag – Inddragelse\nved placering af vuggestue på Tirsdalens Skole.\nDet foreslås, at det i den videre proces sikres, at:\nIdrætsklubben, skolebestyrelsen og skolens ledelse inddrages i arbejdet med at\nafklare mulige placeringer af en vuggestue på arealer omkring Tirsdalens Skole.\nDer gennemføres en dialog med de berørte parter om, hvordan en eventuel\nvuggestue vil påvirke skolens fysiske rammer, idrætsfaciliteter og daglige aktiviteter.\nInddragelsen skal ske, inden der træffes endelig beslutning om placering og\nindretning.\nFormålet er at sikre, at de berørte parters erfaringer, behov og perspektiver bliver\nen del af beslutningsgrundlaget.\nFor stemte Lise-Lotte Leervad Larsen, Anne Hjortshøj og Tommy Bødker.\nImod stemte Kasper Fuhr Christensen, Merete Laustsen og Martin Guldmann.\nMagnus Bigum undlod at stemme.\nÆndringsforslaget bortfalder.\n\nKasper Fuhr Christensen, Velfærdslisten stillede et ændringsforslag:\nDet foreslås, at mulighederne for en placering på eller i tilknytning til Tirsdalens\nSkole undersøges ved, at forvaltningen går i nærmere dialog med skolens ledelse\nog bestyrelse.\nFor stemte Kasper Fuhr Christensen, Merete Laustsen, Magnus Bigum og Martin\nGuldmann.\nImod stemte Lise-Lotte Leervad Larsen og Anne Hjortshøj.\nIndstilles godkendt.\n\nEt enigt udvalg indstiller, at forvaltningen undersøger nye placeringer, og herunder\nbeskriver tidsplaner og økonomiske konsekvenser.\n\n6. Indstilles godkendt"
+     "tekst": "Forvaltningen indstiller til byrådet via børne- og skoleudvalget og økonomiudvalget,\n1. at der etableres en almen vuggestue i Dagtilbud Sydvest på et areal på hjørnet af Gl.\nViborgvej og Skovhulevej i Over Hornbæk, der ejes af Randers Kommune.\n2. at der i tilknytning til den almene vuggestue i Dagtilbud Sydvest på hjørnet af Gl.\nViborgvej og Skovhulevej i Over Hornbæk opføres et §83 specialdagtilbud.\n3. at Specialbørnehaven Lucernevej ombygges til almen vuggestue, når institutionens\nbørn er flyttet ind i det nybyggede §83 specialdagtilbud.\n4. at der etableres en almen vuggestue i Dagtilbud Sydøst på et areal ved\nHammelvej/Clausholmvej/Paderup Boulevard, der ejes af Randers Kommune.\n5. at der etableres en almen vuggestue i Dagtilbud Sydøst ved at ombygge lokaler / en\nfløj på Tirsdalens Skole, R. Hougårdsvej i Kristrup. Den konkrete placering af\nvuggestuen på Tirsdalens Skole skal efterfølgende afklares i dialog med skolen.\n6. at placeringen af to midlertidige pasningsløsninger (let-byg) i Dagtilbud Sydvest og\nDagtilbud Sydøst behandles på møde i børne- og skoleudvalget den 11. januar 2027.\nBeslutning fra Børn- og Skoleudvalget, den 30. november 2026, punkt 136:\n1. Indstilles forkastet.\nKasper Fuhr Christensen, Martin Guldmann og Magnus Bigum stemte for.\nMerete Bak Laustsen, Tommy Bødker, Anne Hjortshøj og Lise-Lotte Leervad\n\nLarsen stemte imod.\n2. Indstilles forkastet.\nKasper Fuhr Christensen, Martin Guldmann og Magnus Bigum stemte for.\nMerete Bak Laustsen, Tommy Bødker, Anne Hjortshøj og Lise-Lotte Leervad\nLarsen stemte imod.\n3. Indstilles godkendt\n4. Indstilles forkastet.\nKasper Fuhr Christensen og Merete Bak Laustsen stemte for.\nTommy Bødker, Magnus Bigum, Martin Guldmann, Lise-Lotte Leervad Larsen og\nAnne Hjortshøj stemte imod.\n5. Socialdemokratiet og Venstre fremstiller følgende ændringsforslag – Inddragelse\nved placering af vuggestue på Tirsdalens Skole.\nDet foreslås, at det i den videre proces sikres, at:\nIdrætsklubben, skolebestyrelsen og skolens ledelse inddrages i arbejdet med at\nafklare mulige placeringer af en vuggestue på arealer omkring Tirsdalens Skole.\nDer gennemføres en dialog med de berørte parter om, hvordan en eventuel\nvuggestue vil påvirke skolens fysiske rammer, idrætsfaciliteter og daglige aktiviteter.\nInddragelsen skal ske, inden der træffes endelig beslutning om placering og\nindretning.\nFormålet er at sikre, at de berørte parters erfaringer, behov og perspektiver bliver\nen del af beslutningsgrundlaget.\nFor stemte Lise-Lotte Leervad Larsen, Anne Hjortshøj og Tommy Bødker.\nImod stemte Kasper Fuhr Christensen, Merete Laustsen og Martin Guldmann.\nMagnus Bigum undlod at stemme.\nÆndringsforslaget bortfalder.\n\nKasper Fuhr Christensen, Velfærdslisten stillede et ændringsforslag:\nDet foreslås, at mulighederne for en placering på eller i tilknytning til Tirsdalens\nSkole undersøges ved, at forvaltningen går i nærmere dialog med skolens ledelse\nog bestyrelse.\nFor stemte Kasper Fuhr Christensen, Merete Laustsen, Magnus Bigum og Martin\nGuldmann.\nImod stemte Lise-Lotte Leervad Larsen, Anne Hjortshøj og Tommy Bødker.\nIndstilles godkendt.\n\nEt enigt udvalg indstiller, at forvaltningen undersøger nye placeringer, og herunder\nbeskriver tidsplaner og økonomiske konsekvenser.\n\n6. Indstilles godkendt"
     },
     {
      "titel": "Sagsfremstilling",
@@ -22570,8 +22716,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 7,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Godkendelse af renovering i almen boligorganisation og finansiering heraf",
    "afsnit": [
     {
@@ -22600,8 +22746,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 8,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Opsamlingssag fra Temamøde A og B ifm. Planstrategi 2027",
    "afsnit": [
     {
@@ -22630,8 +22776,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 12,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Vedtagelse af rammeindsatsplan for grundvandsbeskyttelse",
    "afsnit": [
     {
@@ -22660,8 +22806,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 14,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Områdefornyelse Ålum - Vedtagelse af program",
    "afsnit": [
     {
@@ -22690,8 +22836,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 15,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Budgetopfølgning og forventet regnskab pr. 30. september 2026",
    "afsnit": [
     {
@@ -22720,8 +22866,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 16,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "'Fremtidens Randers Kommune' - endelige udmøntningsplaner",
    "afsnit": [
     {
@@ -22750,8 +22896,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 17,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Sagsbehandlingsfrister",
    "afsnit": [
     {
@@ -22784,8 +22930,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 18,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Valg af medlemmer til Huslejenævnet",
    "afsnit": [
     {
@@ -22814,8 +22960,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 19,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Godkendelse af ændringer til betalingsvedtægten for Vandmiljø Randers A/S",
    "afsnit": [
     {
@@ -22844,8 +22990,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 20,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Godkendelse af takster 2027 for Vandmiljø Randers A/S",
    "afsnit": [
     {
@@ -22874,8 +23020,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 21,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Markering af Randers bys 725 års købstadsjubilæum",
    "afsnit": [
     {
@@ -22913,8 +23059,8 @@
    "dato": "2026-12-07",
    "type": "dagsorden",
    "nr": 24,
-   "kilde": "https://dagsordener.randers.dk/vis?id=ebba6702-db96-4d66-b806-96c4a00a3f19",
-   "hentet": "2026-12-03T17:13:19.364Z",
+   "kilde": "https://dagsordener.randers.dk/vis?id=c0d8a44a-5249-4d4f-8bc0-787871796637",
+   "hentet": "2026-12-04T22:34:01.000Z",
    "titel": "Digital godkendelse af tilstedeværelse",
    "afsnit": [
     {
@@ -22924,6 +23070,592 @@
     {
      "titel": "Sagsfremstilling",
      "tekst": "Digital godkendelse for tilstedeværelse."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-1": {
+   "id": "randers-2026-12-09-aeldreraadet-1",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Ældrerådsmøde den 9. december 2026",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Godkendelse af dagsorden\nBemærkninger til referat af ordinært møde den 11. november 2026\nMeddelelser"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-2": {
+   "id": "randers-2026-12-09-aeldreraadet-2",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Høring på SKI udbud 50.97 Diabetesartikler 2027",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Der er høring på udbudsmateriale til SKI udbud på 50.97 Diabetesartikler. SKI er en\nforkortelse for Statens og Kommunernes Indkøbsservice.\nAftalen omfatter kommunernes indkøb af diabeteshjælpemidler til borgere efter\nservicelovens § 112, herunder blandt andet blodsukkerapparater, teststrimler, lancetter,\npenkanyler og produkter til kontinuerlig glukosemåling.\nAftalen forventes at træde i kraft november 2027."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller til Ældrerådet,\n1. at materialet drøftes og det besluttes, om der skal indgives et høringssvar til\nudbuddet SKI 50.97 Diabetesartikler 2027."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "SKI har nu åbnet for høringen af de kommunale ældre- og handicapråd på genudbuddet af den\nfælleskommunale aftale 50.97 Diabetesprodukter. Aftalen omfatter kommunernes indkøb af\ndiabeteshjælpemidler til borgere efter servicelovens § 112, herunder blandt andet\nblodsukkerapparater, teststrimler, lancetter, penkanyler og produkter til kontinuerlig\nglukosemåling (CGM).\nUdbudsmaterialet er udviklet i dialog med den kommunale ekspert- og faggruppe, markedet,\nbrugerrepræsentanter, som Diabetesforeningen har udpeget, samt diabetessygeplejersker fra\nFagligt Selskab for Diabetessygeplejersker. Der har blandt andet været fokus på leveringsvilkår\nog service, et bredt sortiment af kvalitetsprodukter, rammerne for sortimentsopdateringer og\nproduktændringer samt den digitale understøttelse af kommunernes bestillings- og\nbevillingsprocesser.\nLæs \"50.97 Diabetesprodukter 2027, Høringsvejledning\" for nemt og overskueligt overblik over\nudbuddet.\nHvis der er kendskab og interesse findes det detaljerede materiale i bilag B, C, D og E - men\nHøringsvejledningen giver et godt og overordnet overblik, og kan fint danne grundlag for evt.\nhøringssvar med kommentarer til udbuddet.\nNår høringen er afsluttet, gennemgår SKI de indkomne høringssvar og vurderer, hvilke input\nder skal indarbejdes i materialet. Kommunernes tilslutningsperiode er planlagt fra den 22.\nmarts til den 16. april 2027, og den nye aftale forventes at træde i kraft den 15. november\n\nDer er høringsfrist for Ældrerådet d. 22. januar 2027."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser ved beslutningen."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-3": {
+   "id": "randers-2026-12-09-aeldreraadet-3",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Oversigt over ældrerådets økonomi",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Det indstilles, at Ældrerådet:\n1. tager orienteringen om rådets aktuelle budgetoversigt til orientering."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-4": {
+   "id": "randers-2026-12-09-aeldreraadet-4",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Temadag om rådets fremtidige arbejde",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Det indstilles, at Ældrerådet:\n1. drøfter afholdelsen af en temadag om rådets fremtidige arbejde."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-5": {
+   "id": "randers-2026-12-09-aeldreraadet-5",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Spørgsmål fra rådsmedlem",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Det indstilles, at Ældrerådet:\n1. tager orienteringen til efterretning."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Omsorgschef Lene Jensen og Visitationsleder Steffen Hjorth Sunesen deltog på Ældrerådets\nmøde d. 11. november under punktet: \"Drøftelse med Omsorgschefen og Visitationschefen\"\nmhp. at svare på række spørgsmål rejst af rådsmedlem Helle Hansen. Da det ikke var muligt at\nnå omkring alle spørgsmål på mødet, blev det aftalt at Lene Jensen deltog igen på\nældrerådsmødet d. 9. december igen med det formål, at svare på de resterende spørgsmål.\nOmsorgschef Lene Jensen deltager under punktet kl. 11.00 - 11.30.\nSPØRGSMÅL\n1. Hvordan oplever ledere, medarbejdere, borgere sommeren 2026?\na. Er der lavet en analyse/opsamling herpå?\nb. Er der sket ændringer i medarbejdersammensætningen, antal ufaglærte, faglærte ,\nspl, assistent, fys og ergo på ældreområdet generelt (plejehjem , Ude Distrikter).\nc. Bliver nye medarbejdere oplært inden / i forbindelse med ansættelse ?\na. Hvilke faggrupper fx? (hvis der er forskel)\n2. Hvordan står det til med ventetider på hjælpemidler?\na. Også i forhold til personlig pleje (borgere oplever ventetider på over 3 uger på\npersonlig pleje)\nb. Kan man udelukkende søge plejebolig digitalt?\nc. Hvad med de borgere der ikke kan færdes på IT-platforme?\nd. Er der ændringer i bevillingsniveauet?\ne. Hvordan står det til ift. nødopkald?\na. antal i august 2026 overfor tidligere år – har forvaltningen en opgørelse\nherover?\nf. Hvem kan få nødkald?\ng. Vil telefontiderne bliver ændret igen eller er telefonerne fortsat lukket de fleste dage\n\ni ugen?\n\n2. Budgettet 2027-2030:\na. Hvilke beløb mister andre kommuner på baggrund af reformen?\nb. Hvor mange medarbejdere overgår til regionen?\nc. Forestiller man sig kvaliteten af plejen/sparring for medarbejdere bliver påvirket af\nreformen i Randers – i så fald hvordan?"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-6": {
+   "id": "randers-2026-12-09-aeldreraadet-6",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Orientering om handleplan for hjælpemidler",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Sag 106 fra Omsorgsudvalgsmødet d. 9. november 2026: \"Handleplan vedr. visitation af\nhjælpemidler\" videresendes til Ældrerådet til orientering.\nOmsorgsudvalget har på møde før sommerferien fået en generel introduktion til visitation\naf personlig pleje og praktisk bistand, boliger samt hjælpemidler. På sidste udvalgsmøde\nfik udvalget en gennemgang særligt med fokus på hjælpemidler, organisering og antal\nsager samt den hjælpemiddelanalyse der blev udarbejdet i 2021 og hvad der er lavet af\ntiltag siden for at afvikle den aktuelle venteliste på hjælpemidler. I denne sag lægges der\nop til politisk drøftelse og beslutning vedr. sagsbehandling af hjælpemidler på udvalgte\nområder."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Det indstilles, at Ældrerådet:\n1. tager orienteringen til efterretning."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Indstillingspunkter fra omsorgsudvalgsmødet d. 9. november 2026\nForvaltningen indstiller til omsorgsudvalget\n1. at udvalget tager forvaltningens gennemgang til efterretning\n2. at udvalget godkender at nuværende praksis med digitale ansøgninger fastholdes\n3. at udvalget godkender at der tilføres 2 årsværk med henblik på at nedbringe\nsagsbehandlingstiden hurtigere end det ellers vil være muligt, således at der i sager, der\nhverken er akutte eller komplekse kan træffes hurtigere afgørelse\n4. at udvalget godkender at nuværende praksis omkring kommunikation til borgerne\ntilpasses, således at forvaltningen fremover indskriver den forventede sagsbehandlingstid\ni kvitteringsbreve, dog således at der ikke anvendes administrative ressourcer på at\ngenfremsende brev om udskudt sagsbehandlingsfrist, hvis det skønnes at fristen\noverskrides med mindre end 4 uger, og at forvaltningen skal undersøge muligheden for at\ntilkøbe/udvikle et IT-system til at skabe overblik over sagsmængden, herunder udgiften\nhertil.\n\n5. at udvalget godkender at der etableres løbende bevillinger for personlige hjælpemidler i\nhenhold til det i sagen anførte skema samt implementeres som beskrevet i sagen og at\nordningen evalueres om 1 år.\n6. at udvalget godkender at dokumentationskravet om 8 ugers kørselsbog nedsættes til 4\nuger pr. 1. januar 2027 vedr. genbevillinger på bilområdet.\n7. at udvalget godkender at forvaltningen laver en evaluering af ventetid m.v ifht personlige\nhjælpemidler om 1 år, og at omsorgsudvalget får en sag vedr. ændret lovgivning om\nkompressionsstrømper til januar, idet det forventes at en stor del af problemet med\nventetid til personlige hjælpemidler hidrører herfra.\n\nSagsfremstillingen fra Omsorgsudvalgsmødet d. 9. november 2026\nOmsorgsudvalget har på møde før sommerferien fået en generel introduktion til visitation af\npersonlig pleje og praktisk bistand, boliger samt hjælpemidler.\nPå sidste udvalgsmøde fik udvalget en gennemgang særligt med fokus på hjælpemidler,\norganisering og antal sager samt den hjælpemiddelanalyse der blev udarbejdet i 2021 og hvad\nder er lavet af tiltag siden for at afvikle den aktuelle venteliste på hjælpemiddelområdet. Dette\nmed baggrund i, at hjælpemiddelområdet, særligt personlige hjælpemidler (bl.a.\nkompressionsstrømper) i øjeblikket er pressede på overholdelse af sagsbehandlingstiden. Det\ner områder, der er præget af høj kompleksitet i sagsbehandlingen, hvilket også har indflydelse\npå sagsbehandlingstiden.\nOmsorgsudvalget vil på mødet blive præsenteret for beslutningsoplæg vedr. følgende\ntematikker:\nDigitale ansøgninger\nPrioritering af sager\nKommunikation\nLøbende bevillinger\nGenbevillinger på bilområdet\nForvaltningen vil på mødet gennemgå, hvad der er arbejdet med siden udvalgsmødet før\nsommerferien, give en status på ventelisten til personlige hjælpemidler, og komme med oplæg,\nder belyser fordele og ulemper ved forskellige modeller, som danner baggrund for udvalgets\nbeslutning på ovenstående punkter.\n\nBeslutninger fra Omsorgsudvalgsmødet d. 9. november 2026\n1. at taget til efterretning\n2. at godkendt.\n\nUdvalget udtrykker sin tilfredshed med, at der til ikke-digitale borgere er mulighed for at\nkontakte visitationen eller medarbejdere for hjælp til at udfylde ansøgninger.\n3. at godkendt.\n4. at, et ændringsforslag fra Karina Hjorth om, at det indskrives i kvitteringsbrevet, at\nansøger kun vil modtage brev om forlænget sagsbehandlingstid, såfremt den forventes\noverskredet med mere end 4 uger blev godkendt.\n5. at, godkendt med tilføjelse, at udvalget ønsker status om et halvt år.\n6. at, udvalget besluttede at benytte en 4-ugers kørselsdagbog/ 4 ugers dokumentation\nbåde ved bevillinger og genbevillinger på bilområdet.\nEt ændringsforslag fra Karina Hjorth om, at ansøger ikke skal medsende kørekortattest\nfra egen læge, såfremt ansøger allerede har et kørekort, der er gyldigt i minimum 8 år\nfremover (svarende til bilens forventede levetid), og det bekræftes af ansøger, at der ikke\ner sket ændringer i personens helbredsmæssige tilstand, blev forkastet med 1 stemme\nfor og 6 stemmer imod. For stemte Karina Hjorth. Imod stemte Nicolai Estrup, Jens\nLaursen, Louise Høeg, Niels Jørgen Thomsen og Anders Henrik Jensen.\n7. at godkendt med tilføjelse, at udvalget ønsker status om et halvt år.\nEt forslag fra Karina Hjorth om at forvaltningen bedes undersøge muligheden for også at\nscreene på genbevilling af visse andre hjælpemidler, der benyttes af borgere med\npermanente handicap, herunder bl.a. men ikke udelukkende kørestole, således at\nansøgerne hurtigere kan få be- eller afkræftet, om man er berettiget til udskiftning af sit\nhjælpemiddel. Der kunne f.eks. screenes på, om hjælpemidlet har en vis alder, og/eller,\nom borgeren har benyttet denne type hjælpemiddel i minimum X år, således at selve\nsagsbehandlingen reelt kun handler om at finde ud af, hvad der er den bedste løsning.\nForslaget sendes tilbage til forvaltningen der undersøger eventuel mulig løsning."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "En udvidelse med 2 medarbejdere vurderes samlet at medføre udgifter til løn mv. på ca.\n1,1 mio. kr., som finansieres inden for omsorgsområdets samlede budget."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-7": {
+   "id": "randers-2026-12-09-aeldreraadet-7",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Ældrerådets mødekalender",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "14. januar\n\nOrdinært møde\n\nLaksetorvet,\nlokale C.3.10, kl.\n\nfebruar\n4. marts\n\nOrdinært møde\n\nLaksetorvet,\nGæstekantinen,\nTinghallen BDO\nLounge, Tingvej\n20, 8800 Viborg\n\n11. marts\n\nOrdinært møde\n\nLaksetorvet,\nlokale C.3.10, kl.\n\n11. marts\n8. april\n\nMøde med Madservice\nKronjylland\nOrdinært møde\n\n9. april\n\nMøde i Regionsældreråd\n\n13. april\n\nDialogmøde med\nomsorgsudvalget\n\n23. april\n\nJubilæum Madservice\nKronjylland\n\nMadservice\nKronjylland\n\n13. maj\n\nRepræsentantskabsmøde\nDanske Ældreråd\nOrdinært møde\n\nNyborg Strand\n\n21. maj\n10. juni\n\n7-by møde i Aalborg\n\n11. august\n\nKaffekoncert\n\n12. august\n\nOrdinært møde\n\nTemadag om introduktion\ntil ældrerådsarbejdet mv.\n\nOrdinært møde\n\nLaksetorvet,\nlokale C.3.10, kl.\nRønde\n\nLaksetorvet,\nlokale C.3.10, kl.\nLaksetorvet,\nlokale C.3.10, kl.\nDørene åbner kl.\nBorgmesteren\nbyder\nvelkommen. Sven\nAage Madsen\nholder foredrag.\nStationspumaerne\nholder koncert.\nPeder Vagn\nPoulsen er\nkonferencier\nLaksetorvet,\nlokale C.3.10, kl.\n\n27. august\n\nBudgetorientering\n\nVirtuel\nbudgetorientering\nLokale C.3.10 er\nreserveret til\nÆldrerådet, og\nrådets\nmedlemmer kan\ndeltage\n\nseptember\n\nOrdinært møde\n\nLaksetorvet,\nlokale C.3.10, kl.\n\nseptember\n5. oktober\n\nWorkshop\n\n7. oktober\n\nBorgermøde i\nÆldresagen\n\noktober\n\nOrdinært møde\n\nLaksetorvet,\nlokale C.3.10, kl.\n\noktober\n\nDialogmøde omkring\nsundhed\n\nHadsten\n\noktober\n\nErfa-møde – 7-by\nsamarbejde\n\nOdense\n\nnovember\nnovember\n\nTemadag i Danske\nÆldreråd\n\nViborg\n\nBoligkonference\n\nRandersBolig,\nMarsvej 1, 8960\nRanders SØ\n\nnovember\n\nOrdinært møde\n\nLaksetorvet,\nlokale C.3.10, kl.\n\nnovember\ndecember\n\nSundhedspolitisk\nKonference\n\nFredericia\n\nOrdinært møde\n\nLaksetorvet,\nlokale C.3.10, kl.\n\nDialogmøde med\nOmsorgsudvalget\n\nMødelokale\nAnnulleret og\nflyttes til d. 10.\nmarts 2027."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-aeldreraadet-8": {
+   "id": "randers-2026-12-09-aeldreraadet-8",
+   "kommune": "Randers",
+   "udvalg": "Ældrerådet",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.randers.dk/vis?id=91394ba4-b9ec-4ddf-82fe-766338967d99",
+   "hentet": "2026-12-04T22:34:07.402Z",
+   "titel": "Gensidig orientering og eventuelt",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Nyt fra formanden\nNyt fra udvalgene\nBorgerhenvendelser\nEventuelt"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bygningsforbedringsudvalg-1": {
+   "id": "randers-2026-12-09-bygningsforbedringsudvalg-1",
+   "kommune": "Randers",
+   "udvalg": "Bygningsforbedringsudvalg",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.randers.dk/vis?id=2187000e-5570-4929-97e7-19f5d555528a",
+   "hentet": "2026-12-04T22:34:33.540Z",
+   "titel": "Meddelelser og afbud",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Meddelelser og afbud"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bygningsforbedringsudvalg-2": {
+   "id": "randers-2026-12-09-bygningsforbedringsudvalg-2",
+   "kommune": "Randers",
+   "udvalg": "Bygningsforbedringsudvalg",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.randers.dk/vis?id=2187000e-5570-4929-97e7-19f5d555528a",
+   "hentet": "2026-12-04T22:34:33.540Z",
+   "titel": "Oversigt over bygningsforbedringsudvalgets økonomi",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Bygningsforbedringsudvalgets årlige rådighedsbeløb på 300.000 kr. samt overførte, uanvendte\nmidler fra tidligere år på 250.405 kr. udgjorde grundlaget for puljen i 2026. Af de overførte\nmidler var 50.000 kr. disponeret til et endnu ikke afsluttet projekt på Villavej 25 i Langå.\nDen samlede pulje udgjorde således 550.405 kr., hvoraf 500.405 kr. var disponible til nye\ntilsagn. Udvalget besluttede i maj 2026, at meddele tilsagn om tilskud til 10 ansøgere.\nBygningsforbedringsudvalget har følgende uafsluttede tilskudssager:\nAdresse\n\nBeløb\n\nGodkendelsesproces\n\nRolighedsvej 2, Havndal, 8970 Havndal\n\nUltimo 2027\n\nKirkevej 3, Øster Bjerregrav, 8920 Randers\nNV\n\nPrimo 2027\n\nNedre Vej 72, Albæk, 8930 Randers NØ\n\nudgifter)\n\nMedio 2027\n\nVestrupvej 143, Gimming, 8930 Randers\nNØ\n\nPrimo 2027\n\nVellevvej 6, Langå, 8870 Langå\n\nudgifter)\n\nPrimo 2027\n\nKærvej 2, Uggelhuse, 8960 Randers\n\nMedio 2027\n\nBredgade 11, Øster Bjerregrav, 8920\nRanders NV\n\nAftale ikke indgået\n\nBygningsforbedringsudvalget har følgende afsluttede tilskudssager:\nAdresse\n\nBeløb\n\nStatus\n\nVillavej 25, Langå, 8870 Langå\n\nUdført 2026\n\nKlattrupvej 21, Havndal, 8970 Havndal\n\nUdført 2026\n\nSødring Bygade 22, Sødring, 8970 Havndal 40.000 kr\n\nUdført 2026\n\nLohmannsgade 11, Langå, 8870 Langå\n\nAnsøger har trukket sig\n\nBygningsforbedringsudvalget midler i 2027 vil dermed udgøre enten 340.000 kr. eller 380.000\nkr. afhængig af om der indgåes aftale med Bredgade 11, hvilket er inkl. det årlige budget på\nBygningsforbedringsudvalget er hermed orienteret om status på enkeltsagerne og udvalgets\nøkonomi."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bygningsforbedringsudvalg-3": {
+   "id": "randers-2026-12-09-bygningsforbedringsudvalg-3",
+   "kommune": "Randers",
+   "udvalg": "Bygningsforbedringsudvalg",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.randers.dk/vis?id=2187000e-5570-4929-97e7-19f5d555528a",
+   "hentet": "2026-12-04T22:34:33.540Z",
+   "titel": "Eventuelt",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Eventuelt"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-1": {
+   "id": "randers-2026-12-09-bevaringsudvalget-1",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Meddelelser og afbud",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Meddelelser og afbud"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-2": {
+   "id": "randers-2026-12-09-bevaringsudvalget-2",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Mødedatoer for 2027",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forslag til mødekalender 2027 for bevaringsudvalget (og bygningsforbedringsudvalget BFU)\n24. februar 2027\n28. april 2027 (inkl. BFU)\n29. september 2027\n1. december 2027. (inkl. BFU)\nMødetidspunktet for møderne er som udgangspunkt kl. 15.30, men kan afvige ved særlige\nlejligheder, hvilket vil fremgå af mødeindkaldelsen.\nBevaringsudvalget bedes drøfte de foreslåede mødetidspunkter for 2027."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-3": {
+   "id": "randers-2026-12-09-bevaringsudvalget-3",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Oversigt over bevaringsudvalgets økonomi",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Bevaringsudvalgets årlige rådighedsbeløb er på 94.500 kr., som f.eks. kan anvendes til tilskud\ntil rådgivning eller formidlingsprojekter af kulturarven.\nDer er praksis for at overskydende midler fra tidligere år overføres og tilgår årets\nrådighedsbeløb. Der blev fra 2025 til 2026 overført 152.368 kr fra tidligere år.\nDer er reserveret midler til udarbejdelse og en formidlingsprojekt i form af en folder der\nomhandler en cykeltur fra Randers til Mellerup. Udvalget har reserveret 150.000 kr. til dette\nprojekt, samt udgifter til medlemskab af By og Land til godt 2000 kr.\nMuseum Østjylland står for udarbejdelsen af folderen, som forventes offentliggjort til foråret\nI 2027 må det derfor forventes at udvalget ca. har det årlige rådighedsbeløb til deres\ndisposition til nye projekter.\nBevaringsudvalget er hermed orienteret om udvalgets økonomi for 2026 og 2027."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-4": {
+   "id": "randers-2026-12-09-bevaringsudvalget-4",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Drøftelse vedr. bevaringsudvalgets udtalelser",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Bevaringsudvalget orienteres om, at de stående udvalg har tilkendegivet et ønske om, at\nbevaringsudvalgets udtalelser i højere grad beskriver de faglige vurderinger og hensyn, der\nligger til grund for udtalelserne. Formålet er at styrke beslutningsgrundlaget og understøtte den\nefterfølgende politiske behandling af sagerne.\nDer vil derfor være fokus på, at udtalelserne fremadrettet i relevant omfang suppleres med\nuddybende begrundelse, så bevaringsudvalgets udtalelserne i højere grad fremstår\nvelbegrundede og giver de stående udvalg et fyldestgørende grundlag for deres videre\nbehandling af sagerne."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-5": {
+   "id": "randers-2026-12-09-bevaringsudvalget-5",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Hobrovej 26B, 8900 Randers C, Ansøgning om nedrivning af etageejendom",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Randers Kommune har modtaget en ansøgning om nedrivning af en bevaringsværdig bygning\npå Hobrovej 26b, 8900 Randers C. Ansøgningen kommer fra Forberedelsesskolen, som\nønsker at udvide skolen, så den i fremtiden omfatter Hobrovej 26b og Hobrovej 28.\nAnsøger begrunder den ønskede nedrivning med, at udvidelsen forudsætter at de to bygninger\nnedrives, da skolen ikke finder bygningerne egnede til at transformere til skoleformål, da\nbevarelsen af eksisterende bygning, skønsmæssigt vil medføre en fordobling af\nkvadratmeterprisen i forhold til nybyggeri, samt at de konstruktions- og installationsmæssige\nændringer i etageadskillelserne vil medføre rumhøjder, der er uegnede til undervisningsformål.\nAnsøger begrunder ligeledes, at den ønskede nedrivning med, at anvendelsesændringen fra\nbolig til skole vurderes at medføre krav om at bygningsdelene lever op til gældende krav til\nskolebyggeri vedr. f.eks. belastninger, bærende konstruktioner, brand, lyd, indeklima og\nenergi.\nEjendommen er omfattet af lokalplan 520 for Vester Altankvarteret. Det er en bevarende\nlokalplan, hvor formålet er at fastholde og bevare områdets særlige bebyggelsesstruktur,\nbygningstyper og bevaringsværdige bygninger, samt sikre, at ændringer og ny bebyggelse\ntilpasses områdets karakter, gadeforløb og eksisterende bebyggelses udtryk og dimensioner.\nKonkret er det i lokalplanen beskrevet, at bevaringsværdige bygninger kun må nedrives med\nbyrådets særlige godkendelse, samt at nedrivning kun kan ske hvis der foreligger et af\nRanders Kommune godkendt projekt for arealets fremtidige anvendelse.\nUdvidelsen er af en karakter, som forvaltningen vurderer er lokalplanpligtig, hvorfor det\nforventes at sagen skal politisk behandles.\nVedlagt sagen er oversigtskort, fotos af eksisterende bygning og tegningsmateriale der viser ny\nbygning.\nBevaringsudvalget bedes lave en udtalelse i forhold til selve nedrivningen af den\nbevaringsværdige bygning på Hobrovej 26b, som kan anvendes som rådgivning til de politiske\nudvalg i den samlede sags videre behandling."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-6": {
+   "id": "randers-2026-12-09-bevaringsudvalget-6",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Ærteholmsvej 4, Gjerlev, 8983 Gjerlev J, Ansøgning om nedrivning af en del af bebyggelsen",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Randers Kommune har modtaget en ansøgning om nedrivning af en del af Ærteholmsvej 4,\nGjerlev, 8970 Havndal.\nEjendommen ligger, hvor landevejen Ærteholmsvej møder Østermarksvej i Gjerlev. Den består\naf en firlænget ejendom, hvor der er en del beplantning foran bebyggelsen, som gør den svær\nat se fra offentlig vej, selvom den ligger forholdsvis tæt på vejen. Kendetegnende for\nbebyggelsen er at der er en vognport til ejendommen gennem længe mod vej.\nEjer ønsker at nedrive udlængen, som i BBR er bygning nr. 2. Den ligger mod øst. Derudover\nønskes hjørnet af bygning nr. 3 og nedrevet. Ejer beskriver at de indvendige forhold i\nbygningerne bevirker, at denne afgrænsning af nedrivningen giver mening. Bygningen ønskes\nnedrevet pga. bygningens tilstand.\nDe fire bygninger har alle hver en bevaringsværdi på 4, på en skala der går fra 1-9, hvor 1 er\nbygninger med højest bevaringsværdi. Bygninger der er registreret med en bevaringsværdi\nmellem 1-4 er optaget i Randers Kommuneplan. Bevaringsværdien er begrundet i at det\nfremstår som en samlet firlænget bebyggelse. Bygningerne blev optaget i kommuneplanen i\nEjendommen er hverken udpeget som værdigfuldt kulturmiljø i Randers Kommuneplan eller\nomfattet af en lokalplan med bevarende bestemmelser.\nEjendommens udlænger fremstår overvejende i røde mursten med skifer-eternittag. Stuehuset\nog enkelte facader på bygning nr. 4 er hvidpudsede. Stuehuset har undergået en del\nændringer. På bygning nr. 2 og hjørnet af bygning. 3 er der også foretaget ændringer i forhold\ntil dets originale udseende ved afblænding af en vognport og halvdelen af vinduerne, samt\nudskiftning af næsten alle vinduer til plastikvinduer. Det sydøstlige hjørne af bygning 2 er\nstyrtet sammen. Ifølge ansøger er dette sket i forbindelse med en storm.\nAnsøgningen er sendt i høring ved naboer, samt annonceret på kommunens hjemmeside jf.\nbygningsfredningsloven §18 med en indsigelsesfrist på 4 uger til og med fredag den 18.\ndecember 2026.\nVedlagt sagen i bilag 1 er oversigtskort og fotos af ejendo mmen, samt SAVE registrering i bilag\nBevaringsudvalget bedes drøfte ansøgningen om nedrivning."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-7": {
+   "id": "randers-2026-12-09-bevaringsudvalget-7",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Vestervangsvej 10, Dalbyneder, 8970 Havndal - Ansøgning om nedrivning af stuehus",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Randers Kommune har modtaget en ansøgning om nedrivning af stuehuset på Vestervangsvej\n10, Dalbyneder, 8970 Havndal\nEjendommen ligger ud til landevejen Vestervangsvej i Dalbyneder, med sparsom beplantning\nud til Vestervangsvej som gør den meget synlig fra vejen. Kendetegnende for bebyggelsen er\nat stuehuset ligger for sig selv, vinkelret på vejen og med to større haller spredt på\nejendommen.\nEjer ønsker at nedrive stuehuset, som i BBR er bygning nr. 1.\nAnsøger beskriver at huset trænger til en gennemgribende renovering hvilket bevirker, at\nansøger vurderer, at springet til at bygge nyt ikke er ret stort og ønsket om at bygge et nyt hus\nderfor giver mening for ansøger.\nStuehuset har en bevaringsværdi på 4, på en skala der går fra 1-9, hvor 1 er bygninger med\nhøjest bevaringsværdi. Bygningen der er registreret med en bevaringsværdi mellem 1-4 blev\noprindeligt optaget i Randers Kommuneplan i 2017. Oprindeligt var ejendommen firlænget. De\ntre udlænger blev også udpeget som bevaringsværdige, men blev nedrevet umiddelbart efter\nSAVE registreringen i 2014 og inden at registreringen blev optaget i kommuneplanen.\nEjendommen er hverken udpeget som værdifuldt kulturmiljø i Randers Kommuneplan eller\nomfattet af en lokalplan med bevarende bestemmelser.\nStuehuset fremstår overvejende i røde mursten og med murstensornamentik. Taget har\noprindeligt haft røde vingetegl med skalkafslutning jf. foto i bilag 1. I dag er taget med udhæng.\nAnsøgningen er sendt i høring ved naboer, samt annonceret på kommunens hjemmeside jf.\nbygningsfredningsloven §18 med en indsigelsesfrist på 6 uger til og med den 15. januar 2027.\nVedlagt sagen i bilag 1 er oversigtskort og fotos af ejendo mmen, samt SAVE registrering i bilag\nBevaringsudvalget bedes drøfte ansøgningen om nedrivning."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-bevaringsudvalget-8": {
+   "id": "randers-2026-12-09-bevaringsudvalget-8",
+   "kommune": "Randers",
+   "udvalg": "Bevaringsudvalget",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.randers.dk/vis?id=89efa329-5b73-41a0-b0ba-2defa5f16fe6",
+   "hentet": "2026-12-04T22:34:38.492Z",
+   "titel": "Eventuelt",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Eventuelt"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-1": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-1",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Godkendelse af dagsorden",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Godkendelse af dagsorden"
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-2": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-2",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Status på civilsamfundsstrategien",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Der gives en status på den indledende politiske dialog med relevante fagudvalg som led i\narbejdet med en ny tværgående civilsamfundsstrategi."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller til §17, stk. 4-udvalget for Fremtidens Randers Kommune\n1. at orienteringen tages til efterretning."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Udvalget godkendte på mødet den 7. oktober 2026 (sag 35) procesplanen for det videre\narbejde med en ny tværgående civilsamfundsstrategi. Processen indebærer bl.a. en\nindledende politisk dialog med relevante fagudvalg.\nFagudvalgenes input skal danne afsæt for den videre dialog med aktører fra civilsamfundet og\nkommunale medarbejdere på området mv.\nFormandskabet har nu gennemført dialogrunden med de relevante fagudvalg og vil sammen\nmed forvaltningen give en opsamling på dialogen og de overordnede perspektiver, der er\nkommet frem."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser ved beslutningen."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-3": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-3",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Virksomhedsbesøg i 2027",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Forvaltningen har på baggrund af udvalgets temadrøftelse den 11. november og løbende\nindkomne input udarbejdet en bruttoliste over virksomheder og institutioner, som kan\nvære relevante at besøge i forbindelse med udvalgsmøderne i 2027.\nUdvalget skal i denne sag tage stilling til, hvilke steder forvaltningen skal arbejde videre\nmed."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller til §17, stk. 4-udvalget for Fremtidens Randers Kommune\n1. at udvalget drøfter og kommer med input til mulige virksomhedsbesøg og øvrige\nlokationer i 2027.\n2. at udvælge de virksomheder/lokationer som der ønskes indgået aftaler med om\nbesøg i forbindelse med udvalgsmøderne i 2027."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Udvalget har i forbindelse med temadrøftelsen på mødet den 11. november (sag 40), om det\nvidere arbejde, peget på et ønske om i højere grad at komme ud af huset og møde\nvirksomheder, uddannelsesinstitutioner og andre relevante aktører som led i udvalgets arbejde.\nPå den baggrund har forvaltningen udarbejdet en bruttoliste over lokationer, som vurderes at\nkunne være relevante at besøge. Bruttolisten skal fungere som et fleksibelt\nplanlægningsgrundlag - og bliver på mødet præsenteret for udvalget.\nDet foreslås at udvalget kommer med supplerende ønsker og herudover prioriterer de\nvirksomheder/lokationer, som forvaltningen skal gå i dialog med ift. afklare mulighederne for\nkonkrete besøg i 2027.\nFor så vidt udvalgsmødet den 24. februar 2027, er det aftalt at dette kan gennemføres hos\nvirksomheden Conmedia."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Eventuelle udgifter forbundet med de enkelte besøg afholdes inden for udvalgets\neksisterende budget."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-4": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-4",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Status på studietur i 2027",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Forvaltningen giver en status på arbejdet med studieturen i 2027."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller til §17 stk. 4-udvalget for Fremtidens Randers Kommune\n1. at orienteringen tages til efterretning."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "På udvalgets møde den 7. oktober har udvalget truffet beslutning om den videre model for\nudvalgets studieture. Forvaltningen giver på mødet en status på, hvor langt arbejdet er\nkommet."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser ved beslutningen."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-5": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-5",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Kommunikation og branding",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Udvalget drøfter kommunikation og branding med særligt fokus på, hvordan Randers\nKommune kan skabe den positive fortælling om byen og kommunen.\nKommunikationschef Karen Balling Radmer deltager under punktet og indleder drøftelsen\nmed et oplæg om forvaltningens arbejde med kommunikation og branding."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller til §17, stk. 4-udvalget for Fremtidens Randers Kommune\n1. at udvalget drøfter perspektiver i kommunikation og branding af Randers Kommune."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "På baggrund af temadrøftelsen på udvalgsmødet den 11. november sættes der på dette møde\nfokus på kommunikation og branding.\nKommunikationschef Karen Balling Radmer deltager under punktet og indleder med et oplæg\nom forvaltningens hidtidige og nuværende arbejde med kommunikation og branding. Oplægget\nvil blandt andet berøre det generelle arbejde med markedsføring og herunder arbejdet med\nRanders Kommune som attraktiv bosætningskommune.\nMed afsæt i oplægget lægges der op til en drøftelse af, hvordan den positive fortælling om\nRanders Kommune kan styrkes - både som grundlag for en fælles identitet og som et element i\narbejdet med at gøre kommunen attraktiv for borgere, besøgende og potentielle tilflyttere."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser ved beslutningen."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-6": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-6",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Ungeløftet i Randers Kommune",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Med konstitueringsaftalen har byrådet i Randers Kommune besluttet at etablere ét samlet\nungeområde. Ungeområdet er nu samlet i Center for Ungeindsats under\nArbejdsmarkedsforvaltningen. Under punktet orienterer arbejdsmarkedschef Morten\nSkivild om arbejdet med ungeområdet og Ungeløftet, herunder status på resultater.\nVicekommunaldirektør Lars Sønderby supplerer med en status på initiativet ’Ungeløftet i\nUniform’. Der lægges op til, at udvalget drøfter status og det videre arbejde."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller til §17, stk. 4-udvalget for Fremtidens Randers Kommune\n1. at drøfte status på ungeområdet, Ungeløftet og det videre arbejde."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Med konstitueringsaftalen har byrådet i Randers Kommune besluttet, at der skal etableres ét\nsamlet ungeområde. Ungeområdet er nu samlet i Center for Ungeindsats under\nArbejdsmarkedsforvaltningen. Arbejdet med unge, ikke mindst \"de 1000 unge\", er central i den\nstrategiske plan for Fremtidens Randers Kommune.\nCenter for Ungeindsats varetager uddannelses- og beskæftigelsesrettede indsatser til unge i\nalderen 15-29 år. Dette indebærer blandt andet uddannelses- og erhvervsvejledning i\nudskolingen herunder juniormesterlære, brobygningsaktiviteter, virksomhedspraktikker og\nfritidsjobindsatser samt beskæftigelsesrettede indsatser for unge på kontanthjælp. Center for\nungeindsats samarbejder med blandt andre grundskoler, ungdomsuddannelser, FGU,\nvirksomheder og civilsamfund.\nUngeløftet er en aftale fra oktober 2024 om at løfte unge mellem 15 og 29 år uden uddannelse\nog beskæftigelse, og den er gjort permanent med beskæftigelsesreformen. I Randers\nKommune er indsatsen rettet mod ca. 1.000 unge og forankret i Center for Ungeindsats, men\nimplementeres i et tæt og forpligtende samarbejde på tværs af alle kommunens forvaltninger herunder om at skabe 200 muligheder til de unge inden for kommunens egen organisation.\nUngeløftet kalder på partnerskaber og nye løsninger – initiativet ’Ungeløftet i Uniform’ er et\neksempel herpå.\nUnder punktet orienterer arbejdsmarkedschef Morten Skivild om arbejdet med ungeområdet og\nUngeløftet, herunder status på resultater. Vicekommunaldirektør Lars Sønderby supplerer med\nen status på initiativet ’Ungeløftet i Uniform’."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser ved beslutningen."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-7": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-7",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Mødekalender 2028",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "I denne sag forelægger forvaltningen forslag til udvalgets mødekalender for 2028."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Forvaltningen indstiller til §17, stk. 4-udvalget for Fremtidens Randers Kommune\n1. at udvalget godkender mødetidspunkter for 2028."
+    },
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen foreslår, at der i 2028 afholdes seks møder:\nOnsdag den 23. februar 2028\nOnsdag den 5. april 2028\nOnsdag den 7. juni 2028\nOnsdag den 16. august 2028\nOnsdag den 11. oktober 2028\nOnsdag den 6. december 2028\nMøderne afholdes som udgangspunkt fra kl. 16.00-19.00 på Laksetorvet. Såfremt det findes\nrelevant, kan møderne også afvikles på andre relevante lokationer, herunder virksomheder,\nsamarbejdspartnere, institutioner eller lignende.\nI forbindelse med udvalgets oprettelse blev det besluttet, at udvalget selv tilrettelægger sin\nmødeplan og løbende kan justere antallet, placeringen og varigheden af møderne under\nhensyntagen til sagsgangen samt udvalgsmedlemmernes øvrige møder og aktiviteter.\nMødeplanen kan derfor justeres på et senere tidspunkt, hvis udvalget ønsker ændringer herunder fx udvide antallet af udvalgsmøder."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Der er ingen økonomiske konsekvenser ved beslutningen."
+    }
+   ],
+   "bilag": []
+  },
+  "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-8": {
+   "id": "randers-2026-12-09-17-stk-4-udvalget-for-fremtidens-randers-kommune-8",
+   "kommune": "Randers",
+   "udvalg": "§17 stk. 4 udvalget for Fremtidens Randers Kommune",
+   "dato": "2026-12-09",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.randers.dk/vis?id=6a976d6a-cc76-4211-8b39-d1c64ec16854",
+   "hentet": "2026-12-04T22:34:43.608Z",
+   "titel": "Digital godkendelse af tilstedeværelse",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Digital godkendelse af tilstedeværelse."
     }
    ],
    "bilag": []
@@ -22943,11 +23675,11 @@
    "tjekket": "2026-11-24"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=3574fdeb-e2d0-4730-8500-a52af2f4ad14": {
-   "senest": "2026-12-02",
+   "senest": "2026-12-04",
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=d907ab73-5bd3-45d2-a6f8-4cd68d3a6352": {
-   "senest": "2026-11-25",
+   "senest": "2026-12-04",
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=310c8de9-7a94-48da-914e-4974a0f246af": {
@@ -23007,7 +23739,7 @@
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=14b2944e-1c76-4fdd-819e-7620272fa144": {
-   "senest": "2026-11-30",
+   "senest": "2026-12-04",
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=499f5234-3d19-489b-870a-efff2e00e99b": {
@@ -23055,7 +23787,7 @@
    "tjekket": "2026-11-24"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=7e63bca1-b8c7-4db2-b94d-02eb2b863737": {
-   "senest": "2026-11-27",
+   "senest": "2026-12-04",
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=25a5275c-7a25-4a28-8488-edb4a492cd76": {
@@ -23147,7 +23879,7 @@
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=1d188606-de64-4d69-b04e-1c4f4aa34c2e": {
-   "senest": "2026-04-30",
+   "senest": "2026-12-04",
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=e5cc2b3a-f049-459b-b214-a7fffd54871a": {
@@ -23155,7 +23887,7 @@
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=77885044-0f84-4db2-b5f8-f878686f426e": {
-   "senest": "2026-06-29",
+   "senest": "2026-12-04",
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=59973a28-e719-44d2-b6ef-a4b620918015": {
@@ -23179,7 +23911,7 @@
    "tjekket": "2026-11-24"
   },
   "https://dagsordener.randers.dk/Sitemap/ForCommittee?committeeId=7f934624-5955-4f16-83d4-fc0ad45cf869": {
-   "senest": "2026-11-16",
+   "senest": "2026-12-04",
    "tjekket": "2026-12-04"
   },
   "https://dagsordener.randers.dk/Sitemap/StaticPages": {
@@ -23188,6 +23920,6 @@
   }
  },
  "parser": 3,
- "opdateret": "2026-12-04T05:39:18.967Z",
+ "opdateret": "2026-12-04T22:34:43.611Z",
  "kommune": "Randers"
 }
