@@ -8,6 +8,11 @@ Options +Includes
 AddOutputFilter INCLUDES .html
 # Egen side for adresser, der ikke findes (bygges af avis/byg.mjs)
 ErrorDocument 404 /404.html
+# Tekstfiler (robots.txt, llms.txt) er UTF-8; uden det viser nogle browsere æ, ø og å forkert. Kræver samme tilladelse som
+# AddOutputFilter ovenfor, og IfModule gør, at siden stadig virker, hvis serveren mangler mod_mime.
+<IfModule mod_mime.c>
+  AddCharset utf-8 .txt
+</IfModule>
 # Skjulte filer (fx uploadrobottens .ftp-*-tilstandsfiler) og PHP's fejllog kan ikke hentes udefra
 <FilesMatch "^(\..+|error_log)$">
   Require all denied
