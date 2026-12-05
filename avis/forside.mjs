@@ -41,7 +41,7 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   } else {
     const andre = [...sager.filter((s) => s.status === "kommer" && s.dato >= idag && !s.rutine), ...gitter].filter((s) => s.id !== leder.id);
     const s = andre.find((x) => KORT.test(billedeSti(x))) || andre[0] || leder, sti = billedeSti(s);
-    collage = `<img class="foto riv-foto" src="/${esc(sti)}" width="1000" height="656" alt="" fetchpriority="high">
+    collage = `<img class="foto riv-foto${KORT.test(sti) ? " riv-kort" : ""}" src="/${esc(sti)}" width="1000" height="656" alt="" fetchpriority="high">
       ${maerkat(href(s), s.status === "kommer" ? `Beslutning ${dag(s.dato)}` : `Besluttet ${dag(s.dato)}`)}
       <figcaption>${esc(s.titel)}${KORT.test(sti) ? " · Kort: © OpenStreetMap-bidragydere" : ""}</figcaption>`;
   }
@@ -50,7 +50,7 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   const opslag = (valg.opslag || []).find((o) => o.sag === leder.id);
   const indhold = opslag
     ? `<div class="strimmel-ydre"><div class="strimmel" tabindex="0" role="region" aria-label="Sagen i ${opslag.billeder.length} billeder"><div>${opslag.billeder.map((b, i) => `<img src="/${esc(b)}" width="640" height="800" alt="${esc(opslag.alt?.[i] || "")}"${i > 1 ? ' loading="lazy"' : ""} decoding="async">`).join("")}</div></div></div>`
-    : `<a class="dagens-billede" href="${href(leder)}" tabindex="-1" aria-hidden="true"><img class="riv-foto" src="/${esc(billedeSti(leder))}" width="1000" height="656" alt="" loading="lazy" decoding="async"></a>`;
+    : `<a class="dagens-billede" href="${href(leder)}" tabindex="-1" aria-hidden="true"><img class="riv-foto${KORT.test(billedeSti(leder)) ? " riv-kort" : ""}" src="/${esc(billedeSti(leder))}" width="1000" height="656" alt="" loading="lazy" decoding="async"></a>`;
 
   // Seks af de vigtigste nye sager (de sidste 14 dage, ellers ældre), nyeste øverst: højst to fra samme udvalg og én fra et lokaludvalg
   const graense = new Date(Date.parse(`${idag}T12:00:00Z`) - 14 * 864e5).toISOString().slice(0, 10), kort = [];

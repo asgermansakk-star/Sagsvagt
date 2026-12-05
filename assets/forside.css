@@ -66,6 +66,11 @@ a{color:inherit}h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.025em;font-w
 footer{border-top:1px solid rgba(230,223,211,.1)}
 /* Dele, der skifter med sagerne (avis/forside.mjs) */
 .riv-foto{object-fit:cover;aspect-ratio:1000/656;-webkit-mask:url(nyt/riv-maske.webp) center/100% 100% no-repeat;mask:url(nyt/riv-maske.webp) center/100% 100% no-repeat}
+/* Plankort og stedkort har etiket og kilde i hjørnerne: de ligger hele på et stykke papir, så det er papiret, den revne kant
+   skærer i, og ikke kortet (Asger 5/12-2026, som på sagssiderne i avis.css) */
+.riv-kort{object-fit:contain;box-sizing:border-box;padding:6.5% 5.5%;background:url(nyt/papir.webp) 0 0/640px repeat}
+/* På Dagens sags papir ville kortets papir ellers flyde ud i baggrunden: en svag skygge viser det revne stykke */
+.dagens-billede:has(.riv-kort){filter:drop-shadow(0 12px 20px rgba(14,15,20,.2)) drop-shadow(0 1px 2px rgba(14,15,20,.18))}
 .collage .d1{right:-70px;top:-40px;width:52%}.collage .d2{left:-90px;bottom:54px;width:68%;transform:rotate(-8deg)}.collage .d3{left:-70px;top:-30px;width:36%}
 .kant.vend{transform:scaleX(-1)}.maerke.bred{width:240px}.rubrikker{display:flex;flex-direction:column;gap:8px;min-width:0}
 .papirafsnit h2 a{color:inherit;text-decoration:none}.papirafsnit h2 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
