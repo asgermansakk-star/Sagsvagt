@@ -138,9 +138,9 @@ export async function bygBokse({ sager, udvalg, lokal, prUdvalg, prEmne }, h) {
   .boks-gitter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 40px; align-items: start; margin-top: 28px; }
   .boks-valg { display: grid; gap: 6px; }
   .boks-valg label { font-size: .8125rem; font-weight: 700; margin-top: 10px; }
-  .boks-valg select, .boks-valg textarea { font: inherit; font-size: .9375rem; padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: 8px; background: var(--kalk-lys); color: var(--nat); width: 100%; }
+  .boks-valg select, .boks-valg textarea { font: inherit; font-size: 1rem; width: 100%; }
   .boks-valg textarea { font: 500 .8125rem/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
-  .boks-valg .btn { justify-self: start; margin-top: 10px; border: 0; cursor: pointer; background: var(--nat); color: var(--kalk); }
+  .boks-valg .btn { justify-self: start; margin-top: 10px; }
   .boks-note { font-size: .8125rem; color: var(--muted); margin: 6px 0 0; }
   .boks-vis iframe { width: 100%; border: 0; display: block; margin-top: 8px; }
   @media (max-width: 860px) { .boks-gitter { grid-template-columns: 1fr; } }
