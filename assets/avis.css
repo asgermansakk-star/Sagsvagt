@@ -1224,3 +1224,10 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
 }
 /* Resuméet var mørkegråt (#3E3B40) også om natten og kunne næsten ikke ses */
 [data-tema="nat"] .dek { color: #B3ADA6; }
+
+/* fix/billeder: emnetegningerne (assets/emner, 1200×674 = 16:9) går helt ud til kanten, så de vises i kasser med samme
+   format. Så skæres kraner, fødder og huse ikke af. Gælder møderne (.mo-p); fotos, stedkort og natkort beskæres som før. */
+.mo-p img { width: 96px; height: auto; aspect-ratio: 16 / 9; }
+@media (max-width: 640px) { .mo-p img { width: 80px; height: auto; } }
+/* De små billedkort (.gk) står lige: den skæve vinkel fra papirtiden fik tegningerne til at se skåret ud i kanten */
+.gk:nth-child(n) .gk-billede { transform: none; }

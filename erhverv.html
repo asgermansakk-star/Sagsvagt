@@ -64,7 +64,8 @@
   .udsnit { background: var(--kalk-lys); color: var(--nat); border-radius: var(--r-kort); padding: 20px 22px 8px; box-shadow: 0 30px 70px -30px rgba(0,0,0,.65); }
   .udsnit > p { font: 700 .6875rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
   .sig { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--rule); }
-  .sig img { width: 76px; height: 52px; object-fit: cover; border-radius: 8px; background: var(--kalk-mork); }
+  /* Emnetegningerne er 16:9 og går helt ud til kanten: kassen har samme format, så intet skæres af (fix/billeder) */
+  .sig img { width: 76px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--kalk-mork); }
   .sig small { display: block; font: 700 .6875rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .sig small i { font-style: normal; color: var(--indigo); }
   .sig small em { font-style: normal; color: var(--vin); }
@@ -77,8 +78,8 @@
 
   /* Produkterne */
   .produkter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .produkt { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 22px; padding: 24px; border-radius: var(--r-kort); background: var(--kalk-lys); border: 1px solid var(--rule); }
-  .produkt img { width: 140px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--kalk); }
+  .produkt { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 22px; padding: 24px; border-radius: var(--r-kort); background: var(--kalk-lys); border: 1px solid var(--rule); }
+  .produkt img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--kalk); }
   .produkt h3 { font: 800 1.375rem/1.2 var(--sans); margin-bottom: 6px; }
   .produkt .hvem { font-size: .875rem; color: var(--muted); margin-bottom: 12px; }
   .produkt ul { margin: 0 0 14px; padding-left: 18px; font-size: .9375rem; }
