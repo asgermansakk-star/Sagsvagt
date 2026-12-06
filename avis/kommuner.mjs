@@ -5,6 +5,7 @@
 import { writeFile, mkdir, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { bygUdgave } from "./udgave.mjs";
+import { nyForside } from "./nyforside.mjs";
 
 const REGIONER = ["Hovedstaden", "Sjælland", "Syddanmark", "Midtjylland", "Nordjylland"];
 
@@ -68,14 +69,27 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
       }));
     }
 
-    // Forsiden i én spalte som Københavns: tophistorien, gitteret med "Vis flere" og tilmeldingen
-    return `<div class="wrap forside">
+    // Den gamle forside i én spalte (kun med NYFORSIDE=0): tophistorien, gitteret med "Vis flere" og tilmeldingen
+    const gammel = `<div class="wrap forside">
   ${topHistorie(top, R, billedeSti)}
   ${sagGitter(nyheder.filter((s) => s !== top).sort((a, b) => b.dato.localeCompare(a.dato) || b.score - a.score).slice(0, 72), R, billedeSti)}
   ${vagtBoks(R, `kommune-${k.slug}`, k.navn)}
   <p class="kilde-note">Sagsvagt læser dagsordener og referater fra byrådet og udvalgene i ${esc(k.kommune)}. ${esc(k.navn)} er ny på Sagsvagt, så vi viser de møder, kommunen har udgivet de seneste to måneder. Hver sag linker til kommunens eget dokument. <a href="./">Andre kommuner</a></p>
 </div>
 <style>.kilde-note { margin: 40px 0 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: var(--sekundaer); color: var(--muted); max-width: 52em; }</style>`;
+    return { gammel, top, nyheder };
+  };
+  // Kommunens forside som Københavns "I dag" (avis/nyforside.mjs, Asger 6/12-2026: alt i samme stilrene design): kommunens natkort
+  // øverst, Dagens sag, Besluttet, Emner, De næste dage og Kort nyt. Hovedet (titel, deling, login-laget) kommer fra side(), som i byg.mjs.
+  const nyKommuneForside = async (k, egne, { top, nyheder }, sideArg) => {
+    const tom = side({ ...sideArg, indhold: "" });
+    const hoved = tom.slice(tom.indexOf("<head>") + 6, tom.indexOf("</head>")).replace(/<link rel="(preload|stylesheet)"[^>]*>\n?/g, "").trim();
+    const krop = tom.slice(tom.indexOf(">", tom.indexOf("<body")) + 2, tom.indexOf('<a class="spring"'));
+    return nyForside({
+      sager: egne, nyheder, top, idag: h.IDAG, plankort: h.plankort, H: h, hoved, krop, k, rod: "../",
+      efter: '<script src="../assets/konto.js" defer></script>',
+      note: `${k.navn} er ny på Sagsvagt, så vi viser de møder, kommunen har udgivet de seneste to måneder. Hver sag linker til kommunens eget dokument.`,
+    });
   };
 
   for (const k of kommuner) {
@@ -88,7 +102,8 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
       await writeFile(join(ROD, "kommune", "koebenhavn.html"), `<!doctype html><html lang="da"><head><meta charset="utf-8"><title>Sagsvagt i København</title><link rel="canonical" href="${h.SITE_URL}index.html"><meta http-equiv="refresh" content="0; url=../index.html"><meta name="robots" content="noindex"></head><body><p><a href="../index.html">Gå til Sagsvagt i København</a></p></body></html>`);
       continue;
     }
-    const indhold = egne.length ? await egenSide(k, egne)
+    const egen = egne.length ? await egenSide(k, egne) : null;
+    const indhold = egen ? egen.gammel
       : `<div class="wrap"><div class="listing kommune-side">
   <p class="kicker"><a href="./">Alle kommuner</a> · Region ${esc(k.region)}</p>
   <h1>Sagsvagt i ${esc(k.navn)}</h1>
@@ -108,14 +123,15 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   <h2>Andre kommuner i Region ${esc(k.region)}</h2>
   ${chips(naboer)}
 </div></div>${stil}`;
-    await writeFile(join(ROD, "kommune", `${k.slug}.html`), side({
+    const sideArg = {
       titel: aaben ? `Sagsvagt i ${k.navn}: nyt fra byråd og udvalg – Sagsvagt` : `Følg byrådet i ${k.navn} – Sagsvagt`,
       beskrivelse: aaben
         ? `Det, politikerne i ${k.kommune} har besluttet og skal tage stilling til, fra byråd, udvalg og lokaludvalg.`
         : `Få besked, når byrådet og udvalgene i ${k.kommune} tager dit emne op. Skriv dig op, så åbner Sagsvagt i ${k.navn}.`,
       sti: `kommune/${k.slug}.html`, rod: "../", aktiv: egne.length ? "k-forside" : "kommune", indhold, kommune: egne.length ? k : null,
       login: egne.length > 0, // avisens forside i kommunen kræver login (Asger 2/12-2026); sagerne er åbne
-    }));
+    };
+    await writeFile(join(ROD, "kommune", `${k.slug}.html`), egen && process.env.NYFORSIDE !== "0" ? await nyKommuneForside(k, egne, egen, sideArg) : side(sideArg));
   }
 
   // "København, Albertslund, … og Viborg": København først, så de andre åbne kommuner alfabetisk

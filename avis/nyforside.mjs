@@ -5,6 +5,7 @@
 // Alt på siden kommer fra sagerne; råbet over rubrikken kan redaktionen sætte i avis/redaktion.json (sager.<id>.raab),
 // ellers er det udfaldet ("Godkendt") eller emnet.
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { EMNER } from "./beriget.mjs";
 import { emneId } from "./emnebilleder.mjs";
@@ -73,8 +74,12 @@ const MENU = [
   ["index.html", "I dag", "avis"], ["emne/", "Emner", "emner"], ["moeder.html", "Møder", "moeder"], ["partier.html", "Politikerne", "partier"],
 ];
 
-export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort, raab = () => "", H, hoved, krop, efter }) {
-  const { esc, hvorNavn, billedeSti, ROD } = H;
+// k: kommunen ({ slug, navn }) for de andre kommuners forside (kommune/<slug>.html, avis/kommuner.mjs); null = København (index.html).
+// rod: vejen fra siden til roden ("../" fra kommune/). Kommunens egne sektioner ligger i kommune/<slug>/.
+export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort = new Map(), raab = () => "", H, hoved, krop, efter, k = null, rod = "", note = "" }) {
+  const { esc, hvorNavn, ROD } = H;
+  const sek = k ? `${k.slug}/` : "";
+  const url = (s) => `${rod}${s.url}`, billedeSti = (s) => `${rod}${H.billedeSti(s)}`;
   const sprite = (await readFile(join(ROD, "assets", "emne-ikoner.svg"), "utf8")).replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "").replace(/<!--[\s\S]*?-->/g, "").trim();
   const emne = (s) => { const id = (s.emner || []).find((e) => EMNER[e]) || (EMNER[emneId(s)] ? emneId(s) : null); return id ? { id, ...EMNER[id] } : null; };
   const farve = (e) => (e?.f === "r" ? "r" : "b");
@@ -129,17 +134,17 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
 
   // ---------- Dele ----------
   const dato = `${stort(ugedag(idag))} ${lang(idag)}`;
-  const oe = naeste ? `<header class="top"><a class="oe" href="${esc(naeste.url)}"><i aria-hidden="true"></i>${esc(naeste.dato === idag ? "I dag" : stort(ugedag(naeste.dato)))} <span>${esc(hvorNavn(naeste.udvalg))}</span></a></header>` : "";
+  const oe = naeste ? `<header class="top"><a class="oe" href="${esc(url(naeste))}"><i aria-hidden="true"></i>${esc(naeste.dato === idag ? "I dag" : stort(ugedag(naeste.dato)))} <span>${esc(hvorNavn(naeste.udvalg))}</span></a></header>` : "";
 
   let dagensBillede = "";
   if (dagens) {
     const nat = await natPlankort(dagens, plankort, H), k = plankort.get(dagens.id);
     dagensBillede = nat
-      ? `<div class="billede kortbillede"><img src="${nat}" width="1600" height="900" alt="Natkort over ${esc(k.plannavn)} med ${k.status === "F" ? "lokalplanforslagets" : "lokalplanens"} grænse tegnet op" fetchpriority="high"><p class="plan-maerke"><small>${k.status === "F" ? "Lokalplanforslag" : "Lokalplan"}</small><b>${esc(k.plannavn)}</b></p><p class="kilde-kort">Kort: © OpenStreetMap · Grænse: Plandata.dk</p></div>`
+      ? `<div class="billede kortbillede"><img src="${rod}${nat}" width="1600" height="900" alt="Natkort over ${esc(k.plannavn)} med ${k.status === "F" ? "lokalplanforslagets" : "lokalplanens"} grænse tegnet op" fetchpriority="high"><p class="plan-maerke"><small>${k.status === "F" ? "Lokalplanforslag" : "Lokalplan"}</small><b>${esc(k.plannavn)}</b></p><p class="kilde-kort">Kort: © OpenStreetMap · Grænse: Plandata.dk</p></div>`
       : `<div class="foto"><img src="${esc(billedeSti(dagens))}" width="1200" height="674" alt="" fetchpriority="high"></div>`;
   }
   const naar = (s) => (s.status === "kommer" ? `${stort(ugedag(s.dato))} ${kort(s.dato)}` : kort(s.dato));
-  const dagensHtml = dagens ? `<a class="kort dagens avis" href="${esc(dagens.url)}">
+  const dagensHtml = dagens ? `<a class="kort dagens avis" href="${esc(url(dagens))}">
         ${dagensBillede}
         <div class="pad">
           <p class="kick ${dagens.status === "kommer" ? "vin" : "indigo"}">${esc(raabFor(dagens))}</p>
@@ -151,7 +156,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
             <svg viewBox="0 0 84 84" aria-hidden="true"><circle class="spor" cx="42" cy="42" r="36"/><circle class="fyld" cx="42" cy="42" r="36" stroke-dasharray="226.2" stroke-dashoffset="${o}"/></svg>
             <b aria-hidden="true">${n === 0 ? "I dag" : `${n}<small>${n === 1 ? "dag" : "dage"}</small>`}</b>
           </div>`; };
-  const naesteHtml = naeste ? `<a class="kort pad" href="${esc(naeste.url)}">
+  const naesteHtml = naeste ? `<a class="kort pad" href="${esc(url(naeste))}">
         <p class="mrk vin"><i></i>Næste møde</p>
         <div class="nedtael">
           ${ring(dageTil(idag, naeste.dato))}
@@ -159,7 +164,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
         </div>
       </a>` : "";
 
-  const storHtml = stor ? `<a class="kort avis" href="${esc(stor.url)}">
+  const storHtml = stor ? `<a class="kort avis" href="${esc(url(stor))}">
         <div class="foto"><img src="${esc(billedeSti(stor))}" width="1200" height="674" alt="" loading="lazy"></div>
         <div class="pad">
           <p class="kick indigo">${esc(raabFor(stor))}</p>
@@ -169,14 +174,14 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
       </a>` : "";
   const listeHtml = liste.length ? `<div class="kort avis">
         <ul class="liste">
-          ${liste.map((s) => `<li><a href="${esc(s.url)}"><div><p class="kick indigo">${esc(raabFor(s))}</p><b>${esc(s.titel)}</b><p class="meta">${esc(hvorNavn(s.udvalg))} · ${esc(kort(s.dato))}</p></div><div class="tb"><img src="${esc(billedeSti(s))}" alt="" loading="lazy"></div></a></li>`).join("\n          ")}
+          ${liste.map((s) => `<li><a href="${esc(url(s))}"><div><p class="kick indigo">${esc(raabFor(s))}</p><b>${esc(s.titel)}</b><p class="meta">${esc(hvorNavn(s.udvalg))} · ${esc(kort(s.dato))}</p></div><div class="tb"><img src="${esc(billedeSti(s))}" alt="" loading="lazy"></div></a></li>`).join("\n          ")}
         </ul>
         <a class="alle" href="#kortnyt">Flere sager</a>
       </div>` : "";
 
   const ikoner = `<div class="ikoner">${ORDEN.map((id) => { const e = EMNER[id], n = tal[id];
-    return `<a class="app ${farve(e)}" href="emne/${id}.html" aria-label="${esc(e.navn)}: ${n ? `${n} ${n === 1 ? "sag" : "sager"} på dagsordenen` : "ingen på dagsordenen lige nu"}"><span class="ik" aria-hidden="true"><svg class="i"><use href="#e-${id}"/></svg></span><b aria-hidden="true">${KORTNAVN[id]}</b><small aria-hidden="true">${n ? `${n} ${n === 1 ? "sag" : "sager"}` : "Ingen lige nu"}</small></a>`; }).join("")}</div>`;
-  const tekstHtml = tekstNyhed ? `<a class="kort avis" href="${esc(tekstNyhed.url)}">
+    return `<a class="app ${farve(e)}" href="${sek}emne/${id}.html" aria-label="${esc(e.navn)}: ${n ? `${n} ${n === 1 ? "sag" : "sager"} på dagsordenen` : "ingen på dagsordenen lige nu"}"><span class="ik" aria-hidden="true"><svg class="i"><use href="#e-${id}"/></svg></span><b aria-hidden="true">${KORTNAVN[id]}</b><small aria-hidden="true">${n ? `${n} ${n === 1 ? "sag" : "sager"}` : "Ingen lige nu"}</small></a>`; }).join("")}</div>`;
+  const tekstHtml = tekstNyhed ? `<a class="kort avis" href="${esc(url(tekstNyhed))}">
         <div class="pad">
           <p class="kick indigo">${esc(raabFor(tekstNyhed))}</p>
           <h3>${rubrik(tekstNyhed.titel)}</h3>
@@ -184,24 +189,27 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
         </div>
       </a>` : "";
 
-  const nyt = (s, f, meta = emne(s)?.navn) => `<a class="nyt" href="${esc(s.url)}"><p class="kick ${f}">${esc(raabFor(s))}</p><b>${esc(s.titel)}</b>${meta ? `<p class="meta">${mini(emne(s))}${esc(meta)}</p>` : ""}</a>`;
-  const ugeHtml = dage.length ? `<section class="ny-sek" id="ugen" aria-labelledby="ugen-h"><div class="sek-h"><h2 id="ugen-h">De næste dage på dagsordenen</h2><a href="moeder.html">Alle møder</a></div><div class="dage">${dage.map((x) => `<div class="dag"><p class="dag-h"><span class="dag-tal num" aria-hidden="true">${d(x.dato).getUTCDate()}</span><span class="dag-tekst"><b>${esc(stort(ugedag(x.dato)))} ${esc(kort(x.dato))}</b><span>${esc(x.udvalg[0])}${x.udvalg.length > 1 ? ` og ${x.udvalg.length - 1} udvalg til` : ""}</span></span></p>${x.sager.map((s) => nyt(s, "vin")).join("")}</div>`).join("")}</div></section>` : "";
-  const kortNytHtml = kortNyt.length ? `<section class="ny-sek" id="kortnyt" aria-labelledby="kortnyt-h"><div class="sek-h"><h2 id="kortnyt-h">Kort nyt</h2><a href="soeg.html">Søg i alle sager</a></div><div class="kortnyt">${kortNyt.map((s, i) => nyt(s, "indigo", `${hvorNavn(s.udvalg)} · ${kort(s.dato)}`).replace('<a class="nyt"', `<a class="nyt"${i >= 6 ? " hidden" : ""}`)).join("")}</div>${kortNyt.length > 6 ? '<button class="vis-flere" type="button" data-vis="9">Vis flere</button>' : ""}</section>` : "";
+  const nyt = (s, f, meta = emne(s)?.navn) => `<a class="nyt" href="${esc(url(s))}"><p class="kick ${f}">${esc(raabFor(s))}</p><b>${esc(s.titel)}</b>${meta ? `<p class="meta">${mini(emne(s))}${esc(meta)}</p>` : ""}</a>`;
+  const ugeHtml = dage.length ? `<section class="ny-sek" id="ugen" aria-labelledby="ugen-h"><div class="sek-h"><h2 id="ugen-h">De næste dage på dagsordenen</h2><a href="${sek}moeder.html">Alle møder</a></div><div class="dage">${dage.map((x) => `<div class="dag"><p class="dag-h"><span class="dag-tal num" aria-hidden="true">${d(x.dato).getUTCDate()}</span><span class="dag-tekst"><b>${esc(stort(ugedag(x.dato)))} ${esc(kort(x.dato))}</b><span>${esc(x.udvalg[0])}${x.udvalg.length > 1 ? ` og ${x.udvalg.length - 1} udvalg til` : ""}</span></span></p>${x.sager.map((s) => nyt(s, "vin")).join("")}</div>`).join("")}</div></section>` : "";
+  const kortNytHtml = kortNyt.length ? `<section class="ny-sek" id="kortnyt" aria-labelledby="kortnyt-h"><div class="sek-h"><h2 id="kortnyt-h">Kort nyt</h2><a href="${sek}soeg.html">Søg i alle sager</a></div><div class="kortnyt">${kortNyt.map((s, i) => nyt(s, "indigo", `${hvorNavn(s.udvalg)} · ${kort(s.dato)}`).replace('<a class="nyt"', `<a class="nyt"${i >= 6 ? " hidden" : ""}`)).join("")}</div>${kortNyt.length > 6 ? '<button class="vis-flere" type="button" data-vis="9">Vis flere</button>' : ""}</section>` : "";
 
-  const logoer = (cls) => `<a class="${cls}" href="./" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>`;
+  const logoer = (cls) => `<a class="${cls}" href="${rod || "./"}" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>`;
+  // Kommunens eget natkort øverst (assets/natkort/<slug>.jpg, mobil: assets/mail/natkort/); mangler det, står toppen mørk uden billede
+  const nk = (mappe) => existsSync(join(ROD, "assets", mappe, `${k.slug}.jpg`)) ? `url(${rod}assets/${mappe}/${k.slug}.jpg)` : "none";
+  const natkortStil = k ? `<style>.nat-top{background-image:${nk("mail/natkort")}}@media (min-width:1000px){.nat-top{background-image:${nk("natkort")}}}</style>` : "";
 
   return `<!doctype html>
 <html lang="da">
 <head>
 ${hoved}
 <script>try{var t=localStorage.getItem("sv-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<link rel="stylesheet" href="assets/avisforside.css">
+<link rel="stylesheet" href="${rod}assets/avisforside.css">${natkortStil ? `\n${natkortStil}` : ""}
 </head>
 <body>
 ${krop}<a class="spring" href="#indhold">Spring til indholdet</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">${sprite}</svg>
 
-${glasMenu({ rod: "", aktiv: "forside", esc, nat: true })}
+${glasMenu({ rod, aktiv: k ? "k-forside" : "forside", k, esc, nat: true })}
 
 ${oe}
 
@@ -210,7 +218,7 @@ ${oe}
     ${logoer("m-logo")}
     <div class="nat-top">
       <p class="dato">${esc(dato)}</p>
-      <h1>I dag i København</h1>
+      <h1>I dag i ${esc(k?.navn || "København")}</h1>
     </div>
   </div>
 
@@ -234,7 +242,7 @@ ${oe}
       <div class="kort moedet">
         <p class="mrk"><i></i>Tilvalg</p>
         <h3 class="titel">Få også ugens sager på mail om mandagen</h3>
-        <a class="knap" href="min/#mandagsmail">Slå mandagsmailen til${ikon("pil")}</a>
+        <a class="knap" href="${rod}min/#mandagsmail">Slå mandagsmailen til${ikon("pil")}</a>
       </div>
     </section>
   </div>
@@ -242,13 +250,13 @@ ${oe}
   ${kortNytHtml}
 </main>
 
-<footer><span>Skrevet i almindeligt sprog af Sagsvagt ud fra kommunens egen tekst. <a href="om.html">Om Sagsvagt</a> · <a href="erhverv.html">Erhverv</a> · <a href="kommune/">Alle kommuner</a> · <a href="privatliv.html">Privatliv</a></span><span>Kort: © OpenStreetMap-bidragydere</span></footer>
+<footer><span>${note ? `${esc(note)} ` : ""}Skrevet i almindeligt sprog af Sagsvagt ud fra kommunens egen tekst. <a href="${rod}om.html">Om Sagsvagt</a> · <a href="${rod}erhverv.html">Erhverv</a> · <a href="${rod}kommune/">Alle kommuner</a> · <a href="${rod}privatliv.html">Privatliv</a></span><span>Kort: © OpenStreetMap-bidragydere</span></footer>
 
 <div class="bund">
   <nav class="faner glas-b" aria-label="Faner">
-    ${MENU.map(([h, n, i]) => `<a${i === "avis" ? ' class="on" aria-current="page"' : ""} href="${h}">${ikon(i)}${n}</a>`).join("\n    ")}
+    ${MENU.map(([h, n, i]) => `<a${i === "avis" ? ' class="on" aria-current="page"' : ""} href="${k ? (i === "avis" ? `${k.slug}.html` : sek + h) : h}">${ikon(i)}${n}</a>`).join("\n    ")}
   </nav>
-  <a class="soeg glas-b" href="soeg.html" aria-label="Søg">${ikon("soeg")}</a>
+  <a class="soeg glas-b" href="${sek}soeg.html" aria-label="Søg">${ikon("soeg")}</a>
 </div>
 
 <script>
@@ -256,7 +264,7 @@ ${oe}
 /* "Vis flere" under Kort nyt */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".nyt[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Husk kommunen: har man valgt en anden kommune, står vejen dertil øverst */
-try{var K="svKommune";document.addEventListener("click",function(e){var a=e.target.closest("a[data-kommune]");if(a)localStorage.setItem(K,JSON.stringify({s:a.dataset.kommune,n:a.textContent}))});var v=JSON.parse(localStorage.getItem(K)||"null");if(v&&/^[a-z-]+$/.test(v.s)&&v.s!=="koebenhavn"){var p=document.createElement("p"),l=document.createElement("a");p.className="din-kommune";l.href="kommune/"+v.s+".html";l.textContent="Gå til din kommune: "+v.n;p.appendChild(l);document.querySelector(".hoved-side").prepend(p)}}catch(e){}
+try{var K="svKommune";document.addEventListener("click",function(e){var a=e.target.closest("a[data-kommune]");if(a)localStorage.setItem(K,JSON.stringify({s:a.dataset.kommune,n:a.textContent}))});var v=JSON.parse(localStorage.getItem(K)||"null");if(v&&/^[a-z-]+$/.test(v.s)&&v.s!==${JSON.stringify(k?.slug || "koebenhavn")}){var p=document.createElement("p"),l=document.createElement("a");p.className="din-kommune";l.href=${rod ? `${JSON.stringify(rod)}+` : ""}(v.s==="koebenhavn"?"index.html":"kommune/"+v.s+".html");l.textContent="Gå til din kommune: "+v.n;p.appendChild(l);document.querySelector(".hoved-side").prepend(p)}}catch(e){}
 </script>
 ${efter}
 </body>
