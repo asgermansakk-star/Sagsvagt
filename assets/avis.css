@@ -631,7 +631,7 @@ body:has(> main > .wrap > :is(.listing, .emne-oversigt, .foto-side, .kort-h)) > 
 body:has(> main > .wrap > :is(.listing, .emne-oversigt, .foto-side, .kort-h)) > main { padding-top: 0; }
 main > .wrap > :is(.listing, .emne-oversigt) { max-width: none; padding-top: 0; }
 main > .wrap > .listing > *:not(h1) { max-width: 860px; }
-main > .wrap > .listing:is(.partier-side, .boks-side, .kommune-side) > *:not(h1) { max-width: none; }
+main > .wrap > .listing:is(.partier-side, .boks-side, .kommune-side, .moeder) > *:not(h1) { max-width: none; }
 main > .wrap > :is(.listing, .emne-oversigt, .foto-side) > h1, main > .wrap > h1.kort-h { position: relative; isolation: isolate; max-width: none; margin: 0 0 76px; padding: 34px 0 40px; color: var(--kalk); font-weight: 800; font-size: clamp(2.125rem, 1.4rem + 3.1vw, 3.75rem); line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
 main > .wrap > :is(.listing, .emne-oversigt, .foto-side) > h1::before, main > .wrap > h1.kort-h::before { content: ""; position: absolute; z-index: -2; top: -120px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: var(--nat) url(nyt/korn.webp) center top / 720px auto repeat; }
 main > .wrap > :is(.listing, .emne-oversigt, .foto-side) > h1::after, main > .wrap > h1.kort-h::after { content: ""; position: absolute; z-index: -1; top: calc(100% - 6px); left: 50%; width: 100vw; height: 60px; transform: translateX(-50%) scaleY(-1); background: url(nyt/kant-nat.webp) center top / 1440px 120px repeat-x; pointer-events: none; }
@@ -993,3 +993,51 @@ html.ude .masthead.to .mh-handling { gap: 10px; flex-direction: row-reverse; }
 .gm-p .ikon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .gm-p small { margin-left: auto; font: 600 12px var(--rund); color: #8D8A86; }
 .gm-streg { height: 1px; margin: 8px 12px; background: var(--a-kant); }
+
+/* Møder som en rolig kalenderliste (avis/moedeliste.mjs, Asger 6/12-2026: "Møder siden skal laves om").
+   Uge for uge; hver dag ét hvidt kort med datoen i samme brik som forsidens "De næste dage"; punkterne som en kort liste. */
+.moeder .mo-vaelg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 6px; }
+.mo-vaelg a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 15px var(--rund); color: var(--nat); text-decoration: none;
+  background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); transition: background .2s, transform .2s; }
+.mo-vaelg a:hover { background: #fff; transform: translateY(-1px); }
+.mo-vaelg .mo-tal { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.mo-vaelg .mo-kal { margin-left: auto; color: var(--vin); }
+.mo-vaelg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.moeder .mo-gh { margin: 44px 0 4px; font: 700 clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.02em; color: var(--nat); border: 0; padding: 0; scroll-margin-top: 24px; }
+.moeder .mo-uge { margin: 26px 0 12px; font: 600 13px var(--rund); letter-spacing: .08em; text-transform: uppercase; color: var(--vin); }
+.moeder .mo-uge span { color: var(--muted); letter-spacing: .02em; text-transform: none; font-weight: 500; }
+.mo-dag { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 0 28px; margin: 0 0 14px; padding: 22px 26px; border-radius: 22px; background: var(--a-flade);
+  box-shadow: inset 0 0 0 1px var(--a-kant), 0 10px 30px rgba(14,15,20,.06); }
+.mo-d { position: sticky; top: 24px; align-self: start; display: flex; align-items: center; gap: 12px; margin: 0; }
+.mo-d-tal { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 700 22px/1 var(--rund); color: var(--vin); }
+.mo-dag.i-dag .mo-d-tal { background: var(--vin); color: var(--a-flade); box-shadow: none; }
+.mo-d-tekst { display: flex; flex-direction: column; line-height: 1.25; }
+.mo-d-tekst b { font: 700 16px var(--rund); color: var(--nat); }
+.mo-d-tekst span { font: 500 13px var(--rund); color: var(--muted); }
+.listing .mo-m { margin: 0; padding: 0; border: 0; }
+.listing .mo-m + .mo-m { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--a-kant); }
+.mo-m h4 { padding-top: 11px; } /* flugter med midten af datobrikken */
+.mo-m h4 { margin: 0; font: 700 1.3125rem/1.2 var(--serif); letter-spacing: -.012em; }
+.mo-m h4 a { color: var(--nat); text-decoration: none; }
+.mo-m h4 a:hover { color: var(--vin); }
+.mo-meta { margin: 4px 0 0; font: 500 13.5px var(--rund); color: var(--muted); }
+.mo-meta a { color: var(--indigo); }
+.mo-pl { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; }
+.mo-p { display: flex; align-items: center; gap: 14px; padding: 8px; margin: 0 -8px; border-radius: 16px; color: var(--nat); text-decoration: none; transition: background .2s; }
+.mo-p:hover { background: var(--a-flade-2); }
+.mo-p img { flex: none; width: 96px; height: 64px; object-fit: cover; border-radius: 12px; background: var(--a-flade-2); }
+.mo-p-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.mo-p-t b { font: 600 15px/1.3 var(--sans); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mo-p-t small { font: 500 12.5px/1.35 var(--rund); color: var(--muted); }
+.mo-p .emne-tag { min-height: 0; padding: 2px 8px; font-size: 11.5px; border-radius: 999px; }
+.mo-mere { margin: 12px 0 0; font: 500 13.5px var(--rund); color: var(--muted); }
+.mo-mere a { color: var(--indigo); }
+@media (prefers-reduced-motion: reduce) { .mo-vaelg a, .mo-p { transition: none; } .mo-vaelg a:hover { transform: none; } }
+@media (max-width: 900px) { .mo-pl { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .mo-vaelg .mo-kal { margin-left: 0; }
+  .mo-dag { grid-template-columns: 1fr; gap: 14px; padding: 18px 16px; border-radius: 20px; }
+  .mo-d { position: static; }
+  .mo-m h4 { padding-top: 0; }
+  .mo-p img { width: 76px; height: 52px; }
+}

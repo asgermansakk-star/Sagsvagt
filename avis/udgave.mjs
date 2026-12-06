@@ -5,6 +5,7 @@ import { writeFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { findSteder, bygSteder } from "./steder.mjs";
 import { bygPartier, bygHoeringer } from "./ekstra.mjs";
+import { moedeListe } from "./moedeliste.mjs";
 
 // Steder og byer/bydele i en kommunes sager, ud fra stednavnene i avis/steder/<kommune>.json (hent-steder-kommuner.mjs).
 // Byer tæller fra første sag (de svarer til Københavns bydele); gader og pladser fra to sager, som i København.
@@ -157,31 +158,15 @@ export async function bygUdgave(k, egne, raa, valg, h, ks, top) {
   for (const m of moeder.values()) m.sager.sort((a, b) => (a.rutine - b.rutine) || a.nr - b.nr);
   const kommende = [...moeder.values()].filter((m) => m.dato >= IDAG).sort((a, b) => a.dato.localeCompare(b.dato) || a.udvalg.localeCompare(b.udvalg, "da"));
   const seneste = [...moeder.values()].filter((m) => m.dato < IDAG && (d(IDAG) - d(m.dato)) / 864e5 <= 21).sort((a, b) => b.dato.localeCompare(a.dato) || a.udvalg.localeCompare(b.udvalg, "da"));
-  const moedeKort = (m) => {
-    const vis = m.sager.filter((s) => !s.rutine).slice(0, 6), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
-    const nBesl = m.sager.filter((s) => s.status === "besluttet").length;
-    const meta = m.dato >= IDAG ? `${m.antal} ${m.antal === 1 ? "punkt" : "punkter"} på dagsordenen`
-      : m.referat ? `Referat offentliggjort${nBesl ? ` · ${nBesl} ${nBesl === 1 ? "beslutning" : "beslutninger"}` : ""}` : "Referatet er ikke offentliggjort endnu";
-    return `<article class="moede">
-  <div class="moede-hoved">
-    <p class="moede-dato"><span>${ugedag(m.dato).slice(0, 3)}.</span><b>${d(m.dato).getUTCDate()}</b><span>${MDR[d(m.dato).getUTCMonth()].slice(0, 3)}.</span></p>
-    <div>
-      <h3>${prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">${esc(m.udvalg)}</a>` : esc(m.udvalg)}</h3>
-      <p class="moede-meta">${meta} · <a href="${esc(m.url)}" rel="nofollow">${m.referat ? "Referatet" : "Dagsordenen"} hos kommunen</a></p>
-    </div>
-  </div>
-  ${vis.length ? `<div class="gk-liste">${vis.map((s) => `<article class="gk"><a class="gk-billede" href="../../${s.url}" tabindex="-1" aria-hidden="true"><img src="../../${billedeSti(s)}" alt="" loading="lazy"></a>${s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : ""}<h4 class="hl"><a href="../../${s.url}">${esc(s.titel)}</a></h4>${s.status === "besluttet" && s.udfald ? `<p class="punkt-udfald">${esc(s.udfald)}</p>` : ""}</article>`).join("")}</div>` : ""}
-    ${flere || rutine ? `<p class="moede-mere">${[flere && `${flere} ${flere === 1 ? "sag" : "sager"} mere`, rutine && `${rutine} ${rutine === 1 ? "rutinesag" : "rutinesager"}`].filter(Boolean).join(" og ")}. <a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a></p>` : ""}
-</article>`;
-  };
   await skriv(`${R}/moeder.html`, {
     titel: `Møder, ${k.navn} – Sagsvagt`, beskrivelse: `Kommende og seneste møder i byrådet og udvalgene i ${k.kommune}, med punkterne på dagsordenen.`, rod: "../../", aktiv: "k-moeder",
     indhold: `<div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
-  <h2 class="sec-h">Kommende møder</h2>
-  ${kommende.length ? kommende.map(moedeKort).join("\n") : `<p class="intro">Der er ingen offentliggjorte dagsordener til kommende møder lige nu.</p>`}
-  <h2 class="sec-h" style="margin-top:40px">Seneste møder</h2>
-  ${seneste.length ? seneste.map(moedeKort).join("\n") : `<p class="intro">Ingen møder de seneste tre uger.</p>`}
+  ${moedeListe({ kommende, seneste, idag: IDAG, esc,
+    href: (s) => `../../${s.url}`, billede: (s) => `../../${billedeSti(s)}`,
+    tag: (s) => s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : "",
+    navn: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">${esc(m.udvalg)}</a>` : esc(m.udvalg),
+    mere: (m) => `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>` })}
 </div></div>`,
   });
 
