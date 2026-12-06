@@ -965,3 +965,31 @@ html.ude .masthead .mh-ikon svg { display: none; }
 html.ude .masthead .mh-ikon .ud { display: inline !important; }
 .mh-ikon .ud, html.ude .masthead .mh-ikon .ind { display: none !important; }
 html.ude .masthead.to .mh-handling { gap: 10px; flex-direction: row-reverse; }
+
+/* Glaspanelet til venstre på computeren, som på avisens forside (assets/avisforside.css), på alle avisens sider, når man er
+   logget ind (Asger 6/12-2026: "Det skal være et gennemgående design"). Logget ud står avishovedet (design ét). */
+.gm { display: none; }
+@media (min-width: 1000px) {
+  html:not(.ude) body { padding-left: 284px; }
+  html:not(.ude) .masthead:not(.min-hoved) { display: none !important; }
+  html:not(.ude) body::before { content: ""; position: fixed; z-index: -1; left: -140px; top: 14vh; width: 540px; height: 72vh; pointer-events: none; filter: blur(70px); opacity: .5;
+    background: radial-gradient(40% 32% at 40% 30%, rgba(40,55,122,.4), transparent 70%), radial-gradient(40% 30% at 60% 74%, rgba(138,36,48,.34), transparent 70%); }
+  html:not(.ude) .gm { display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none; position: fixed; z-index: 45; left: 20px; top: 50%; transform: translateY(-50%); width: 244px; padding: 18px 10px 12px; border-radius: 30px;
+    background: color-mix(in srgb, var(--a-flade) 60%, transparent); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
+    box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 1px 0 rgba(255,255,255,.35), 0 24px 60px rgba(14,15,20,.14); }
+}
+.gm-logo { display: block; padding: 0 10px 14px; }
+.gm-logo img { height: 34px; width: auto; margin-left: -8px; }
+.gm .logo-kalk { display: none; }
+/* Min avis: panelet afløser sidernes faner og logoet på computeren; datoen og Konto bliver stående øverst */
+@media (min-width: 1000px) {
+  html:not(.ude) .min-hoved .mh-logo, html:not(.ude) .min-hoved .mh-nav > a { display: none !important; }
+  html:not(.ude) .min-hoved .mh-edition { border-left: 0; padding-left: 0; }
+}
+.gm-p { display: flex; flex: none; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 14px; color: var(--muted); font: 600 15px var(--rund); text-decoration: none; transition: background .2s, color .2s; }
+.gm-p:hover { background: rgba(14,15,20,.05); color: var(--nat); }
+.gm-p[aria-current] { background: rgba(14,15,20,.08); color: var(--nat); box-shadow: inset 0 0 0 1px var(--a-kant); }
+.gm-p[aria-current] .ikon { color: var(--vin); }
+.gm-p .ikon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.gm-p small { margin-left: auto; font: 600 12px var(--rund); color: #8D8A86; }
+.gm-streg { height: 1px; margin: 8px 12px; background: var(--a-kant); }

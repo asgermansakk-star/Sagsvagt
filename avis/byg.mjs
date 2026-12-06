@@ -13,7 +13,7 @@ import { spoergeskemaIndhold } from "./spoergeskema.mjs";
 import { findSteder, stedLinks, bygSteder, delRad, DEL_SCRIPT } from "./steder.mjs";
 import { bygBokse } from "./boks.mjs";
 import { forsideDele } from "./forside.mjs";
-import { nyForside } from "./nyforside.mjs";
+import { nyForside, glasMenu } from "./nyforside.mjs";
 import { bygKommuner } from "./kommuner.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet, forenkletBoks } from "./forenklet.mjs";
@@ -284,7 +284,7 @@ const delteHoveder = new Map();
 // assets/konto.js (2/12-2026): login foran avisen og linjen "Bekræft din e-mail" øverst, når man er logget ind uden at have bekræftet.
 const rivPapir = (rod) => `<script src="${rod}assets/konto.js" defer></script>
 `; // Riv op-åbningen (papir og lyd) er fjernet 6/12-2026; kun kontoscriptet er tilbage
-const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}
+const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}${glasMenu({ rod, aktiv: rod === "/" ? "" : aktiv, k: kommune, did: (id) => did(rod, id), esc })}
 <!-- Avishovedet i to etager som Berlingske: logo, kommune, knap og login øverst, de få sektioner centreret nedenunder -->
 <header class="masthead to">
   <div class="wrap mh-top">
@@ -314,6 +314,11 @@ async function bygFaelles() {
   await rm(join(ROD, "del"), { recursive: true, force: true });
   await mkdir(join(ROD, "del"), { recursive: true });
   for (const [slugK, k] of delteHoveder) await writeFile(join(ROD, "del", `hoved-${slugK}.html`), avishoved("/", "", k));
+  // Min avis (min/index.html) henter det fælles glaspanel herfra
+  await writeFile(join(ROD, "del", "glasmenu.html"), glasMenu({ rod: "/", esc }));
+  // Kommunernes midte (hovedbyen fra avis/natkort-steder.json), så adresseforslagene i Min avis kommer fra læserens kommune først
+  try { const st = JSON.parse(await readFile(join(ROD, "avis", "natkort-steder.json"), "utf8"));
+    await writeFile(join(ROD, "assets", "kommune-midte.json"), JSON.stringify(Object.fromEntries(Object.entries(st).map(([k, v]) => [k, [+v.lat.toFixed(4), +v.lon.toFixed(4)]])))); } catch {}
   await writeFile(join(ROD, "del", "fod.html"), sidefod("/"));
   // Menuen nederst på sagsvagt.dk's forside (vagt.html): avisen og alle kommuner står først
   await writeFile(join(ROD, "del", "menu.html"), bundMenu("/", "", null, [{ href: "/kommune/", navn: "Alle kommuner", id: "kommuner" }]) /* "Avisen i dag" står nu i Avisen-gruppen */);

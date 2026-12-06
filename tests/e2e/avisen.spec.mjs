@@ -15,13 +15,13 @@ test.afterEach(async ({}, info) => {
   expect(info.fejl, "JavaScript-fejl på siden").toEqual([]);
 });
 
-test("forsiden er tilmeldingen til Sagsvagt", async ({ page }) => {
+test("forsiden er tilmeldingen til Sagsvagt (uden login)", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Sagsvagt/);
   await expect(page.locator("h1").first()).toBeVisible();
 });
 
-test("forsiden har Dagens sag og seks sager, og flyder ikke ud over skærmen", async ({ page }) => {
+test("forsiden har Dagens sag og seks sager, og flyder ikke ud over skærmen (uden login)", async ({ page }) => {
   await page.goto("/");
   // Delene sættes ind af serveren (del/forside-*.html, avis/forside.mjs)
   await expect(page.locator(".collage .foto")).toBeVisible();
@@ -31,6 +31,19 @@ test("forsiden har Dagens sag og seks sager, og flyder ikke ud over skærmen", a
   await page.locator("#fk").fill("Aarhus");
   await page.locator("#find-kommune button").click();
   await expect(page).toHaveURL(/kommune\/aarhus\.html$/);
+});
+
+test("logget ind er forsiden selve avisen, og glaspanelet står også på avisens andre sider", async ({ page }, info) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await page.goto("/vagt.html?fra=avis#tilmeld"); // med ?… bliver man på den åbne forside (fx Skriv dig op)
+  await expect(page).toHaveURL(/vagt\.html/);
+  await page.goto("/emne/");
+  if (info.project.name === "computer") {
+    await expect(page.locator("aside.gm")).toBeVisible();
+    await expect(page.locator("aside.gm a[aria-current]")).toHaveText("Emner");
+    await expect(page.locator("header.masthead")).toBeHidden();
+  } else await expect(page.locator("aside.gm")).toBeHidden();
 });
 
 test("avisen viser sager, og en sag kan åbnes", async ({ page }) => {
@@ -99,7 +112,7 @@ test("uden login dækker et login-lag avisens forsider, men siden bliver liggend
   await expect(page).toHaveURL(new RegExp(sag.replace(/[.]/g, "\\.") + "$"));
 });
 
-test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon", async ({ page }) => {
+test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon (uden login)", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("header nav[aria-label=Hovedmenu] a")).toHaveText(["Forside", "Erhverv", "Søg"]);
   await page.setViewportSize({ width: 375, height: 800 });
@@ -107,7 +120,7 @@ test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en 
   expect(hoejre).toBeLessThanOrEqual(375);
 });
 
-test("resten af menuen ligger i menuen nederst på sagsvagt.dk's forside", async ({ page }) => {
+test("resten af menuen ligger i menuen nederst på sagsvagt.dk's forside (uden login)", async ({ page }) => {
   await page.goto("/");
   await page.locator("#sker-h").scrollIntoViewIfNeeded();
   await page.locator(".bundmenu summary").click();
@@ -120,11 +133,11 @@ test("avisforsiden: glaspanel med menuen på computeren, glasbjælke med fire fa
   await page.evaluate(() => localStorage.setItem("sv-inde", "1"));
   await page.reload();
   if (info.project.name === "computer") {
-    await expect(page.locator("aside.glas")).toBeVisible();
-    for (const n of ["I dag", "Emner", "Møder", "Søg", "Erhverv"]) await expect(page.locator("aside.glas a", { hasText: n }).first()).toBeVisible();
+    await expect(page.locator("aside.gm")).toBeVisible();
+    for (const n of ["I dag", "Emner", "Møder", "Søg", "Mine sager", "Gemte", "Erhverv"]) await expect(page.locator("aside.gm a", { hasText: n }).first()).toBeVisible();
     await expect(page.locator(".bund")).toBeHidden();
   } else {
-    await expect(page.locator("aside.glas")).toBeHidden();
+    await expect(page.locator("aside.gm")).toBeHidden();
     await expect(page.locator(".bund .faner a")).toHaveText(["I dag", "Emner", "Møder", "Politikerne"]);
     await expect(page.locator(".bund .soeg")).toBeVisible();
   }
@@ -133,7 +146,7 @@ test("avisforsiden: glaspanel med menuen på computeren, glasbjælke med fire fa
   if (skjulte) { await page.locator(".vis-flere").click(); expect(await page.locator("#kortnyt .nyt[hidden]").count()).toBeLessThan(skjulte); }
 });
 
-test("forsidens store ord viser hele kommunens navn, også på en telefon", async ({ page }) => {
+test("forsidens store ord viser hele kommunens navn, også på en telefon (uden login)", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   await expect(page.locator("#hero-ord")).toHaveText("DIN KOMMUNE");
@@ -150,7 +163,7 @@ test("avisen flyder ikke ud over skærmen", async ({ page }) => {
   expect(bred).toBeLessThanOrEqual(1);
 });
 
-test("tilmeldingen åbner som dialog fra forsidens knap", async ({ page }) => {
+test("tilmeldingen åbner som dialog fra forsidens knap (uden login)", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#tilmeld #form")).toBeHidden();
   await page.locator('a[href$="#tilmeld"]').first().click();

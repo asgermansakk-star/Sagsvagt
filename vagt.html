@@ -2,6 +2,9 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
+<script>/* Logget ind er forsiden selve avisen (Asger 6/12-2026): sagsvagt.dk/ sender videre til avisen i ens kommune. Med ?… eller #…
+   (fx Skriv dig op fra avisen) bliver man her. */
+try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=JSON.parse(localStorage.getItem("svKommune")||"null"),s=k&&k.s;location.replace(s&&s!=="koebenhavn"&&/^[a-z0-9-]+$/.test(s)?"/kommune/"+s+".html":"/index.html")}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sagsvagt – politik, der rammer din hverdag</title>
 <meta name="description" content="Sagsvagt læser byråd, udvalg og lokaludvalg og samler de sager, der handler om det, du følger, i din egen avis. Gratis i testperioden.">

@@ -45,25 +45,25 @@ img{display:block;width:100%}
 @keyframes puls{50%{opacity:.35}}
 
 /* Glaspanelet */
-.glas{display:none}
+.glas,.gm{display:none}
 @media (min-width:1000px){
   body{padding-left:284px}
   .top{margin-left:-284px;padding-left:284px}
   .hoved-side .m-logo{display:none}
   body::before{content:"";position:fixed;z-index:-1;left:-140px;top:14vh;width:540px;height:72vh;pointer-events:none;filter:blur(70px);opacity:.5;
     background:radial-gradient(40% 32% at 40% 30%, color-mix(in srgb,var(--indigo) 40%,transparent), transparent 70%), radial-gradient(40% 30% at 60% 74%, color-mix(in srgb,var(--vin) 34%,transparent), transparent 70%)}
-  .glas{display:flex;flex-direction:column;gap:2px;position:fixed;z-index:30;left:20px;top:50%;transform:translateY(-50%);width:244px;padding:18px 10px 12px;border-radius:30px;
+  .glas,.gm{display:flex;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none;flex-direction:column;gap:2px;position:fixed;z-index:30;left:20px;top:50%;transform:translateY(-50%);width:244px;padding:18px 10px 12px;border-radius:30px;
     background:color-mix(in srgb,var(--flade) 60%,transparent);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);
     box-shadow:inset 0 0 0 1px var(--kant),inset 0 1px 0 rgba(255,255,255,.35),0 24px 60px rgba(var(--skygge),.14)}
 }
-.glas .g-logo{padding:0 10px 14px}
-.glas .g-logo img{height:34px;width:auto;margin-left:-8px}
-.g-p{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:14px;color:var(--graa);font:600 15px var(--rund);transition:background .2s,color .2s}
-.g-p:hover{background:color-mix(in srgb,var(--tekst) 5%,transparent);color:var(--tekst)}
-.g-p.on{background:color-mix(in srgb,var(--tekst) 8%,transparent);color:var(--tekst);box-shadow:inset 0 0 0 1px var(--kant)}
-.g-p.on .ikon{color:var(--vin)}
-.g-p small{margin-left:auto;font:600 12px var(--rund);color:var(--svag)}
-.g-streg{height:1px;margin:8px 12px;background:var(--kant)}
+.glas .g-logo,.gm-logo{display:block;padding:0 10px 14px}
+.glas .g-logo img,.gm-logo img{height:34px;width:auto;margin-left:-8px}
+.g-p,.gm-p{display:flex;width:100%;flex:none;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:14px;color:var(--graa);font:600 15px var(--rund);transition:background .2s,color .2s}
+.g-p:hover,.gm-p:hover{background:color-mix(in srgb,var(--tekst) 5%,transparent);color:var(--tekst)}
+.g-p.on,.gm-p[aria-current]{background:color-mix(in srgb,var(--tekst) 8%,transparent);color:var(--tekst);box-shadow:inset 0 0 0 1px var(--kant)}
+.g-p.on .ikon,.gm-p[aria-current] .ikon{color:var(--vin)}
+.g-p small,.gm-p small{margin-left:auto;font:600 12px var(--rund);color:var(--svag)}
+.g-streg,.gm-streg{height:1px;margin:8px 12px;background:var(--kant)}
 .vippe{margin-left:auto;position:relative;width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--tekst) 16%,transparent);transition:background .2s}
 .vippe::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--flade);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s var(--ease)}
 [aria-pressed="true"] .vippe{background:var(--vin)}
@@ -253,3 +253,23 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 @media (min-width:1000px){.nat-top{background-image:url(natkort/koebenhavn.jpg)}}
 .nedtael>div:last-child{min-width:0}.nedtael .titel{hyphens:auto;overflow-wrap:break-word}
 @media (min-width:640px) and (max-width:1279px){.nedtael{gap:14px}.nedtael .ring{width:64px;height:64px}.nedtael .ring b{font-size:22px}}
+
+/* De næste dage og Kort nyt som kort (Asger 6/12-2026: "De blender ind i hinanden"): hver dag er sit eget kort med
+   datoen stort som i Min avis' uge, og hver nyhed i Kort nyt står på sin egen flade. Luft mellem kortene, hårstreger inden i. */
+.dage{gap:16px;align-items:start;margin-top:14px}
+.dag{padding:6px 20px 4px;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant),0 10px 30px rgba(var(--skygge),.06)}
+.dag-h{flex-direction:row;align-items:center;gap:14px;padding:14px 0 14px;border-bottom:1px solid var(--kant)}
+.dag-h .dag-tal{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--flade-2);box-shadow:inset 0 0 0 1px var(--kant);font:700 22px/1 var(--rund);color:var(--vin)}
+.dag-tekst{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dag-tekst b{font:700 13px var(--rund);letter-spacing:.06em;text-transform:uppercase}
+.dag-tekst span{font:500 12.5px/1.35 var(--rund);color:var(--graa)}
+.dag .nyt{padding:14px 0}
+.dag .nyt b{font-size:18px}
+.kortnyt{gap:14px;margin-top:14px}
+.kortnyt .nyt,.kortnyt .nyt:last-child{padding:16px 20px 18px;border:0;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant),0 10px 30px rgba(var(--skygge),.06);transition:transform .2s var(--ease)}
+.kortnyt .nyt:hover{transform:translateY(-2px)}
+@media (max-width:640px){.dage,.kortnyt{gap:12px}.dag{padding:4px 16px 2px}.kortnyt .nyt{padding:14px 16px 16px}}
+@media (prefers-reduced-motion:reduce){.kortnyt .nyt{transition:none}.kortnyt .nyt:hover{transform:none}}
+
+/* Det fælles glaspanel har både avisens og Min avis' punkter: lidt tættere rækker */
+.gm-p{height:38px}

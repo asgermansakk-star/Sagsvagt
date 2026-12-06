@@ -173,7 +173,7 @@ function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, st
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalk']}\" style=\"background:{$C['kalk']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
       . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
       . "<tr><td bgcolor=\"{$C['blaek']}\" style=\"background:{$C['blaek']};border-radius:16px 16px 0 0;padding:28px 28px 0;\">\n"
-      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
+      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
       . "  <p style=\"margin:22px 0 0;font:600 13px/1.4 {$S};color:{$C['lyng']};\">Uge {$uge}, " . mm_esc(mm_dato($idag, true)) . "</p>\n"
       . "</td></tr>\n";
 }
@@ -263,7 +263,7 @@ function mm_nat_top(string $emne, string $preheader, int $uge, string $idag, str
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['nat']}\" style=\"background:{$C['nat']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
       . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
       . "<tr><td bgcolor=\"{$C['blaek']}\" background=\"{$bg}\" style=\"background:{$C['blaek']} url({$bg}) center/cover no-repeat;border-radius:22px 6px;padding:28px 28px 30px;\">\n"
-      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . $M . 'logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a></td>'
+      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . $M . 'logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a></td>'
       . "<td align=\"right\" valign=\"middle\" style=\"font:600 12px/1.45 {$S};color:{$C['lyng']};\">Uge {$uge}<br>" . mm_esc(mm_stor(mm_dato($idag, true))) . "</td></tr></table>\n"
       . ($kort !== '' ? '  <img src="' . $M . "kommunekort/{$kort}.jpg\" width=\"544\" height=\"199\" alt=\"Kort over kommunen\" style=\"display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:14px 4px;margin:24px 0 0;\">\n" : '');
 }

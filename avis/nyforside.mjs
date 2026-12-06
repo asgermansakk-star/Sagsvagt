@@ -25,7 +25,7 @@ const plus = (iso, n) => new Date(d(iso).getTime() + n * 864e5).toISOString().sl
 const dageTil = (fra, til) => Math.round((d(til) - d(fra)) / 864e5);
 
 // Ikonerne i panelet og fanebjælken (Lucide, ISC-licens)
-const IKON = {
+export const IKON = {
   avis: '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
   emner: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
   moeder: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
@@ -36,8 +36,36 @@ const IKON = {
   maane: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
   pil: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   erhverv: '<path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  // Min avis' egne punkter i panelet (Lucide)
+  liste: '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+  stjerne: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  debat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 };
-const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+// Glaspanelet: den fælles menu på computeren for avisens forside, alle avisens sider (avis/byg.mjs) og Min avis
+// (del/glasmenu.html), Asger 6/12-2026: "Det skal være et gennemgående design" og "Find en måde, hvor disse to designs kan merge".
+// Øverst avisen, så Min avis' egne sider, så kommunen og Erhverv. rod: sti til roden. aktiv: sidens punkt. k: kommunen (null = København).
+// did(id) giver data-id i de fælles filer, hvor siden selv markerer sit punkt. Min avis' punkter har data-side, som min/index.html markerer.
+export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc = (x) => x, nat = false }) {
+  const r = k ? `${rod}kommune/${k.slug}` : "";
+  const avis = k
+    ? [[`${r}.html`, "I dag", "avis", "k-forside"], [`${r}/emne/`, "Emner", "emner", "k-emne"], [`${r}/moeder.html`, "Møder", "moeder", "k-moeder"], [`${r}/partier.html`, "Politikerne", "partier", "k-partier"], [`${r}/soeg.html`, "Søg", "soeg", "k-soeg"]]
+    : [[`${rod}index.html`, "I dag", "avis", "forside"], [`${rod}emne/`, "Emner", "emner", "emne"], [`${rod}moeder.html`, "Møder", "moeder", "moeder"], [`${rod}partier.html`, "Politikerne", "partier", "partier"], [`${rod}soeg.html`, "Søg", "soeg", "soeg"]];
+  const min = [["#forside", "Min avis", "konto", "forside"], ["#sager", "Mine sager", "liste", "sager"], ["#gemte", "Gemte", "stjerne", "gemte"], ["#debat", "Debat", "debat", "debat"], ["#mandagsmail", "Mandagsmail", "mail", "mandagsmail"]];
+  const p = (href, navn, ik, id) => `<a class="gm-p" href="${href}"${did(id)}${aktiv === id ? ' aria-current="page"' : ""}>${ikon(ik)}${navn}</a>`;
+  return `<aside class="gm" aria-label="Menu">
+  <a class="gm-logo" href="${rod || "./"}" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>
+  ${avis.map((x) => p(...x)).join("\n  ")}
+  <div class="gm-streg"></div>
+  ${min.map(([h, n, ik, side]) => `<a class="gm-p" href="${rod}min/${h}" data-side="${side}">${ikon(ik)}${n}</a>`).join("\n  ")}
+  <div class="gm-streg"></div>
+  <a class="gm-p" href="${rod}kommune/">${ikon("sted")}${esc(k?.navn || "København")}<small>Skift</small></a>
+  ${p(`${rod}erhverv.html`, "Erhverv", "erhverv", "erhverv")}${nat ? `
+  <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
+</aside>
+`;
+}
 const MENU = [
   ["index.html", "I dag", "avis"], ["emne/", "Emner", "emner"], ["moeder.html", "Møder", "moeder"], ["partier.html", "Politikerne", "partier"],
 ];
@@ -154,7 +182,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
       </a>` : "";
 
   const nyt = (s, f, meta = emne(s)?.navn) => `<a class="nyt" href="${esc(s.url)}"><p class="kick ${f}">${esc(raabFor(s))}</p><b>${esc(s.titel)}</b>${meta ? `<p class="meta">${mini(emne(s))}${esc(meta)}</p>` : ""}</a>`;
-  const ugeHtml = dage.length ? `<section class="ny-sek" id="ugen" aria-labelledby="ugen-h"><div class="sek-h"><h2 id="ugen-h">De næste dage på dagsordenen</h2><a href="moeder.html">Alle møder</a></div><div class="dage">${dage.map((x) => `<div class="dag"><p class="dag-h"><b>${esc(stort(ugedag(x.dato)))} ${esc(kort(x.dato))}</b><span>${esc(x.udvalg[0])}${x.udvalg.length > 1 ? ` og ${x.udvalg.length - 1} udvalg til` : ""}</span></p>${x.sager.map((s) => nyt(s, "vin")).join("")}</div>`).join("")}</div></section>` : "";
+  const ugeHtml = dage.length ? `<section class="ny-sek" id="ugen" aria-labelledby="ugen-h"><div class="sek-h"><h2 id="ugen-h">De næste dage på dagsordenen</h2><a href="moeder.html">Alle møder</a></div><div class="dage">${dage.map((x) => `<div class="dag"><p class="dag-h"><span class="dag-tal num" aria-hidden="true">${d(x.dato).getUTCDate()}</span><span class="dag-tekst"><b>${esc(stort(ugedag(x.dato)))} ${esc(kort(x.dato))}</b><span>${esc(x.udvalg[0])}${x.udvalg.length > 1 ? ` og ${x.udvalg.length - 1} udvalg til` : ""}</span></span></p>${x.sager.map((s) => nyt(s, "vin")).join("")}</div>`).join("")}</div></section>` : "";
   const kortNytHtml = kortNyt.length ? `<section class="ny-sek" id="kortnyt" aria-labelledby="kortnyt-h"><div class="sek-h"><h2 id="kortnyt-h">Kort nyt</h2><a href="soeg.html">Søg i alle sager</a></div><div class="kortnyt">${kortNyt.map((s, i) => nyt(s, "indigo", `${hvorNavn(s.udvalg)} · ${kort(s.dato)}`).replace('<a class="nyt"', `<a class="nyt"${i >= 6 ? " hidden" : ""}`)).join("")}</div>${kortNyt.length > 6 ? '<button class="vis-flere" type="button" data-vis="9">Vis flere</button>' : ""}</section>` : "";
 
   const logoer = (cls) => `<a class="${cls}" href="./" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>`;
@@ -170,16 +198,7 @@ ${hoved}
 ${krop}<a class="spring" href="#indhold">Spring til indholdet</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">${sprite}</svg>
 
-<aside class="glas" aria-label="Menu">
-  ${logoer("g-logo")}
-  ${MENU.map(([h, n, i]) => `<a class="g-p${i === "avis" ? " on" : ""}" href="${h}"${i === "avis" ? ' aria-current="page"' : ""}>${ikon(i)}${n}</a>`).join("\n  ")}
-  <a class="g-p" href="soeg.html">${ikon("soeg")}Søg</a>
-  <div class="g-streg"></div>
-  <a class="g-p" href="kommune/">${ikon("sted")}København<small>Skift</small></a>
-  <a class="g-p" href="min/">${ikon("konto")}Min side</a>
-  <a class="g-p" href="erhverv.html">${ikon("erhverv")}Erhverv</a>
-  <button class="g-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>
-</aside>
+${glasMenu({ rod: "", aktiv: "forside", esc, nat: true })}
 
 ${oe}
 
