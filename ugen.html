@@ -56,7 +56,7 @@ a { color: inherit; }
 /* Intro og slut */
 .kicker { font: 600 .8125rem/1.3 var(--sans); color: rgba(230,223,211,.72); margin: 0 0 10px; }
 h1, h2 { margin: 0; letter-spacing: -.02em; }
-h1 { font-size: clamp(2.1rem, 1.5rem + 3vw, 2.75rem); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; }
+h1, .h1 { font-size: clamp(2.1rem, 1.5rem + 3vw, 2.75rem); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; }
 .lead { margin: 16px 0 0; color: rgba(230,223,211,.84); font-size: 1.0625rem; }
 .emner { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
 .emne { font: 600 .9375rem/1 var(--sans); min-height: 44px; padding: 10px 14px; border: 0; border-radius: 8px; cursor: pointer;
@@ -108,6 +108,40 @@ h1 { font-size: clamp(2.1rem, 1.5rem + 3vw, 2.75rem); line-height: 1.05; font-we
   @keyframes skelet { from { background-position: 100% 0; } to { background-position: 0 0; } }
   @media (prefers-reduced-motion: reduce) { .sk-emne { animation: none; } }
   .besked-fejl { padding: 10px 14px; border-radius: 8px; background: #F3DEDB; color: #8A2430; font-weight: 600; }
+  /* Det stilrene design (6/12-2026): lys bund med Mødets blå og røde lys, sagerne på hvide kort, og intro og slut som mandagsmailens mørke natkort */
+  :root { --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif; --rund: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; --sans: -apple-system, system-ui, "Helvetica Neue", sans-serif;
+    --a-bund: #F2EEE7; --a-flade: #FCFBF8; --a-kant: rgba(14,15,20,.08); }
+  html, body { background: radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.20), transparent 70%) no-repeat, radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%) no-repeat, var(--a-bund); color: var(--nat); letter-spacing: -.011em; }
+  #logo [fill="#E6DFD3"] { fill: #0E0F14; }
+  .kort, .moedet { background: transparent; }
+  .moedet::before, .moedet::after { content: none; }
+  .moedet .indre { position: relative; border-radius: 28px; overflow: hidden; padding: 34px 24px 28px; color: var(--kalk-lys);
+    background: linear-gradient(180deg, rgba(14,15,20,.38), rgba(14,15,20,.6)), #0E0F14 url(assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 24px 50px -26px rgba(14,15,20,.7); }
+  h1, .h1 { hyphens: manual; font: 700 clamp(2rem, 1.5rem + 2.6vw, 2.6rem)/1.06 var(--serif); letter-spacing: -.02em; }
+  .kicker { font: 700 .75rem/1.3 var(--rund); letter-spacing: .08em; text-transform: uppercase; color: rgba(238,232,222,.72); }
+  .taeller { font-family: var(--rund); color: var(--nat); background: rgba(252,251,248,.72); box-shadow: inset 0 0 0 1px var(--a-kant); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); }
+  .fremskridt { background: rgba(14,15,20,.06); }
+  .fremskridt i { background: var(--vin); }
+  .emne { font: 600 .9375rem/1 var(--rund); border-radius: 999px; padding: 10px 16px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(238,232,222,.3); }
+  .emne[aria-pressed="true"] { border-radius: 999px; background: var(--kalk-lys); color: var(--nat); }
+  .hjaelp, .svar { font-family: var(--rund); }
+  .btn { border-radius: 999px; font-family: var(--rund); }
+  .btn-lys { background: var(--kalk-lys); } .btn-lys:hover { background: #fff; }
+  .sag { background: var(--a-flade); border-radius: 26px; padding: 26px 22px 20px; box-shadow: inset 0 0 0 1px var(--a-kant), 0 1px 2px rgba(14,15,20,.04), 0 24px 50px -28px rgba(14,15,20,.35); }
+  .sag h2 { font: 700 clamp(1.45rem, 1.15rem + 1.4vw, 1.75rem)/1.15 var(--serif); letter-spacing: -.018em; text-wrap: pretty; }
+  .sag p { color: #3E3B40; }
+  .status, .tag { font: 700 .6875rem/1 var(--rund); letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; }
+  .status { background: rgba(14,15,20,.06); color: var(--muted); }
+  .status.kommer { background: rgba(40,55,122,.1); color: var(--indigo); }
+  .status.besluttet { background: rgba(138,36,48,.1); color: var(--vin); }
+  .tag { box-shadow: none; background: rgba(14,15,20,.05); }
+  .sag .fordi { font-family: var(--rund); }
+  .sag .knapper { border-top-color: var(--a-kant); padding-top: 12px; }
+  .sag .knapper a, .sag .knapper button { font-family: var(--rund); border-radius: 999px; padding-inline: 16px; }
+  .laes, .del { box-shadow: inset 0 0 0 1px rgba(14,15,20,.16); }
+  .slut .fulgte span { border-radius: 999px; background: var(--kalk-lys); font-family: var(--rund); }
+  .spring { border-radius: 999px; }
+  .sk-emne { border-radius: 999px; }
 </style>
 </head>
 <body>
@@ -186,7 +220,7 @@ function slutKort(n) {
   return `<section class="kort moedet slut" aria-labelledby="slut-h" data-i="slut">
     <div class="indre">
       <p class="kicker">${n ? `Du har set alle ${n} sager` : "Ingen sager lige nu"}</p>
-      <h1 id="slut-h">${n ? "Det var ugen." : "Stille uge i dine emner."}</h1>
+      <h2 id="slut-h" class="h1">${n ? "Det var ugen." : "Stille uge i dine emner."}</h2>
       <div class="fulgte" id="fulgte"></div>
       <div class="handlinger">
         <a class="btn btn-lys" id="tilmeld" href="vagt.html?fra=ugen#tilmeld">Få dem hver mandag</a>

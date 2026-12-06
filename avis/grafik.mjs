@@ -106,8 +106,12 @@ export async function bygLuftfotos(plankort, h) {
   console.log(`Luftfoto: ${ud.size} sager (${nye} nye).`);
   return ud;
 }
-export function luftfotoFigur(s, l, rod, esc) {
+// Luftfotoet er sagens eneste kort, når det findes: det linker til planen på Plandata.dk ligesom plankortet gjorde
+export function luftfotoFigur(s, l, rod, esc, plan) {
   const k = l.get(s.id);
-  return k ? `<figure class="luftfoto"><img src="${rod}${k.fil}" width="1200" height="800" loading="lazy" alt="Luftfoto af området for ${esc(k.plannavn)}">
-          <figcaption>Sådan ser området ud fra luften i dag. Luftfoto: Klimadatastyrelsen, Ortofoto forår. Plangrænse: Plandata.dk.</figcaption></figure>` : "";
+  if (!k) return "";
+  const img = `<img src="${rod}${k.fil}" width="1200" height="800" loading="lazy" alt="Luftfoto af området for ${esc(k.plannavn)}">`;
+  const hvad = plan?.status === "F" ? "lokalplanforslaget" : "lokalplanen";
+  return `<figure class="luftfoto">${plan ? `<a href="${esc(plan.doklink || "https://www.plandata.dk/")}" target="_blank" rel="noopener nofollow">${img}</a>` : img}
+          <figcaption>Den røde streg er grænsen for ${hvad} ${esc(k.plannavn)}.${plan ? " Tryk på billedet for at læse planen på Plandata.dk." : ""} Luftfoto: Klimadatastyrelsen. Plangrænse: Plandata.dk.</figcaption></figure>`;
 }

@@ -98,7 +98,7 @@ const mailTop = ({ emne, preheader, uge, idag }) => `<!doctype html>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.kalk}" style="background:${C.kalk};"><tr><td align="center" style="padding:24px 12px 40px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td bgcolor="${C.blaek}" style="background:${C.blaek};border-radius:16px 16px 0 0;padding:28px 28px 0;">
-  <a href="${SITE}" style="text-decoration:none;"><img src="${MAIL}logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a>
+  <a href="${SITE}" style="text-decoration:none;"><img src="${MAIL}logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a>
   <p style="margin:22px 0 0;font:600 13px/1.4 ${SANS};color:${C.lyng};">Uge ${uge}, ${esc(dato(idag, { weekday: "long", day: "numeric", month: "long" }))}</p>
 </td></tr>
 `;
@@ -173,7 +173,7 @@ const natTop = ({ emne, preheader, uge, idag, kort = "" }) => `<!doctype html>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.nat}" style="background:${C.nat};"><tr><td align="center" style="padding:24px 12px 40px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
 <tr><td bgcolor="${C.blaek}" background="${MAIL}moedet.jpg" style="background:${C.blaek} url(${MAIL}moedet.jpg) center/cover no-repeat;border-radius:22px 6px;padding:28px 28px 30px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="${SITE}" style="text-decoration:none;"><img src="${MAIL}logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a></td><td align="right" valign="middle" style="font:600 12px/1.45 ${SANS};color:${C.lyng};">Uge ${uge}<br>${esc(stor(dato(idag, { weekday: "long", day: "numeric", month: "long" })))}</td></tr></table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="${SITE}" style="text-decoration:none;"><img src="${MAIL}logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a></td><td align="right" valign="middle" style="font:600 12px/1.45 ${SANS};color:${C.lyng};">Uge ${uge}<br>${esc(stor(dato(idag, { weekday: "long", day: "numeric", month: "long" })))}</td></tr></table>
 ${kort ? `  <img src="${MAIL}kommunekort/${kort}.jpg" width="544" height="199" alt="Kort over kommunen" style="display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:14px 4px;margin:24px 0 0;">
 ` : ""}`;
 // Hilsenen og den store, tynde overskrift. Uden titel er hilsenen overskriften.

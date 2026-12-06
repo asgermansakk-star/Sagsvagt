@@ -63,10 +63,24 @@ function vaelg(navn, resultater, kommune) {
 }
 
 // ---------- tegning ----------
-function nal(x, y) {
-  return `<ellipse cx="${x}" cy="${y + 1}" rx="13" ry="5" fill="#28181c" fill-opacity="0.35"/>
-  <path d="M${x} ${y} C${x - 7} ${y - 15} ${x - 19} ${y - 24} ${x - 19} ${y - 40} A19 19 0 1 1 ${x + 19} ${y - 40} C${x + 19} ${y - 24} ${x + 7} ${y - 15} ${x} ${y}Z" fill="${C.vin}" stroke="${C.kalkLys}" stroke-width="3.5" stroke-linejoin="round"/>
-  <circle cx="${x}" cy="${y - 40}" r="7" fill="${C.kalkLys}"/>`;
+// Natstil (Asger 6/12-2026: "Hvis der skal bruges kort, så skal det være væsentlig bedre grafik"): samme mørke kort som
+// mandagsmailens natkort og Dagens sag (avis/plankort.mjs, tegnNat): fliserne i gråtoner vendt om, Mødets blå lys oppe til
+// venstre og røde nede til højre. Stedet lyser rosa (en glød med ringe, gaden som en lysende streg, området som en flade),
+// og navnet står direkte på kortet nederst til venstre over en mørk toning, uden kasse. Kilden står diskret i hjørnet.
+const NAT_DEFS = `<defs>
+  <filter id="nat" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>
+    <feFuncR type="table" tableValues="0.05 0.05 0.05 0.05 0.05 0.055 0.06 0.07 0.09 0.17 0.66"/><feFuncG type="table" tableValues="0.05 0.05 0.05 0.05 0.05 0.055 0.065 0.075 0.095 0.18 0.68"/><feFuncB type="table" tableValues="0.07 0.07 0.07 0.07 0.07 0.08 0.09 0.11 0.14 0.25 0.82"/></feComponentTransfer></filter>
+  <radialGradient id="bla" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="scale(0.9 1.6)"><stop offset="0" stop-color="#5D6BA8" stop-opacity=".55"/><stop offset=".45" stop-color="#28377A" stop-opacity=".32"/><stop offset="1" stop-color="#0C1430" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rod" cx="1" cy="1" r="0.8" fx="1" fy="1" gradientTransform="translate(1 1) scale(0.9 1.7) translate(-1 -1)"><stop offset="0" stop-color="#B04A50" stop-opacity=".62"/><stop offset=".45" stop-color="#8A2430" stop-opacity=".4"/><stop offset="1" stop-color="#3E0E14" stop-opacity="0"/></radialGradient>
+  <linearGradient id="bund" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#0E0F14" stop-opacity="0"/><stop offset="1" stop-color="#0E0F14" stop-opacity=".78"/></linearGradient>
+  <filter id="gloed" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>`;
+const ROSA = "#DCA9A5";
+function prik(x, y) {
+  return `<circle cx="${x}" cy="${y}" r="58" fill="${C.rubin}" fill-opacity=".55" filter="url(#gloed)"/>
+  <circle cx="${x}" cy="${y}" r="44" fill="none" stroke="${ROSA}" stroke-opacity=".22" stroke-width="1.5"/>
+  <circle cx="${x}" cy="${y}" r="26" fill="${ROSA}" fill-opacity=".14" stroke="${ROSA}" stroke-opacity=".45" stroke-width="1.5"/>
+  <circle cx="${x}" cy="${y}" r="9" fill="${C.kalkLys}" stroke="${C.rubin}" stroke-width="4"/>`;
 }
 
 async function tegn(k, navn, kommuneNavn, maal) {
@@ -76,39 +90,39 @@ async function tegn(k, navn, kommuneNavn, maal) {
   const [minLo, maxLo, minLa, maxLa] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
   const harFlade = !!(k.linjer || k.omrids);
   let z = 17;
-  if (harFlade) for (; z > 12; z--) { const [x0, y1] = px(minLo, minLa, z), [x1, y0] = px(maxLo, maxLa, z); if (x1 - x0 <= W * 0.7 && y1 - y0 <= H * 0.5) break; }
+  if (harFlade) for (; z > 12; z--) { const [x0, y1] = px(minLo, minLa, z), [x1, y0] = px(maxLo, maxLa, z); if (x1 - x0 <= W * 0.55 && y1 - y0 <= H * 0.5) break; }
   else z = 16;
   const [cx, cy] = harFlade && k.linjer ? px((minLo + maxLo) / 2, (minLa + maxLa) / 2, z) : px(k.lon, k.lat, z);
-  const PX = 400, PY = 262;                                          // nålens spids (nålen står under mærkaten)
+  const PX = Math.round(W * 0.62), PY = Math.round(H * 0.42);       // stedet til højre for midten, så navnet nederst til venstre står frit
   const ox = cx - PX, oy = cy - PY;
   const fliser = await hentFliser(z, ox, oy, W, H);
   const til = ([lo, la]) => { const [x, y] = px(lo, la, z); return `${(x - ox).toFixed(1)} ${(y - oy).toFixed(1)}`; };
   let figur = "";
   if (k.linjer) {
     const d = k.linjer.map((l) => "M" + l.map(til).join("L")).join("");
-    figur = `<path d="${d}" fill="none" stroke="${C.kalkLys}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9"/>
-  <path d="${d}" fill="none" stroke="${C.vin}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+    figur = `<path d="${d}" fill="none" stroke="${C.rubin}" stroke-width="30" stroke-opacity=".6" stroke-linecap="round" stroke-linejoin="round" filter="url(#gloed)"/>
+  <path d="${d}" fill="none" stroke="${ROSA}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
   } else {
-    if (k.omrids) { const d = "M" + k.omrids.map(til).join("L") + "Z"; figur += `<path d="${d}" fill="${C.vin}" fill-opacity="0.28" stroke="${C.vin}" stroke-width="4" stroke-linejoin="round"/>`; }
+    if (k.omrids) { const d = "M" + k.omrids.map(til).join("L") + "Z"; figur += `<path d="${d}" fill="none" stroke="${C.rubin}" stroke-width="26" stroke-opacity=".55" filter="url(#gloed)"/>
+  <path d="${d}" fill="${C.rubin}" fill-opacity=".3" stroke="${C.kalkLys}" stroke-width="3" stroke-linejoin="round"/>`; }
     const [nx, ny] = px(k.lon, k.lat, z);
-    figur += nal(Math.round(nx - ox), Math.round(ny - oy));
+    figur += prik(Math.round(nx - ox), Math.round(ny - oy));
   }
-  let str = 30;
-  const maxB = W - 88;
-  while (maal(navn, str, 700) > maxB && str > 18) str--;
-  const b1 = maal(navn, str, 700), b2 = maal(kommuneNavn, 15, 500);
-  const bb = Math.min(maxB, Math.max(b1, b2)) + 44, hh = 84;
-  const kb = maal(CREDIT, 13, 500);
+  let str = 40;
+  const maxB = W * 0.62;
+  while (maal(navn, str, 700) > maxB && str > 22) str--;
+  const kb = maal(CREDIT, 12, 500);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  ${TONE_DEFS}
-  <rect width="${W}" height="${H}" fill="${C.kalk}"/>
-  <g filter="url(#tone)">${fliser.join("")}</g>
+  ${NAT_DEFS}
+  <rect width="${W}" height="${H}" fill="${C.nat}"/>
+  <g filter="url(#nat)">${fliser.join("")}</g>
+  <rect width="${W}" height="${H}" fill="url(#bla)"/><rect width="${W}" height="${H}" fill="url(#rod)"/>
   ${figur}
-  <rect x="20" y="20" width="${bb.toFixed(0)}" height="${hh}" rx="14" fill="${C.nat}" fill-opacity="0.93"/>
-  <text x="42" y="${20 + 22 + 14}" font-family="Montserrat" font-weight="700" font-size="${str}" fill="${C.kalk}">${xml(navn)}</text>
-  <text x="43" y="${20 + hh - 16}" font-family="Montserrat" font-weight="500" font-size="15" fill="${C.lyng}">${xml(kommuneNavn)}</text>
-  <rect x="${(W - kb - 24).toFixed(0)}" y="${H - 26}" width="${(kb + 24).toFixed(0)}" height="26" fill="${C.kalkLys}" fill-opacity="0.85"/>
-  <text x="${(W - kb - 12).toFixed(0)}" y="${H - 9}" font-family="Montserrat" font-weight="500" font-size="13" fill="${C.muted}">${xml(CREDIT)}</text>
+  <rect width="${W}" height="${H}" fill="url(#bund)"/>
+  <text x="38" y="${H - 34 - 26 - str * 0.95}" font-family="Montserrat" font-weight="700" font-size="12" letter-spacing="1.6" fill="${ROSA}">STED</text>
+  <text x="36" y="${H - 34 - 26}" font-family="Montserrat" font-weight="700" font-size="${str}" letter-spacing="-0.4" fill="${C.kalkLys}">${xml(navn)}</text>
+  <text x="38" y="${H - 34}" font-family="Montserrat" font-weight="500" font-size="15" fill="${C.lyng}">${xml(kommuneNavn)}</text>
+  <text x="${(W - kb - 22).toFixed(0)}" y="${H - 18}" font-family="Montserrat" font-weight="500" font-size="12" fill="${C.kalk}" fill-opacity=".55">${xml(CREDIT)}</text>
 </svg>`;
 }
 
@@ -117,7 +131,7 @@ async function tegn(k, navn, kommuneNavn, maal) {
 export async function bygStedkort(sager, h, KOMMUNE, stederFor) {
   const ud = new Map();
   if (process.env.STEDKORT === "0") return ud;
-  const mappe = join(h.ROD, "assets", "stedkort");
+  const mappe = join(h.ROD, "assets", "stedkort", "nat"); // natstil fra 6/12-2026; de gamle lyse kort i assets/stedkort/ bruges ikke mere
   await mkdir(mappe, { recursive: true });
   const koordSti = join(h.ROD, "avis", "steder-koordinater.json");
   const koord = existsSync(koordSti) ? JSON.parse(await readFile(koordSti, "utf8")) : {};
@@ -150,7 +164,7 @@ export async function bygStedkort(sager, h, KOMMUNE, stederFor) {
         nyeKort++;
       } catch (e) { fejl++; console.warn(`Stedkort: ${valgt.navn} fejlede: ${e.message}`); }
     }
-    ud.set(s.id, { fil: existsSync(sti) ? `assets/stedkort/${fil}` : null, sted: valgt.navn, lat: valgt.k.lat, lon: valgt.k.lon, kommune: kommune.navn });
+    ud.set(s.id, { fil: existsSync(sti) ? `assets/stedkort/nat/${fil}` : null, sted: valgt.navn, lat: valgt.k.lat, lon: valgt.k.lon, kommune: kommune.navn });
   }
   const sorteretKoord = Object.fromEntries(Object.entries(koord).sort(([a], [b]) => a.localeCompare(b, "da")));
   await writeFile(koordSti, JSON.stringify(sorteretKoord));

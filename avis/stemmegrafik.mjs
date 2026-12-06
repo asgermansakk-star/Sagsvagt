@@ -109,7 +109,7 @@ const bar = (v, cls, esc) => {
   return `<div class="sg-bar ${cls}" role="img" aria-label="${esc(lang(v))}">${seg.map(([k, n]) => `<span class="sg-${k}" style="flex-grow:${n}"></span>`).join("")}</div>`;
 };
 const grupper = (v, esc) => [["for", "For"], ["imod", "Imod"], ["undlod", "Undlod"]].filter(([k]) => v.lister[k].length)
-  .map(([k, navn]) => `<div class="sg-gruppe sg-g-${k}"><h4 class="sg-gh">${navn}</h4><ul class="sg-knapper">${v.lister[k].map((x) => knap(x, esc)).join("")}</ul></div>`).join("");
+  .map(([k, navn]) => `<div class="sg-gruppe sg-g-${k}"><p class="sg-gh">${navn}</p><ul class="sg-knapper">${v.lister[k].map((x) => knap(x, esc)).join("")}</ul></div>`).join("");
 
 export function stemmeGrafik(s, esc) {
   const r = vælg(s); if (!r) return "";

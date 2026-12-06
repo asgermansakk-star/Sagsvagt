@@ -15,13 +15,13 @@ test.afterEach(async ({}, info) => {
   expect(info.fejl, "JavaScript-fejl på siden").toEqual([]);
 });
 
-test("forsiden er tilmeldingen til Sagsvagt", async ({ page }) => {
+test("forsiden er tilmeldingen til Sagsvagt (uden login)", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Sagsvagt/);
   await expect(page.locator("h1").first()).toBeVisible();
 });
 
-test("forsiden har Dagens sag og seks sager, og flyder ikke ud over skærmen", async ({ page }) => {
+test("forsiden har Dagens sag og seks sager, og flyder ikke ud over skærmen (uden login)", async ({ page }) => {
   await page.goto("/");
   // Delene sættes ind af serveren (del/forside-*.html, avis/forside.mjs)
   await expect(page.locator(".collage .foto")).toBeVisible();
@@ -33,11 +33,25 @@ test("forsiden har Dagens sag og seks sager, og flyder ikke ud over skærmen", a
   await expect(page).toHaveURL(/kommune\/aarhus\.html$/);
 });
 
+test("logget ind er forsiden selve avisen, og glaspanelet står også på avisens andre sider", async ({ page }, info) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/index\.html$/);
+  await page.goto("/vagt.html?fra=avis#tilmeld"); // med ?… bliver man på den åbne forside (fx Skriv dig op)
+  await expect(page).toHaveURL(/vagt\.html/);
+  await page.goto("/emne/");
+  if (info.project.name === "computer") {
+    await expect(page.locator("aside.gm")).toBeVisible();
+    await expect(page.locator("aside.gm a[aria-current]")).toHaveText("Emner");
+    await expect(page.locator("header.masthead")).toBeHidden();
+  } else await expect(page.locator("aside.gm")).toBeHidden();
+});
+
 test("avisen viser sager, og en sag kan åbnes", async ({ page }) => {
   await page.goto("/index.html");
   await expect(page.locator("h1").first()).toBeVisible();
-  const link = page.locator('main a[href^="sag/"]').first();
-  const titel = (await link.innerText()).trim();
+  // Avisforsiden i Apple-stil (avis/nyforside.mjs): rubrikken står i <b> under råbet
+  const link = page.locator('main a.nyt[href^="sag/"]').first();
+  const titel = (await link.locator("b").innerText()).trim();
   await link.click();
   await expect(page).toHaveURL(/\/sag\/.+\.html$/);
   await expect(page.locator("h1").first()).toContainText(titel.slice(0, 20));
@@ -98,7 +112,7 @@ test("uden login dækker et login-lag avisens forsider, men siden bliver liggend
   await expect(page).toHaveURL(new RegExp(sag.replace(/[.]/g, "\\.") + "$"));
 });
 
-test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon", async ({ page }) => {
+test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon (uden login)", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("header nav[aria-label=Hovedmenu] a")).toHaveText(["Forside", "Erhverv", "Søg"]);
   await page.setViewportSize({ width: 375, height: 800 });
@@ -106,20 +120,42 @@ test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en 
   expect(hoejre).toBeLessThanOrEqual(375);
 });
 
-test("resten af menuen ligger i menuen nederst, og avisen har også kun Forside, Erhverv og Søg øverst", async ({ page }) => {
+test("resten af menuen ligger i menuen nederst på sagsvagt.dk's forside (uden login)", async ({ page }) => {
   await page.goto("/");
   await page.locator("#sker-h").scrollIntoViewIfNeeded();
   await page.locator(".bundmenu summary").click();
   await expect(page.locator(".bm-ark")).toContainText("Avisen");
   await expect(page.locator(".bm-ark")).toContainText("Høringer");
-  await page.goto("/index.html");
-  await expect(page.locator(".mh-nav a")).toHaveText(["Forside", "Erhverv", "Søg"]);
-  // Computer: knappen nederst. Telefon: Menu i tab-bjælken
-  await page.locator(".bundmenu summary:visible, .tab-menu summary:visible").first().click();
-  await expect(page.locator(".bm-ark:visible, .tab-menu > div:visible").first()).toContainText("Emner");
 });
 
-test("forsidens store ord viser hele kommunens navn, også på en telefon", async ({ page }) => {
+test("avisforsiden: glaspanel med menuen på computeren, glasbjælke med fire faner og Søg på telefonen", async ({ page }, info) => {
+  await page.goto("/index.html");
+  await page.evaluate(() => localStorage.setItem("sv-inde", "1"));
+  await page.reload();
+  if (info.project.name === "computer") {
+    await expect(page.locator("aside.gm")).toBeVisible();
+    for (const n of ["I dag", "Emner", "Møder", "Søg", "Mine sager", "Gemte", "Erhverv"]) await expect(page.locator("aside.gm a", { hasText: n }).first()).toBeVisible();
+    await expect(page.locator(".gm-bund")).toBeHidden();
+    // Resten af avisen (Høringer, Kort …) foldes ud under "Mere" i panelet
+    await page.locator(".gm-mere summary").click();
+    await expect(page.locator("aside.gm a", { hasText: "Høringer" })).toBeVisible();
+  } else {
+    await expect(page.locator("aside.gm")).toBeHidden();
+    await expect(page.locator(".gm-faner > *")).toHaveText(["I dag", "Møder", "Min avis", "Menu"]);
+    await expect(page.locator(".gm-soeg")).toBeVisible();
+    // Menu åbner panelet som et ark, Escape lukker det igen
+    await page.locator(".gm-menu").click();
+    await expect(page.locator("aside.gm")).toBeVisible();
+    await expect(page.locator(".gm-menu")).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("aside.gm")).toBeHidden();
+  }
+  // Nattilstand og "Vis flere" under Kort nyt
+  const skjulte = await page.locator("#kortnyt .nyt[hidden]").count();
+  if (skjulte) { await page.locator(".vis-flere").click(); expect(await page.locator("#kortnyt .nyt[hidden]").count()).toBeLessThan(skjulte); }
+});
+
+test("forsidens store ord viser hele kommunens navn, også på en telefon (uden login)", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   await expect(page.locator("#hero-ord")).toHaveText("DIN KOMMUNE");
@@ -130,13 +166,35 @@ test("forsidens store ord viser hele kommunens navn, også på en telefon", asyn
   expect(hoejre).toBeLessThanOrEqual(375);
 });
 
+test("lange lister viser 20 sager ad gangen, men alle står i HTML'en, og et anker viser sin sag", async ({ page }) => {
+  // Emnet med flest sager; listen gemmer kun noget, når den er længere end 25
+  await page.goto("/emne/");
+  const emner = await page.locator(".ek-h a").evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute("href")))]);
+  let sti = null, flest = 0;
+  for (const e of emner) { const s = await page.request.get(`/emne/${e}`).then((r) => r.text()); const n = s.split("<article").length - 1; if (n > flest) { flest = n; sti = e; } }
+  test.skip(flest <= 25, "ingen lange emnelister i dette byg");
+  await page.goto(`/emne/${sti}`);
+  const synlige = () => page.locator(".flere-liste > article:visible").count();
+  expect(await page.locator(".flere-liste > article").count()).toBe(flest);
+  expect(await synlige()).toBe(20);
+  const knap = page.locator(".flere-knap");
+  await expect(knap).toHaveText(flest - 20 > 20 ? `Vis 20 mere af ${flest - 20}` : /Vis de?n? sidste/);
+  expect((await knap.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await knap.click();
+  expect(await synlige()).toBe(Math.min(40, flest));
+  // Et #anker til en sag i den skjulte del viser listen frem til sagen
+  await page.evaluate(() => { const l = document.querySelectorAll(".flere-liste > article"); l[l.length - 1].id = "sidste-sag"; location.hash = "sidste-sag"; });
+  await expect(page.locator("#sidste-sag")).toBeVisible();
+  await expect(knap).toHaveCount(0);
+});
+
 test("avisen flyder ikke ud over skærmen", async ({ page }) => {
   await page.goto("/index.html");
   const bred = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(bred).toBeLessThanOrEqual(1);
 });
 
-test("tilmeldingen åbner som dialog fra forsidens knap", async ({ page }) => {
+test("tilmeldingen åbner som dialog fra forsidens knap (uden login)", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#tilmeld #form")).toBeHidden();
   await page.locator('a[href$="#tilmeld"]').first().click();
@@ -156,10 +214,11 @@ test("radaren i Min avis ligger under bundmenuen på telefonen", async ({ page }
   // Rul, så midten af radaren er bag bundmenuen
   await skaerm.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY + e.clientHeight / 2 - innerHeight + 40));
   const daekket = await page.evaluate(() => {
-    const n = document.querySelector("#min-nav").getBoundingClientRect(), ramt = [];
-    for (let x = 6; x < n.width - 6; x += 12) for (let y = n.top + 4; y < Math.min(n.bottom, innerHeight) - 4; y += 12) {
+    // Bundmenuen er den fælles glasbjælke fra glaspanelet (assets/glasbund.css)
+    const n = document.querySelector(".gm-faner").getBoundingClientRect(), ramt = [];
+    for (let x = n.left + 16; x < n.right - 16; x += 12) for (let y = n.top + 8; y < Math.min(n.bottom, innerHeight) - 8; y += 12) {
       const e = document.elementFromPoint(x, y);
-      if (!e?.closest("#min-nav")) ramt.push(e?.className?.baseVal ?? e?.className ?? "intet");
+      if (!e?.closest(".gm-faner")) ramt.push(e?.className?.baseVal ?? e?.className ?? "intet");
     }
     return ramt;
   });

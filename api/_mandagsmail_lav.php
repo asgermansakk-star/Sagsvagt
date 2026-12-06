@@ -173,7 +173,7 @@ function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, st
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalk']}\" style=\"background:{$C['kalk']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
       . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
       . "<tr><td bgcolor=\"{$C['blaek']}\" style=\"background:{$C['blaek']};border-radius:16px 16px 0 0;padding:28px 28px 0;\">\n"
-      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
+      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
       . "  <p style=\"margin:22px 0 0;font:600 13px/1.4 {$S};color:{$C['lyng']};\">Uge {$uge}, " . mm_esc(mm_dato($idag, true)) . "</p>\n"
       . "</td></tr>\n";
 }
@@ -223,6 +223,55 @@ function mm_spoerg_boks(string $link): string {
 function mm_spoerg_tekst(string $link): string {
     return $link === '' ? '' : "\n\nHVAD SYNES DU OM SAGSVAGT?\n\nDu har været med i over en måned. Fortæl os, hvad der virker, og hvad der mangler. 9 korte spørgsmål, ca. 3 minutter:\n{$link}";
 }
+// ---------- Lanceringen af den færdige Sagsvagt (Asger 6/12-2026) ----------
+// "Jeg vil gerne have at der i mandagsmailen lanceres den nye side, lancering af det endelige produkt og et feedback boks."
+// Mails til mandagene i vinduet får en lanceringsblok øverst (efter hilsenen) og en feedbackboks i stedet for spørgeskemaet.
+// Flyttes lanceringen, så ret datoerne. Boksene findes kun her på serveren (som spørgeskemaet), så forhåndsvisningen i
+// Min avis og avis/tjek-mandagsmail.mjs (der bruger uger i oktober) er uændrede.
+const MM_LANCERING_FRA = '2026-12-07';
+const MM_LANCERING_TIL = '2026-12-07'; // Asger 6/12: lanceringen kommer med i mailen mandag 7/12, ikke igen 14/12
+function mm_lancering(string $idag): bool { return $idag >= MM_LANCERING_FRA && $idag <= MM_LANCERING_TIL; }
+const MM_NYT = ['Din avis er forsiden: dagens sag, det besluttede og de næste møder i din kommune',
+    'Avisen og Min avis i én menu, også på telefonen', 'Nattilstand til aftenlæsningen'];
+// Lanceringen: et mørkt kort med kommunen om natten øverst, én tynd overskrift, tre linjer om det nye og én knap
+function mm_lancering_blok(string $kort): string {
+    $C = MM_C; $S = MM_SANS; $N = MM_N;
+    $billede = $kort !== '' ? '<tr><td style="font-size:0;line-height:0;"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'natkort/' . mm_esc($kort) . '.jpg" width="600" height="220" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></a></td></tr>' . "\n" : '';
+    $punkt = fn(string $t) => "<tr><td width=\"22\" valign=\"top\" style=\"padding:7px 0 0;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"8\" height=\"8\" bgcolor=\"{$C['rosen']}\" style=\"background:{$C['rosen']};border-radius:4px;font-size:0;line-height:0;\">&nbsp;</td></tr></table></td>"
+        . "<td valign=\"top\" style=\"padding:0 0 10px;font:15px/1.5 {$S};color:{$N['tx2']};\">" . mm_esc($t) . '</td></tr>';
+    return "<tr><td style=\"padding:16px 0 0;\">\n"
+      . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$N['flade']}\" style=\"background:{$N['flade']};border-radius:22px 6px;overflow:hidden;\">\n"
+      . $billede
+      . "<tr><td style=\"padding:28px 24px 30px;\">\n"
+      . "  <p style=\"margin:0;font:600 12px/1.4 {$S};color:{$C['rosen']};\">Nyt fra Sagsvagt</p>\n"
+      . "  <h2 style=\"margin:8px 0 0;font:300 30px/1.15 {$S};color:{$C['kalkLys']};\">Den nye Sagsvagt er\u{00A0}her</h2>\n"
+      . "  <p style=\"margin:14px 0 18px;font:15px/1.55 {$S};color:{$N['tx2']};\">Testperioden er slut, og Sagsvagt er færdig. Når du er logget ind, er din egen avis nu det første, du ser, i et nyt og roligere design.</p>\n"
+      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' . implode('', array_map($punkt, MM_NYT)) . "</table>\n"
+      . '  <p style="margin:16px 0 0;"><a href="' . MM_SITE . "\" style=\"display:inline-block;padding:14px 22px;border-radius:8px;background:{$C['kalkLys']};color:{$C['nat']};font:700 15px/1.2 {$S};text-decoration:none;\">Åbn din avis ›</a></p>\n"
+      . "</td></tr></table>\n</td></tr>\n";
+}
+// Feedbackboksen: hver knap åbner feedbacken i Min avis med vurderingen sat (samme tre som der), så man kun mangler at skrive
+// et par ord. Mailprogrammer kan ikke sende formularer, så knapperne er links. Svar på mailen går til redaktionen.
+const MM_VURDERING = ['godt' => 'Godt', 'blandet' => 'Blandet', 'daarligt' => 'Dårligt'];
+function mm_feedback_boks(): string {
+    $C = MM_C; $S = MM_SANS;
+    $knap = fn(string $v, string $t, bool $sidst) => '<td width="33%" valign="top" style="padding:0 ' . ($sidst ? 0 : 8) . 'px 0 0;"><a href="' . MM_SITE . "min/?feedback={$v}\" style=\"display:block;padding:14px 4px;border-radius:8px;background:{$C['nat']};color:{$C['kalkLys']};font:700 15px/1.2 {$S};text-align:center;text-decoration:none;\">{$t}</a></td>";
+    $k = array_keys(MM_VURDERING);
+    return "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['lyng']}\" style=\"background:{$C['lyng']};border-radius:22px 6px;\"><tr><td style=\"padding:28px 24px 26px;\">\n"
+      . "  <h2 style=\"margin:0;font:300 26px/1.2 {$S};color:{$C['nat']};\">Hvad synes du om den nye Sagsvagt?</h2>\n"
+      . "  <p style=\"margin:10px 0 18px;font:15px/1.55 {$S};color:{$C['nat']};\">Vælg et svar, og skriv et par ord om, hvad der virker, og hvad der mangler.</p>\n"
+      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' . implode('', array_map(fn($v, $i) => $knap($v, MM_VURDERING[$v], $i === count($k) - 1), $k, array_keys($k))) . "</tr></table>\n"
+      . "  <p style=\"margin:16px 0 0;font:12px/1.5 {$S};color:{$C['blaek']};\">Du kan også bare svare på denne mail. Den går direkte til redaktionen.</p>\n"
+      . "</td></tr></table></td></tr>\n";
+}
+function mm_lancering_tekst(): string {
+    return "\n\nDEN NYE SAGSVAGT ER HER\n\nTestperioden er slut, og Sagsvagt er færdig. Når du er logget ind, er din egen avis nu det første, du ser, i et nyt og roligere design.\n\n- "
+      . implode("\n- ", MM_NYT) . "\n\nÅbn din avis: " . MM_SITE;
+}
+function mm_feedback_tekst(): string {
+    return "\n\nHVAD SYNES DU OM DEN NYE SAGSVAGT?\n\nVælg et svar, og skriv et par ord om, hvad der virker, og hvad der mangler. Du kan også bare svare på denne mail.\n"
+      . implode("\n", array_map(fn($v, $t) => "{$t}: " . MM_SITE . "min/?feedback={$v}", array_keys(MM_VURDERING), MM_VURDERING));
+}
 function mm_tekst_bund(string $afmeld, bool $ret = true): string {
     if ($afmeld !== '') return "\n\n--\nDu får denne mail, fordi du har skrevet dig op til Sagsvagt.\nAfmeld: {$afmeld}" . ($ret ? "\nRet dine emner: " . MM_REDAKTION : '') . "\n";
     return "\n\n--\nDu får denne mail, fordi du har skrevet dig op til Sagsvagt. " . ($ret ? 'Afmeld eller ret dine emner: ' : 'Afmeld: ') . MM_REDAKTION . "\n";
@@ -263,7 +312,7 @@ function mm_nat_top(string $emne, string $preheader, int $uge, string $idag, str
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['nat']}\" style=\"background:{$C['nat']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
       . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
       . "<tr><td bgcolor=\"{$C['blaek']}\" background=\"{$bg}\" style=\"background:{$C['blaek']} url({$bg}) center/cover no-repeat;border-radius:22px 6px;padding:28px 28px 30px;\">\n"
-      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . $M . 'logo-moerk.png" width="132" height="42" alt="Sagsvagt" style="display:block;border:0;"></a></td>'
+      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . $M . 'logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a></td>'
       . "<td align=\"right\" valign=\"middle\" style=\"font:600 12px/1.45 {$S};color:{$C['lyng']};\">Uge {$uge}<br>" . mm_esc(mm_stor(mm_dato($idag, true))) . "</td></tr></table>\n"
       . ($kort !== '' ? '  <img src="' . $M . "kommunekort/{$kort}.jpg\" width=\"544\" height=\"199\" alt=\"Kort over kommunen\" style=\"display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:14px 4px;margin:24px 0 0;\">\n" : '');
 }
@@ -332,6 +381,9 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $tal = fn(int $n, string $en, string $fl) => ($n === 0 ? 'Ingen' : (string)$n) . ' ' . ($n === 1 ? $en : $fl);
     $dele = array_values(array_filter([$nB ? $tal($nB, 'beslutning', 'beslutninger') : '', $nK ? $tal($nK, 'sag', 'sager') . ' på vej' : '']));
     $emne = $dele ? "Uge {$uge}: " . implode(' og ', $dele) . ' om dine emner' : "Uge {$uge}: Ingen nye sager om dine emner";
+    // Lanceringsugen: nyheden står først i emnelinjen
+    $lancer = mm_lancering($idag);
+    if ($lancer) $emne = 'Den nye Sagsvagt er her · ' . $emne;
     $top = $v['besluttet'][0] ?? $v['kommer'][0] ?? null;
     $preheader = $top ? $top['t'] . ($nB + $nK > 1 ? ' og ' . ($nB + $nK - 1) . ' sager mere' : '') . '.' : 'Der er ingen nye sager om dine emner i denne uge.';
 
@@ -417,10 +469,11 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $kort = (string)($profil['kommuner'][0] ?? '');
     if ($kort === '') foreach ($data['sager'] as $s) if (!empty($s['ks'])) { $kort = (string)$s['ks']; break; }
     $html = mm_nat_top($emne, $preheader, $uge, $idag, $kort) . mm_nat_hoved('God morgen' . ($navn !== '' ? ', ' . $navn : '') . '.', $ugensTal !== '' ? '' : $titel, $under)
+      . ($lancer ? mm_lancering_blok($kort) : '')
       . $sektion(true, $v['dage'] === 7 ? 'Besluttet i ugen der gik' : 'Besluttet de seneste to uger', $v['besluttet'], $v['flereBesluttet'], true, '', '', MM_MAIL . 'besluttet.png')
       . $sektion(false, 'Det skal de tage stilling til', $v['kommer'], $v['flereKommer'], true, $kalender, 'De næste to uger')
       . $sektion(false, 'Fra ' . $bydelNavn, $v['bydel'], 0, false, '', '', MM_MAIL . 'bydel-moerk.png')
-      . ($spoerg !== '' ? mm_spoerg_boks($spoerg) : '')
+      . ($lancer ? mm_feedback_boks() : ($spoerg !== '' ? mm_spoerg_boks($spoerg) : ''))
       . mm_nat_bund($modtager, $afmeld);
 
     // Ren tekst til mailprogrammer, der ikke viser HTML
@@ -433,8 +486,8 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     };
     $del = fn(string $t, array $l) => $l ? "\n\n" . mb_strtoupper($t) . "\n\n" . implode("\n\n", array_map($linje, $l)) : '';
     $tekst = "Sagsvagt, uge {$uge}\n\nGod morgen" . ($navn !== '' ? ", {$navn}" : '') . '.' . ($ingen ? ' Der er ingen nye sager om dine emner i denne uge.' : '')
-      . $del('Besluttet', $v['besluttet']) . $del('På dagsordenen de næste to uger', $v['kommer']) . $del('Fra ' . $bydelNavn, $v['bydel'])
-      . mm_spoerg_tekst($spoerg) . mm_tekst_bund($afmeld);
+      . ($lancer ? mm_lancering_tekst() : '') . $del('Besluttet', $v['besluttet']) . $del('På dagsordenen de næste to uger', $v['kommer']) . $del('Fra ' . $bydelNavn, $v['bydel'])
+      . ($lancer ? mm_feedback_tekst() : mm_spoerg_tekst($spoerg)) . mm_tekst_bund($afmeld);
 
     return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst,
         'antal' => ['besluttet' => $nB, 'kommer' => $nK, 'bydel' => count($v['bydel'])]];

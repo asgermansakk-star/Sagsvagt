@@ -5,6 +5,8 @@ import { writeFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { findSteder, bygSteder } from "./steder.mjs";
 import { bygPartier, bygHoeringer } from "./ekstra.mjs";
+import { moedeListe } from "./moedeliste.mjs";
+import { emneGitter } from "./emnekort.mjs";
 
 // Steder og byer/bydele i en kommunes sager, ud fra stednavnene i avis/steder/<kommune>.json (hent-steder-kommuner.mjs).
 // Byer tæller fra første sag (de svarer til Københavns bydele); gader og pladser fra to sager, som i København.
@@ -61,10 +63,12 @@ export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug }) {
       return (s.iTekst = !!iTekst[i]);
     });
     antal.textContent = hits.length ? hits.length.toLocaleString("da-DK") + (hits.length === 1 ? " sag" : " sager") + (hits.length > 60 ? ". Viser de 60 nyeste." : "") : "Ingen sager matcher søgningen.";
-    ud.innerHTML = hits.slice(0, 60).map(function (s) {
+    // Samlede celler (Asger 6/12-2026: mere overskueligt). Emnet, man har valgt, står ikke igen under hver sag.
+    ud.innerHTML = '<div class="celler">' + hits.slice(0, 60).map(function (s) {
+      var em = s.e.filter(function (id) { return id !== emne; });
       return '<article><p class="kicker">' + status(s) + ", " + esc(s.u) + (s.iTekst ? ' · <span class="i-tekst">Nævnt i sagsteksten</span>' : "") + '</p><h2 class="hl"><a href="' + esc(ROD + s.url) + '">' + esc(s.t) + '</a></h2><p class="dek">' + esc(s.d.length > 200 ? s.d.slice(0, 200).replace(/\\s+\\S*$/, "") + " …" : s.d) + "</p>"
-        + (s.e.length ? '<p class="emner">' + s.e.map(function (id) { var e = data.emner[id]; return '<a class="emne-tag ' + e.f + '" href="emne/' + id + '.html">' + esc(e.navn) + "</a>"; }).join("") + "</p>" : "") + "</article>";
-    }).join("");
+        + (em.length ? '<p class="emner">' + em.map(function (id) { var e = data.emner[id]; return '<a class="emne-tag ' + e.f + '" href="emne/' + id + '.html">' + esc(e.navn) + "</a>"; }).join("") + "</p>" : "") + "</article>";
+    }).join("") + "</div>";
   }
   // Hele teksten søges på serveren, når et af ordene har mindst tre bogstaver
   function hentFuld() {
@@ -82,7 +86,8 @@ export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug }) {
       }).catch(function () {});
   }
   var t0, t1; q.addEventListener("input", function () { clearTimeout(t0); clearTimeout(t1); t0 = setTimeout(vis, 120); t1 = setTimeout(hentFuld, 300); });
-  function vaelgEmne(b) { document.querySelectorAll("#emnefilter button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); }
+  function vaelgEmne(b) { document.querySelectorAll("#emnefilter button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    var r = b.parentNode.parentNode; r.scrollLeft = b.parentNode.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }
   document.getElementById("emnefilter").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-emne]"); if (!b) return; emne = b.getAttribute("data-emne"); vaelgEmne(b); vis();
   });
@@ -125,17 +130,17 @@ export async function bygUdgave(k, egne, raa, valg, h, ks, top) {
 
   // Emner: oversigt med hvert emnes seneste sager, og en side pr. emne
   const prEmne = Object.fromEntries(Object.keys(EMNER).map((id) => [id, egne.filter((s) => s.emner.includes(id) && !s.rutine)]));
-  const emneChips = (aktivt) => `<ul class="chips">${Object.entries(EMNER).map(([id, e]) => `<li><a href="${id}.html"${id === aktivt ? ' aria-current="page"' : ""}>${esc(e.navn)} <span style="opacity:.6">(${prEmne[id].length})</span></a></li>`).join("")}</ul>`;
+  const emneChips = (aktivt) => `<ul class="chips">${Object.entries(EMNER).map(([id, e]) => `<li><a href="${id}.html"${id === aktivt ? ' aria-current="page"' : ""}>${esc(e.navn)} <span style="opacity:.6">(${prEmne[id].length})</span></a></li>`).join("")}</ul><script>(function () { var a = document.querySelector(".chips [aria-current]"); if (a) { var r = a.closest(".chips"); r.scrollLeft = a.parentNode.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; } })();</script>`;
   for (const [id, e] of Object.entries(EMNER)) {
     await skriv(`${R}/emne/${id}.html`, {
       titel: `${e.navn}, ${k.navn} – Sagsvagt`, beskrivelse: `Sager om ${e.navn.toLowerCase()} fra byrådet og udvalgene i ${k.kommune}.`, rod: "../../../", aktiv: "k-emne",
-      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">Alle emner</a></p><h1>${esc(e.navn)}</h1>${emneChips(id)}${prEmne[id].length ? prEmne[id].map((s) => liste(s, "../../../")).join("\n") : `<p class="intro">Der er ingen sager om ${esc(e.navn.toLowerCase())} fra de seneste måneder.</p>`}</div></div>`,
+      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">Alle emner</a></p><h1>${esc(e.navn)}</h1>${emneChips(id)}${prEmne[id].length ? h.flereListe(prEmne[id].map((s) => liste(s, "../../../"))) : `<p class="intro">Der er ingen sager om ${esc(e.navn.toLowerCase())} fra de seneste måneder.</p>`}</div></div>`,
     });
   }
   await skriv(`${R}/emne/index.html`, {
     titel: `Emner, ${k.navn} – Sagsvagt`, beskrivelse: `Find sagerne fra byrådet og udvalgene i ${k.kommune} efter emne.`, rod: "../../../", aktiv: "k-emne",
     indhold: `<div class="wrap"><div class="emne-oversigt"><h1>Emner</h1>
-<div class="emne-gitter">${Object.entries(EMNER).map(([id, e]) => `<section aria-labelledby="em-${id}"><h2 id="em-${id}" class="rubrik"><a href="${id}.html" class="emne-navn">${esc(e.navn)}</a> <a href="${id}.html">${prEmne[id].length} sager</a></h2><ul class="notitser">${unikTitel(prEmne[id]).slice(0, 4).map((s) => notits(s, "../../../")).join("")}</ul></section>`).join("")}</div></div></div>`,
+${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dato: h.kortDato, hvor: (s) => s.udvalg })}</div></div></div>`,
   });
 
   // Udvalg: oversigt som Københavns udvalg/ (udvalgssiderne selv bygges i kommuner.mjs)
@@ -157,31 +162,15 @@ export async function bygUdgave(k, egne, raa, valg, h, ks, top) {
   for (const m of moeder.values()) m.sager.sort((a, b) => (a.rutine - b.rutine) || a.nr - b.nr);
   const kommende = [...moeder.values()].filter((m) => m.dato >= IDAG).sort((a, b) => a.dato.localeCompare(b.dato) || a.udvalg.localeCompare(b.udvalg, "da"));
   const seneste = [...moeder.values()].filter((m) => m.dato < IDAG && (d(IDAG) - d(m.dato)) / 864e5 <= 21).sort((a, b) => b.dato.localeCompare(a.dato) || a.udvalg.localeCompare(b.udvalg, "da"));
-  const moedeKort = (m) => {
-    const vis = m.sager.filter((s) => !s.rutine).slice(0, 6), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
-    const nBesl = m.sager.filter((s) => s.status === "besluttet").length;
-    const meta = m.dato >= IDAG ? `${m.antal} ${m.antal === 1 ? "punkt" : "punkter"} på dagsordenen`
-      : m.referat ? `Referat offentliggjort${nBesl ? ` · ${nBesl} ${nBesl === 1 ? "beslutning" : "beslutninger"}` : ""}` : "Referatet er ikke offentliggjort endnu";
-    return `<article class="moede">
-  <div class="moede-hoved">
-    <p class="moede-dato"><span>${ugedag(m.dato).slice(0, 3)}.</span><b>${d(m.dato).getUTCDate()}</b><span>${MDR[d(m.dato).getUTCMonth()].slice(0, 3)}.</span></p>
-    <div>
-      <h3>${prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">${esc(m.udvalg)}</a>` : esc(m.udvalg)}</h3>
-      <p class="moede-meta">${meta} · <a href="${esc(m.url)}" rel="nofollow">${m.referat ? "Referatet" : "Dagsordenen"} hos kommunen</a></p>
-    </div>
-  </div>
-  ${vis.length ? `<div class="gk-liste">${vis.map((s) => `<article class="gk"><a class="gk-billede" href="../../${s.url}" tabindex="-1" aria-hidden="true"><img src="../../${billedeSti(s)}" alt="" loading="lazy"></a>${s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : ""}<h4 class="hl"><a href="../../${s.url}">${esc(s.titel)}</a></h4>${s.status === "besluttet" && s.udfald ? `<p class="punkt-udfald">${esc(s.udfald)}</p>` : ""}</article>`).join("")}</div>` : ""}
-    ${flere || rutine ? `<p class="moede-mere">${[flere && `${flere} ${flere === 1 ? "sag" : "sager"} mere`, rutine && `${rutine} ${rutine === 1 ? "rutinesag" : "rutinesager"}`].filter(Boolean).join(" og ")}. <a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a></p>` : ""}
-</article>`;
-  };
   await skriv(`${R}/moeder.html`, {
     titel: `Møder, ${k.navn} – Sagsvagt`, beskrivelse: `Kommende og seneste møder i byrådet og udvalgene i ${k.kommune}, med punkterne på dagsordenen.`, rod: "../../", aktiv: "k-moeder",
     indhold: `<div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
-  <h2 class="sec-h">Kommende møder</h2>
-  ${kommende.length ? kommende.map(moedeKort).join("\n") : `<p class="intro">Der er ingen offentliggjorte dagsordener til kommende møder lige nu.</p>`}
-  <h2 class="sec-h" style="margin-top:40px">Seneste møder</h2>
-  ${seneste.length ? seneste.map(moedeKort).join("\n") : `<p class="intro">Ingen møder de seneste tre uger.</p>`}
+  ${moedeListe({ kommende, seneste, idag: IDAG, esc,
+    href: (s) => `../../${s.url}`, billede: (s) => `../../${billedeSti(s)}`,
+    tag: (s) => s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : "",
+    navn: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">${esc(m.udvalg)}</a>` : esc(m.udvalg),
+    mere: (m) => `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>` })}
 </div></div>`,
   });
 

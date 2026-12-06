@@ -4,7 +4,7 @@
 // ↔ "På Bjerget tillæg 2"); et tillæg med et andet nummer kobles ikke. Kortene gemmes i assets/plankort/ og laves kun igen,
 // når planen er ændret i Plandata. MAKS (standard 25) nye kort pr. kørsel, så OpenStreetMaps fliseserver kun bruges let.
 // PLANKORT_FLISER kan pege på en anden fliseserver ({z}/{x}/{y}, fx egne fliser eller Dataforsyningen), PLANKORT=0 slår det fra.
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { hent, px, xml, C, KORTKILDE, TONE_DEFS, hentFliser, indlaesSkrift, svgTilJpeg } from "./kortbase.mjs";
@@ -17,9 +17,12 @@ const MDR = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep
 const STOP = new Set(["og", "i", "på", "ved", "for", "til", "af", "nr", "lokalplan", "tillæg", "nord", "syd", "øst", "vest", "ii", "iii", "iv", "m", "fl", "mfl"]);
 const ord = (t) => (t || "").toLowerCase().replace(/[‐–—-]/g, " ").replace(/[^\p{L}\p{N} ]+/gu, " ").split(/\s+/).filter(Boolean);
 const tillaegNr = (t) => { const m = (t || "").toLowerCase().match(/tillæg\s*(?:nr\.?\s*)?(\d+)/); return m ? +m[1] : null; };
-const erPlansag = (s) => /lokalplan/i.test(s.titel || "");
+// Kommunens egen titel: redaktionens overskrift (avis/redaktion.json) nævner ikke altid planen
+const planTitel = (s) => s.kommunensTitel || s.titel || "";
+const erPlansag = (s) => /lokalplan/i.test(planTitel(s));
 
-function findPlan(s, planer) {
+function findPlan(sag, planer) {
+  const s = { titel: planTitel(sag) };
   const titelOrd = new Set(ord(s.titel)), tT = tillaegNr(s.titel);
   const forslagIOrd = /forslag|høring|hoering/i.test(s.titel);
   let bedst = null, bedstPoint = 0;
@@ -123,15 +126,56 @@ export async function bygPlankort(sager, h, KOMMUNE) {
       try {
         const svg = await tegn(p, await planGeometri(p), maal);
         await writeFile(join(mappe, fil), svgTilJpeg(svg, fontFiles));
+        await rm(join(mappe, "nat", fil), { force: true });           // natkortet laves igen, næste gang forsiden skal bruge det
         indeks.planer[id] = { plannavn: p.plannavn, status: p.status, datoopdt: p.datoopdt, doklink: p.doklink, kommune: p.kommunenavn };
         nye++;
       } catch (e) { fejl++; console.warn(`Plankort: ${p.plannavn} (${id}) fejlede: ${e.message}`); continue; }
     }
-    tilSag.set(s.id, { fil: `assets/plankort/${fil}`, ...indeks.planer[id] });
+    tilSag.set(s.id, { fil: `assets/plankort/${fil}`, planid: id, ...indeks.planer[id] });
   }
   await writeFile(indeksSti, JSON.stringify(indeks, null, 1));
   console.log(`Plankort: ${tilSag.size} sager har kort (${nye} nye, ${fejl} fejl, ${plansager.length} plansager i alt).`);
   return tilSag;
+}
+
+// ---------- natkort med omrids (avisforsidens Dagens sag, 6/12-2026) ----------
+// Mandagsmailens mørke kort (avis/natkort.mjs) med planens rigtige grænse: et lysende omrids i Kalk og et rødt skær.
+// 1600×900 uden tekst; navnet og kilden står i HTML'en ovenpå. Laves kun for de sager, forsiden viser, og kun én gang pr. planudgave.
+const NW = 1600, NH = 900;
+async function tegnNat(polygoner) {
+  const alle = polygoner.flat(2);
+  const lons = alle.map((c) => c[0]), lats = alle.map((c) => c[1]);
+  const [minLo, maxLo, minLa, maxLa] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+  let z = 18, x0, y0, x1, y1;
+  for (; z > 10; z--) { [x0, y1] = px(minLo, minLa, z); [x1, y0] = px(maxLo, maxLa, z); if (x1 - x0 <= NW * 0.5 && y1 - y0 <= NH * 0.55) break; }
+  const ox = (x0 + x1) / 2 - NW * 0.56, oy = (y0 + y1) / 2 - NH * 0.52;   // lidt til højre og op, så mærkaten nederst til venstre ikke dækker
+  const fliser = await hentFliser(z, ox, oy, NW, NH);
+  const sti = polygoner.map((poly) => poly.map((ring) => "M" + ring.map(([lo, la]) => { const [x, y] = px(lo, la, z); return `${(x - ox).toFixed(1)} ${(y - oy).toFixed(1)}`; }).join("L") + "Z").join("")).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${NW}" height="${NH}" viewBox="0 0 ${NW} ${NH}"><defs>
+  <filter id="nat" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>
+    <feFuncR type="table" tableValues="0.05 0.05 0.05 0.05 0.05 0.055 0.06 0.07 0.09 0.17 0.66"/><feFuncG type="table" tableValues="0.05 0.05 0.05 0.05 0.05 0.055 0.065 0.075 0.095 0.18 0.68"/><feFuncB type="table" tableValues="0.07 0.07 0.07 0.07 0.07 0.08 0.09 0.11 0.14 0.25 0.82"/></feComponentTransfer></filter>
+  <radialGradient id="bla" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="scale(0.9 1.6)"><stop offset="0" stop-color="#5D6BA8" stop-opacity=".6"/><stop offset=".45" stop-color="#28377A" stop-opacity=".35"/><stop offset="1" stop-color="#0C1430" stop-opacity="0"/></radialGradient>
+  <radialGradient id="rod" cx="1" cy="1" r="0.8" fx="1" fy="1" gradientTransform="translate(1 1) scale(0.9 1.7) translate(-1 -1)"><stop offset="0" stop-color="#B04A50" stop-opacity=".7"/><stop offset=".45" stop-color="#8A2430" stop-opacity=".45"/><stop offset="1" stop-color="#3E0E14" stop-opacity="0"/></radialGradient>
+  <filter id="gloed" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs><rect width="${NW}" height="${NH}" fill="${C.nat}"/><g filter="url(#nat)">${fliser.join("")}</g>
+<rect width="${NW}" height="${NH}" fill="url(#bla)"/><rect width="${NW}" height="${NH}" fill="url(#rod)"/>
+<path d="${sti}" fill="none" stroke="${C.rubin}" stroke-width="26" stroke-opacity=".55" filter="url(#gloed)"/>
+<path d="${sti}" fill="${C.rubin}" fill-opacity=".30" fill-rule="evenodd" stroke="${C.kalkLys}" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
+}
+
+// Stien til sagens natkort (laves, hvis det mangler), eller null, hvis sagen ikke har et plankort, eller tegningen fejler
+export async function natPlankort(s, kort, h) {
+  const k = kort.get(s?.id);
+  if (!k || !k.planid) return null;
+  const fil = `assets/plankort/nat/${k.planid}.jpg`, sti = join(h.ROD, fil);
+  if (existsSync(sti)) return fil;
+  if (process.env.PLANKORT === "0") return null;
+  try {
+    const { fontFiles } = await indlaesSkrift(h.ROD);
+    await mkdir(join(h.ROD, "assets", "plankort", "nat"), { recursive: true });
+    await writeFile(sti, svgTilJpeg(await tegnNat(await planGeometri({ planid: k.planid, status: k.status })), fontFiles, 74));
+    return fil;
+  } catch (e) { console.warn(`Natkort med omrids til ${k.plannavn} fejlede: ${e.message}`); return null; }
 }
 
 // Figuren på sagssiden (rod: "../" fra sag/ og min/)

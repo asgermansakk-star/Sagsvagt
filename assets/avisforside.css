@@ -1,0 +1,266 @@
+
+/* Avisforsiden (index.html), bygget af avis/nyforside.mjs. Fra udkastet 6/12-2026: avisen i hjemskærmens sprog (glaspanel, ø, runde tal, prik-overskrifter), i Sagsvagts farver.
+   Vin = på dagsordenen, Indigo = besluttet. Lys om dagen, Nat om aftenen.
+   Avisstil som på mobilen: Berlingskes serif og kolon-rubrik, sektioner med sort streg, nyheder direkte på siden;
+   BT's korte råb over rubrikken og rubrikker med tempo, altid sande ud fra sagen. Rund skrift = appen, serif = nyheden. */
+:root{
+  color-scheme:light;
+  --bund:#F2EEE7; --flade:#FCFBF8; --flade-2:#F6F3EE; --kant:rgba(14,15,20,.08); --tekst:#0E0F14; --graa:#56535A; --svag:#8D8A86;
+  --vin:#8A2430; --indigo:#28377A; --paa-vin:#FCFBF8; --skygge:14,15,20;
+  --gloed:radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.20), transparent 70%), radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%);
+  --rund:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  --serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;
+  --brod:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --r-kort:22px; --r-billede:14px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]){
+  color-scheme:dark;
+  --bund:#0B0C10; --flade:#16171D; --flade-2:#1C1D24; --kant:rgba(238,232,222,.08); --tekst:#EEE8DE; --graa:#A8A4A0; --svag:#6E6B68;
+  --vin:#DCA9A5; --indigo:#B7BBD8; --paa-vin:#0E0F14; --skygge:0,0,0;
+  --gloed:radial-gradient(60% 36% at 16% -8%, rgba(40,55,122,.55), transparent 72%), radial-gradient(55% 32% at 90% -6%, rgba(138,36,48,.42), transparent 72%);
+}}
+:root[data-tema="nat"]{
+  color-scheme:dark;
+  --bund:#0B0C10; --flade:#16171D; --flade-2:#1C1D24; --kant:rgba(238,232,222,.08); --tekst:#EEE8DE; --graa:#A8A4A0; --svag:#6E6B68;
+  --vin:#DCA9A5; --indigo:#B7BBD8; --paa-vin:#0E0F14; --skygge:0,0,0;
+  --gloed:radial-gradient(60% 36% at 16% -8%, rgba(40,55,122,.55), transparent 72%), radial-gradient(55% 32% at 90% -6%, rgba(138,36,48,.42), transparent 72%);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bund)}
+body{min-height:100vh;background:var(--gloed) no-repeat,var(--bund);color:var(--tekst);font:16px/1.5 var(--brod);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;width:100%}
+.ikon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.num{font-family:var(--rund);font-variant-numeric:tabular-nums}
+.logo-nat{display:block}.logo-kalk{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]) .logo-nat{display:none}:root:not([data-tema="dag"]) .logo-kalk{display:block}}
+:root[data-tema="nat"] .logo-nat{display:none}:root[data-tema="nat"] .logo-kalk{display:block}
+
+/* Øen øverst: næste møde */
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;background:linear-gradient(color-mix(in srgb,var(--bund) 80%,transparent) 55%,transparent)}
+.oe{display:flex;align-items:center;gap:10px;height:38px;padding:0 18px 0 14px;border-radius:999px;background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant),0 6px 20px rgba(var(--skygge),.08);font:600 14px var(--rund);white-space:nowrap}
+.oe i{width:8px;height:8px;border-radius:50%;background:var(--vin);animation:puls 2.4s ease-in-out infinite}
+.oe span{color:var(--graa);font-weight:500}
+@keyframes puls{50%{opacity:.35}}
+
+/* Glaspanelet */
+.glas,.gm{display:none}
+@media (min-width:1000px){
+  body{padding-left:284px}
+  .top{margin-left:-284px;padding-left:284px}
+  .hoved-side .m-logo{display:none}
+  body::before{content:"";position:fixed;z-index:-1;left:-140px;top:14vh;width:540px;height:72vh;pointer-events:none;filter:blur(70px);opacity:.5;
+    background:radial-gradient(40% 32% at 40% 30%, color-mix(in srgb,var(--indigo) 40%,transparent), transparent 70%), radial-gradient(40% 30% at 60% 74%, color-mix(in srgb,var(--vin) 34%,transparent), transparent 70%)}
+  .glas,.gm{display:flex;max-height:calc(100vh - 32px);overflow-y:auto;scrollbar-width:none;flex-direction:column;gap:2px;position:fixed;z-index:30;left:20px;top:50%;transform:translateY(-50%);width:244px;padding:18px 10px 12px;border-radius:30px;
+    background:color-mix(in srgb,var(--flade) 60%,transparent);-webkit-backdrop-filter:blur(28px) saturate(1.6);backdrop-filter:blur(28px) saturate(1.6);
+    box-shadow:inset 0 0 0 1px var(--kant),inset 0 1px 0 rgba(255,255,255,.35),0 24px 60px rgba(var(--skygge),.14)}
+}
+.glas .g-logo,.gm-logo{display:block;padding:0 10px 14px}
+.glas .g-logo img,.gm-logo img{height:34px;width:auto;margin-left:-8px}
+.g-p,.gm-p{display:flex;width:100%;flex:none;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:14px;color:var(--graa);font:600 15px var(--rund);transition:background .2s,color .2s}
+.g-p:hover,.gm-p:hover{background:color-mix(in srgb,var(--tekst) 5%,transparent);color:var(--tekst)}
+.g-p.on,.gm-p[aria-current]{background:color-mix(in srgb,var(--tekst) 8%,transparent);color:var(--tekst);box-shadow:inset 0 0 0 1px var(--kant)}
+.g-p.on .ikon,.gm-p[aria-current] .ikon{color:var(--vin)}
+.g-p small,.gm-p small{margin-left:auto;font:600 12px var(--rund);color:var(--svag)}
+.g-streg,.gm-streg{height:1px;margin:8px 12px;background:var(--kant)}
+.vippe{margin-left:auto;position:relative;width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--tekst) 16%,transparent);transition:background .2s}
+.vippe::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--flade);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s var(--ease)}
+[aria-pressed="true"] .vippe{background:var(--vin)}
+[aria-pressed="true"] .vippe::after{transform:translateX(16px)}
+
+/* Indhold */
+main{max-width:1240px;margin:0 auto;padding:8px 24px 64px}
+.hoved-side{padding:22px 2px 26px}
+.m-logo{display:block;margin:0 0 14px -6px}.m-logo img{height:30px;width:auto}
+.dato{font:600 13px var(--rund);letter-spacing:.08em;text-transform:uppercase;color:var(--graa)}
+h1{font:700 50px/1.04 var(--serif);letter-spacing:-.02em;margin-top:6px}
+.kolonner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px;align-items:start}
+.kol{display:flex;flex-direction:column;gap:14px;scroll-margin-top:70px}
+.kol>h2{font:700 28px/1.1 var(--serif);letter-spacing:-.015em;padding-top:12px;border-top:2px solid var(--tekst)}
+.kick{font:800 12.5px var(--rund);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.avis{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+a.avis:hover{transform:none}
+.avis .pad{padding:14px 0 0}
+.avis .billede,.avis .foto{border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--kant)}
+.avis h3{margin-top:6px;font:700 24px/1.14 var(--serif);letter-spacing:-.015em;text-wrap:pretty}
+.avis h3 em{font-style:normal;color:var(--vin)}
+a.avis:hover h3{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+
+.kort{position:relative;display:block;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant),0 1px 2px rgba(var(--skygge),.04);overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+a.kort:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--kant),0 18px 40px -16px rgba(var(--skygge),.28)}
+a.kort:active{transform:scale(.99)}
+.pad{padding:18px 20px 20px}
+.mrk{display:flex;align-items:center;gap:8px;font:600 11.5px var(--rund);letter-spacing:.09em;text-transform:uppercase;color:var(--graa);margin-bottom:10px}
+.mrk i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--svag))}
+.mrk .pil{margin-left:auto;width:16px;height:16px;color:var(--svag)}
+.vin{--c:var(--vin)} .indigo{--c:var(--indigo)}
+.titel{font:700 21px/1.22 var(--rund);letter-spacing:-.018em}
+.meta{margin-top:6px;font:500 13px var(--rund);color:var(--graa)}
+
+/* Dagens sag */
+.dagens .billede{aspect-ratio:16/9;background:#E6DFD3}
+.dagens .billede img{height:100%;object-fit:contain}
+.dagens h3{font-size:31px;line-height:1.1}
+.tal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tal div{padding:12px 12px 11px;border-radius:14px;background:var(--flade-2);box-shadow:inset 0 0 0 1px var(--kant)}
+.tal b{display:block;font:700 24px/1.1 var(--rund);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tal b small{font-size:14px;font-weight:600;margin-left:2px}
+.tal span{display:block;margin-top:3px;font:500 12px var(--rund);color:var(--graa)}
+
+/* Nedtælling */
+.nedtael{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:84px;height:84px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .spor{stroke:color-mix(in srgb,var(--tekst) 8%,transparent)}
+.ring .fyld{stroke:var(--vin);stroke-linecap:round}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 28px/1 var(--rund)}
+.ring b small{display:block;font:600 11px var(--rund);color:var(--graa);margin-top:3px}
+.nedtael .titel{font-size:18px}
+
+/* Billedkort */
+.foto{aspect-ratio:16/9;overflow:hidden}
+.foto img{height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+a.kort:hover .foto img{transform:scale(1.04)}
+
+/* Liste */
+.liste{list-style:none}
+.liste a{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--kant)}
+.liste b{display:block;margin-top:3px;font:700 19px/1.18 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
+.liste a:hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.liste .kick{font-size:11.5px}
+.liste .meta{margin-top:5px;font-size:12.5px}
+.liste .tb{width:76px;height:76px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--kant)}
+.liste .tb img{height:100%;object-fit:cover}
+.alle{display:block;padding-top:12px;border-top:1px solid var(--kant);font:600 14px var(--rund);color:var(--vin)}
+
+/* Emner */
+.emner{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.emne{display:block}
+.emne div{aspect-ratio:1;border-radius:var(--r-billede);overflow:hidden;box-shadow:inset 0 0 0 1px var(--kant)}
+.emne img{height:100%;object-fit:cover;transition:transform .45s var(--ease)}
+.emne:hover img{transform:scale(1.06)}
+.emne span{display:block;margin-top:7px;font:600 12.5px/1.25 var(--rund);color:var(--graa)}
+
+/* Tilmelding på Mødet */
+.moedet{color:#EEE8DE;padding:26px 22px 22px;background:radial-gradient(80% 160% at 0% 0%, #5D6BA8 0%, #28377A 22%, #0C1430 48%, transparent 72%), radial-gradient(70% 160% at 100% 100%, #B04A50 0%, #8A2430 22%, #3E0E14 50%, transparent 75%), #0E0F14;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.moedet .mrk{color:rgba(238,232,222,.7)}
+.moedet .mrk i{background:#EEE8DE}
+.moedet .titel{font:700 27px/1.12 var(--serif);letter-spacing:-.015em;max-width:13ch}
+.knap{display:inline-flex;align-items:center;gap:6px;margin-top:18px;height:40px;padding:0 16px;border-radius:999px;background:#EEE8DE;color:#0E0F14;font:600 14.5px var(--rund);transition:transform .2s var(--ease)}
+.knap:hover{transform:scale(1.03)}
+
+footer{max-width:1240px;margin:0 auto;padding:8px 26px 40px;font:500 12px var(--rund);color:var(--svag);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* Mellem tablet og bred skærm (fx 1024 px med glaspanelet): to kolonner, Dagens sag i hele bredden med billede og tekst side om side */
+@media (min-width:1000px) and (max-width:1279px){
+  .kolonner{grid-template-columns:1fr 1fr}
+  .kol:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 24px;align-items:start}
+  .kol:first-child>h2{grid-column:1/-1}
+  .kol:first-child>.dagens{grid-row:span 2}
+}
+@media (min-width:640px) and (max-width:999px){.kol:first-child{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 24px;align-items:start}.kol:first-child>h2{grid-column:1/-1}}
+/* Telefon og tablet: glasbjælken nederst kommer fra glaspanelet (assets/glasbund.css) */
+@media (max-width:999px){
+  .kolonner{grid-template-columns:1fr 1fr}
+  .kol:first-child{grid-column:1/-1}
+  main{padding-bottom:116px}
+  footer{padding-bottom:116px}
+}
+@media (max-width:640px){
+  main{padding:0 14px 110px}
+  .hoved-side{padding:14px 4px 18px}
+  h1{font-size:34px}
+  .kolonner{grid-template-columns:1fr;gap:34px}
+  .kol{gap:12px}
+  .kol>h2{font-size:24px}
+  .dagens .titel{font-size:22px}
+  .tal b{font-size:21px}
+  .oe{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Emne-ikoner (lånt fra bankernes sprog, fx Nordea): tynd streg-tegning (Lucide, 1,5) i en lys, tonet cirkel.
+   Farven følger emnets felt i sager.json (r = Vin, b = Indigo); tonen blandes ud af temaets egen farve, så den virker i lys og mørk.
+   Tallet under navnet er sager på dagsordenen de næste syv dage. */
+.i{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.r{--f:var(--vin)}.b{--f:var(--indigo)}
+.ik,.mi{display:grid;place-items:center;flex:none;border-radius:50%;color:var(--f);background:color-mix(in srgb,var(--f) 13%,var(--flade))}
+.ik{width:62px;height:62px}.ik .i{width:28px;height:28px}
+.mi{display:inline-grid;width:22px;height:22px;margin-right:7px;vertical-align:-6px}
+.mi .i{width:13px;height:13px;stroke-width:1.8}
+.ikoner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 4px}
+.app{display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .2s var(--ease)}
+.app:hover .ik{background:color-mix(in srgb,var(--f) 22%,var(--flade))}.app:active{transform:scale(.95)}
+.app b{margin-top:8px;font:600 13.5px/1.2 var(--rund);color:var(--tekst)}
+.app small{margin-top:1px;font:500 12px var(--rund);color:var(--graa);font-variant-numeric:tabular-nums}
+/* Flere nyheder længere nede */
+.ny-sek{margin-top:40px;padding-top:12px;border-top:2px solid var(--tekst)}
+.sek-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.sek-h h2{flex:1 1 auto;min-width:0;font:700 28px/1.1 var(--serif);letter-spacing:-.015em}
+.sek-h a{flex:none;font:600 14.5px var(--rund);color:var(--vin);white-space:nowrap}
+.dage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 28px}
+.dag{padding-top:14px}
+.dag-h{display:flex;flex-direction:column;gap:1px;padding-bottom:10px;border-bottom:1px solid var(--tekst)}
+.dag-h b{font:700 13px var(--rund);letter-spacing:.06em;text-transform:uppercase}
+.dag-h span{font:500 13px var(--rund);color:var(--graa)}
+.nyt{display:block;padding:14px 0;border-bottom:1px solid var(--kant)}
+.nyt:last-child{border-bottom:0}
+.nyt .kick{font-size:11.5px}
+.nyt b{display:block;margin-top:4px;font:700 19px/1.2 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
+.nyt:hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.nyt .meta{display:flex;align-items:center;margin-top:7px;font:500 12.5px var(--rund);color:var(--graa)}
+.kortnyt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.kortnyt .nyt{border-bottom:1px solid var(--kant)}
+@media (max-width:1180px){.dage{grid-template-columns:repeat(2,minmax(0,1fr))}.kortnyt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.dage,.kortnyt{grid-template-columns:1fr}.dag{padding-top:18px}.ny-sek{margin-top:34px}.sek-h h2{font-size:27px}.nyt b{font-size:20px}.kortnyt .nyt:last-child{border-bottom:0}}
+/* Mandagsmailens natkort gennem hele siden: mørkt kort med Mødets blå og røde lys øverst, og sagens kort med lokalplanens rigtige omrids fra Plandata.dk */
+.nat-top{position:relative;border-radius:28px;overflow:hidden;color:#EEE8DE;background:#0E0F14 url(mail/natkort/koebenhavn.jpg) 30% 40%/cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 18px 40px -24px rgba(14,15,20,.6)}
+.nat-top .dato{margin-top:0;color:rgba(238,232,222,.75)}
+.nat-top h1{color:#EEE8DE}
+.kortbillede{position:relative;background:#0E0F14!important}
+.kortbillede>img{height:100%;object-fit:cover!important}
+.plan-maerke{position:absolute;left:14px;top:14px;max-width:calc(100% - 28px);padding:9px 14px 10px;border-radius:14px;background:rgba(14,15,20,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#EEE8DE;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.plan-maerke small{display:block;font:800 10.5px var(--rund);letter-spacing:.08em;text-transform:uppercase;color:#DCA9A5}
+.plan-maerke b{display:block;margin-top:2px;font:700 15.5px/1.2 var(--rund);letter-spacing:-.01em}
+.kilde-kort{position:absolute;right:12px;bottom:9px;font:500 10.5px var(--rund);color:rgba(238,232,222,.6)}
+
+.hoved-side .nat-top{padding:46px 40px 50px}
+.avis .pad:first-child{padding-top:0}
+/* Sitet */
+.spring{position:absolute;left:-9999px;top:8px;z-index:200;padding:10px 16px;border-radius:999px;background:var(--tekst);color:var(--bund);font:600 14px var(--rund)}
+.spring:focus{left:12px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--vin);outline-offset:3px;border-radius:8px}
+.oe{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.dagens .foto{aspect-ratio:16/9}
+.dagens .meta{margin-top:10px}
+.kol-tom{font:500 14px var(--rund);color:var(--graa)}
+.vis-flere{display:block;margin:18px auto 0;height:44px;padding:0 22px;border-radius:999px;background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);font:600 14.5px var(--rund);color:var(--tekst)}
+.vis-flere:hover{background:var(--flade-2)}
+.din-kommune{margin:4px 2px 14px;font:600 14px var(--rund)}.din-kommune a{color:var(--vin)}
+footer a{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){.hoved-side .nat-top{padding:26px 20px 28px}.dagens h3{font-size:27px}}
+.nyt[hidden]{display:none}
+@media (min-width:1000px){.nat-top{background-image:url(natkort/koebenhavn.jpg)}}
+.nedtael>div:last-child{min-width:0}.nedtael .titel{hyphens:auto;overflow-wrap:break-word}
+@media (min-width:640px) and (max-width:1279px){.nedtael{gap:14px}.nedtael .ring{width:64px;height:64px}.nedtael .ring b{font-size:22px}}
+
+/* De næste dage og Kort nyt som kort (Asger 6/12-2026: "De blender ind i hinanden"): hver dag er sit eget kort med
+   datoen stort som i Min avis' uge, og hver nyhed i Kort nyt står på sin egen flade. Luft mellem kortene, hårstreger inden i. */
+.dage{gap:16px;align-items:start;margin-top:14px}
+.dag{padding:6px 20px 4px;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant),0 10px 30px rgba(var(--skygge),.06)}
+.dag-h{flex-direction:row;align-items:center;gap:14px;padding:14px 0 14px;border-bottom:1px solid var(--kant)}
+.dag-h .dag-tal{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--flade-2);box-shadow:inset 0 0 0 1px var(--kant);font:700 22px/1 var(--rund);color:var(--vin)}
+.dag-tekst{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dag-tekst b{font:700 13px var(--rund);letter-spacing:.06em;text-transform:uppercase}
+.dag-tekst span{font:500 12.5px/1.35 var(--rund);color:var(--graa)}
+.dag .nyt{padding:14px 0}
+.dag .nyt b{font-size:18px}
+.kortnyt{gap:14px;margin-top:14px}
+.kortnyt .nyt,.kortnyt .nyt:last-child{padding:16px 20px 18px;border:0;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant),0 10px 30px rgba(var(--skygge),.06);transition:transform .2s var(--ease)}
+.kortnyt .nyt:hover{transform:translateY(-2px)}
+@media (max-width:640px){.dage,.kortnyt{gap:12px}.dag{padding:4px 16px 2px}.kortnyt .nyt{padding:14px 16px 16px}}
+@media (prefers-reduced-motion:reduce){.kortnyt .nyt{transition:none}.kortnyt .nyt:hover{transform:none}}
+
+/* Det fælles glaspanel har både avisens og Min avis' punkter: lidt tættere rækker */
+.gm-p{height:38px}

@@ -17,6 +17,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preload" href="../assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts/montserrat.css">
+<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <link rel="stylesheet" href="../assets/avis.css">
 <link rel="stylesheet" href="../assets/riv.css">
 <link rel="stylesheet" href="../assets/grafik-laes.css">
@@ -346,7 +347,7 @@
   .strimmel small { display: block; font-size: .6875rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lyng); }
   .strimmel b { display: block; font: 700 1.625rem/1.2 var(--sans); font-variant-numeric: tabular-nums; }
   /* "Ingen møder" og "72 punkter" må gerne gå over to linjer på en smal skærm, så teksten bliver i sin egen boks */
-  .strimmel i { display: block; font-style: normal; font-size: .6875rem; line-height: 1.25; color: rgba(230,223,211,.72); text-wrap: balance; overflow-wrap: break-word; }
+  .strimmel i { display: block; font-style: normal; font-size: .75rem; line-height: 1.25; color: rgba(230,223,211,.72); text-wrap: balance; overflow-wrap: break-word; }
   .strimmel em { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--vin); color: var(--kalk-lys); font: 700 .6875rem/20px var(--sans); font-style: normal; }
   .strimmel [aria-pressed="true"] { background: var(--kalk); color: var(--nat); }
   .strimmel [aria-pressed="true"] small { color: var(--vin); }
@@ -370,7 +371,19 @@
   .mini .handl { position: static; margin: 4px 0 -6px -9px; }
   .liste li { grid-template-columns: 112px minmax(0, 1fr) auto; }
   .liste li > .kort-billede { width: 112px; height: 74px; margin-top: 4px; }
-  .liste li:has(> .tom) { grid-template-columns: 1fr; }
+  .liste li:has(> .tom), .liste li:has(> .tom-tilstand) { grid-template-columns: 1fr; }
+  /* Tomme tilstande (Gemte, Mine sager og søgningen, Debat): roligt hvidt kort med ikon, én linje og en pille-knap */
+  .tom-tilstand { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 44px 24px 40px; text-align: center;
+    background: var(--a-flade, #FCFBF8); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--a-kant, rgba(14,15,20,.08)), 0 1px 2px rgba(14,15,20,.04); }
+  .liste li:has(> .tom-tilstand) { border-bottom: 0; padding-top: 8px; }
+  .tom-ikon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: var(--indigo); background: color-mix(in srgb, var(--indigo) 10%, transparent); }
+  .tom-ikon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tom-tilstand .tom { max-width: 34ch; padding: 0; font: 400 1rem/1.5 var(--sans); color: var(--muted); text-wrap: balance; }
+  .tom-knap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; margin-top: 4px; border-radius: 999px;
+    background: var(--nat); color: var(--a-flade, #FCFBF8); font: 600 .9375rem/1 var(--rund, inherit); text-decoration: none; transition: background .2s; }
+  .tom-knap:hover { background: var(--vin); color: var(--a-flade, #FCFBF8); }
+  .tom-knap:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .tom-knap { transition: none; } }
 
   /* ---------- Stemmegrafik (som avis/stil/stemmegrafik.css): for blå, imod vin med streger, undlod lyng ---------- */
   .sg { margin-top: 12px; padding: 14px 16px; background: var(--kalk-lys); border-radius: var(--r-felt); border: 1px solid var(--rule); }
@@ -382,7 +395,7 @@
   .sg-tal b { color: var(--nat); font-variant-numeric: tabular-nums; }
   .sg-prik { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--indigo); }
   .sg-t-imod .sg-prik { background: var(--vin); }
-  .sg-gh { margin: 12px 0 6px; font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sg-gh { margin: 12px 0 6px; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .sg-knapper { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 0; padding: 0; }
   .sg-knap { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 7px; background: var(--pf); color: var(--pt); font: 700 .8125rem/1 var(--sans); }
   .sg-mini { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -424,7 +437,7 @@
     /* Lys tab-bjælke som i nyhedsapps: den aktive fane mørk med en streg over, de andre grå */
     .masthead .mh-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; order: 0; flex-basis: auto; margin: 0; display: flex; justify-content: space-around; gap: 0;
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); overflow: visible; background: #F6F2EA; border-top: 1px solid var(--rule); }
-    .masthead .mh-nav > a, .masthead .mh-nav .konto summary { flex: 1 1 0; position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 4px 2px; font-size: .6875rem; font-weight: 600; border-radius: 10px; color: var(--nat); opacity: .55; }
+    .masthead .mh-nav > a, .masthead .mh-nav .konto summary { flex: 1 1 0; position: relative; flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 4px 2px; font-size: .75rem; font-weight: 600; border-radius: 10px; color: var(--nat); opacity: .55; }
     .mh-nav .ni { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .mh-nav > a[aria-current] .ni { stroke-width: 2.2; }
     .nav-antal { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; font-size: .65rem; padding: 0 5px; }
@@ -515,7 +528,7 @@
   .radar-afst input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--kalk); border: 3px solid var(--nat); box-shadow: 0 0 0 1.5px var(--kalk), 0 2px 8px rgba(0,0,0,.4); }
   .radar-afst input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--kalk); border: 3px solid var(--nat); box-shadow: 0 0 0 1.5px var(--kalk), 0 2px 8px rgba(0,0,0,.4); }
   .radar-afst input:focus-visible { outline: 3px solid var(--lyng); outline-offset: 4px; border-radius: 6px; }
-  .radar-afst-ender { display: flex; justify-content: space-between; font-size: .72rem; color: rgba(230,223,211,.55); }
+  .radar-afst-ender { display: flex; justify-content: space-between; font-size: .75rem; color: rgba(230,223,211,.55); }
   .radar-typer { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
   .radar-typer button[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
   .radar-typer svg, .r-maerke svg { width: 14px; height: 14px; flex: none; }
@@ -586,6 +599,7 @@
   .adr-res { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
   .adr-res button { width: 100%; text-align: left; font: 600 .9375rem/1.3 var(--sans); min-height: 44px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--felt-kant); background: var(--kalk-lys); color: var(--nat); cursor: pointer; }
   .adr-res button:hover, .adr-res button:focus-visible { border-color: var(--nat); }
+  .adr-res small { font-weight: 500; color: var(--muted, #6b6660); margin-left: 6px; }
   .adr-msg { font-size: .78rem; margin: 6px 0 0; color: var(--muted); }
   .radar .adr-msg { color: rgba(230,223,211,.75); }
   .radar .adr-msg a, .radar .adr-msg .link-knap { color: var(--lyng); }
@@ -754,6 +768,129 @@
   @media (prefers-reduced-motion: reduce) { .strimmel button { transition: none; } }
   @media (forced-colors: active) { .topband::before, .lukket > div::before, .skriv-boks::before { display: none; } }
 </style>
+<style>
+  /* Apple-laget for Min avis (6/12-2026, se slutningen af assets/avis.css): samme lyse, stilrene sprog som avisforsiden.
+     Login på den lyse bund med et hvidt kort, hilsenen øverst som forsidens mørke natkort, ingen papir, skiver eller revne kanter. */
+  #lukket { background: none !important; color: var(--nat) !important; }
+  .lukket > div::before, .lukket .login::before, .lukket .login::after, .topband::before, .topband::after, .min-hoved::after { content: none !important; display: none !important; }
+  body::before { background: var(--a-bund) !important; }
+  .lukket h1 { color: var(--nat); max-width: 13ch; }
+  .lukket .lead-p { color: var(--muted) !important; }
+  .lukket .btn { background: var(--nat) !important; color: var(--a-flade) !important; border-radius: 999px !important; font-family: var(--rund); font-weight: 600 !important; }
+  .lukket .btn:hover { background: var(--vin) !important; }
+  .lukket .btn.linje { background: var(--a-flade) !important; color: var(--nat) !important; box-shadow: inset 0 0 0 1px var(--a-kant) !important; }
+  .lukket .app-link button { color: var(--vin); font-family: var(--rund); }
+  .lukket .login { background: var(--a-flade) !important; padding: 34px 32px 30px !important; }
+  .lukket .login h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -.018em; }
+  .lukket .login label, .lukket .login .label-raekke { font-family: var(--rund); }
+  .lukket .login input { min-height: 50px; padding: 0 16px !important; border-radius: 14px !important; background: var(--a-flade-2) !important; box-shadow: inset 0 0 0 1px var(--a-kant) !important; font: 500 1.0625rem/1.3 var(--sans) !important; }
+  .lukket .login input:focus { box-shadow: inset 0 0 0 2px var(--indigo) !important; outline: none; }
+  .lukket .login input:-webkit-autofill { -webkit-box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 0 0 100px var(--a-flade-2) !important; }
+  .lukket .login button[type="submit"] { border-radius: 999px !important; min-height: 52px !important; font: 600 1rem var(--rund) !important; }
+  .lukket .login button[type="submit"]:not(:disabled):hover { background: var(--vin) !important; }
+  .topband, .sk-top { margin: 16px auto 8px; max-width: calc(100% - 32px); border-radius: 28px; overflow: hidden;
+    background: #0E0F14 url(../assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
+  @media (min-width: 1000px) { .topband, .sk-top { max-width: 1240px; background-image: url(../assets/natkort/koebenhavn.jpg) !important; } }
+  .topband h1 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
+  .min-hoved .mh-nav > a { min-height: 38px; margin: 7px 0; padding: 0 16px; border-radius: 999px; opacity: 1; color: var(--muted); }
+  .min-hoved .mh-nav > a[aria-current] { box-shadow: inset 0 0 0 1px var(--a-kant); background: color-mix(in srgb, var(--nat) 8%, transparent); color: var(--nat); }
+  .mh-min { background: color-mix(in srgb, var(--nat) 8%, transparent) !important; color: var(--nat) !important; border-radius: 999px !important; font-family: var(--rund); }
+  /* Inde i Min avis: kort i stedet for papir, radaren og skrivefeltet som natkort, bundmenuen som lyst glas */
+  .min-under::before, .min-under::after, .skriv-boks::before, .radar::before, .radar::after { content: none !important; display: none !important; }
+  .min-under { padding-top: 8px; }
+  .velkommen, .panel, .sg, .radar-gitter > div:last-child { background: var(--a-flade) !important; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.4) !important; }
+  .skriv-boks, .radar, .radar.tom { -webkit-mask: none !important; mask: none !important; border-radius: 28px !important; overflow: hidden; color: var(--kalk-lys);
+    background: linear-gradient(180deg, rgba(14,15,20,.25), rgba(14,15,20,.55)), #0E0F14 url(../assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
+  .radar, .radar.tom { padding: 34px 32px 36px !important; margin: 40px 0 48px !important; }
+  .skriv-boks h2, .radar-h, .side-h, .min-under .sec-h { font-family: var(--serif) !important; font-weight: 700 !important; letter-spacing: -.02em; }
+  .strimmel button, .strimmel button:hover, .strimmel button:nth-child(even), .strimmel button:nth-child(3n) { transform: none; border-radius: 16px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 8px 18px -12px rgba(0,0,0,.6); }
+  .strimmel button:hover { transform: translateY(-2px); }
+  .strimmel [aria-pressed="true"], .strimmel [aria-pressed="true"]:hover { background: var(--indigo); }
+  /* Radaren som natkort (6/12-2026): mørk skive med kortet i natfarver, tynde lyse ringe, en blød viser og lysende punkter.
+     Ingen papirskive. Hver slags har stadig sin egen form, så farven ikke er eneste tegn. */
+  .radar-typer button, .radar-typer button:hover, .radar-typer button:nth-child(odd), .radar-typer button:nth-child(even) { transform: none; border-radius: 999px; padding-inline: 14px; font-family: var(--rund);
+    color: var(--kalk-lys); background: rgba(238,232,222,.1); box-shadow: inset 0 0 0 1px rgba(238,232,222,.22); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .radar-typer button:hover { background: rgba(238,232,222,.16); }
+  .radar-typer button span { color: rgba(238,232,222,.6); font-variant-numeric: tabular-nums; }
+  .radar-typer button[aria-pressed="false"] { opacity: .55; background: transparent; box-shadow: inset 0 0 0 1px rgba(238,232,222,.16); text-decoration: line-through; }
+  .radar-skaerm, .radar-mini { isolation: isolate; overflow: hidden !important; border-radius: 50% !important; filter: none !important;
+    background: radial-gradient(circle at 50% 50%, #1C2448 0%, #12162A 55%, #0B0C12 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(238,232,222,.3), 0 0 0 9px rgba(11,12,18,.55), 0 0 0 10px rgba(238,232,222,.14), 0 30px 60px -24px rgba(0,0,0,.9) !important; }
+  .radar-skaerm::before, .radar-mini::before { content: none !important; }
+  .radar-skaerm::after { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, transparent 0 46%, rgba(11,12,18,.7) 100%) !important; }
+  .radar-skaerm .radar-bund { -webkit-mask: none !important; mask: none !important; border-radius: 50%; overflow: hidden; background: none !important; filter: none !important; }
+  .radar-bund .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.7) contrast(1.25) sepia(.5) hue-rotate(190deg) saturate(1.8) !important; }
+  .radar-bund.klar .leaflet-tile-pane { opacity: .5 !important; }
+  .radar-sweep, .radar-skaerm .radar-sweep, .radar-mini .radar-sweep, .radar-skaerm.med-kort .radar-sweep { -webkit-mask: none !important; mask: none !important; -webkit-clip-path: none; clip-path: none; inset: 0;
+    background: conic-gradient(from 0deg, transparent 0 82%, rgba(183,187,216,.04) 86%, rgba(220,169,165,.2) 99.4%, rgba(238,232,222,.55) 100%) !important; mix-blend-mode: screen; }
+  .radar-skaerm .ring, .radar-skaerm.med-kort .ring { stroke: rgba(238,232,222,.2); stroke-width: 1; stroke-dasharray: none; }
+  .radar-skaerm .ring:last-of-type { stroke: rgba(238,232,222,.32); }
+  .radar-skaerm .akse, .radar-skaerm.med-kort .akse { stroke: rgba(238,232,222,.09); }
+  .radar-skaerm :is(.ring-tal, .nord), .radar-skaerm.med-kort :is(.ring-tal, .nord) { stroke: none; paint-order: normal; }
+  .radar-skaerm .ring-tal, .radar-skaerm.med-kort .ring-tal { fill: rgba(238,232,222,.62); font: 600 9.5px var(--rund); letter-spacing: .02em; }
+  .radar-skaerm .nord, .radar-skaerm.med-kort .nord { fill: var(--rosen); font: 700 10.5px var(--rund); }
+  .radar-skaerm .hjem, .radar-skaerm.med-kort .hjem { fill: var(--kalk-lys); stroke: var(--vin); stroke-width: 3; filter: drop-shadow(0 0 7px rgba(220,169,165,.85)); }
+  .radar-skaerm .prik { filter: none; }
+  .radar-skaerm .prik :is(circle, rect, path) { stroke: #0B0C12; stroke-width: 1.5; }
+  .radar-skaerm :is(.prik, .radar-typer) .sag :is(circle, rect, path), .radar-skaerm .sag :is(circle, rect, path), .radar-typer .sag :is(circle, rect, path) { fill: var(--kalk-lys); }
+  .radar-skaerm .byg :is(circle, rect, path), .radar-typer .byg :is(circle, rect, path) { fill: #E8877C; }
+  .radar-skaerm .hoer :is(circle, rect, path), .radar-typer .hoer :is(circle, rect, path) { fill: #9FA8E6; }
+  .radar-skaerm .nyt :is(circle, rect, path), .radar-typer .nyt :is(circle, rect, path) { fill: #E8B04B; }
+  .radar-skaerm .sag { filter: drop-shadow(0 0 4px rgba(238,232,222,.55)); }
+  .radar-skaerm .byg { filter: drop-shadow(0 0 4px rgba(232,135,124,.6)); }
+  .radar-skaerm .hoer { filter: drop-shadow(0 0 4px rgba(159,168,230,.6)); }
+  .radar-skaerm .nyt { filter: drop-shadow(0 0 4px rgba(232,176,75,.6)); }
+  .radar-skaerm :is(.prik:hover, .prik:focus-visible, .prik.valgt) :is(circle, rect, path) { stroke: var(--kalk-lys); stroke-width: 2; }
+  @keyframes radar-ny { 50% { stroke: var(--kalk-lys); stroke-width: 2.5; } }
+  .radar-adr { color: rgba(238,232,222,.72) !important; }
+  .radar-fod button { border-radius: 999px; }
+  .radar .adr-raekke input { border-radius: 14px; background: var(--a-flade); }
+  /* Sidehovedet i Min avis ved siden af glaspanelet: ingen bjælke klistret til toppen, men en rolig række i indholdets bredde
+     med datoen til venstre og Konto til højre på samme linje (Asger 6/12-2026: "Dimensionerne er off") */
+  @media (min-width: 1000px) {
+    html:not(.ude) body .masthead.min-hoved::before { content: none !important; display: none !important; }
+    html:not(.ude) .min-hoved { position: relative !important; top: auto; background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html:not(.ude) .min-hoved .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 0; min-height: 0; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
+    html:not(.ude) .min-hoved .mh-row { display: flex; align-items: center; }
+    html:not(.ude) .min-hoved .mh-edition { margin: 0; line-height: 1.4; }
+    html:not(.ude) .min-hoved .mh-nav { flex: none; order: 3; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; min-height: 0; }
+    html:not(.ude) .min-hoved .mh-nav .konto { position: static; margin: 0; }
+  }
+  /* Nattilstand (glaspanelets kontakt, assets/avis.css): natkortene beholder deres lyse tekst, resten følger de mørke flader */
+  [data-tema="nat"] :is(.topband, .sk-top, .radar, .skriv-boks) { --kalk: #E6DFD3; }
+  /* Lyse knapper på natkortene beholder mørk tekst (--nat er lys om natten), og søgefeltet bliver en mørk flade */
+  [data-tema="nat"] :is(.skriv-boks button, .radar-fod button) { color: #0E0F14; }
+  [data-tema="nat"] .soeg input { background: var(--a-flade-2); color: var(--nat); }
+  [data-tema="nat"] .topband h1, [data-tema="nat"] .radar-h, [data-tema="nat"] .skriv-boks h2 { color: var(--kalk-lys); }
+  [data-tema="nat"] .emne { background: rgba(238,232,222,.06); }
+  [data-tema="nat"] .radar-liste p, [data-tema="nat"] .radar-gitter .radar-tom-tekst { color: var(--muted); }
+  [data-tema="nat"] .radar-liste h3 a, [data-tema="nat"] .radar-by a { color: var(--nat); }
+  [data-tema="nat"] .kort-billede { background: var(--a-flade-2); }
+  @media (max-width: 760px) { .radar, .radar.tom { padding: 26px 18px 22px !important; margin: 32px 0 40px !important; } }
+  /* Telefon og tablet, logget ind (Asger 6/12-2026, gennemgangens punkt 1): Min avis' egen tab-bjælke er afløst af den fælles glasbjælke
+     fra glaspanelet (assets/glasbund.css), så avisen og Min avis har samme menu nederst. Siderne (Mine sager, Gemte, Debat, Mandagsmail)
+     ligger i bjælkens Menu; Konto står som en pille øverst til højre. */
+  @media (max-width: 999px) {
+    html:not(.ude) .min-hoved .wrap { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; }
+    html:not(.ude) .min-hoved .mh-nav { position: relative !important; inset: auto !important; order: 3; flex: none !important; display: flex; margin: 0 !important; padding: 0 !important; min-height: 0;
+      background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html:not(.ude) .min-hoved .mh-nav > a { display: none !important; }
+    html:not(.ude) .min-hoved .mh-nav .konto { position: relative; flex: none; margin: 0; }
+    html:not(.ude) .min-hoved .mh-nav .konto summary { flex-direction: row !important; gap: 8px; min-height: 44px !important; margin: 0 !important; padding: 0 16px 0 6px !important; border-radius: 999px !important; opacity: 1 !important;
+      background: var(--a-flade) !important; box-shadow: inset 0 0 0 1px var(--a-kant) !important; color: var(--nat) !important; font: 600 14px var(--rund) !important; }
+    html:not(.ude) .min-hoved .mh-nav .konto .initial { width: 30px; height: 30px; font-size: .8rem; }
+    html:not(.ude) .min-hoved .mh-nav .konto > div { position: absolute; top: calc(100% + 8px); right: 0; left: auto; bottom: auto; width: min(300px, calc(100vw - 24px)); z-index: 62; }
+    html:not(.ude) body.har-nav { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  }
+  /* Konto-menuens links stod i kalk (fra den gamle mørke menu) og forsvandt på det lyse ark; nu som knapperne */
+  .mh-nav .konto > div a { color: var(--nat); }
+  @media (max-width: 720px) {
+    .masthead .mh-nav { background: color-mix(in srgb, var(--a-flade) 82%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); border-top: 0 !important; box-shadow: inset 0 1px 0 var(--a-kant); }
+    .masthead .mh-nav > a, .masthead .mh-nav .konto summary { margin: 4px 0; border-radius: 16px !important; font-family: var(--rund); }
+    .masthead .mh-nav > a[aria-current], .masthead .mh-nav .konto.aktiv summary { box-shadow: none !important; background: color-mix(in srgb, var(--nat) 8%, transparent) !important; color: var(--vin) !important; }
+  }
+</style>
 </head>
 <body>
 <a class="spring" href="#main">Spring til indholdet</a>
@@ -764,6 +901,7 @@
 <script src="../assets/riv.js" defer></script>
 <script src="../assets/konto.js" defer></script>
 <script src="../assets/lyd.js"></script>
+<!--#include virtual="/del/glasmenu.html" -->
 <header class="masthead min-hoved">
   <div class="wrap">
     <div class="mh-row">
@@ -1186,6 +1324,7 @@
   $("#min-nav").hidden = !server; document.body.classList.toggle("har-nav", !!server);
   // sv-inde: browseren er logget ind, så avisen (assets/konto.js) ikke sender en til login. til: siden, man kom fra.
   try { server ? localStorage.setItem("sv-inde", "1") : localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {}
+  document.documentElement.classList.toggle("ude", !server); // glaspanelet kun, når man er logget ind
   const til = new URLSearchParams(location.search).get("til");
   if (server && til && /^\/(?![\/\\])/.test(til)) { location.replace(til); return; }
   if (!server) { $("#indlaes").hidden = true; $("#lukket").hidden = false; rigtigLogin(); return; }
@@ -1432,6 +1571,15 @@
     return `<article class="kort">${billedeLink(s)}<div class="kort-tekst">${handl(s)}${kicker(s)}${hl}${s.st === "besluttet" ? stemmer(s) : ""}${tags(s)}</div></article>`;
   };
   const tom = (tekst) => `<p class="tom">${tekst}</p>`;
+  // Tom tilstand (fix/sag 6/12-2026): et Lucide-streg-ikon i en blød rund flade, den ene linje og en pille-knap til næste skridt
+  const TOM_IKON = {
+    stjerne: '<path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+    soeg: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    liste: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    debat: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+  };
+  const tomTilstand = (ikon, tekst, knap) => `<div class="tom-tilstand"><span class="tom-ikon" aria-hidden="true"><svg viewBox="0 0 24 24">${TOM_IKON[ikon]}</svg></span>`
+    + `<p class="tom">${tekst}</p>${knap ? `<a class="tom-knap" ${knap.attr}>${knap.tekst}</a>` : ""}</div>`;
   // "Vis flere" under gitteret: de næste VIS sager; knappen forsvinder, når alle er vist (som på avisens forside)
   const VIS = 12;
   document.addEventListener("click", (e) => {
@@ -1586,7 +1734,7 @@
         + `<h3 class="hl">${esc(i.overskrift)}</h3><p class="af">${esc(i.navn)}${af ? `, <span>${af}</span>` : ""}</p>`
         + `<div class="tekst">${afsnit(foerste)}${resten.length ? `<details><summary>Læs hele indlægget</summary>${afsnit(resten.join("\n\n"))}</details>` : ""}</div>`
         + `${sag ? `<p class="om-sag">Om sagen: <a href="${link(sag)}" data-laes="${esc(sag.id)}">${esc(sag.t)}</a></p>` : ""}</article>`;
-    }).join("") : tom("Der er ingen indlæg endnu. Skriv det første om en sag, du har en holdning til.");
+    }).join("") : tomTilstand("debat", "Der er ingen indlæg endnu. Skriv det første om en sag, du har en holdning til.", { tekst: "Find sager", attr: 'href="#sager"' });
   }
 
   // Indlæg sendes til redaktionen (mansa@sagsvagt.dk) via vores egen server (api/indlaeg.php, Simplys mailserver), som også
@@ -1656,7 +1804,8 @@
     $("#antal").textContent = q ? `${liste.length} sager matcher "${soeg.trim()}"` : `${liste.length} sager`;
     $("#liste").innerHTML = liste.length
       ? liste.slice(0, vist).map((s) => `<li>${billedeLink(s)}<div>${kicker(s)}<h3 class="hl"><a href="${link(s)}" data-laes="${esc(s.id)}">${esc(s.t)}</a></h3>${tags(s)}</div>${handl(s)}</li>`).join("")
-      : `<li>${tom(q ? "Ingen sager matcher søgningen." : "Ingen sager endnu.")}</li>`;
+      : `<li>${q ? tomTilstand("soeg", "Ingen sager matcher søgningen.", { tekst: "Ryd søgningen", attr: 'href="#sager" data-ryd' })
+        : tomTilstand("liste", "Ingen sager endnu.", { tekst: "Vælg emner", attr: 'href="#" data-tilpas' })}</li>`;
     $("#flere").hidden = liste.length <= vist;
   }
 
@@ -1720,7 +1869,7 @@
     const g = profil.gemte.map((id) => findSag(id)).filter(Boolean).map(vurder);
     $("#gemte-side-liste").innerHTML = g.length
       ? g.map((s) => `<li>${billedeLink(s)}<div>${kicker(s)}<h3 class="hl"><a href="${link(s)}" data-laes="${esc(s.id)}">${esc(s.t)}</a></h3>${tags(s)}</div>${handl(s)}</li>`).join("")
-      : `<li>${tom("Du har ikke gemt nogen sager endnu. Tryk på stjernen ved en sag for at gemme den.")}</li>`;
+      : `<li>${tomTilstand("stjerne", "Du har ikke gemt nogen sager endnu. Tryk på stjernen ved en sag for at gemme den.", { tekst: "Find sager", attr: 'href="#sager"' })}</li>`;
   }
 
   /* ---------- Nær dig: radaren under Mine sager ----------
@@ -1774,8 +1923,8 @@
 
   const adresseFelt = (hvor) => `<div class="adr" data-adr="${hvor}">
       <label for="adr-${hvor}">Din adresse</label>
-      <div class="adr-raekke"><input id="adr-${hvor}" type="search" enterkeyhint="search" autocomplete="street-address" placeholder="fx Ryesgade 10, 2200 København N" value="${esc(profil.adresse?.tekst || "")}"><button type="button" class="btn moerk" data-adr-find>Find</button></div>
-      <ul class="adr-res" hidden></ul>
+      <div class="adr-raekke"><input id="adr-${hvor}" type="search" enterkeyhint="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="adr-res-${hvor}" placeholder="fx Ryesgade 10, 2200 København N" value="${esc(profil.adresse?.tekst || "")}"><button type="button" class="btn moerk" data-adr-find>Find</button></div>
+      <ul class="adr-res" id="adr-res-${hvor}" hidden></ul>
       <p class="adr-msg" role="status" aria-live="polite">Bruges kun til radaren under Mine sager og vises ikke for andre.${profil.adresse ? ` <button type="button" class="link-knap" data-adr-fjern>Fjern adressen</button>` : ""}</p>
     </div>`;
 
@@ -1783,24 +1932,62 @@
     const inp = felt.querySelector("input"), res = felt.querySelector(".adr-res"), msg = felt.querySelector(".adr-msg"), knap = felt.querySelector("[data-adr-find]");
     const q = inp.value.trim();
     if (q.length < 4) { msg.textContent = "Skriv vejnavn og husnummer, gerne også postnummer."; inp.focus(); return; }
-    msg.textContent = "Søger …"; res.hidden = true; knap.disabled = true;
+    clearTimeout(adrTimer); adrNr++;
+    msg.textContent = "Søger …"; visListe(felt, false); knap.disabled = true;
     try {
       const j = await api("adresse.php", { q });
       ADR_FUND = j.resultater || [];
       if (!ADR_FUND.length) { msg.textContent = "Vi fandt ikke adressen. Prøv med postnummer, fx “Ryesgade 10, 2200”."; return; }
       res.innerHTML = ADR_FUND.map((r, i) => `<li><button type="button" data-adr-valg="${i}">${esc(r.tekst)}</button></li>`).join("");
-      res.hidden = false;
+      visListe(felt, true);
       msg.textContent = ADR_FUND.length === 1 ? "Tryk på adressen for at vælge den." : "Vælg din adresse.";
       res.querySelector("button").focus();
     } catch (e) { msg.textContent = e.message; }
     finally { knap.disabled = false; }
   }
+  // Forslag, mens man skriver (Asger 6/12-2026): et kvart sekund efter sidste tast, fra tre tegn. Kun det nyeste svar vises.
+  let adrTimer = 0, adrNr = 0;
+  // Forslagene tættest på læserens adresse, ellers på kommunens hovedby (assets/kommune-midte.json, bygget af avis/byg.mjs)
+  let KOMMUNE_MIDTE = null;
+  async function naerPunkt() {
+    if (profil.adresse) return { lat: profil.adresse.lat, lon: profil.adresse.lon };
+    KOMMUNE_MIDTE ??= await fetch("../assets/kommune-midte.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const m = KOMMUNE_MIDTE[profil.kommuner?.[0]] || KOMMUNE_MIDTE.koebenhavn;
+    return m ? { lat: m[0], lon: m[1] } : null;
+  }
+  const visListe = (felt, vis) => { felt.querySelector(".adr-res").hidden = !vis; felt.querySelector("input").setAttribute("aria-expanded", String(vis)); };
+  async function adrForslag(felt) {
+    const q = felt.querySelector("input").value.trim(), nr = ++adrNr, res = felt.querySelector(".adr-res");
+    if (q.length < 3) { visListe(felt, false); return; }
+    try {
+      const j = await api("adresse.php", { q, naer: await naerPunkt() });
+      if (nr !== adrNr) return;
+      ADR_FUND = j.resultater || [];
+      res.innerHTML = ADR_FUND.map((r, i) => `<li><button type="button" data-adr-valg="${i}" tabindex="-1">${esc(r.tekst)}${r.praecis ? "" : ` <small>Vælg og skriv husnummer</small>`}</button></li>`).join("");
+      visListe(felt, ADR_FUND.length > 0);
+    } catch {}
+  }
+  document.addEventListener("input", (e) => {
+    const felt = e.target.closest?.(".adr"); if (!felt || !e.target.matches("input")) return;
+    clearTimeout(adrTimer); adrTimer = setTimeout(() => adrForslag(felt), 250);
+  });
+  // Pil ned går ind i forslagene, pil op/ned flytter, Escape lukker
+  document.addEventListener("keydown", (e) => {
+    const felt = e.target.closest?.(".adr"); if (!felt) return;
+    const knapper = [...felt.querySelectorAll(".adr-res:not([hidden]) button")]; if (!knapper.length) return;
+    const i = knapper.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); knapper[Math.min(i + 1, knapper.length - 1)].focus(); }
+    else if (e.key === "ArrowUp" && i >= 0) { e.preventDefault(); (i === 0 ? felt.querySelector("input") : knapper[i - 1]).focus(); }
+    else if (e.key === "Escape") { visListe(felt, false); felt.querySelector("input").focus(); }
+  });
   function vaelgAdresse(i, felt) {
     const r = ADR_FUND[+i]; if (!r) return;
+    // Kun en vej: sæt vejnavnet ind, så man skriver husnummeret bagefter
+    if (!r.praecis) { const inp = felt.querySelector("input"); inp.value = `${r.vej} `; inp.focus(); visListe(felt, false); felt.querySelector(".adr-msg").textContent = "Skriv husnummeret."; return; }
     profil.adresse = { tekst: r.tekst, lat: r.lat, lon: r.lon, bydel: r.bydel || null, radius: profil.adresse?.radius || 1000 };
     RADAR_VALGT = null; gem();
     felt.querySelector("input").value = r.tekst;
-    felt.querySelector(".adr-res").hidden = true;
+    visListe(felt, false);
     felt.querySelector(".adr-msg").innerHTML = `Gemt: ${esc(r.tekst)}.${felt.dataset.adr === "panel" ? ` <a href="#sager">Se radaren under Mine sager</a>` : ""}`;
     if (location.hash === "#sager") visRadar();
   }
@@ -1959,7 +2146,7 @@
     profil.adresse = { ...profil.adresse, radius: RADIER[+e.target.value] }; gem();
     await visRadar(); $("#radar-r")?.focus({ preventScroll: true });
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches?.(".adr input")) { e.preventDefault(); findAdresse(e.target.closest(".adr")); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches?.(".adr input")) { e.preventDefault(); clearTimeout(adrTimer); adrNr++; findAdresse(e.target.closest(".adr")); } });
 
   /* ---------- Tilpas ---------- */
   function fyldPanel() {
@@ -2097,6 +2284,8 @@
   $("#p-ord").addEventListener("change", (e) => { profil.ord = e.target.value.split(",").map((o) => o.trim()).filter((o) => o.length > 1).slice(0, 12); gem(); tegn(); hentFund(); });
   $("#p-bydel").addEventListener("change", (e) => { profil.bydel = e.target.value; gem(); tegn(); });
   $("#p-ikon").addEventListener("change", (e) => { profil.ikon = e.target.value; gem(); tegnAvatar(); });
+  // "Ryd søgningen" i den tomme tilstand: tøm feltet, vis alle dine sager igen og sæt markøren i feltet
+  document.addEventListener("click", (e) => { if (!e.target.closest?.("[data-ryd]")) return; e.preventDefault(); $("#soeg").value = ""; soeg = ""; vist = 20; tegnListe(); $("#soeg").focus(); });
   let t0; $("#soeg").addEventListener("input", (e) => { clearTimeout(t0); t0 = setTimeout(() => { soeg = e.target.value; vist = 20; tegnListe(); }, 120); });
 
   /* ---------- Velkomst ----------
@@ -2129,6 +2318,16 @@
     fbDlg.showModal(); $("#fb-tekst").focus();
   }
   $("#feedback-knap").addEventListener("click", aabnFeedback);
+  // Fra mandagsmailens feedbackboks (api/_mandagsmail_lav.php): min/?feedback=godt|blandet|daarligt åbner feedbacken med valget sat.
+  // Parameteren fjernes bagefter, så en genindlæsning ikke åbner den igen.
+  { const v = new URLSearchParams(location.search).get("feedback");
+    if (v !== null) {
+      history.replaceState(null, "", location.pathname + location.hash);
+      aabnFeedback();
+      const r = fbForm.querySelector(`input[name="vurdering"][value="${["godt", "blandet", "daarligt"].includes(v) ? v : ""}"]`);
+      if (r) r.checked = true;
+      fbDlg.dataset.fra = "Mandagsmailen";
+    } }
 
   // Konto-menuen lukker, når man vælger noget i den eller klikker et andet sted
   document.addEventListener("click", (e) => { const k = $(".konto"); if (k?.open && (!k.contains(e.target) || e.target.closest(".konto > div button, .konto > div a"))) k.open = false; });
@@ -2140,7 +2339,7 @@
     e.preventDefault();
     const msg = $("#fb-msg"), btn = $(".send", fbForm), tekst = fbForm.tekst.value.trim();
     if (tekst.length < 3) { msg.className = "skriv-msg fejl"; msg.textContent = "Skriv et par ord om, hvad du synes."; fbForm.tekst.focus(); return; }
-    const data = { tekst, vurdering: fbForm.vurdering.value, kontakt: fbForm.kontakt.checked, side: `${SIDER[location.hash.slice(1)] || "Min avis"} · ${innerWidth} px bred skærm` };
+    const data = { tekst, vurdering: fbForm.vurdering.value, kontakt: fbForm.kontakt.checked, side: `${fbDlg.dataset.fra ? fbDlg.dataset.fra + " · " : ""}${SIDER[location.hash.slice(1)] || "Min avis"} · ${innerWidth} px bred skærm` };
     btn.disabled = true; msg.className = "skriv-msg"; msg.textContent = "Sender …";
     api("feedback.php", data)
       .then(() => { fbForm.reset(); fbForm.hidden = true; $("#fb-tak").hidden = false; $("#fb-tak .send").focus(); })

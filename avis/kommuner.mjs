@@ -5,6 +5,7 @@
 import { writeFile, mkdir, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { bygUdgave } from "./udgave.mjs";
+import { nyForside } from "./nyforside.mjs";
 
 const REGIONER = ["Hovedstaden", "Sjælland", "Syddanmark", "Midtjylland", "Nordjylland"];
 
@@ -25,7 +26,8 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   const tilmeld = (k) => `../vagt.html?kommune=${encodeURIComponent(k.navn)}&amp;fra=kommune-${k.slug}#tilmeld`;
   // København går direkte til avisens forside, ligesom de andre åbne kommuner går direkte til deres egen avis
   const kHref = (k) => (k.slug === "koebenhavn" ? "../index.html" : `${k.slug}.html`);
-  const chips = (liste) => `<ul class="chips">${liste.map((k) => `<li><a href="${kHref(k)}">${esc(k.navn)}${AABNE.has(k.slug) ? ' <span class="aaben">åben</span>' : ""}</a></li>`).join("")}</ul>`;
+  // Næsten alle kommuner er åbne, så kun de få, der ikke er, får et mærke ("på vej"); et "åben" ved hver kommune var støj
+  const chips = (liste) => `<ul class="chips">${liste.map((k) => `<li><a href="${kHref(k)}">${esc(k.navn)}${AABNE.has(k.slug) ? "" : ' <span class="paa-vej">på vej</span>'}</a></li>`).join("")}</ul>`;
   // De nyeste vigtige sager fra København som eksempel på, hvad man får
   const eksempler = sager.filter((s) => s.status !== "kommer" && s.vaegt >= 2 && !s.rutine).slice(0, 4);
   const eksempel = `<ul class="notitser">${eksempler.map((s) => `<li><span class="nh-hvor">${esc(erLokaludvalg(s.udvalg) ? bydel(s.udvalg) : s.udvalg)} <span class="nh-dato">${kortDato(s.dato)}</span></span> <a href="../${s.url}">${esc(s.titel)}</a></li>`).join("")}</ul>`;
@@ -37,7 +39,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   .kommune-tilmeld .btn { white-space: nowrap; }
   .kommune-side h2 { font-size: 1.25rem; margin: 34px 0 10px; }
   .kommune-side .punkter { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 46em; }
-  .chips .aaben { font-size: .72rem; font-weight: 700; background: var(--vin); color: var(--kalk); border-radius: 6px; padding: 2px 6px; margin-left: 4px; }
+  .chips .paa-vej { font: 600 .72rem/1.2 var(--rund, inherit); color: var(--muted); background: color-mix(in srgb, var(--nat) 7%, transparent); border-radius: 999px; padding: 3px 8px; margin-left: 6px; }
   .region-h { font-size: 1.125rem; margin: 30px 0 10px; }
 </style>`;
 
@@ -64,18 +66,31 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
       await writeFile(join(ROD, sti), side({
         titel: `${u}, ${k.kommune} – Sagsvagt`, beskrivelse: `Sager og beslutninger fra ${u} i ${k.kommune}, hentet fra kommunens dagsordener og referater.`,
         sti, rod: "../../", aktiv: "k-udvalg", kommune: k,
-        indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="../${k.slug}.html">${esc(k.navn)}</a></p><h1>${esc(u)}</h1>${prUdvalg[u].sort((a, b) => b.dato.localeCompare(a.dato) || a.nr - b.nr).map((s) => `<article>${kicker(s, "../../", false)}<h2 class="hl"><a href="../../${s.url}">${esc(s.titel)}</a></h2>${s.dek ? `` : ""}</article>`).join("\n")}</div></div>`,
+        indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="../${k.slug}.html">${esc(k.navn)}</a></p><h1>${esc(u)}</h1>${h.flereListe(prUdvalg[u].sort((a, b) => b.dato.localeCompare(a.dato) || a.nr - b.nr).map((s) => `<article>${kicker(s, "../../", false)}<h2 class="hl"><a href="../../${s.url}">${esc(s.titel)}</a></h2></article>`))}</div></div>`,
       }));
     }
 
-    // Forsiden i én spalte som Københavns: tophistorien, gitteret med "Vis flere" og tilmeldingen
-    return `<div class="wrap forside">
+    // Den gamle forside i én spalte (kun med NYFORSIDE=0): tophistorien, gitteret med "Vis flere" og tilmeldingen
+    const gammel = `<div class="wrap forside">
   ${topHistorie(top, R, billedeSti)}
   ${sagGitter(nyheder.filter((s) => s !== top).sort((a, b) => b.dato.localeCompare(a.dato) || b.score - a.score).slice(0, 72), R, billedeSti)}
   ${vagtBoks(R, `kommune-${k.slug}`, k.navn)}
   <p class="kilde-note">Sagsvagt læser dagsordener og referater fra byrådet og udvalgene i ${esc(k.kommune)}. ${esc(k.navn)} er ny på Sagsvagt, så vi viser de møder, kommunen har udgivet de seneste to måneder. Hver sag linker til kommunens eget dokument. <a href="./">Andre kommuner</a></p>
 </div>
 <style>.kilde-note { margin: 40px 0 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: var(--sekundaer); color: var(--muted); max-width: 52em; }</style>`;
+    return { gammel, top, nyheder };
+  };
+  // Kommunens forside som Københavns "I dag" (avis/nyforside.mjs, Asger 6/12-2026: alt i samme stilrene design): kommunens natkort
+  // øverst, Dagens sag, Besluttet, Emner, De næste dage og Kort nyt. Hovedet (titel, deling, login-laget) kommer fra side(), som i byg.mjs.
+  const nyKommuneForside = async (k, egne, { top, nyheder }, sideArg) => {
+    const tom = side({ ...sideArg, indhold: "" });
+    const hoved = tom.slice(tom.indexOf("<head>") + 6, tom.indexOf("</head>")).replace(/<link rel="(preload|stylesheet)"[^>]*>\n?/g, "").trim();
+    const krop = tom.slice(tom.indexOf(">", tom.indexOf("<body")) + 2, tom.indexOf('<a class="spring"'));
+    return nyForside({
+      sager: egne, nyheder, top, idag: h.IDAG, plankort: h.plankort, H: h, hoved, krop, k, rod: "../",
+      efter: '<script src="../assets/konto.js" defer></script>',
+      note: `${k.navn} er ny på Sagsvagt, så vi viser de møder, kommunen har udgivet de seneste to måneder. Hver sag linker til kommunens eget dokument.`,
+    });
   };
 
   for (const k of kommuner) {
@@ -88,7 +103,8 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
       await writeFile(join(ROD, "kommune", "koebenhavn.html"), `<!doctype html><html lang="da"><head><meta charset="utf-8"><title>Sagsvagt i København</title><link rel="canonical" href="${h.SITE_URL}index.html"><meta http-equiv="refresh" content="0; url=../index.html"><meta name="robots" content="noindex"></head><body><p><a href="../index.html">Gå til Sagsvagt i København</a></p></body></html>`);
       continue;
     }
-    const indhold = egne.length ? await egenSide(k, egne)
+    const egen = egne.length ? await egenSide(k, egne) : null;
+    const indhold = egen ? egen.gammel
       : `<div class="wrap"><div class="listing kommune-side">
   <p class="kicker"><a href="./">Alle kommuner</a> · Region ${esc(k.region)}</p>
   <h1>Sagsvagt i ${esc(k.navn)}</h1>
@@ -108,14 +124,15 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   <h2>Andre kommuner i Region ${esc(k.region)}</h2>
   ${chips(naboer)}
 </div></div>${stil}`;
-    await writeFile(join(ROD, "kommune", `${k.slug}.html`), side({
+    const sideArg = {
       titel: aaben ? `Sagsvagt i ${k.navn}: nyt fra byråd og udvalg – Sagsvagt` : `Følg byrådet i ${k.navn} – Sagsvagt`,
       beskrivelse: aaben
         ? `Det, politikerne i ${k.kommune} har besluttet og skal tage stilling til, fra byråd, udvalg og lokaludvalg.`
         : `Få besked, når byrådet og udvalgene i ${k.kommune} tager dit emne op. Skriv dig op, så åbner Sagsvagt i ${k.navn}.`,
       sti: `kommune/${k.slug}.html`, rod: "../", aktiv: egne.length ? "k-forside" : "kommune", indhold, kommune: egne.length ? k : null,
       login: egne.length > 0, // avisens forside i kommunen kræver login (Asger 2/12-2026); sagerne er åbne
-    }));
+    };
+    await writeFile(join(ROD, "kommune", `${k.slug}.html`), egen && process.env.NYFORSIDE !== "0" ? await nyKommuneForside(k, egne, egen, sideArg) : side(sideArg));
   }
 
   // "København, Albertslund, … og Viborg": København først, så de andre åbne kommuner alfabetisk
@@ -134,7 +151,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
 <style>
   .k-soeg { display: block; max-width: 420px; margin: 22px 0 8px; }
   .k-soeg span { display: block; font-size: .8125rem; font-weight: 700; margin-bottom: 6px; }
-  .k-soeg input { width: 100%; font: inherit; font-size: 1.0625rem; padding: 12px 14px; border: 2px solid var(--nat); border-radius: 8px; background: var(--kalk-lys); color: var(--nat); }
+  .k-soeg input { width: 100%; font: inherit; font-size: 1.0625rem; }
   .k-ingen { color: var(--muted); }
   .region[hidden], .region li[hidden], .k-ingen[hidden] { display: none; }
 </style>

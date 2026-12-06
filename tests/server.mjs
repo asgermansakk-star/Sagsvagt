@@ -1,11 +1,12 @@
 // Lille webserver til E2E- og performancetestene. Serverer repoet, som Simply gør: vagt.html er forsiden,
 // server-side includes (<!--#include virtual="/del/…" -->) sættes ind i .html, 404.html ved ukendte adresser, og
 // tekstfiler komprimeres med brotli. PHP køres ikke her; api/ testes i tests/integration/.
-// Kør: node tests/server.mjs   (PORT=4400 som standard)
+// Kør: node tests/server.mjs   (PORT=4400 som standard). Med LOKAL_LOGIN=1 (npm run lokal) kan redaktionen logge ind.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { join, extname, normalize } from "node:path";
 import { brotliCompressSync, gzipSync, constants } from "node:zlib";
+import { lokalLogin } from "./lokal-login.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const PORT = Number(process.env.PORT || 4400);
@@ -36,6 +37,7 @@ async function medIncludes(html) {
 createServer(async (req, res) => {
   try {
     const sti = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (await lokalLogin(req, res, sti)) return; // kun med LOKAL_LOGIN=1, se tests/lokal-login.mjs
     let fil = sti.split("/").some((d) => d.startsWith(".")) ? null : await find(join(ROD, sti));
     let kode = 200;
     if (!fil || extname(fil) === ".php") { fil = join(ROD, "404.html"); kode = 404; }

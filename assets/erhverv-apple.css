@@ -1,0 +1,110 @@
+/* Erhverv i det stilrene Apple-design (Asger 6/12-2026: "Erhverv skal laves om"; "Alt skal være i samme stilrene design").
+   Lægges efter sidens eget <style> i erhverv.html og vinder derfor over papirdesignet: lys bund med Mødets blå og røde lys,
+   toppen og introduktionsprisen som natkort, hvide kort med runde hjørner, pille-knapper, Apples rubrikskrift til overskrifter
+   og den runde til knapper og små ord. Ingen papir, korn, skiver, revne kanter eller skæve kort. Tekst og priser er uændrede. */
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --rund: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --a-bund: #F2EEE7; --a-flade: #FCFBF8; --a-flade-2: #F6F3EE; --a-kant: rgba(14,15,20,.08);
+  --r-knap: 999px; --r-felt: 14px; --r-kort: 22px; --rule: rgba(14,15,20,.1);
+  --skygge-kort: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.45);
+  --natkort: linear-gradient(180deg, rgba(14,15,20,.35), rgba(14,15,20,.72));
+}
+html { background: var(--a-bund); }
+body { background: radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.2), transparent 70%) center top / 100% 900px no-repeat,
+  radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%) center top / 100% 900px no-repeat, var(--a-bund); letter-spacing: -.011em; }
+h1, h2, h3, .helt h1, .afsnit h2, .produkt h3, .trin h3, .valg-kort h3, .tilmeld-top h2, .tilmeld-kort .done h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
+.kicker, .btn, .bar a.link, .logo span, .tal span, .sig small, .udsnit > p, .pris span, .felt-note, .form-note, .valgte button { font-family: var(--rund); }
+.kicker { letter-spacing: .08em; }
+
+/* Papiret og de revne kanter væk */
+.top::before, .top::after, .pilot::before, footer::before { content: none !important; display: none !important; }
+.pilot, .sig img, .produkt img { -webkit-mask: none !important; mask: none !important; }
+
+/* Knapperne som piller */
+.btn { border-radius: 999px; font-weight: 600; transition: background .2s, transform .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:hover:active { transform: none; }
+.btn-lys { background: var(--kalk-lys); color: var(--nat); }
+.btn-lys:hover { background: #fff; }
+.btn-stille { color: var(--kalk-lys); background: rgba(238,232,222,.1); box-shadow: inset 0 0 0 1px rgba(238,232,222,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.btn-stille:hover { background: rgba(238,232,222,.18); }
+.btn-ramme { background: var(--a-flade); box-shadow: inset 0 0 0 1px rgba(14,15,20,.18); }
+.btn-ramme:hover { background: #fff; }
+
+/* Toppen: et natkort over Vejle, som udsnittet af rapporten handler om */
+.top { margin: 16px auto 0; max-width: 1240px; width: calc(100% - 32px); border-radius: 32px; overflow: hidden;
+  background: var(--natkort), var(--nat) url(natkort/vejle.jpg) 60% 45% / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 30px 60px -36px rgba(14,15,20,.7); }
+.bar { border-bottom: 0; min-height: 76px; }
+.bar a.link { border-radius: 999px; padding: 9px 14px; }
+.bar a.link:hover { background: rgba(238,232,222,.1); }
+.bar .btn { min-height: 40px; }
+.logo span { color: var(--rosen); border-left-color: rgba(238,232,222,.25); letter-spacing: .1em; }
+.helt { padding: 64px 0 76px; gap: 64px; }
+.helt h1 { font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem); line-height: 1.02; letter-spacing: -.03em; margin-left: -.04em; } /* optisk: versalen hænger lidt ud */
+.tal { border-top-color: rgba(238,232,222,.18); }
+.tal div + div { border-left-color: rgba(238,232,222,.18); }
+.tal b { font-family: var(--rund); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+/* Udsnittet af rapporten: et hvidt kort, lige og roligt */
+.udsnit { transform: none; border-radius: 24px; padding: 20px 22px 8px; background: rgba(252,251,248,.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 30px 70px -30px rgba(0,0,0,.8); }
+.udsnit > p { letter-spacing: .08em; }
+.sig { border-top-color: var(--a-kant); }
+.sig img { border-radius: 12px; background: var(--a-flade-2); }
+.sig b { font-family: var(--sans); font-weight: 600; letter-spacing: -.01em; }
+
+/* Afsnittene: luft i stedet for streger */
+section.afsnit + section.afsnit { border-top: 0; }
+section.afsnit { padding: 72px 0; }
+.afsnit h2 { font-size: clamp(2rem, 1.3rem + 2vw, 3rem); line-height: 1.06; letter-spacing: -.025em; }
+
+/* Hvide kort */
+.produkt, .funk div, .valg-kort { background: var(--a-flade); border: 0; border-radius: var(--r-kort); box-shadow: var(--skygge-kort); }
+.produkt { padding: 26px; transition: transform .25s; }
+.produkt:hover { transform: translateY(-2px); }
+.produkt img { border-radius: 16px; background: var(--a-flade-2); }
+.produkt .pris, .pris { border-top-color: var(--a-kant); }
+.pris b { font-family: var(--rund); font-weight: 700; color: var(--vin); }
+.pro { border: 0; border-radius: var(--r-kort); background: rgba(252,251,248,.55); box-shadow: inset 0 0 0 1px var(--a-kant); }
+.pro .pris b { color: var(--nat); }
+.funk div { padding: 24px 24px 26px; }
+.funk b { font-family: var(--serif); font-size: 1.1875rem; font-weight: 700; letter-spacing: -.015em; }
+.valg-kort { padding: 28px 30px 30px; }
+
+/* Introduktionsprisen som natkort */
+.pilot { border-radius: 32px; padding: 56px 56px; background: var(--natkort), var(--nat) url(natkort/koebenhavn.jpg) 30% 40% / cover;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 30px 60px -36px rgba(14,15,20,.7); }
+.pilot .pris-stor b { font-family: var(--rund); font-weight: 700; color: var(--rosen); }
+
+/* Sådan virker det: tallene i vin, løfterne som små kort */
+.trin li { border-top: 1px solid var(--rule); }
+.trin li::before { font: 700 2.75rem/1 var(--serif); color: var(--vin); letter-spacing: -.02em; }
+.loefter div { border-left: 0; padding: 18px 20px; border-radius: 18px; background: rgba(252,251,248,.6); box-shadow: inset 0 0 0 1px var(--a-kant); }
+
+/* Sidefoden som et natkort nederst */
+footer { margin: 48px auto 16px; max-width: 1240px; width: calc(100% - 32px); border-radius: 28px; background: var(--nat); }
+footer .wrap { padding-top: 28px; padding-bottom: 30px; }
+
+/* Prøven og bookingen: mørk top uden skive og mærkat, felterne på et lyst ark med runde hjørner i stedet for den revne kant */
+.tilmeld-side { background: var(--natkort), var(--nat) url(natkort/vejle.jpg) 60% 30% / cover fixed; }
+.tilmeld-top .del, .proeve-maerke img, .tilmeld-ark .kant { display: none !important; }
+.proeve-maerke { width: auto; margin: 0 0 6px; align-self: flex-start; }
+.proeve-maerke b { position: static; display: inline-flex; min-height: 30px; padding: 0 14px; border-radius: 999px; background: var(--vin); font: 600 .75rem var(--rund); letter-spacing: .1em; }
+.kaempe { font-family: var(--serif); font-weight: 700; letter-spacing: -.04em; }
+.tilmeld-ark { background: var(--a-flade); border-radius: 32px 32px 0 0; padding-top: 18px; box-shadow: 0 -20px 50px -30px rgba(0,0,0,.6); }
+.tilmeld-kort .felt label { font-family: var(--serif); font-weight: 700; }
+.tilmeld-kort .felt input, .tilmeld-kort .felt select, .tilmeld-kort .felt textarea { font-family: var(--sans); font-weight: 600; }
+.valgte button { border-radius: 999px; }
+.henvis { border-top-color: var(--a-kant); }
+.henvis-rad input { background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); }
+
+@media (prefers-reduced-motion: reduce) { .btn, .produkt { transition: none; } .btn:hover, .produkt:hover { transform: none; } }
+@media (max-width: 960px) { .pilot { padding: 44px 36px; } }
+@media (max-width: 600px) {
+  .top, footer { width: calc(100% - 20px); margin-top: 10px; border-radius: 26px; }
+  .helt { padding: 36px 0 48px; }
+  .pilot { padding: 40px 26px 44px; border-radius: 26px; }
+  .produkt { padding: 20px; }
+  .tilmeld-side { background-attachment: scroll; }
+}

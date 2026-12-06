@@ -2,13 +2,16 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
+<script>/* Logget ind er forsiden selve avisen (Asger 6/12-2026): sagsvagt.dk/ sender videre til avisen i ens kommune. Med ?… eller #…
+   (fx Skriv dig op fra avisen) bliver man her. */
+try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=JSON.parse(localStorage.getItem("svKommune")||"null"),s=k&&k.s;location.replace(s&&s!=="koebenhavn"&&/^[a-z0-9-]+$/.test(s)?"/kommune/"+s+".html":"/index.html")}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sagsvagt – politik, der rammer din hverdag</title>
-<meta name="description" content="Sagsvagt læser byråd, udvalg og lokaludvalg og sender dig de sager, der handler om det, du følger. Én mail hver mandag. Gratis i testperioden.">
+<meta name="description" content="Sagsvagt læser byråd, udvalg og lokaludvalg og samler de sager, der handler om det, du følger, i din egen avis. Gratis i testperioden.">
 <link rel="canonical" href="https://sagsvagt.dk/">
 <meta name="theme-color" content="#0E0F14">
 <meta property="og:title" content="Sagsvagt – politik, der rammer din hverdag">
-<meta property="og:description" content="Vælg dine emner, og få de sager, politikerne behandler, i én mail hver mandag. Gratis i testperioden.">
+<meta property="og:description" content="Vælg dine emner, og få de sager, politikerne behandler, samlet i din egen avis. Gratis i testperioden.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sagsvagt.dk/">
 <meta property="og:image" content="https://sagsvagt.dk/assets/og-billede.png">
@@ -130,7 +133,7 @@
   /* Kvitteringen er en side for sig, der dækker hele skærmen (flyttes ud i <body>, når tilmeldingen er gået igennem) */
   /* Tilmeldingen er en side for sig, der dækker hele skærmen: den åbnes af alle "Skriv dig op"-knapper (#tilmeld) */
   .tilmeld-side { display: grid; grid-template-rows: auto 1fr; position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain;
-    color: var(--kalk); background: var(--moedet); background-color: var(--nat); animation: tak-ind .4s ease both; }
+    color: var(--kalk); background: var(--moedet); background-color: var(--nat); animation: tak-ind .3s ease both; }
   .tilmeld-side[hidden] { display: none; }
   .tilmeld-side { overflow-x: hidden; isolation: isolate; }
   .tilmeld-side.straks { animation: none; } /* åbnet fra et link: vis den med det samme (animationer kan stå stille, mens siden indlæses) */
@@ -174,7 +177,7 @@
      og det næste glider ind nedefra. Til sidst lyser knappen op. Uden JavaScript står alle felter som før. */
   form.trinvis { display: flex; flex-direction: column; gap: 0; }
   .trinvis .felt, .trinvis .flueben { max-height: 0; min-height: 0; opacity: 0; margin: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; transform: translateY(18px); pointer-events: none;
-    transition: max-height .45s ease, opacity .35s ease, transform .45s ease, margin .45s ease, padding .45s ease; }
+    transition: max-height .3s ease, opacity .25s ease, transform .3s ease, margin .45s ease, padding .45s ease; }
   .trinvis .aktiv, .trinvis .forrige { max-height: 180px; opacity: 1; margin-bottom: 16px; transform: none; pointer-events: auto; overflow: visible; }
   .trinvis .flueben.aktiv, .trinvis .flueben.forrige { padding: 10px 0; min-height: 44px; }
   .trinvis.start .felt, .trinvis.start .flueben { transition: none; }
@@ -196,11 +199,10 @@
   }
 </style>
 <link rel="stylesheet" href="assets/forside.css">
+<link rel="stylesheet" href="assets/stilren.css">
 <script>try{if(!/^(localhost|127[.])/.test(location.hostname)&&navigator.doNotTrack!=="1"){var f=new URLSearchParams(location.search).get("fra"),r=document.referrer&&new URL(document.referrer).hostname;fetch("/api/besoeg.php",{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:location.pathname,k:(f||(r&&r!==location.hostname?r:"")).slice(0,60)})})}}catch(e){}</script>
 </head>
 <body>
-<script>try{sessionStorage.getItem("sv-riv")&&document.documentElement.classList.add("riv-set")}catch(e){}</script>
-<div class="riv" id="riv" aria-hidden="true"><div class="riv-h riv-hel"><img src="assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div><div class="riv-del riv-v"><div class="riv-h"><img src="assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div><div class="riv-del riv-h2"><div class="riv-h"><img src="assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div></div>
 <script src="assets/riv.js" defer></script>
 <script src="assets/konto.js" defer></script>
 <a class="spring" href="#indhold">Spring til indholdet</a>
@@ -209,10 +211,14 @@
   <symbol id="maerke" viewBox="44 16 168 224"><path fill="currentColor" fill-rule="evenodd" d="M51 231.1C66.2 215.4 74.7 194.5 74.7 172.7C74.7 145.9 86.6 120.4 107.2 103.2C127.7 85.9 154.9 78.6 181.3 83.3C195.7 121.9 187.6 165.2 160.4 196.1C133.1 227 91.1 240.4 51 231.1Z M74.7 172.7C74.7 145.9 86.6 120.4 107.2 103.2C127.7 85.9 154.9 78.6 181.3 83.3C181.3 110.1 169.4 135.6 148.8 152.8C128.3 170.1 101.1 177.4 74.7 172.7Z"/><path fill="currentColor" fill-rule="evenodd" d="M205 24.9C189.8 40.6 181.3 61.5 181.3 83.3C181.3 110.1 169.4 135.6 148.8 152.8C128.3 170.1 101.1 177.4 74.7 172.7C60.3 134.1 68.4 90.8 95.6 59.9C122.9 29 164.9 15.6 205 24.9Z M74.7 172.7C74.7 145.9 86.6 120.4 107.2 103.2C127.7 85.9 154.9 78.6 181.3 83.3C181.3 110.1 169.4 135.6 148.8 152.8C128.3 170.1 101.1 177.4 74.7 172.7Z"/></symbol>
 </svg>
 
+<script>/* To sidehoveder (Asger 6/12-2026): logget ind får avisens hoved med kommunen og kontoen, ellers det enkle med Log ind */
+try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("inde")}catch(e){}</script>
 <header class="korn top" id="bar"><div class="wrap">
-  <a class="logo" href="./" aria-label="Sagsvagt, til forsiden"><img src="assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt" width="112" height="36"></a>
+  <a class="logo" href="./" aria-label="Sagsvagt, til forsiden"><img src="assets/sagsvagt-vandret-nat.svg" alt="Sagsvagt" width="112" height="36"></a>
+  <a class="top-kommune" href="kommune/"><b id="top-kommune-navn">København</b><span>Skift kommune</span></a>
+  <script>try{var k=JSON.parse(localStorage.getItem("svKommune")||"null");if(k&&k.n)document.getElementById("top-kommune-navn").textContent=k.n}catch(e){}</script>
   <nav aria-label="Hovedmenu"><a href="./" aria-current="page">Forside</a><a href="erhverv.html">Erhverv</a><a href="soeg.html">Søg</a></nav>
-  <div class="hand"><a class="knap linje" href="min/">Log ind</a><a class="knap" href="#tilmeld">Skriv dig op</a></div>
+  <div class="hand"><a class="knap linje log-ind" href="min/">Log ind</a><a class="knap" href="#tilmeld">Skriv dig op</a><a class="top-ikon" href="min/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.9 7.2-4.9s5.9 1.7 7.2 4.9"/><circle cx="12" cy="12" r="10.2"/></svg><span>Min side</span></a></div>
 </div></header>
 
 <main id="indhold">
@@ -226,7 +232,8 @@
     // Mål på selve boksen: bogstavafstanden (em) regnes ud fra boksens skriftstørrelse
     boks.style.fontSize = "100px";
     const pl = parseFloat(getComputedStyle(boks).paddingLeft) || 0, plads = document.documentElement.clientWidth - pl * 2, b = o.getBoundingClientRect().width;
-    boks.style.fontSize = b ? Math.min(232, Math.floor(100 * plads / b)) + "px" : "";
+    const fyld = parseFloat(getComputedStyle(boks).getPropertyValue("--ord-fyld")) || 1; // stilren.css lader ordet fylde lidt mindre end hele bredden
+    boks.style.fontSize = b ? Math.min(232, Math.floor(100 * plads * fyld / b)) + "px" : "";
   };
   const saet = (navn) => { navn = String(navn || "").trim(); if (navn && navn.length <= 24) o.textContent = navn.toLocaleUpperCase("da-DK"); pas(); };
   let valgt = null; try { valgt = JSON.parse(localStorage.getItem("svKommune") || "null"); } catch (e) {}
@@ -239,7 +246,7 @@
 })();
 </script>
   <div class="wrap hero-gitter"><div class="venstre"><h1 id="hero-h">Hvad besluttede politikerne om din gade?</h1>
-    <div class="handlinger"><a class="knap" href="#tilmeld">Få min mandagsmail</a><a class="knap linje" href="eksempel.html">Se et eksempel</a></div>
+    <div class="handlinger"><a class="knap" href="#tilmeld">Skriv dig op gratis</a><a class="knap linje" href="eksempel.html">Se et eksempel</a></div>
     <form class="find" id="find-kommune" role="search" novalidate><label for="fk">Find din kommune</label><div><input id="fk" type="text" list="kommune-liste" autocomplete="off" placeholder="Skriv din kommune, fx Aarhus"><button class="knap" type="submit">Find</button></div><p class="fk-fejl" id="fk-fejl" role="status"></p></form></div>
     <figure class="collage"><img class="del d1" src="assets/nyt/skive-skifer.webp" alt="" width="520" height="520"><img class="del d2" src="assets/nyt/strimmel-vin.webp" alt="" width="520" height="179"><img class="del d3" src="assets/nyt/bidder-roed.webp" alt="" width="520" height="520">
       <!--#include virtual="/del/forside-collage.html" -->
@@ -249,14 +256,14 @@
   <video class="hero-film" id="hero-film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <img class="kant" src="assets/nyt/kant-nat.webp" alt="" width="1440" height="120" loading="lazy">
   <img class="del t1" src="assets/nyt/strimmel-rubin.webp" alt="" width="520" height="209" loading="lazy"><img class="del t2" src="assets/nyt/skive-indigo.webp" alt="" width="520" height="520" loading="lazy">
-  <div class="indre"><div class="kaempe" aria-hidden="true">MANDAG</div><h2 id="tilmeld-cta">Én mail om mandagen med de sager, du følger.</h2><a class="knap stor" href="#tilmeld">Skriv dig op</a></div>
+  <div class="indre"><div class="kaempe" aria-hidden="true">AVISEN</div><h2 id="tilmeld-cta">Din egen avis med de sager, du følger.</h2><a class="knap stor" href="#tilmeld">Skriv dig op</a></div>
   <button class="film-pause" id="film-pause" type="button" aria-label="Sæt filmen på pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
 </section>
 </main>
 
 <div class="tilmeld-side korn" id="tilmeld" role="dialog" aria-modal="true" aria-labelledby="tilmeld-h" hidden>
   <header class="bar tak-bar"><div class="wrap"><a class="logo" href="./" aria-label="Sagsvagt, til forsiden"><svg viewBox="0 0 964.08 300.00" role="img" aria-label="Sagsvagt"><use href="#logo"/></svg></a><button class="luk" type="button" aria-label="Luk">×</button></div></header>
-  <div class="tilmeld-top"><img class="del" src="assets/nyt/skive-skifer.webp" alt="" width="520" height="520" loading="lazy"><span class="maerke"><img src="assets/nyt/label-vin.webp" alt="" width="460" height="154" loading="lazy"><b>SKRIV DIG OP</b></span><div class="kaempe" aria-hidden="true">MANDAG</div><h2 id="tilmeld-h">Få din første mandagsmail</h2></div>
+  <div class="tilmeld-top"><img class="del" src="assets/nyt/skive-skifer.webp" alt="" width="520" height="520" loading="lazy"><span class="maerke"><img src="assets/nyt/label-vin.webp" alt="" width="460" height="154" loading="lazy"><b>SKRIV DIG OP</b></span><div class="kaempe" aria-hidden="true">AVISEN</div><h2 id="tilmeld-h">Få din egen avis</h2></div>
   <div class="tilmeld-ark papir"><img class="kant" src="assets/nyt/kant-kalk.webp" alt="" width="1440" height="120" loading="lazy">
       <div class="tilmeld-kort">
         <form id="form" novalidate><div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Lad dette felt være tomt <input name="sv_felt" type="text" tabindex="-1" autocomplete="off" value=""></label></div>
@@ -289,7 +296,7 @@
         <div class="done" aria-live="polite">
           <svg class="mark" viewBox="0 0 168 224" aria-hidden="true" style="color:var(--nat)"><use href="#maerke"/></svg>
           <h3>Du er skrevet op.</h3>
-          <p class="done-tekst">Vi har sendt dig en kvittering, og vi giver besked, når din kommune er klar. Den første mail lander en mandag kl. 07.00.</p>
+          <p class="done-tekst">Vi har sendt dig en kvittering, og vi giver besked, når din kommune er klar.</p>
           <p class="tjek">Kan du ikke finde vores mails? Tjek også din mappe med uønsket mail, og markér dem som "Ikke uønsket".</p>
           <div class="henvis" hidden>
             <p class="henvis-titel">Kender du nogen, der også bør følge med?</p>
