@@ -46,6 +46,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .firma{font:700 13px var(--sans);color:rgba(230,223,211,.86);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top h1{font:800 clamp(26px,1.1rem + 2vw,40px)/1.1 var(--sans);letter-spacing:-.02em;margin:40px 0 0;max-width:22em;text-wrap:balance}
 .eks{display:inline-block;margin-top:14px;border-radius:var(--r-knap);padding:7px 12px;font:600 12.5px/1.4 var(--sans);color:rgba(230,223,211,.9)}
+/* Eksemplet: firmanavnet "Eksempel" står som mærke, som i overblik.html */
+.firma.eks-m{border-radius:999px;padding:4px 10px;background:var(--rosen);color:var(--nat);font:700 12px var(--sans);letter-spacing:.01em}
 .tal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
 .tal button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:44px;padding:14px 16px;border-radius:var(--r-knap);color:var(--kalk);cursor:pointer;text-align:left;transition:background .2s,color .2s}
 .tal button:hover{background:rgba(40,55,122,.55)}
@@ -449,7 +451,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
 
     document.title = (k.firma ? k.firma + ": sager" : "Sager") + " – Sagsvagt Erhverv";
     $("#prod").textContent = k.produktnavn || "";
-    $("#firma").textContent = k.firma || "";
+    $("#firma").textContent = k.firma || ""; $("#firma").classList.toggle("eks-m", EKS);
     var navne = kommuner.map(function (x) { return x.navn; });
     $("#titel").textContent = "Signaler, pipeline og udbud i " + (navne.length > 4 ? navne.length + " kommuner" : navne.length ? navne.join(", ").replace(/, ([^,]*)$/, " og $1") : "jeres kommuner");
     // Ingen undertekst (Asgers regel 8/11): toppen siger allerede "Eksempel", og at intet gemmes, siger beskeden ved den første markering

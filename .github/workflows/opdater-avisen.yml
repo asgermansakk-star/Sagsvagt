@@ -202,7 +202,7 @@ jobs:
           node avis/erhverv-fakta.mjs
           node avis/erhverv-fakta.mjs --steder 100 || true
           node avis/signaler.mjs --indeks
-          node avis/signaler.mjs --eksempel vejle
+          node avis/signaler.mjs --eksempel
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://sagsvagt.dk/' }}
           # Nøglen og arbejdsrummet læses af avis/claude.mjs (Asgers ja 26/10 og 27/10).
