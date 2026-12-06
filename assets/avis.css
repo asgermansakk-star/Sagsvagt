@@ -902,3 +902,33 @@ main > .wrap > .listing > .kicker:first-child { color: var(--vin); font-family: 
 .chips a, .chips button, .fane, .chips a[aria-current], .chips button[aria-pressed="true"], .fane[aria-selected="true"] { border-radius: 999px !important; font-family: var(--rund); }
 .chips a:not([aria-current]), .chips button:not([aria-pressed="true"]), .fane:not([aria-selected="true"]) { background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); }
 .chips { gap: 8px 6px; }
+
+/* Luftfotoet er sagens eneste kort og linker til planen */
+.luftfoto a { display: block; border-radius: 18px; }
+
+/* For og imod (6/12-2026): to hvide kort side om side. Hver side har sit mærke (plus i Mødets blå, minus i vin),
+   påstanden står fremhævet, kommunens egne ord står dæmpet i kursiv under, og kilden er en lille pille */
+main > .wrap > .article .kf.for-imod { background: none; box-shadow: none; padding: 0; }
+.fi-grid { gap: 16px; margin-top: 14px; }
+.fi-grid > div { --f: var(--indigo); background: var(--a-flade); border: 0; border-radius: 22px; padding: 22px 22px 8px; box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -32px rgba(14,15,20,.45); }
+.fi-grid > .fi-imod { --f: var(--vin); }
+.fi-grid h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 700 1.375rem/1.1 var(--serif); letter-spacing: -.015em; text-transform: none; color: var(--nat); }
+.fi-grid h3::before { content: ""; flex: none; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(var(--f), var(--f)) center / 12px 2px no-repeat, color-mix(in srgb, var(--f) 13%, var(--a-flade)); }
+.fi-for h3::before { background: linear-gradient(var(--f), var(--f)) center / 12px 2px no-repeat, linear-gradient(var(--f), var(--f)) center / 2px 12px no-repeat, color-mix(in srgb, var(--f) 13%, var(--a-flade)); }
+.fi-for h3, .fi-imod h3 { color: var(--nat); }
+.fi-grid li { padding: 16px 0; }
+.fi-grid li + li { padding-top: 16px; border-top: 1px solid var(--a-kant); }
+.fi-tekst { font: 600 1rem/1.45 var(--sans); color: var(--nat); letter-spacing: -.01em; }
+.fi-daekning { margin-top: 8px; padding: 0; border: 0; font: italic 400 .9375rem/1.5 var(--serif); color: var(--muted); }
+.fi-kilde { margin-top: 10px; padding: 4px 10px; border-radius: 999px; font: 600 .75rem/1.2 var(--rund); color: var(--f); background: color-mix(in srgb, var(--f) 9%, transparent); }
+.fi-kilde.debat { font-style: normal; }
+.for-imod .kf-mere { font-family: var(--rund); color: var(--muted); }
+
+/* Sagens vej: alle trin har samme indryk, så datoerne står i én lodret linje; trinnet nu er tonet i stedet for en blok */
+main > .wrap > .article .vej-trin, main > .wrap > .article .vej-trin.her { margin: 0 -14px; padding: 13px 14px; border: 0; border-radius: 14px;
+  background: linear-gradient(var(--a-kant), var(--a-kant)) 14px 100% / calc(100% - 28px) 1px no-repeat; }
+main > .wrap > .article .vej-trin.her { --f: var(--vin); background: color-mix(in srgb, var(--f) 9%, var(--a-flade)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--f) 18%, transparent); }
+main > .wrap > .article .vej-trin.her.kommer { --f: var(--indigo); background: color-mix(in srgb, var(--f) 9%, var(--a-flade)); }
+main > .wrap > .article .vej-trin.her, main > .wrap > .article .vej-trin.her * { color: var(--nat); }
+main > .wrap > .article .vej-trin.her .vej-st { color: var(--f); font-weight: 600; }
+main > .wrap > .article .vej-trin:has(+ .her) { background: none; }

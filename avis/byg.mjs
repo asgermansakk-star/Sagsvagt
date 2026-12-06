@@ -281,17 +281,8 @@ const SIDER_MED_FAELLES = true;
 const FAELLES = process.env.FAELLES ? process.env.FAELLES !== "0" : SIDER_MED_FAELLES;
 const delteHoveder = new Map();
 // assets/konto.js (2/12-2026): login foran avisen og linjen "Bekræft din e-mail" øverst, når man er logget ind uden at have bekræftet.
-// Riv op (21/11-2026): loadingskærmen, første gang i en session. Det lille script skjuler den med det samme,
-// hvis den er vist før i sessionen; assets/riv.js river den op (styling i assets/riv.css).
-const rivPapir = (rod) => {
-  const img = `<img src="${rod}assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103">`;
-  return `<link rel="stylesheet" href="${rod}assets/riv.css">
-<script>try{sessionStorage.getItem("sv-riv")&&document.documentElement.classList.add("riv-set")}catch(e){}</script>
-<div class="riv" id="riv" aria-hidden="true"><div class="riv-h riv-hel">${img}</div><div class="riv-del riv-v"><div class="riv-h">${img}</div></div><div class="riv-del riv-h2"><div class="riv-h">${img}</div></div></div>
-<script src="${rod}assets/riv.js" defer></script>
-<script src="${rod}assets/konto.js" defer></script>
-`;
-};
+const rivPapir = (rod) => `<script src="${rod}assets/konto.js" defer></script>
+`; // Riv op-åbningen (papir og lyd) er fjernet 6/12-2026; kun kontoscriptet er tilbage
 const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}
 <!-- Avishovedet i to etager som Berlingske: logo, kommune, knap og login øverst, de få sektioner centreret nedenunder -->
 <header class="masthead to">
@@ -641,8 +632,9 @@ async function main() {
   const luftfotos = await bygLuftfotos(plankort, H), laeserfotos = await laesLaeserfotos(ROD);
   const billedeSti = (s) => plankort.get(s.id)?.fil || stedKort.get(s.id)?.fil || emneFil(s);
   H.billedeSti = billedeSti;
-  const topBillede = (s, rod) => plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`;
-  const flereBilleder = (s, rod) => luftfotoFigur(s, luftfotos, rod, esc) + laeserfotoFigur(s, laeserfotos, rod, esc);
+  // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)
+  const topBillede = (s, rod) => (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`);
+  const flereBilleder = (s, rod) => luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) + laeserfotoFigur(s, laeserfotos, rod, esc);
   const lilleBillede = (s, rod) => `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" src="${rod}${billedeSti(s)}" alt="" loading="lazy"></a>`;
   for (const dir of ["sag", "udvalg", "bydel", "emne"]) { await rm(join(ROD, dir), { recursive: true, force: true }); await mkdir(join(ROD, dir), { recursive: true }); }
 

@@ -130,20 +130,10 @@
   }
 
   // ---------- 1. loadingskærmen ----------
+  // Slået fra 6/12-2026 (Asger: "Fjern lydeffekten når man åbner sagsvagt op, det var til det gamle design").
+  // Står papiret stadig i en gammel side, fjernes det bare, uden at blive revet og uden lyd.
   var load = document.getElementById("riv");
-  if (load) {
-    if (document.documentElement.classList.contains("riv-set")) load.remove();
-    else {
-      try { sessionStorage.setItem("sv-riv", "1"); } catch (e) {}
-      var aabnet = false, aabn = function () {
-        if (aabnet) return; aabnet = true;
-        // papiret og logoet står mindst 0,7 sekund, før det rives; lyden kommer kun med, hvis browseren allerede må spille
-        setTimeout(function () { if (navigator.userActivation && navigator.userActivation.hasBeenActive) forbered(); riv(load, { lyd: true }); }, Math.max(0, 700 - performance.now()));
-      };
-      if (document.readyState === "complete") aabn(); else addEventListener("load", aabn);
-      setTimeout(aabn, 2500);
-    }
-  }
+  if (load) load.remove();
 
   // ---------- 2. til tilmeldingen ----------
   window.svRiv = {
