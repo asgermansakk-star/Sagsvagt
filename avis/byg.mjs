@@ -853,15 +853,14 @@ async function main() {
 </div></div>`,
   }));
 
-  // Om-side (med de åbne kommuner: "Albertslund, Brønderslev … og Viborg")
-  const aabneNavne = udgaver.map((k) => k.navn);
-  const aabneTekst = aabneNavne.length > 1 ? `${aabneNavne.slice(0, -1).join(", ")} og ${aabneNavne.at(-1)}` : aabneNavne[0] || "flere kommuner";
+  // Om-side: antallet af åbne kommuner og ét link til listen (ikke en mur af 95 navne, Asger 6/12-2026)
+  const aabneTekst = udgaver.length > 1 ? `${udgaver.length} kommuner mere` : udgaver.length ? udgaver[0].navn : "flere kommuner";
   await writeFile(join(ROD, "assets", "kort-sager.json"), JSON.stringify(paaKort));
   await writeFile(join(ROD, "kort.html"), side({
     titel: "Kort over sagerne i København – Sagsvagt", beskrivelse: "Se på kortet, hvad politikerne i København beslutter om din gade, skole og park.", sti: "kort.html", rod: "", aktiv: "kort",
     indhold: `<div class="wrap">
   <h1 class="hl kort-h">Hvad sker der i din gade?</h1>
-  <div id="sagskort" class="sagskort" role="region" aria-label="Kort over sagerne"><div class="kort-start"><button class="btn" type="button" id="vis-kort">Vis kortet</button><p>Kortet hentes fra OpenStreetMap, når du trykker. Indtil da sender siden ingenting til andre.</p></div></div>
+  <div id="sagskort" class="sagskort" role="region" aria-label="Kort over sagerne"><div class="kort-start"><button class="btn" type="button" id="vis-kort">${ikon("sted")}Vis kortet</button><p>Kortet hentes fra OpenStreetMap, når du trykker. Indtil da sender siden ingenting til andre.</p></div></div>
   <p class="kort-noegle"><span class="kn-kommer">Kommer op</span><span class="kn-besluttet">Besluttet</span></p>
   <details class="kort-liste"><summary>Se de ${paaKort.length} sager som liste</summary><ul>${[...paaKort].sort((a, b) => a.sted.localeCompare(b.sted, "da") || b.dato.localeCompare(a.dato)).map((s) => `<li><a href="${esc(s.url)}">${esc(s.titel)}</a><span>${esc(s.sted)} · ${esc(s.hvor)} · ${s.status === "kommer" ? "Kommer op" : "Besluttet"} ${datoTekst(s.dato)}</span></li>`).join("")}</ul></details>
   <p class="lille">Kort: © <a href="https://www.openstreetmap.org/copyright" rel="nofollow">OpenStreetMap</a>-bidragydere. Stedet er fundet ud fra sagens tekst og kan være upræcist.</p>
@@ -869,7 +868,7 @@ async function main() {
 <link rel="stylesheet" href="assets/leaflet/leaflet.css">
 <script src="assets/leaflet/leaflet.js"></script>
 <script>/* Kortfliserne hentes først fra OpenStreetMap, når man trykker "Vis kortet" (ingen opslag hos andre uden et klik) */
-document.getElementById("vis-kort").addEventListener("click",function(){var f=document.getElementById("sagskort");f.innerHTML="";f.classList.add("henter");f.setAttribute("aria-busy","true");
+document.getElementById("vis-kort").addEventListener("click",function(){var f=document.getElementById("sagskort");f.innerHTML="";f.classList.add("henter","vist");f.setAttribute("aria-busy","true");
 var k=L.map(f,{scrollWheelZoom:false}).setView([55.676,12.568],12);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).on("load",function(){f.classList.remove("henter");f.removeAttribute("aria-busy")}).addTo(k);
 function e(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -899,7 +898,8 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
     indhold: `<div class="wrap"><div class="listing prose"><h1 style="font-family:var(--sans)">Om Sagsvagt</h1>
 <p>Sagsvagt er en gratis lokalavis for hele Danmark. Vi gør det let at følge med i, hvad politikerne i din kommune beslutter. Hver dag læser vi de dagsordener og referater, kommunen selv offentliggør, og samler sagerne ét sted, så du ikke skal lede i udvalgenes dokumenter.</p>
 <h2>Hvor kommer sagerne fra?</h2>
-<p>Alt på Sagsvagt kommer fra kommunernes offentligt tilgængelige dagsordener og referater. Vi er startet i Københavns Kommune med Borgerrepræsentationen, udvalgene og de 12 lokaludvalg og har åbnet ${aabneTekst}. Flere kommuner følger efter, hvor flest skriver sig op. <a href="kommune/">Find din kommune</a>. Hver sag linker til den originale side hos kommunen.</p>
+<p>Alt på Sagsvagt kommer fra kommunernes offentligt tilgængelige dagsordener og referater. Vi er startet i Københavns Kommune med Borgerrepræsentationen, udvalgene og de 12 lokaludvalg og har åbnet ${aabneTekst}. Flere kommuner følger efter, hvor flest skriver sig op. Hver sag linker til den originale side hos kommunen.</p>
+<p class="om-kommuner"><a class="btn" href="kommune/">${ikon("sted")}Find din kommune</a></p>
 <h2>Hvordan bliver teksterne lavet?</h2>
 <p>Overskrifter, resuméer, indstillinger og beslutninger er kommunens egen tekst, som vi henter automatisk fra dagsordener og referater og sætter op, så de er lette at læse. "Kort fortalt" samler de samme oplysninger. Teksten under "Forklar sagen enkelt" er skrevet med hjælp fra AI og er mærket sådan. Læs altid den originale sag hos kommunen, før du handler på den.</p>
 <h2>Hvem står bag?</h2>

@@ -25,7 +25,8 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   const tilmeld = (k) => `../vagt.html?kommune=${encodeURIComponent(k.navn)}&amp;fra=kommune-${k.slug}#tilmeld`;
   // København går direkte til avisens forside, ligesom de andre åbne kommuner går direkte til deres egen avis
   const kHref = (k) => (k.slug === "koebenhavn" ? "../index.html" : `${k.slug}.html`);
-  const chips = (liste) => `<ul class="chips">${liste.map((k) => `<li><a href="${kHref(k)}">${esc(k.navn)}${AABNE.has(k.slug) ? ' <span class="aaben">åben</span>' : ""}</a></li>`).join("")}</ul>`;
+  // Næsten alle kommuner er åbne, så kun de få, der ikke er, får et mærke ("på vej"); et "åben" ved hver kommune var støj
+  const chips = (liste) => `<ul class="chips">${liste.map((k) => `<li><a href="${kHref(k)}">${esc(k.navn)}${AABNE.has(k.slug) ? "" : ' <span class="paa-vej">på vej</span>'}</a></li>`).join("")}</ul>`;
   // De nyeste vigtige sager fra København som eksempel på, hvad man får
   const eksempler = sager.filter((s) => s.status !== "kommer" && s.vaegt >= 2 && !s.rutine).slice(0, 4);
   const eksempel = `<ul class="notitser">${eksempler.map((s) => `<li><span class="nh-hvor">${esc(erLokaludvalg(s.udvalg) ? bydel(s.udvalg) : s.udvalg)} <span class="nh-dato">${kortDato(s.dato)}</span></span> <a href="../${s.url}">${esc(s.titel)}</a></li>`).join("")}</ul>`;
@@ -37,7 +38,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   .kommune-tilmeld .btn { white-space: nowrap; }
   .kommune-side h2 { font-size: 1.25rem; margin: 34px 0 10px; }
   .kommune-side .punkter { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 46em; }
-  .chips .aaben { font-size: .72rem; font-weight: 700; background: var(--vin); color: var(--kalk); border-radius: 6px; padding: 2px 6px; margin-left: 4px; }
+  .chips .paa-vej { font: 600 .72rem/1.2 var(--rund, inherit); color: var(--muted); background: color-mix(in srgb, var(--nat) 7%, transparent); border-radius: 999px; padding: 3px 8px; margin-left: 6px; }
   .region-h { font-size: 1.125rem; margin: 30px 0 10px; }
 </style>`;
 
@@ -134,7 +135,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
 <style>
   .k-soeg { display: block; max-width: 420px; margin: 22px 0 8px; }
   .k-soeg span { display: block; font-size: .8125rem; font-weight: 700; margin-bottom: 6px; }
-  .k-soeg input { width: 100%; font: inherit; font-size: 1.0625rem; padding: 12px 14px; border: 2px solid var(--nat); border-radius: 8px; background: var(--kalk-lys); color: var(--nat); }
+  .k-soeg input { width: 100%; font: inherit; font-size: 1.0625rem; }
   .k-ingen { color: var(--muted); }
   .region[hidden], .region li[hidden], .k-ingen[hidden] { display: none; }
 </style>

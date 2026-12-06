@@ -1065,3 +1065,59 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
 [data-tema="nat"] .gm-p:hover { background: rgba(238,232,222,.06); }
 [data-tema="nat"] .gm-p[aria-current] { background: rgba(238,232,222,.09); }
 [data-tema="nat"] .gm-p small { color: #8D8A86; }
+
+/* fix/kort (6/12-2026): kortet over sagerne som natkort, Apple-felter i formularerne (foto, boks, kommunesøgningen)
+   og Om-sidens ene link til kommunelisten. Natkortet har faste farver og står ens i dag- og nattilstand. */
+/* Før klik: et mørkt kort med Københavns gader og Mødets blå og røde lys; "Vis kortet" er en lys pille */
+div.sagskort { --kort-foto: url(mail/natkort/koebenhavn.jpg); border-radius: 30px; overflow: hidden; }
+@media (min-width: 1000px) { div.sagskort { --kort-foto: url(natkort/koebenhavn.jpg); } }
+.sagskort:not(.vist) { position: relative; color: #EEE8DE;
+  background: linear-gradient(180deg, rgba(14,15,20,.2) 0%, rgba(14,15,20,.55) 55%, rgba(14,15,20,.85) 100%),
+    radial-gradient(70% 90% at 0% 0%, rgba(40,55,122,.6), transparent 70%), radial-gradient(60% 80% at 100% 100%, rgba(138,36,48,.55), transparent 70%),
+    #0E0F14 var(--kort-foto) 72% 62% / cover;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
+.sagskort:not(.vist) .kort-start { gap: 16px; }
+.sagskort:not(.vist) .kort-start p { color: rgba(238,232,222,.78); font-size: 14px; text-wrap: balance; }
+.sagskort .kort-start .btn { min-height: 50px; padding: 0 26px 0 20px; background: #EEE8DE; color: #0E0F14; font: 600 1rem/1 var(--rund);
+  box-shadow: 0 14px 34px -12px rgba(0,0,0,.7); transition: background .2s, transform .2s; }
+.sagskort .kort-start .btn:hover { background: #FFFFFF; transform: translateY(-1px); }
+.sagskort .kort-start .btn:focus-visible { outline: 2px solid #EEE8DE; outline-offset: 3px; }
+.btn .ti { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Efter klik: fliserne i radarens natfarver (min/index.html), Mødets lys ovenpå og knapperne som mørkt glas */
+.sagskort.vist.leaflet-container { background: radial-gradient(circle at 50% 45%, #1C2448 0%, #12162A 55%, #0B0C12 100%);
+  box-shadow: inset 0 0 0 1px rgba(238,232,222,.12), 0 18px 40px -24px rgba(14,15,20,.6); }
+.sagskort.vist.leaflet-container.henter { background: linear-gradient(90deg, #12162A 0 40%, #1C2448 50%, #12162A 60% 100%) 0 0 / 250% 100%; }
+.sagskort.vist .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.7) contrast(1.25) sepia(.5) hue-rotate(190deg) saturate(1.8); opacity: .62; }
+.sagskort.vist .leaflet-bar { border: 0; border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(238,232,222,.14), 0 10px 24px -10px rgba(0,0,0,.6); }
+.sagskort.vist .leaflet-bar a { width: 36px; height: 36px; line-height: 36px; background: rgba(22,23,29,.82); color: #EEE8DE; border-color: rgba(238,232,222,.12);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.sagskort.vist .leaflet-bar a:hover { background: rgba(40,42,52,.9); }
+@media (max-width: 640px) { div.sagskort { border-radius: 28px; } }
+@media (prefers-reduced-motion: reduce) { .sagskort.henter { animation: none; } .sagskort .kort-start .btn { transition: none; } .sagskort .kort-start .btn:hover { transform: none; } }
+
+/* Felterne: hvid flade, en stille kant indad, runde hjørner og en ring i vin, når man skriver. Knapperne er piller. */
+body :is(form.foto-form, form.boks-valg, .k-soeg) :is(input[type="text"], input[type="email"], input[type="search"], select, textarea) {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 14px;
+  background-color: var(--a-flade); color: var(--nat); line-height: 1.35;
+  box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 0 0 1px var(--a-kant), 0 1px 2px rgba(14,15,20,.04); transition: box-shadow .15s; }
+body :is(form.foto-form, form.boks-valg, .k-soeg) :is(input, select, textarea)::placeholder { color: var(--muted); opacity: 1; }
+body :is(form.foto-form, form.boks-valg, .k-soeg) :is(input[type="text"], input[type="email"], input[type="search"], select, textarea):focus {
+  outline: 0; box-shadow: inset 0 0 0 1.5px var(--vin), 0 0 0 4px color-mix(in srgb, var(--vin) 22%, transparent); }
+body form.boks-valg select { padding-right: 44px; cursor: pointer;
+  background: var(--a-flade) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356535A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 16px center / 16px no-repeat; }
+[data-tema="nat"] body form.boks-valg select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A8A4A0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+body form.boks-valg textarea { min-height: 128px; }
+.foto-form :is(label, .felt > label) { font-family: var(--rund); }
+.foto-form input[type="file"] { color: var(--muted); font: inherit; font-size: .9375rem; }
+.foto-form input[type="file"]::file-selector-button { min-height: 44px; margin-right: 14px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--a-flade-2); color: var(--nat); font: 600 .9375rem var(--rund); box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 0 0 1px var(--a-kant); }
+.foto-form input[type="file"]::file-selector-button:hover { background: color-mix(in srgb, var(--nat) 8%, var(--a-flade)); }
+.foto-form .tjek input { accent-color: var(--vin); }
+.foto-form > .btn, .boks-valg .btn { justify-self: start; padding-inline: 26px; font-family: var(--rund); }
+[data-tema="nat"] .foto-form, [data-tema="nat"] .boks-valg { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) { body :is(form.foto-form, form.boks-valg, .k-soeg) :is(input, select, textarea) { transition: none; } }
+
+/* Om-siden: ét link til kommunelisten i stedet for alle kommunernes navne */
+.om-kommuner { margin: 18px 0 6px; }
+.prose .om-kommuner a.btn { color: var(--kalk); text-decoration: none; font-family: var(--rund); }
+.prose .om-kommuner a.btn:hover { background: var(--vin); color: var(--a-flade); }
