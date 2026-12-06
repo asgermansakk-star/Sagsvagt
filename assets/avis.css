@@ -1065,3 +1065,9 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
 [data-tema="nat"] .gm-p:hover { background: rgba(238,232,222,.06); }
 [data-tema="nat"] .gm-p[aria-current] { background: rgba(238,232,222,.09); }
 [data-tema="nat"] .gm-p small { color: #8D8A86; }
+
+/* Nav (fix/nav, 6/12-2026): telefonens bjælke og "Mere" i glaspanelet står i assets/glasbund.css, som panelet selv henter.
+   Her kun logoet i avishovedet og Min avis i nattilstand: det var mørkt på den mørke bund og forsvandt. Logoet tegnes via <use>,
+   hvor [data-tema] ikke kan ses inde i kopien; derfor går farven gennem en variabel, som arves derind. */
+#logo [fill="#E6DFD3"], #logo [fill="#e6dfd3"] { fill: var(--logo-fyld, #0E0F14); }
+[data-tema="nat"] { --logo-fyld: #EEE8DE; }
