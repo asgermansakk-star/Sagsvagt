@@ -93,13 +93,18 @@ export async function bygPartier(sager, h, o = {}) {
   };
   // De seneste afstemninger, hvor partierne var delt
   const delte = alle.filter((a) => a.for.some((d) => d.b) && a.imod.some((d) => d.b)).sort((a, b) => b.sag.dato.localeCompare(a.sag.dato)).slice(0, 12);
-  const liste = (l) => l.map((d) => (d.b ? `<abbr title="${h.esc(d.navn)}">${d.b}</abbr>` : h.esc(d.navn))).join(", ");
-  const delteHtml = delte.map((a) => {
+  // Samlet pr. sag (Asger 6/12-2026: "Samme her", mere overskueligt): én celle pr. sag, og hver afstemning som én række med
+  // partierne som små brikker for og imod og stemmetallet til sidst. Sætningen om stemmetallet er klippet af, når tallet står i rækken.
+  const brik = (d, kl) => (d.b ? `<abbr class="pb ${kl}" title="${h.esc(d.navn)}">${d.b}</abbr>` : `<span class="pb ${kl} pb-navn">${h.esc(d.navn)}</span>`);
+  const gruppe = (navn, l, kl) => (l.length ? `<span class="dv-g"><span class="dv-l">${navn}</span>${l.map((d) => brik(d, kl)).join("")}</span>` : "");
+  const prSag = new Map();
+  for (const a of delte) (prSag.get(a.sag.url) || prSag.set(a.sag.url, []).get(a.sag.url)).push(a);
+  const delteHtml = `<div class="celler delte">${[...prSag.values()].map((l) => `<article class="delt">${h.kicker(l[0].sag, rod)}<h3 class="hl"><a href="${rod}${l[0].sag.url}">${h.esc(l[0].sag.titel)}</a></h3>
+  ${l.map((a) => {
     const t = stemmetal(a.om);
-    return `<article class="delt">${h.kicker(a.sag, rod)}<h3 class="hl"><a href="${rod}${a.sag.url}">${h.esc(a.sag.titel)}</a></h3>
-  <p class="delt-om">${h.esc(a.om || "Afstemning")}</p>
-  <p class="afst-bogst">For: ${liste(a.for)}<br>Imod: ${liste(a.imod)}${a.undlod.length ? `<br>Undlod: ${liste(a.undlod)}` : ""}${t ? ` <span class="delt-tal">(${t.for} mod ${t.imod})</span>` : ""}</p></article>`;
-  }).join("");
+    const om = (a.om || "Afstemning").replace(/\s*Ingen undlod at stemme\.?/i, "").replace(t ? /\s+med \d+ stemmer? mod \d+/i : /$^/, "").trim();
+    return `<div class="dv"><p class="dv-om">${h.esc(om)}</p><p class="dv-st">${gruppe("For", a.for, "for")}${gruppe("Imod", a.imod, "imod")}${gruppe("Undlod", a.undlod, "undl")}${t ? `<span class="dv-tal num">${t.for}–${t.imod}</span>` : ""}</p></div>`;
+  }).join("")}</article>`).join("")}</div>`;
 
   await writeFile(join(h.ROD, sti), h.side({
     titel: kommune ? `Sådan stemmer partierne, ${kommune.navn} – Sagsvagt` : "Sådan stemmer partierne – Sagsvagt",
@@ -110,7 +115,7 @@ export async function bygPartier(sager, h, o = {}) {
   <p class="intro">Opgjort ud fra alle afstemninger i referaterne fra ${h.esc(top)} og udvalgene${kommune ? ` i ${h.esc(hvor)}` : ""} siden ${h.datoTekst(fra)}, også afstemninger om ændringsforslag. Et parti tæller med, når det står på listen over for, imod eller undlod. "Med flertallet" er, hvor ofte partiet stemte som det, der blev vedtaget. I udvalgene stemmer partiets medlemmer af udvalget.</p>
   <div class="faner" role="tablist" aria-label="Vis afstemninger fra">${omfang.map(([id, navn], i) => `<button type="button" role="tab" class="fane" data-omfang="${id}" aria-selected="${!i}">${h.esc(navn)}</button>`).join("")}</div>
   ${omfang.map(visning).join("")}
-  <h2 class="sec-h" style="margin-top:40px">Seneste afstemninger, hvor partierne var uenige</h2>
+  <h2 class="sec-h celle-h" style="margin-top:40px">Seneste afstemninger, hvor partierne var uenige</h2>
   ${delteHtml}
   <p class="intro" style="margin-top:28px">Alle partier vises ens og i alfabetisk rækkefølge. Sagsvagt er partineutral, og tallene siger intet om, hvorfor et parti stemte, som det gjorde. Læs partiernes protokolbemærkninger i de enkelte sager.</p>
 </div></div>
@@ -138,7 +143,8 @@ export async function bygHoeringer(sager, h, o = {}) {
     + `${h.emneLinks(s, rod)}</article>`;
   // Samme sag kan være behandlet i flere udvalg; den står kun én gang (den nyeste behandling)
   const unik = (l) => { const set = new Set(); return [...l].sort((a, b) => b.dato.localeCompare(a.dato)).filter((s) => !set.has(s.titel.toLowerCase()) && set.add(s.titel.toLowerCase())); };
-  const sektion = (titel, intro, l, frist) => { l = l.filter((s) => unik(l).includes(s)); return `<h2 class="sec-h" style="margin-top:34px">${titel}</h2>${l.length ? l.map((s) => kort(s, frist)).join("\n") : `<p class="intro">Ingen lige nu.</p>`}`; };
+  // Hver sektion som samlede celler med antallet ved overskriften; en tom sektion er én stille linje
+  const sektion = (titel, intro, l, frist) => { l = l.filter((s) => unik(l).includes(s)); return `<h2 class="sec-h celle-h" style="margin-top:34px">${titel}${l.length ? ` <span class="celle-n num">${l.length}</span>` : ""}</h2>${l.length ? `<div class="celler">${l.map((s) => kort(s, frist)).join("\n")}</div>` : `<p class="celle-tom">Ingen lige nu.</p>`}`; };
   await writeFile(join(h.ROD, sti), h.side({
     titel: kommune ? `Høringer, ${kommune.navn} – Sagsvagt` : "Høringer – Sagsvagt", beskrivelse: `Forslag fra ${hvor}, som er sendt i høring, og hvornår fristen for at svare udløber.`,
     sti, rod, aktiv, kommune,

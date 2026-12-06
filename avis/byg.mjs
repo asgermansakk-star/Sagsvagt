@@ -1,5 +1,6 @@
 // Bygger avisen (forside, en side pr. sag, udvalgs- og bydelssider, sitemap)
 // ud fra data/*.json. Kør: npm run byg
+import { emneGitter } from "./emnekort.mjs";
 import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { EMNER, emnerFor, deltagere, stemmetal, indstillingPunkter, videreTil, afstemninger, hoeringsfrist, iHoering, forklar } from "./beriget.mjs";
@@ -795,7 +796,7 @@ async function main() {
 
   // Emnesider
   const prEmne = Object.fromEntries(Object.keys(EMNER).map((id) => [id, sager.filter((s) => s.emner.includes(id) && !s.rutine)]));
-  const emneChips = (aktivt) => `<ul class="chips">${Object.entries(EMNER).map(([id, e]) => `<li><a href="${id}.html"${id === aktivt ? ' aria-current="page"' : ""}>${esc(e.navn)} <span style="opacity:.6">(${prEmne[id].length})</span></a></li>`).join("")}</ul>`;
+  const emneChips = (aktivt) => `<ul class="chips">${Object.entries(EMNER).map(([id, e]) => `<li><a href="${id}.html"${id === aktivt ? ' aria-current="page"' : ""}>${esc(e.navn)} <span style="opacity:.6">(${prEmne[id].length})</span></a></li>`).join("")}</ul><script>(function () { var a = document.querySelector(".chips [aria-current]"); if (a) { var r = a.closest(".chips"); r.scrollLeft = a.parentNode.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; } })();</script>`;
   for (const [id, e] of Object.entries(EMNER)) {
     await writeFile(join(ROD, "emne", `${id}.html`), side({
       titel: `${e.navn} – Sagsvagt`, beskrivelse: `Sager om ${e.navn.toLowerCase()} fra byråd, udvalg og lokaludvalg i København.`,
@@ -807,7 +808,7 @@ async function main() {
     titel: "Emner – Sagsvagt", beskrivelse: "Find sagerne fra Københavns byråd, udvalg og lokaludvalg efter emne.", sti: "emne/", rod: "../", aktiv: "emne",
     // Som sektionerne i en avis: hvert emne med sine seneste sager
     indhold: `<div class="wrap"><div class="emne-oversigt"><h1>Emner</h1>
-<div class="emne-gitter">${Object.entries(EMNER).map(([id, e]) => `<section aria-labelledby="em-${id}"><h2 id="em-${id}" class="rubrik"><a href="${id}.html" class="emne-navn">${esc(e.navn)}</a> <a href="${id}.html">${prEmne[id].length} sager</a></h2><ul class="notitser">${unikTitel(prEmne[id]).slice(0, 4).map((s) => notits(s, "../")).join("")}</ul></section>`).join("")}</div></div></div>`,
+${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kortDato, hvor: (s) => erLokaludvalg(s.udvalg) ? bydel(s.udvalg) : s.udvalg })}</div></div></div>`,
   }));
 
   // Møder: ét møde er et udvalg på en dato. Antallet af punkter tæller hele dagsordenen,

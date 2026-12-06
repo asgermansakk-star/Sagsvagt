@@ -169,7 +169,7 @@ test("forsidens store ord viser hele kommunens navn, også på en telefon (uden 
 test("lange lister viser 20 sager ad gangen, men alle står i HTML'en, og et anker viser sin sag", async ({ page }) => {
   // Emnet med flest sager; listen gemmer kun noget, når den er længere end 25
   await page.goto("/emne/");
-  const emner = await page.locator("a.emne-navn").evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute("href")))]);
+  const emner = await page.locator(".ek-h a").evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute("href")))]);
   let sti = null, flest = 0;
   for (const e of emner) { const s = await page.request.get(`/emne/${e}`).then((r) => r.text()); const n = s.split("<article").length - 1; if (n > flest) { flest = n; sti = e; } }
   test.skip(flest <= 25, "ingen lange emnelister i dette byg");

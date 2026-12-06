@@ -1159,3 +1159,68 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
 }
 [data-tema="nat"] :is(.paa-mail, .prisk.fremhaev, .kommune-tilmeld) { --kalk: #E6DFD3; --nat: #0E0F14; --grafit: #2A2B33; }
 [data-tema="nat"] .paa-mail { box-shadow: inset 0 0 0 1px rgba(238,232,222,.08); }
+/* Overblik (Asger 6/12-2026: "Skal være mere overskuelig at se på", om Emner, Politikerne, Søg og Høringer).
+   Emnerne er kort med de tre nyeste sager (avis/emnekort.mjs). Lister med sager står som samlede celler i ét hvidt kort
+   (Søg, Høringer, partiernes uenige afstemninger), emnemærkerne er små piller, og resuméet er højst to linjer.
+   Afstemningerne står samlet pr. sag med partierne som brikker: lyng for, rosen imod. Emnefiltret fylder mindre. */
+.ek-gitter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ek { display: flex; flex-direction: column; min-width: 0; padding: 14px 22px 18px; border-radius: 22px; background: var(--a-flade);
+  box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.45); }
+.ek-h { margin: 0; font: 700 1.25rem/1.2 var(--serif); letter-spacing: -.015em; }
+.ek-h a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--nat); text-decoration: none; }
+.ek-h svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.ek-h a:hover svg { transform: translateX(2px); stroke: var(--nat); }
+.ek-l { flex: 1; list-style: none; margin: 0; padding: 0; }
+.ek-l li + li { border-top: 1px solid var(--a-kant); }
+.ek-l a { display: block; padding: 11px 0; color: var(--nat); text-decoration: none; }
+.ek-l b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: 600 .9375rem/1.35 var(--sans); letter-spacing: -.01em; }
+.ek-l a:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.ek-l small { display: block; margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 .8125rem/1.3 var(--sans); color: var(--muted); }
+.ek-tom { flex: 1; margin: 4px 0 0; color: var(--muted); font-size: var(--sekundaer); }
+.ek-alle { align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; margin-top: 8px; padding: 0 14px; border-radius: 999px;
+  background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 .8125rem/1 var(--rund); color: var(--nat); text-decoration: none; }
+.ek-alle:hover { box-shadow: inset 0 0 0 1px var(--nat); }
+@media (max-width: 1100px) { .ek-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ek-gitter { grid-template-columns: 1fr; gap: 12px; } .ek { padding: 10px 18px 16px; } .ek-alle { min-height: 44px; } }
+
+.celler { margin: 0 0 8px; padding: 2px 24px; border-radius: 22px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.45); }
+.listing .celler > article { margin: 0; padding: 18px 0; border: 0; border-bottom: 1px solid var(--a-kant); background: none; box-shadow: none; }
+.listing .celler > article:last-child { border-bottom: 0; }
+.celler .kicker { margin: 0 0 4px; }
+.listing .celler .hl { margin: 0; font-size: 1.1875rem; line-height: 1.3; }
+.celler .dek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 6px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
+.celler .emner { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.celler .emne-tag { min-height: 26px; padding: 3px 10px; border-radius: 999px; font-size: .75rem; }
+.celler .frist { margin: 8px 0 0; }
+.sec-h.celle-h { display: flex; align-items: baseline; justify-content: flex-start; gap: 10px; margin-bottom: 12px; padding: 0; border: 0;
+  font: 700 1.25rem/1.2 var(--serif); letter-spacing: -.015em; color: var(--nat); }
+.celle-n { font: 600 .8125rem/1 var(--rund); color: var(--muted); }
+.celle-tom { margin: 0 0 8px; padding: 16px 24px; border-radius: 22px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); color: var(--muted); font-size: var(--sekundaer); }
+@media (max-width: 640px) { .celler { padding: 2px 18px; border-radius: 18px; } .listing .celler .hl { font-size: 1.0625rem; } .celle-tom { padding: 14px 18px; border-radius: 18px; } }
+
+.delte .delt .hl { margin-bottom: 2px; }
+.dv { padding-top: 12px; }
+.dv + .dv { margin-top: 12px; border-top: 1px solid var(--a-kant); }
+.dv-om { margin: 0 0 8px; font-size: .875rem; line-height: 1.45; color: var(--muted); }
+.dv-st { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0; }
+.dv-g { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.dv-l { margin-right: 4px; font: 600 .75rem/1 var(--rund); color: var(--muted); }
+.pb { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; font: 700 .8125rem/1 var(--rund); text-decoration: none; cursor: help; }
+.pb.for { background: var(--lyng); color: var(--blaek); }
+.pb.imod { background: var(--rosen); color: var(--bordeaux); }
+.pb.undl { box-shadow: inset 0 0 0 1px var(--rule); color: var(--muted); }
+.pb-navn { font-size: .75rem; font-weight: 600; cursor: auto; }
+.dv-tal { margin-left: auto; font: 700 .9375rem/1 var(--rund); color: var(--nat); }
+
+/* Emnefiltret og emnesidernes piller: mindre på computeren, én række at stryge i på telefonen */
+.listing > .chips, #emnefilter { position: relative; gap: 6px; }
+.listing > .chips a, #emnefilter button { min-height: 36px; padding: 6px 14px; font-size: .875rem; }
+@media (max-width: 700px) {
+  .listing > .chips, #emnefilter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -20px; padding: 2px 40px 2px 0;
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+  .listing > .chips::-webkit-scrollbar, #emnefilter::-webkit-scrollbar { display: none; }
+  .listing > .chips li, #emnefilter li { flex: none; }
+  .listing > .chips a, #emnefilter button { min-height: 44px; }
+}
+/* Resuméet var mørkegråt (#3E3B40) også om natten og kunne næsten ikke ses */
+[data-tema="nat"] .dek { color: #B3ADA6; }
