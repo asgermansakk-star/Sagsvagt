@@ -754,6 +754,59 @@
   @media (prefers-reduced-motion: reduce) { .strimmel button { transition: none; } }
   @media (forced-colors: active) { .topband::before, .lukket > div::before, .skriv-boks::before { display: none; } }
 </style>
+<style>
+  /* Apple-laget for Min avis (6/12-2026, se slutningen af assets/avis.css): samme lyse, stilrene sprog som avisforsiden.
+     Login på den lyse bund med et hvidt kort, hilsenen øverst som forsidens mørke natkort, ingen papir, skiver eller revne kanter. */
+  #lukket { background: none !important; color: var(--nat) !important; }
+  .lukket > div::before, .lukket .login::before, .lukket .login::after, .topband::before, .topband::after, .min-hoved::after { content: none !important; display: none !important; }
+  body::before { background: var(--a-bund) !important; }
+  .lukket h1 { color: var(--nat); max-width: 13ch; }
+  .lukket .lead-p { color: var(--muted) !important; }
+  .lukket .btn { background: var(--nat) !important; color: var(--a-flade) !important; border-radius: 999px !important; font-family: var(--rund); font-weight: 600 !important; }
+  .lukket .btn:hover { background: var(--vin) !important; }
+  .lukket .btn.linje { background: var(--a-flade) !important; color: var(--nat) !important; box-shadow: inset 0 0 0 1px var(--a-kant) !important; }
+  .lukket .app-link button { color: var(--vin); font-family: var(--rund); }
+  .lukket .login { background: var(--a-flade) !important; padding: 34px 32px 30px !important; }
+  .lukket .login h2 { font-family: var(--serif); font-weight: 700; letter-spacing: -.018em; }
+  .lukket .login label, .lukket .login .label-raekke { font-family: var(--rund); }
+  .lukket .login input { min-height: 50px; padding: 0 16px !important; border-radius: 14px !important; background: var(--a-flade-2) !important; box-shadow: inset 0 0 0 1px var(--a-kant) !important; font: 500 1.0625rem/1.3 var(--sans) !important; }
+  .lukket .login input:focus { box-shadow: inset 0 0 0 2px var(--indigo) !important; outline: none; }
+  .lukket .login input:-webkit-autofill { -webkit-box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 0 0 100px var(--a-flade-2) !important; }
+  .lukket .login button[type="submit"] { border-radius: 999px !important; min-height: 52px !important; font: 600 1rem var(--rund) !important; }
+  .lukket .login button[type="submit"]:not(:disabled):hover { background: var(--vin) !important; }
+  .topband, .sk-top { margin: 16px auto 8px; max-width: calc(100% - 32px); border-radius: 28px; overflow: hidden;
+    background: #0E0F14 url(../assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
+  @media (min-width: 1000px) { .topband, .sk-top { max-width: 1240px; background-image: url(../assets/natkort/koebenhavn.jpg) !important; } }
+  .topband h1 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
+  .min-hoved .mh-nav > a { min-height: 38px; margin: 7px 0; padding: 0 16px; border-radius: 999px; opacity: 1; color: var(--muted); }
+  .min-hoved .mh-nav > a[aria-current] { box-shadow: inset 0 0 0 1px var(--a-kant); background: color-mix(in srgb, var(--nat) 8%, transparent); color: var(--nat); }
+  .mh-min { background: color-mix(in srgb, var(--nat) 8%, transparent) !important; color: var(--nat) !important; border-radius: 999px !important; font-family: var(--rund); }
+  /* Inde i Min avis: kort i stedet for papir, radaren og skrivefeltet som natkort, bundmenuen som lyst glas */
+  .min-under::before, .min-under::after, .skriv-boks::before, .radar::before, .radar::after { content: none !important; display: none !important; }
+  .min-under { padding-top: 8px; }
+  .velkommen, .panel, .sg, .radar-gitter > div:last-child { background: var(--a-flade) !important; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.4) !important; }
+  .skriv-boks, .radar, .radar.tom { -webkit-mask: none !important; mask: none !important; border-radius: 28px !important; overflow: hidden; color: var(--kalk-lys);
+    background: linear-gradient(180deg, rgba(14,15,20,.25), rgba(14,15,20,.55)), #0E0F14 url(../assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
+  .radar, .radar.tom { padding: 34px 32px 36px !important; margin: 40px 0 48px !important; }
+  .skriv-boks h2, .radar-h, .side-h, .min-under .sec-h { font-family: var(--serif) !important; font-weight: 700 !important; letter-spacing: -.02em; }
+  .strimmel button, .strimmel button:hover, .strimmel button:nth-child(even), .strimmel button:nth-child(3n) { transform: none; border-radius: 16px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 8px 18px -12px rgba(0,0,0,.6); }
+  .strimmel button:hover { transform: translateY(-2px); }
+  .strimmel [aria-pressed="true"], .strimmel [aria-pressed="true"]:hover { background: var(--indigo); }
+  .radar-typer button, .radar-typer button:hover, .radar-typer button:nth-child(odd), .radar-typer button:nth-child(even) { transform: none; border-radius: 999px; background: var(--a-flade); box-shadow: none; padding-inline: 14px; font-family: var(--rund); }
+  .radar-typer button[aria-pressed="false"] { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(238,232,222,.3); }
+  .radar-skaerm::before, .radar-mini::before { -webkit-mask: none !important; mask: none !important; inset: -2% !important; border-radius: 50%; background: var(--a-flade) !important; }
+  .radar-skaerm .radar-bund { -webkit-mask: none !important; mask: none !important; border-radius: 50%; overflow: hidden; background: var(--a-flade-2) !important; }
+  .radar-sweep { -webkit-mask: none !important; mask: none !important; }
+  .radar-gitter > .radar-skaerm { filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+  .radar-fod button { border-radius: 999px; }
+  .radar .adr-raekke input { border-radius: 14px; background: var(--a-flade); }
+  @media (max-width: 760px) { .radar, .radar.tom { padding: 26px 18px 22px !important; margin: 32px 0 40px !important; } }
+  @media (max-width: 720px) {
+    .masthead .mh-nav { background: color-mix(in srgb, var(--a-flade) 82%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); border-top: 0 !important; box-shadow: inset 0 1px 0 var(--a-kant); }
+    .masthead .mh-nav > a, .masthead .mh-nav .konto summary { margin: 4px 0; border-radius: 16px !important; font-family: var(--rund); }
+    .masthead .mh-nav > a[aria-current], .masthead .mh-nav .konto.aktiv summary { box-shadow: none !important; background: color-mix(in srgb, var(--nat) 8%, transparent) !important; color: var(--vin) !important; }
+  }
+</style>
 </head>
 <body>
 <a class="spring" href="#main">Spring til indholdet</a>
