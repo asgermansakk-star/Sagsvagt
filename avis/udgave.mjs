@@ -130,7 +130,7 @@ export async function bygUdgave(k, egne, raa, valg, h, ks, top) {
   for (const [id, e] of Object.entries(EMNER)) {
     await skriv(`${R}/emne/${id}.html`, {
       titel: `${e.navn}, ${k.navn} – Sagsvagt`, beskrivelse: `Sager om ${e.navn.toLowerCase()} fra byrådet og udvalgene i ${k.kommune}.`, rod: "../../../", aktiv: "k-emne",
-      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">Alle emner</a></p><h1>${esc(e.navn)}</h1>${emneChips(id)}${prEmne[id].length ? prEmne[id].map((s) => liste(s, "../../../")).join("\n") : `<p class="intro">Der er ingen sager om ${esc(e.navn.toLowerCase())} fra de seneste måneder.</p>`}</div></div>`,
+      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">Alle emner</a></p><h1>${esc(e.navn)}</h1>${emneChips(id)}${prEmne[id].length ? h.flereListe(prEmne[id].map((s) => liste(s, "../../../"))) : `<p class="intro">Der er ingen sager om ${esc(e.navn.toLowerCase())} fra de seneste måneder.</p>`}</div></div>`,
     });
   }
   await skriv(`${R}/emne/index.html`, {

@@ -157,6 +157,28 @@ test("forsidens store ord viser hele kommunens navn, også på en telefon (uden 
   expect(hoejre).toBeLessThanOrEqual(375);
 });
 
+test("lange lister viser 20 sager ad gangen, men alle står i HTML'en, og et anker viser sin sag", async ({ page }) => {
+  // Emnet med flest sager; listen gemmer kun noget, når den er længere end 25
+  await page.goto("/emne/");
+  const emner = await page.locator("a.emne-navn").evaluateAll((l) => [...new Set(l.map((a) => a.getAttribute("href")))]);
+  let sti = null, flest = 0;
+  for (const e of emner) { const s = await page.request.get(`/emne/${e}`).then((r) => r.text()); const n = s.split("<article").length - 1; if (n > flest) { flest = n; sti = e; } }
+  test.skip(flest <= 25, "ingen lange emnelister i dette byg");
+  await page.goto(`/emne/${sti}`);
+  const synlige = () => page.locator(".flere-liste > article:visible").count();
+  expect(await page.locator(".flere-liste > article").count()).toBe(flest);
+  expect(await synlige()).toBe(20);
+  const knap = page.locator(".flere-knap");
+  await expect(knap).toHaveText(flest - 20 > 20 ? `Vis 20 mere af ${flest - 20}` : /Vis de?n? sidste/);
+  expect((await knap.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await knap.click();
+  expect(await synlige()).toBe(Math.min(40, flest));
+  // Et #anker til en sag i den skjulte del viser listen frem til sagen
+  await page.evaluate(() => { const l = document.querySelectorAll(".flere-liste > article"); l[l.length - 1].id = "sidste-sag"; location.hash = "sidste-sag"; });
+  await expect(page.locator("#sidste-sag")).toBeVisible();
+  await expect(knap).toHaveCount(0);
+});
+
 test("avisen flyder ikke ud over skærmen", async ({ page }) => {
   await page.goto("/index.html");
   const bred = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
