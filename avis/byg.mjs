@@ -13,6 +13,7 @@ import { spoergeskemaIndhold } from "./spoergeskema.mjs";
 import { findSteder, stedLinks, bygSteder, delRad, DEL_SCRIPT } from "./steder.mjs";
 import { bygBokse } from "./boks.mjs";
 import { forsideDele } from "./forside.mjs";
+import { nyForside } from "./nyforside.mjs";
 import { bygKommuner } from "./kommuner.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet, forenkletBoks } from "./forenklet.mjs";
@@ -671,11 +672,23 @@ async function main() {
   ${sagGitter(gitter, "", billedeSti)}
   ${vagtBoks("")}
 </div>`;
-  await writeFile(join(ROD, "index.html"), side({
+  const forsideArg = {
     titel: "Sagsvagt – nyt fra byråd og udvalg i København",
     beskrivelse: "Det, politikerne i Københavns Kommune har besluttet og skal tage stilling til. Fra Borgerrepræsentationen, udvalgene og lokaludvalgene, hentet fra de officielle referater.",
     sti: "index.html", rod: "", indhold: forside, aktiv: "forside", login: true,
-  }));
+  };
+  // Avisforsiden i Apple-stil (avis/nyforside.mjs, 6/12-2026). Hovedet (titel, deling, login-laget, besøgstælleren) er det samme som på
+  // de andre sider; kun avisens skrift og stilark skiftes ud med assets/avisforside.css. NYFORSIDE=0 giver den gamle forside.
+  if (process.env.NYFORSIDE === "0") await writeFile(join(ROD, "index.html"), side(forsideArg));
+  else {
+    const gammel = side({ ...forsideArg, indhold: "" });
+    const hoved = gammel.slice(gammel.indexOf("<head>") + 6, gammel.indexOf("</head>")).replace(/<link rel="(preload|stylesheet)"[^>]*>\n?/g, "").trim();
+    const jsonFilF = (sti) => readFile(join(ROD, sti), "utf8").then(JSON.parse).catch(() => ({}));
+    await writeFile(join(ROD, "index.html"), await nyForside({
+      sager, nyheder, top, idag: IDAG, valg: await jsonFilF("avis/forside.json"), plankort, raab: (s) => red.sager?.[s.id]?.raab, H,
+      hoved, krop: loginLag("index.html"), efter: '<script src="assets/konto.js" defer></script>',
+    }));
+  }
 
   // Papirforsiden på sagsvagt.dk (vagt.html): Dagens sag, collagen og seks nye sager (avis/forside.mjs). Skrives i del/ af bygFaelles.
   const jsonFil = (sti) => readFile(join(ROD, sti), "utf8").then(JSON.parse).catch(() => ({}));

@@ -36,8 +36,9 @@ test("forsiden har Dagens sag og seks sager, og flyder ikke ud over skærmen", a
 test("avisen viser sager, og en sag kan åbnes", async ({ page }) => {
   await page.goto("/index.html");
   await expect(page.locator("h1").first()).toBeVisible();
-  const link = page.locator('main a[href^="sag/"]').first();
-  const titel = (await link.innerText()).trim();
+  // Avisforsiden i Apple-stil (avis/nyforside.mjs): rubrikken står i <b> under råbet
+  const link = page.locator('main a.nyt[href^="sag/"]').first();
+  const titel = (await link.locator("b").innerText()).trim();
   await link.click();
   await expect(page).toHaveURL(/\/sag\/.+\.html$/);
   await expect(page.locator("h1").first()).toContainText(titel.slice(0, 20));
@@ -106,17 +107,30 @@ test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en 
   expect(hoejre).toBeLessThanOrEqual(375);
 });
 
-test("resten af menuen ligger i menuen nederst, og avisen har også kun Forside, Erhverv og Søg øverst", async ({ page }) => {
+test("resten af menuen ligger i menuen nederst på sagsvagt.dk's forside", async ({ page }) => {
   await page.goto("/");
   await page.locator("#sker-h").scrollIntoViewIfNeeded();
   await page.locator(".bundmenu summary").click();
   await expect(page.locator(".bm-ark")).toContainText("Avisen");
   await expect(page.locator(".bm-ark")).toContainText("Høringer");
+});
+
+test("avisforsiden: glaspanel med menuen på computeren, glasbjælke med fire faner og Søg på telefonen", async ({ page }, info) => {
   await page.goto("/index.html");
-  await expect(page.locator(".mh-nav a")).toHaveText(["Forside", "Erhverv", "Søg"]);
-  // Computer: knappen nederst. Telefon: Menu i tab-bjælken
-  await page.locator(".bundmenu summary:visible, .tab-menu summary:visible").first().click();
-  await expect(page.locator(".bm-ark:visible, .tab-menu > div:visible").first()).toContainText("Emner");
+  await page.evaluate(() => localStorage.setItem("sv-inde", "1"));
+  await page.reload();
+  if (info.project.name === "computer") {
+    await expect(page.locator("aside.glas")).toBeVisible();
+    for (const n of ["I dag", "Emner", "Møder", "Søg", "Erhverv"]) await expect(page.locator("aside.glas a", { hasText: n }).first()).toBeVisible();
+    await expect(page.locator(".bund")).toBeHidden();
+  } else {
+    await expect(page.locator("aside.glas")).toBeHidden();
+    await expect(page.locator(".bund .faner a")).toHaveText(["I dag", "Emner", "Møder", "Politikerne"]);
+    await expect(page.locator(".bund .soeg")).toBeVisible();
+  }
+  // Nattilstand og "Vis flere" under Kort nyt
+  const skjulte = await page.locator("#kortnyt .nyt[hidden]").count();
+  if (skjulte) { await page.locator(".vis-flere").click(); expect(await page.locator("#kortnyt .nyt[hidden]").count()).toBeLessThan(skjulte); }
 });
 
 test("forsidens store ord viser hele kommunens navn, også på en telefon", async ({ page }) => {
