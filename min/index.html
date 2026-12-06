@@ -2318,6 +2318,16 @@
     fbDlg.showModal(); $("#fb-tekst").focus();
   }
   $("#feedback-knap").addEventListener("click", aabnFeedback);
+  // Fra mandagsmailens feedbackboks (api/_mandagsmail_lav.php): min/?feedback=godt|blandet|daarligt åbner feedbacken med valget sat.
+  // Parameteren fjernes bagefter, så en genindlæsning ikke åbner den igen.
+  { const v = new URLSearchParams(location.search).get("feedback");
+    if (v !== null) {
+      history.replaceState(null, "", location.pathname + location.hash);
+      aabnFeedback();
+      const r = fbForm.querySelector(`input[name="vurdering"][value="${["godt", "blandet", "daarligt"].includes(v) ? v : ""}"]`);
+      if (r) r.checked = true;
+      fbDlg.dataset.fra = "Mandagsmailen";
+    } }
 
   // Konto-menuen lukker, når man vælger noget i den eller klikker et andet sted
   document.addEventListener("click", (e) => { const k = $(".konto"); if (k?.open && (!k.contains(e.target) || e.target.closest(".konto > div button, .konto > div a"))) k.open = false; });
@@ -2329,7 +2339,7 @@
     e.preventDefault();
     const msg = $("#fb-msg"), btn = $(".send", fbForm), tekst = fbForm.tekst.value.trim();
     if (tekst.length < 3) { msg.className = "skriv-msg fejl"; msg.textContent = "Skriv et par ord om, hvad du synes."; fbForm.tekst.focus(); return; }
-    const data = { tekst, vurdering: fbForm.vurdering.value, kontakt: fbForm.kontakt.checked, side: `${SIDER[location.hash.slice(1)] || "Min avis"} · ${innerWidth} px bred skærm` };
+    const data = { tekst, vurdering: fbForm.vurdering.value, kontakt: fbForm.kontakt.checked, side: `${fbDlg.dataset.fra ? fbDlg.dataset.fra + " · " : ""}${SIDER[location.hash.slice(1)] || "Min avis"} · ${innerWidth} px bred skærm` };
     btn.disabled = true; msg.className = "skriv-msg"; msg.textContent = "Sender …";
     api("feedback.php", data)
       .then(() => { fbForm.reset(); fbForm.hidden = true; $("#fb-tak").hidden = false; $("#fb-tak .send").focus(); })
