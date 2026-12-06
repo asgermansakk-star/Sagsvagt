@@ -859,6 +859,9 @@
   }
   /* Nattilstand (glaspanelets kontakt, assets/avis.css): natkortene beholder deres lyse tekst, resten følger de mørke flader */
   [data-tema="nat"] :is(.topband, .sk-top, .radar, .skriv-boks) { --kalk: #E6DFD3; }
+  /* Lyse knapper på natkortene beholder mørk tekst (--nat er lys om natten), og søgefeltet bliver en mørk flade */
+  [data-tema="nat"] :is(.skriv-boks button, .radar-fod button) { color: #0E0F14; }
+  [data-tema="nat"] .soeg input { background: var(--a-flade-2); color: var(--nat); }
   [data-tema="nat"] .topband h1, [data-tema="nat"] .radar-h, [data-tema="nat"] .skriv-boks h2 { color: var(--kalk-lys); }
   [data-tema="nat"] .emne { background: rgba(238,232,222,.06); }
   [data-tema="nat"] .radar-liste p, [data-tema="nat"] .radar-gitter .radar-tom-tekst { color: var(--muted); }
