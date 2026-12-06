@@ -157,7 +157,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
   const ugeHtml = dage.length ? `<section class="ny-sek" id="ugen" aria-labelledby="ugen-h"><div class="sek-h"><h2 id="ugen-h">De næste dage på dagsordenen</h2><a href="moeder.html">Alle møder</a></div><div class="dage">${dage.map((x) => `<div class="dag"><p class="dag-h"><b>${esc(stort(ugedag(x.dato)))} ${esc(kort(x.dato))}</b><span>${esc(x.udvalg[0])}${x.udvalg.length > 1 ? ` og ${x.udvalg.length - 1} udvalg til` : ""}</span></p>${x.sager.map((s) => nyt(s, "vin")).join("")}</div>`).join("")}</div></section>` : "";
   const kortNytHtml = kortNyt.length ? `<section class="ny-sek" id="kortnyt" aria-labelledby="kortnyt-h"><div class="sek-h"><h2 id="kortnyt-h">Kort nyt</h2><a href="soeg.html">Søg i alle sager</a></div><div class="kortnyt">${kortNyt.map((s, i) => nyt(s, "indigo", `${hvorNavn(s.udvalg)} · ${kort(s.dato)}`).replace('<a class="nyt"', `<a class="nyt"${i >= 6 ? " hidden" : ""}`)).join("")}</div>${kortNyt.length > 6 ? '<button class="vis-flere" type="button" data-vis="9">Vis flere</button>' : ""}</section>` : "";
 
-  const logoer = (cls) => `<a class="${cls}" href="index.html" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>`;
+  const logoer = (cls) => `<a class="${cls}" href="./" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>`;
 
   return `<!doctype html>
 <html lang="da">
@@ -210,9 +210,9 @@ ${oe}
       ${ikoner}
       ${tekstHtml}
       <div class="kort moedet">
-        <p class="mrk"><i></i>Hver mandag</p>
-        <h3 class="titel">Ugens sager i din indbakke</h3>
-        <a class="knap" href="vagt.html?fra=avis#tilmeld">Skriv dig op${ikon("pil")}</a>
+        <p class="mrk"><i></i>Tilvalg</p>
+        <h3 class="titel">Få også ugens sager på mail om mandagen</h3>
+        <a class="knap" href="min/#mandagsmail">Slå mandagsmailen til${ikon("pil")}</a>
       </div>
     </section>
   </div>

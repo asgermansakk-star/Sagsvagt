@@ -146,3 +146,34 @@ footer.korn a { color: var(--nat); }
   .tilmeld-side .tilmeld-kort { padding: 24px 20px 22px; }
   .top nav a { padding: 0 12px; }
 }
+
+/* To sidehoveder i samme stil (Asger 6/12-2026). Ikke logget ind (design ét): logo, menuen som piller og Log ind + Skriv dig op
+   i én række. Logget ind (html.inde, design to som avisen): logo og kommunen til venstre, Skriv dig op og kontoen til højre,
+   menuen centreret i en række for sig. */
+/* Begge hoveder har avisens mål på skærm: 1120 bredt, 84 px høj øverste række og et logo på 145 px */
+@media (min-width: 901px) {
+  .top .wrap { max-width: 1120px; padding: 0 24px; min-height: 84px; }
+  .top .logo img { height: 50px; width: auto; margin-left: -7px; }
+}
+.top-kommune, .top-ikon { display: none; }
+html.inde .top .log-ind { display: none; }
+html.inde .top-kommune { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding-left: 18px; border-left: 1px solid var(--a-kant);
+  font: 500 .8125rem/1.4 var(--rund); color: var(--muted); text-decoration: none; }
+html.inde .top-kommune b { font-weight: 600; color: var(--nat); }
+html.inde .top-kommune b::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 9px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+html.inde .top-ikon { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; min-width: 44px;
+  font: 500 .75rem var(--rund); color: var(--nat); text-decoration: none; }
+html.inde .top-ikon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+/* Samme mål som avisens hoved: 1120 bredt, 84 px øverste række, logoet lige så bredt, stregen over menuen hele vejen ud */
+html.inde .top .wrap { max-width: 1120px; padding: 0 24px; gap: 0 18px; }
+html.inde .top .wrap > .logo, html.inde .top .wrap > .top-kommune, html.inde .top .hand { min-height: 84px; }
+html.inde .top nav { order: 3; flex: 1 0 100%; justify-content: center; margin: 0; padding: 7px 0;
+  border-top: 1px solid; border-image: linear-gradient(var(--a-kant) 0 0) 1 0 0 / 1px 0 0 / 0 100vw; }
+html.inde .top .hand { margin-left: auto; gap: 18px; }
+@media (max-width: 900px) {
+  html.inde .top-kommune { display: none; }
+  html.inde .top .wrap { padding: 0 16px; }
+  html.inde .top .wrap > .logo, html.inde .top .hand { min-height: 64px; }
+  html.inde .top .logo img { height: 36px; }
+  html.inde .top-ikon span { display: none; }
+}

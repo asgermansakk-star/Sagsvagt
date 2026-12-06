@@ -949,3 +949,19 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 /* Søg: felterne står på hvidt med en tynd kant, så deres farve ikke afhænger af baggrunden bag dem */
 .soeg-felt input, .soeg-felt select { background-color: var(--a-flade) !important; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(14,15,20,.16); }
 .soeg-felt input:focus, .soeg-felt select:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--indigo); }
+
+/* Avisens hoved, når man ikke er logget ind (html.ude, sat af det lille script i hovedet på alle sider): design ét som på sagsvagt.dk's
+   forside. Kommunen skjules, menuen rykker op i samme række som logoet, og kontoikonet bliver til en Log ind-pille. */
+@media (min-width: 721px) {
+  html.ude .masthead.to { position: sticky; }
+  html.ude .masthead.to .mh-edition { display: none; }
+  html.ude .masthead.to .mh-nav { position: absolute; inset: 0 0 auto; border: 0; pointer-events: none; }
+  html.ude .masthead.to .mh-nav .wrap { justify-content: flex-start; min-height: 84px; align-items: center; padding-left: 206px; } /* flugter med menuen på forsiden */
+  html.ude .masthead.to .mh-nav a { pointer-events: auto; }
+  html.ude .masthead.to .mh-top { min-height: 84px; }
+}
+html.ude .masthead .mh-ikon { flex-direction: row; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 .9375rem var(--rund); opacity: 1; }
+html.ude .masthead .mh-ikon svg { display: none; }
+html.ude .masthead .mh-ikon .ud { display: inline !important; }
+.mh-ikon .ud, html.ude .masthead .mh-ikon .ind { display: none !important; }
+html.ude .masthead.to .mh-handling { gap: 10px; flex-direction: row-reverse; }

@@ -5,6 +5,7 @@
   "scripts": {
     "hent": "node avis/hent-kk.mjs",
     "byg": "node avis/byg.mjs",
+    "lokal": "LOKAL_LOGIN=1 node tests/server.mjs",
     "opdater": "node avis/hent-kk.mjs && node avis/byg.mjs",
     "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
     "test:integration": "node --test \"tests/integration/**/*.test.mjs\"",

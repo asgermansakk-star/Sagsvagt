@@ -166,12 +166,13 @@ const TOPRAAD = new Map();
 const menuData = (rod, k) => {
   if (!k) return {
     hoved: [
-      { href: `${rod}index.html`, navn: "Forside", id: "forside", ikon: "hjem" },
+      { href: rod || "./", navn: "Forside", id: "forside", ikon: "hjem" }, // den åbne forside (vagt.html), ikke avisen bag login (Asger 6/12-2026)
       { href: `${rod}erhverv.html`, navn: "Erhverv", id: "erhverv", ikon: "erhverv" },
       { href: `${rod}soeg.html`, navn: "Søg", id: "soeg", ikon: "soeg" },
     ],
     grupper: [
       { titel: "Avisen", punkter: [
+        { href: `${rod}index.html`, navn: "Avisen i dag", id: "avis" },
         { href: `${rod}emne/`, navn: "Emner", id: "emne" },
         { href: `${rod}hoeringer.html`, navn: "Høringer", id: "hoeringer" },
         { href: `${rod}moeder.html`, navn: "Møder", id: "moeder" },
@@ -287,12 +288,12 @@ const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}
 <!-- Avishovedet i to etager som Berlingske: logo, kommune, knap og login øverst, de få sektioner centreret nedenunder -->
 <header class="masthead to">
   <div class="wrap mh-top">
-    <a class="mh-logo" href="${rod}index.html" aria-label="Sagsvagt, til forsiden">${logo(196, 60)}</a>
+    <a class="mh-logo" href="${rod || "./"}" aria-label="Sagsvagt, til forsiden">${logo(196, 60)}</a>
     <details class="mh-edition mere mh-kommune"><summary><b>${esc(kommune?.navn || "København")}</b><br>${aktiv === "forside"
       ? `${esc(ugedag(IDAG).replace(/^./, (c) => c.toUpperCase()))} ${datoTekst(IDAG)}` : "Skift kommune"}</summary><div>${kommuneValg(rod, kommune)}</div></details>
     <div class="mh-handling">
       <a class="mh-cta" href="${rod}vagt.html?fra=avis#tilmeld">Skriv dig op</a>
-      <a class="mh-ikon" href="${rod}min/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.9 7.2-4.9s5.9 1.7 7.2 4.9"/><circle cx="12" cy="12" r="10.2"/></svg><span>Log ind</span></a>
+      <a class="mh-ikon" href="${rod}min/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.9 7.2-4.9s5.9 1.7 7.2 4.9"/><circle cx="12" cy="12" r="10.2"/></svg><span class="ind">Min side</span><span class="ud">Log ind</span></a>
     </div>
   </div>
   <nav class="mh-nav" aria-label="Hovedmenu"><div class="wrap">${menu(rod, aktiv, kommune)}
@@ -315,7 +316,7 @@ async function bygFaelles() {
   for (const [slugK, k] of delteHoveder) await writeFile(join(ROD, "del", `hoved-${slugK}.html`), avishoved("/", "", k));
   await writeFile(join(ROD, "del", "fod.html"), sidefod("/"));
   // Menuen nederst på sagsvagt.dk's forside (vagt.html): avisen og alle kommuner står først
-  await writeFile(join(ROD, "del", "menu.html"), bundMenu("/", "", null, [{ href: "/index.html", navn: "Avisen", id: "avisen" }, { href: "/kommune/", navn: "Alle kommuner", id: "kommuner" }]));
+  await writeFile(join(ROD, "del", "menu.html"), bundMenu("/", "", null, [{ href: "/kommune/", navn: "Alle kommuner", id: "kommuner" }]) /* "Avisen i dag" står nu i Avisen-gruppen */);
   if (forsidePapir) for (const [navn, html] of Object.entries(forsidePapir)) await writeFile(join(ROD, "del", `forside-${navn}.html`), html);
   // Prøveside til at tjekke, at serveren sætter filerne ind: https://sagsvagt.dk/del/proeve.html skal vise sidefoden
   await writeFile(join(ROD, "del", "proeve.html"), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prøve</title>\n<!--#include virtual="/del/fod.html" -->\n`);
@@ -327,6 +328,9 @@ async function bygFaelles() {
 // (3/12-2026). Laget står i selve HTML'en og vises af CSS, så snart det lille script har sat "laast" (før siden tegnes):
 // bygget af det udskudte assets/konto.js kom det sent og gjorde Lighthouses LCP ustabil (5,1 s hver anden gang, 3/12-2026).
 // konto.js gør kun resten af siden utilgængelig for tastatur og skærmlæser og viser laget, hvis sessionen er udløbet.
+// Hvilket sidehoved (Asger 6/12-2026): "ude" på alle sider, når browseren ikke er logget ind. Så viser avis.css design ét
+// (logo, menuen og Log ind i én række som på sagsvagt.dk's forside); logget ind står avisens hoved i to etager.
+const UDE = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}</script>`;
 const LOGIN_FOER = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("laast")}catch(e){}</script>
 <style>html.laast,html.laast body{overflow:hidden}html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .login-lag{display:none}html.laast .login-lag{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Montserrat",system-ui,sans-serif}
@@ -348,7 +352,7 @@ function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "web
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${login ? `\n${LOGIN_FOER}` : ""}${noindex ? '\n<meta name="robots" content="noindex">' : ""}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n${UDE}${login ? `\n${LOGIN_FOER}` : ""}${noindex ? '\n<meta name="robots" content="noindex">' : ""}
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(beskrivelse)}">
 <link rel="canonical" href="${canonical}">
@@ -492,9 +496,11 @@ const topHistorie = (s, rod, billede) => `<article class="lead">
 // givet dem høj prioritet, og så tog Aarhus-siden 5,1 s i stedet for 3,5 s om at vise tophistorien (kørsel 47029890238, 3/12-2026).
 const VIS = 12;
 const sagGitter = (liste, rod, billede) => liste.length ? `<section class="gitter" aria-label="Flere sager"><div class="gk-liste">${liste.map((s, i) => `<article class="gk"${i >= VIS ? " hidden" : ""}><a class="gk-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img src="${rod}${billede(s)}" alt="" loading="lazy" fetchpriority="low"></a>${s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : ""}<h2 class="hl"><a href="${rod}${s.url}">${esc(s.titel)}</a></h2></article>`).join("")}</div>${liste.length > VIS ? `<button type="button" class="vis-flere" data-vis="${VIS}">Vis flere</button>` : ""}</section>` : "";
-const vagtBoks = (rod, fra = "avis", kommune = "København") => `<aside class="paa-mail">
-  <h2 class="rubrik">Politik, der rammer dig, hver mandag</h2>
-  <a href="${rod}vagt.html?fra=${fra}${kommune !== "København" ? `&amp;kommune=${encodeURIComponent(kommune)}` : ""}#tilmeld">Skriv dig op</a>
+// Mandagsmailen er et tilvalg til avisen, ikke det man skriver sig op til (Asger 6/12-2026): boksen sender til Min avis, hvor
+// man slår den til. Er man ikke logget ind, beder Min avis om login først.
+const vagtBoks = (rod) => `<aside class="paa-mail">
+  <h2 class="rubrik">Vil du også have ugens sager på mail?</h2>
+  <a href="${rod}min/#mandagsmail">Slå mandagsmailen til</a>
 </aside>`;
 // "Hvad kan du gøre?": kun det, sagen og reglerne dækker. Byrådets møder er offentlige (styrelseslovens § 10),
 // udvalgenes er lukkede (§ 20). Høringsfristen står i sagen. Uden noget at gøre vises boksen ikke.
