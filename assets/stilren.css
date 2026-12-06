@@ -1,0 +1,142 @@
+/* Det stilrene design på sagsvagt.dk's forside (vagt.html) og tilmeldingen (Asger 6/12-2026: "Denne side skal ændres").
+   Samme sprog som avisen: lys bund med Mødets blå og røde lys øverst, sidehovedet som lyst glas, pille-knapper, hvide kort,
+   serif-overskrifter og mandagsmailens mørke natkort som det ene store greb øverst. Hentes efter assets/forside.css,
+   som stadig har opbygningen; her er kun udseendet. Filmen bag "Én mail om mandagen" bliver (se ingen-undertekst). */
+:root {
+  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --rund: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --sans: -apple-system, system-ui, "Helvetica Neue", sans-serif;
+  --a-bund: #F2EEE7; --a-flade: #FCFBF8; --a-flade-2: #F6F3EE; --a-kant: rgba(14,15,20,.08);
+  --natkort: linear-gradient(180deg, rgba(14,15,20,.28), rgba(14,15,20,.62)), #0E0F14 url(mail/natkort/koebenhavn.jpg) 30% 40% / cover;
+}
+html { background: var(--a-bund); }
+body { color: var(--nat); font: 400 1.0625rem/1.5 var(--sans); letter-spacing: -.011em;
+  background: radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.20), transparent 70%) no-repeat, radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%) no-repeat, var(--a-bund); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
+.korn, .papir, .papir-m { background: none; }
+.kant, .collage .del, .tilmeld .del, .tilmeld-top .del, .maerke img, .maerkat img { display: none !important; }
+#logo [fill="#E6DFD3"] { fill: #0E0F14; }
+:focus-visible { outline-color: var(--indigo); }
+
+/* Knapperne: piller, mørke på den lyse bund og lyse på natkortene */
+.knap { border-radius: 999px; font: 600 1rem/1.15 var(--rund); background: var(--nat); color: var(--a-flade); }
+.knap:hover { background: var(--vin); }
+.knap.linje { background: var(--a-flade); color: var(--nat); box-shadow: inset 0 0 0 1px var(--a-kant); }
+.knap.linje:hover { background: #fff; }
+.knap.moerk { background: var(--nat); color: var(--a-flade); }
+.hero .knap, .tilmeld .knap { background: var(--kalk-lys); color: var(--nat); }
+.hero .knap:hover, .tilmeld .knap:hover { background: #fff; }
+.hero .knap.linje { background: rgba(255,255,255,.06); color: var(--kalk-lys); box-shadow: inset 0 0 0 1px rgba(238,232,222,.32); }
+.hero .knap.linje:hover { background: rgba(255,255,255,.12); }
+
+/* Sidehovedet: lyst glas, der bliver hængende øverst */
+.top { position: sticky; top: 0; z-index: 50; border-bottom: 0; box-shadow: inset 0 -1px 0 var(--a-kant);
+  background: color-mix(in srgb, var(--a-bund) 80%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+.top .wrap { padding-top: 10px; padding-bottom: 10px; }
+.top nav { gap: 4px; font: 600 .9375rem var(--rund); }
+.top nav a { min-height: 38px; padding: 0 16px; border-radius: 999px; color: var(--muted); }
+.top nav a:hover { color: var(--nat); background: color-mix(in srgb, var(--nat) 5%, transparent); }
+.top nav a[aria-current] { box-shadow: inset 0 0 0 1px var(--a-kant); background: color-mix(in srgb, var(--nat) 8%, transparent); color: var(--nat); }
+
+/* Toppen: ét stort natkort med kommunens navn, spørgsmålet og et luftfoto af en sag */
+.hero { isolation: isolate; overflow: visible; padding: 52px 0 64px; margin-bottom: 8px; color: var(--kalk-lys); }
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 16px 16px 0; border-radius: 32px; background: var(--natkort);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 30px 60px -36px rgba(14,15,20,.75); }
+@media (min-width: 1000px) { .hero::before { background-image: linear-gradient(180deg, rgba(14,15,20,.28), rgba(14,15,20,.62)), url(natkort/koebenhavn.jpg); } }
+/* Ordet måles af scriptet i vagt.html ud fra skærmens bredde minus venstre margen to gange, så margenen her er tekstens indryk */
+.ord { font-family: var(--serif); font-weight: 700; letter-spacing: -.035em; line-height: .95; color: var(--rosen);
+  padding-left: max(48px, calc((100vw - 1280px) / 2 + 48px)); }
+.hero-gitter { padding-top: 28px; gap: 56px; }
+.hero h1 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 1.06; color: var(--kalk-lys); }
+.hero .venstre { gap: 26px; }
+.find { border-top-color: rgba(238,232,222,.14); }
+.find label { font: 700 .75rem/1.3 var(--rund); letter-spacing: .08em; text-transform: uppercase; color: rgba(238,232,222,.72); }
+.find input { border-radius: 14px; background: var(--a-flade); font: 500 1rem var(--sans); }
+.find input:focus { outline: 0; box-shadow: 0 0 0 3px rgba(183,187,216,.7); }
+.find .fk-fejl { color: var(--rosen); font-family: var(--rund); }
+.collage { padding: 0; }
+.collage .foto { transform: none; -webkit-mask: none; mask: none; border-radius: 22px; padding: 0; background: #0E0F14; object-fit: cover; aspect-ratio: 3 / 2;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 24px 50px -28px rgba(0,0,0,.8); }
+.maerkat { left: 14px; top: 14px; right: auto; bottom: auto; width: auto; transform: none; }
+.maerkat a { position: static; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 10px; border-radius: 999px; color: var(--kalk-lys);
+  font: 600 .9375rem/1.2 var(--rund); background: rgba(14,15,20,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.maerkat a::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #E0645F; box-shadow: 0 0 0 3px rgba(224,100,95,.25); }
+.collage figcaption { margin-top: 12px; font: 500 .8125rem var(--rund); color: rgba(238,232,222,.6); }
+
+/* Dagens sag: et hvidt kort med teksten til venstre og kortet til højre */
+.papir > .papirafsnit { max-width: 1184px; margin: 32px auto 0; padding: 34px 36px 36px; background: var(--a-flade); border-radius: 28px;
+  box-shadow: inset 0 0 0 1px var(--a-kant), 0 24px 50px -34px rgba(14,15,20,.4); }
+@media (min-width: 900px) {
+  .papir > .papirafsnit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 18px; }
+  .papir > .papirafsnit > .hoved { grid-column: 1; grid-row: 1; flex-direction: column; align-items: flex-start; }
+  .papir > .papirafsnit > .hvornaar { grid-column: 1; grid-row: 2; align-self: start; }
+  .papir > .papirafsnit > :is(.dagens-billede, .strimmel-ydre) { grid-column: 2; grid-row: 1 / span 2; max-width: none; }
+}
+.maerke, .maerke.bred, .tilmeld-top .maerke { width: auto; margin: 0; }
+.maerke b { position: static; display: block; font: 700 .75rem/1.3 var(--rund); letter-spacing: .08em; color: var(--vin); }
+.maerke.bred b { color: var(--indigo); }
+.papirafsnit h2 { font-size: clamp(1.75rem, 2.8vw, 2.375rem); line-height: 1.1; }
+.papirafsnit .laes { font: 600 1rem var(--rund); color: var(--vin); }
+.hvornaar { font: 500 .9375rem var(--rund); color: var(--muted); }
+.riv-foto, .riv-kort { -webkit-mask: none; mask: none; padding: 0; background: var(--a-flade-2); border-radius: 20px; object-fit: cover; }
+.dagens-billede:has(.riv-kort) { filter: none; }
+.dagens-billede img { box-shadow: inset 0 0 0 1px var(--a-kant); }
+.strimmel-ydre { border-radius: 20px; }
+
+/* Det sker: hvide kort */
+.papir-m > .papirafsnit { padding-top: 56px; }
+.kort-gitter { gap: 16px; }
+.sagkort { padding: 24px; border: 0; border-radius: 22px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -32px rgba(14,15,20,.4); }
+.sagkort:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--a-kant), 0 24px 44px -28px rgba(14,15,20,.45); }
+.emne { padding: 5px 11px; border-radius: 999px; font: 600 .75rem/1.2 var(--rund); background: rgba(40,55,122,.1); color: var(--indigo); }
+.emne.r { background: rgba(138,36,48,.1); color: var(--vin); }
+.sagkort time, .sagkort p { font-family: var(--rund); font-weight: 500; }
+.sagkort h3 { font-size: 1.3125rem; line-height: 1.2; }
+
+/* Én mail om mandagen: filmen af avisen i et mørkt kort */
+.tilmeld { margin: 8px 16px 48px; border-radius: 32px; overflow: hidden; background: var(--nat); color: var(--kalk-lys); box-shadow: 0 30px 60px -36px rgba(14,15,20,.75); }
+.tilmeld .indre { padding: 72px 48px 80px; }
+.kaempe { font-family: var(--serif); font-weight: 700; letter-spacing: -.04em; line-height: .92; color: var(--rosen); }
+.tilmeld h2 { color: var(--kalk-lys); line-height: 1.1; }
+.film-pause { background: rgba(14,15,20,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* Sidefoden */
+footer.korn { border-top: 1px solid var(--a-kant); color: var(--muted); font-family: var(--rund); }
+footer.korn a { color: var(--nat); }
+
+/* Tilmeldingen: lys side med felterne på et hvidt kort */
+.tilmeld-side { background: var(--a-bund); color: var(--nat); }
+.tilmeld-side .bar { background: color-mix(in srgb, var(--a-bund) 80%, transparent); }
+.tilmeld-side .luk { border-radius: 50%; color: var(--nat); background: color-mix(in srgb, var(--nat) 7%, transparent); }
+.tilmeld-top { padding: 8px 0 22px; gap: 8px; }
+.tilmeld-top .kaempe { display: none; }
+.tilmeld-top h2 { font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.5rem); line-height: 1.08; color: var(--nat); }
+.tilmeld-side .tilmeld-kort { padding: 30px 28px 28px; margin-bottom: 48px; background: var(--a-flade); border-radius: 28px; box-shadow: inset 0 0 0 1px var(--a-kant), 0 24px 50px -34px rgba(14,15,20,.4); }
+.tilmeld-kort .felt label { font: 600 1rem/1.3 var(--rund); letter-spacing: -.01em; margin-bottom: 8px; }
+.tilmeld-kort .felt.navne label { font-size: 1rem; }
+.tilmeld-kort .felt input, .tilmeld-kort .felt select { min-height: 52px; padding: 0 16px; border-radius: 14px; background-color: var(--a-flade-2); font: 500 1.0625rem/1.3 var(--sans); box-shadow: inset 0 0 0 1px var(--a-kant); }
+.tilmeld-kort .felt select { padding-right: 40px; background-position: right 16px center; }
+.tilmeld-kort .felt input:focus, .tilmeld-kort .felt select:focus { box-shadow: inset 0 0 0 2px var(--indigo); }
+.tilmeld-kort .felt.bad input, .tilmeld-kort .felt.navne.bad input:placeholder-shown { box-shadow: inset 0 0 0 2px var(--vin); }
+.tilmeld-kort .trinvis .forrige label { font: 700 .6875rem/1.3 var(--rund); letter-spacing: .08em; }
+.tilmeld-kort .trinvis .forrige input, .tilmeld-kort .trinvis .forrige select { min-height: 44px; background-color: transparent; box-shadow: inset 0 -1px 0 var(--a-kant); border-radius: 0; padding: 0; }
+.tilmeld-kort .send { border-radius: 999px; font: 600 1.0625rem var(--rund); background: var(--nat); color: var(--a-flade); }
+.trinvis:not(.klar) .send { box-shadow: inset 0 0 0 1px rgba(14,15,20,.2); }
+.done h3 { font-family: var(--serif); }
+.henvis-rad input { border-radius: 14px; }
+
+@media (max-width: 900px) {
+  .hero { padding: 40px 0 44px; }
+  .hero::before { inset: 10px 10px 0; border-radius: 28px; }
+  .hero .wrap { padding: 0 28px; }
+  .ord { padding-left: 28px; }
+  .hero-gitter { padding-top: 34px; }
+  .hero h1 { font-size: 1.9375rem; }
+  .papir > .papirafsnit { margin: 20px 10px 0; padding: 24px 20px 26px; }
+  .papir-m > .papirafsnit { padding-top: 44px; }
+  .sagkort { padding: 20px; }
+  .tilmeld { margin: 4px 10px 32px; border-radius: 28px; }
+  .tilmeld .indre { padding: 56px 22px 64px; }
+  .tilmeld-side .tilmeld-kort { padding: 24px 20px 22px; }
+  .top nav a { padding: 0 12px; }
+}
