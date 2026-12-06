@@ -371,7 +371,19 @@
   .mini .handl { position: static; margin: 4px 0 -6px -9px; }
   .liste li { grid-template-columns: 112px minmax(0, 1fr) auto; }
   .liste li > .kort-billede { width: 112px; height: 74px; margin-top: 4px; }
-  .liste li:has(> .tom) { grid-template-columns: 1fr; }
+  .liste li:has(> .tom), .liste li:has(> .tom-tilstand) { grid-template-columns: 1fr; }
+  /* Tomme tilstande (Gemte, Mine sager og søgningen, Debat): roligt hvidt kort med ikon, én linje og en pille-knap */
+  .tom-tilstand { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 44px 24px 40px; text-align: center;
+    background: var(--a-flade, #FCFBF8); border-radius: 22px; box-shadow: inset 0 0 0 1px var(--a-kant, rgba(14,15,20,.08)), 0 1px 2px rgba(14,15,20,.04); }
+  .liste li:has(> .tom-tilstand) { border-bottom: 0; padding-top: 8px; }
+  .tom-ikon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; color: var(--indigo); background: color-mix(in srgb, var(--indigo) 10%, transparent); }
+  .tom-ikon svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tom-tilstand .tom { max-width: 34ch; padding: 0; font: 400 1rem/1.5 var(--sans); color: var(--muted); text-wrap: balance; }
+  .tom-knap { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; margin-top: 4px; border-radius: 999px;
+    background: var(--nat); color: var(--a-flade, #FCFBF8); font: 600 .9375rem/1 var(--rund, inherit); text-decoration: none; transition: background .2s; }
+  .tom-knap:hover { background: var(--vin); color: var(--a-flade, #FCFBF8); }
+  .tom-knap:focus-visible { outline: 2px solid var(--indigo); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .tom-knap { transition: none; } }
 
   /* ---------- Stemmegrafik (som avis/stil/stemmegrafik.css): for blå, imod vin med streger, undlod lyng ---------- */
   .sg { margin-top: 12px; padding: 14px 16px; background: var(--kalk-lys); border-radius: var(--r-felt); border: 1px solid var(--rule); }
@@ -1556,6 +1568,15 @@
     return `<article class="kort">${billedeLink(s)}<div class="kort-tekst">${handl(s)}${kicker(s)}${hl}${s.st === "besluttet" ? stemmer(s) : ""}${tags(s)}</div></article>`;
   };
   const tom = (tekst) => `<p class="tom">${tekst}</p>`;
+  // Tom tilstand (fix/sag 6/12-2026): et Lucide-streg-ikon i en blød rund flade, den ene linje og en pille-knap til næste skridt
+  const TOM_IKON = {
+    stjerne: '<path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+    soeg: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    liste: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    debat: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+  };
+  const tomTilstand = (ikon, tekst, knap) => `<div class="tom-tilstand"><span class="tom-ikon" aria-hidden="true"><svg viewBox="0 0 24 24">${TOM_IKON[ikon]}</svg></span>`
+    + `<p class="tom">${tekst}</p>${knap ? `<a class="tom-knap" ${knap.attr}>${knap.tekst}</a>` : ""}</div>`;
   // "Vis flere" under gitteret: de næste VIS sager; knappen forsvinder, når alle er vist (som på avisens forside)
   const VIS = 12;
   document.addEventListener("click", (e) => {
@@ -1710,7 +1731,7 @@
         + `<h3 class="hl">${esc(i.overskrift)}</h3><p class="af">${esc(i.navn)}${af ? `, <span>${af}</span>` : ""}</p>`
         + `<div class="tekst">${afsnit(foerste)}${resten.length ? `<details><summary>Læs hele indlægget</summary>${afsnit(resten.join("\n\n"))}</details>` : ""}</div>`
         + `${sag ? `<p class="om-sag">Om sagen: <a href="${link(sag)}" data-laes="${esc(sag.id)}">${esc(sag.t)}</a></p>` : ""}</article>`;
-    }).join("") : tom("Der er ingen indlæg endnu. Skriv det første om en sag, du har en holdning til.");
+    }).join("") : tomTilstand("debat", "Der er ingen indlæg endnu. Skriv det første om en sag, du har en holdning til.", { tekst: "Find sager", attr: 'href="#sager"' });
   }
 
   // Indlæg sendes til redaktionen (mansa@sagsvagt.dk) via vores egen server (api/indlaeg.php, Simplys mailserver), som også
@@ -1780,7 +1801,8 @@
     $("#antal").textContent = q ? `${liste.length} sager matcher "${soeg.trim()}"` : `${liste.length} sager`;
     $("#liste").innerHTML = liste.length
       ? liste.slice(0, vist).map((s) => `<li>${billedeLink(s)}<div>${kicker(s)}<h3 class="hl"><a href="${link(s)}" data-laes="${esc(s.id)}">${esc(s.t)}</a></h3>${tags(s)}</div>${handl(s)}</li>`).join("")
-      : `<li>${tom(q ? "Ingen sager matcher søgningen." : "Ingen sager endnu.")}</li>`;
+      : `<li>${q ? tomTilstand("soeg", "Ingen sager matcher søgningen.", { tekst: "Ryd søgningen", attr: 'href="#sager" data-ryd' })
+        : tomTilstand("liste", "Ingen sager endnu.", { tekst: "Vælg emner", attr: 'href="#" data-tilpas' })}</li>`;
     $("#flere").hidden = liste.length <= vist;
   }
 
@@ -1844,7 +1866,7 @@
     const g = profil.gemte.map((id) => findSag(id)).filter(Boolean).map(vurder);
     $("#gemte-side-liste").innerHTML = g.length
       ? g.map((s) => `<li>${billedeLink(s)}<div>${kicker(s)}<h3 class="hl"><a href="${link(s)}" data-laes="${esc(s.id)}">${esc(s.t)}</a></h3>${tags(s)}</div>${handl(s)}</li>`).join("")
-      : `<li>${tom("Du har ikke gemt nogen sager endnu. Tryk på stjernen ved en sag for at gemme den.")}</li>`;
+      : `<li>${tomTilstand("stjerne", "Du har ikke gemt nogen sager endnu. Tryk på stjernen ved en sag for at gemme den.", { tekst: "Find sager", attr: 'href="#sager"' })}</li>`;
   }
 
   /* ---------- Nær dig: radaren under Mine sager ----------
@@ -2259,6 +2281,8 @@
   $("#p-ord").addEventListener("change", (e) => { profil.ord = e.target.value.split(",").map((o) => o.trim()).filter((o) => o.length > 1).slice(0, 12); gem(); tegn(); hentFund(); });
   $("#p-bydel").addEventListener("change", (e) => { profil.bydel = e.target.value; gem(); tegn(); });
   $("#p-ikon").addEventListener("change", (e) => { profil.ikon = e.target.value; gem(); tegnAvatar(); });
+  // "Ryd søgningen" i den tomme tilstand: tøm feltet, vis alle dine sager igen og sæt markøren i feltet
+  document.addEventListener("click", (e) => { if (!e.target.closest?.("[data-ryd]")) return; e.preventDefault(); $("#soeg").value = ""; soeg = ""; vist = 20; tegnListe(); $("#soeg").focus(); });
   let t0; $("#soeg").addEventListener("input", (e) => { clearTimeout(t0); t0 = setTimeout(() => { soeg = e.target.value; vist = 20; tegnListe(); }, 120); });
 
   /* ---------- Velkomst ----------
