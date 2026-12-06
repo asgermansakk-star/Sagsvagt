@@ -152,6 +152,7 @@ function rapportHtml({ titel, undertitel, segment, kommuner, alle, eksempel }) {
     const l = alle.filter((g) => g.type.id === t.id).sort((a, b) => RAEKKE.indexOf(a.stadie.id) - RAEKKE.indexOf(b.stadie.id) || b.s.dato.localeCompare(a.s.dato));
     return l.length ? `<section class="type" id="${t.id}"><div class="type-h"><h2>${esc(t.navn)} <span>${l.length}</span></h2><p>${esc(t.om)}</p></div>${l.map(signalKort).join("\n")}</section>` : "";
   }).join("\n");
+  const natkort = /^[a-z-]+$/.test(kommuner[0]?.slug || "") ? `url(${SITE}assets/natkort/${kommuner[0].slug}.jpg)` : "none";
   return `<!doctype html>
 <html lang="da">
 <head>
@@ -161,32 +162,33 @@ function rapportHtml({ titel, undertitel, segment, kommuner, alle, eksempel }) {
 <title>${esc(titel)} – Sagsvagt Erhverv</title>
 <link rel="stylesheet" href="${SITE}assets/fonts/montserrat.css">
 <style>
-:root{--nat:#0E0F14;--blaek:#0C1430;--indigo:#28377A;--bordeaux:#3E0E14;--vin:#8A2430;--rubin:#B04A50;--rosen:#DCA9A5;--lyng:#B7BBD8;--kalk:#E6DFD3;--kalk-lys:#EEE8DE;--kalk-mork:#D9D1C3;--rule:#CFC6B8;--muted:#56535A;--sans:Montserrat,system-ui,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--kalk);color:var(--nat);font:500 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+:root{--nat:#0E0F14;--blaek:#0C1430;--indigo:#28377A;--bordeaux:#3E0E14;--vin:#8A2430;--rubin:#B04A50;--rosen:#DCA9A5;--lyng:#B7BBD8;--kalk:#E6DFD3;--kalk-lys:#EEE8DE;--kalk-mork:#D9D1C3;--muted:#56535A;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;--rund:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
+  --a-bund:#F2EEE7;--a-flade:#FCFBF8;--a-flade-2:#F6F3EE;--a-kant:rgba(14,15,20,.08);--rule:rgba(14,15,20,.1);--skygge-kort:inset 0 0 0 1px var(--a-kant),0 18px 40px -30px rgba(14,15,20,.45);--natkort:linear-gradient(180deg,rgba(14,15,20,.35),rgba(14,15,20,.72))}
+*{box-sizing:border-box}body{margin:0;background:var(--a-bund);color:var(--nat);font:400 16px/1.55 var(--sans);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
-.top{color:var(--kalk);isolation:isolate;overflow-x:clip;margin-bottom:34px;background:var(--nat) url(https://sagsvagt.dk/assets/nyt/korn.webp) center top/720px auto repeat;padding:28px 0 40px}
-.top{position:relative}.top::before{content:"";position:absolute;z-index:-1;right:-90px;top:-60px;width:min(380px,70vw);aspect-ratio:1;background:url(https://sagsvagt.dk/assets/nyt/skive-indigo.webp) center/contain no-repeat;pointer-events:none}.top::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(100% - 6px);height:60px;background:url(https://sagsvagt.dk/assets/nyt/kant-nat.webp) center top/1440px 120px repeat-x;transform:scaleY(-1);pointer-events:none}
-.brand{display:flex;justify-content:space-between;align-items:center;font:700 14px var(--sans);opacity:.9}.brand span{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--rosen)}
-.top .k{margin-top:40px;font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--rosen)}
-.top h1{font:800 clamp(30px,1.4rem + 2.6vw,48px)/1.06 var(--sans);letter-spacing:-.02em;margin:8px 0 12px}
+.top{color:var(--kalk);margin:16px auto 34px;max-width:1240px;width:calc(100% - 32px);border-radius:32px;overflow:hidden;padding:28px 0 32px;background:var(--natkort),var(--nat) ${natkort} 60% 45%/cover}
+.brand{display:flex;justify-content:space-between;align-items:center;font:600 14px var(--rund);opacity:.9}.brand span{font:700 11px var(--rund);letter-spacing:.12em;text-transform:uppercase;color:var(--rosen)}
+.top .k{margin-top:40px;font:700 12px var(--rund);letter-spacing:.1em;text-transform:uppercase;color:var(--rosen)}
+.top h1{font:700 clamp(36px,1.5rem + 3.2vw,60px)/1.02 var(--serif);letter-spacing:-.03em;margin:8px 0 12px -.04em}
 .top p.u{color:rgba(230,223,211,.85);max-width:44em}
 .tal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;border-top:1px solid rgba(230,223,211,.22)}
 .tal div{padding:14px 0 0}.tal div+div{border-left:1px solid rgba(230,223,211,.22);padding-left:16px}
-.tal b{display:block;font:800 34px/1 var(--sans)}.tal span{display:block;margin-top:6px;font-size:12.5px;color:rgba(230,223,211,.78)}
-main{padding:40px 0 64px}.note{font-size:13px;color:var(--muted);border-left:3px solid var(--rubin);padding:4px 0 4px 12px;margin-bottom:32px}
-.kommende{background:var(--kalk-lys);border:1px solid var(--rule);border-radius:16px;padding:20px 22px;margin-bottom:40px}
-.kommende h2{font:800 18px var(--sans);margin-bottom:10px}.kommende li{margin:6px 0}.kommende ul{margin:0;padding-left:18px}
-.type{margin-top:44px}.type-h{border-bottom:2px solid var(--nat);padding-bottom:10px;margin-bottom:6px}
-.type-h h2{font:800 24px/1.2 var(--sans)}.type-h h2 span{font:700 14px var(--sans);color:var(--muted);margin-left:6px}.type-h p{color:var(--muted);font-size:14px;margin-top:4px}
-.signal{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px;padding:20px 0;border-bottom:1px solid var(--rule)}
-.sb img{display:block;width:160px;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:var(--kalk-mork)}
-.kicker{font:700 11.5px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.tal b{display:block;font:700 34px/1 var(--rund);font-variant-numeric:tabular-nums}.tal span{display:block;margin-top:6px;font-size:12.5px;color:rgba(230,223,211,.78)}
+main{padding:8px 0 64px}.note{font-size:13px;color:var(--muted);border-radius:16px;padding:14px 18px;background:rgba(252,251,248,.6);box-shadow:inset 0 0 0 1px var(--a-kant);margin-bottom:32px}
+.kommende{background:var(--a-flade);border-radius:22px;box-shadow:var(--skygge-kort);padding:20px 22px;margin-bottom:40px}
+.kommende h2{font:700 20px var(--serif);margin-bottom:10px}.kommende li{margin:6px 0}.kommende ul{margin:0;padding-left:18px}
+.type{margin-top:44px}.type-h{padding-bottom:10px;margin-bottom:8px}
+.type-h h2{font:700 28px/1.15 var(--serif);letter-spacing:-.02em}.type-h h2 span{font:700 14px var(--rund);color:var(--muted);margin-left:6px}.type-h p{color:var(--muted);font-size:14px;margin-top:4px}
+.signal{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px;padding:20px 22px;margin-bottom:12px;background:var(--a-flade);border-radius:22px;box-shadow:var(--skygge-kort)}
+.sb img{display:block;width:160px;aspect-ratio:16/10;object-fit:cover;border-radius:14px;background:var(--a-flade-2)}
+.kicker{font:700 11.5px/1.5 var(--rund);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .st{color:var(--rubin)}.st-ide,.st-forslag{color:var(--indigo)}.kom{color:var(--vin)}
-.signal h3{font:700 18px/1.3 var(--sans);margin-bottom:4px}.signal h3 a{color:var(--nat);text-decoration:none}.signal h3 a:hover{text-decoration:underline}
+.signal h3{font:700 19px/1.3 var(--serif);letter-spacing:-.015em;margin-bottom:4px}.signal h3 a{color:var(--nat);text-decoration:none}.signal h3 a:hover{text-decoration:underline}
 .meta{font-size:13px;color:var(--muted)}.dek{font-size:14.5px;margin-top:8px}.vej{font-size:12.5px;color:var(--muted);margin-top:8px}.kilder{font:600 13px var(--sans);margin-top:8px}
-footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:28px 0}
-@media (max-width:640px){.tal{grid-template-columns:1fr 1fr;gap:14px 0}.tal div:nth-child(3){border-left:0;padding-left:0}.signal{grid-template-columns:1fr}.sb img{width:100%}}
-@media print{.top{background:var(--nat)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.signal{break-inside:avoid}}
+footer{background:var(--nat);color:rgba(230,223,211,.72);font-size:13px;padding:28px 0;margin:48px auto 16px;max-width:1240px;width:calc(100% - 32px);border-radius:28px}
+@media (max-width:640px){.tal{grid-template-columns:1fr 1fr;gap:14px 0}.tal div:nth-child(3){border-left:0;padding-left:0}.signal{grid-template-columns:1fr;padding:16px}.sb img{width:100%}.top,footer{width:calc(100% - 20px);margin-top:10px;border-radius:26px}}
+@media print{.top{margin:0;width:auto;border-radius:0;background:var(--nat)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.signal{break-inside:avoid}}
 </style>
 </head>
 <body>
