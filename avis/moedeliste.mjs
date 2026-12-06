@@ -26,25 +26,25 @@ const PUNKTER = 4;
  */
 export function moedeListe({ kommende, seneste, idag, esc, href, billede, tag, navn, mere, kalender }) {
   const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img src="${billede(s)}" alt="" loading="lazy" width="96" height="64"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
-  const moede = (m) => {
+  const moede = (m, h = 4) => {
     const vis = m.sager.filter((s) => !s.rutine).slice(0, PUNKTER), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
     const nBesl = m.sager.filter((s) => s.status === "besluttet").length;
     const meta = m.dato >= idag ? `${m.antal} ${m.antal === 1 ? "punkt" : "punkter"} på dagsordenen`
       : m.referat ? `Referat${nBesl ? ` · ${nBesl} ${nBesl === 1 ? "beslutning" : "beslutninger"}` : ""}` : "Referatet er ikke offentliggjort endnu";
     const rest = [flere && `${flere} ${flere === 1 ? "sag" : "sager"} mere`, rutine && `${rutine} ${rutine === 1 ? "rutinesag" : "rutinesager"}`].filter(Boolean).join(" og ");
     return `<article class="mo-m">
-      <h4>${navn(m)}</h4>
+      <h${h}>${navn(m)}</h${h}>
       <p class="mo-meta">${meta} · <a href="${esc(m.url)}" rel="nofollow">${m.referat ? "Referatet" : "Dagsordenen"} hos kommunen</a></p>
       ${vis.length ? `<ol class="mo-pl">${vis.map(punkt).join("")}</ol>` : ""}
       ${rest ? `<p class="mo-mere">${rest}${mere(m) ? ` · ${mere(m)}` : ""}</p>` : ""}
     </article>`;
   };
-  const dage = (liste) => {
+  const dage = (liste, h = 4) => {
     const pr = new Map();
     for (const m of liste) (pr.get(m.dato) || pr.set(m.dato, []).get(m.dato)).push(m);
     return [...pr].map(([dato, ms]) => `<section class="mo-dag${dato === idag ? " i-dag" : ""}">
     <p class="mo-d"><span class="mo-d-tal num">${d(dato).getUTCDate()}</span><span class="mo-d-tekst"><b>${dato === idag ? "I dag" : dato === plus(idag, 1) ? "I morgen" : DAGE[d(dato).getUTCDay()][0].toUpperCase() + DAGE[d(dato).getUTCDay()].slice(1)}</b><span>${d(dato).getUTCDate()}. ${MDR[d(dato).getUTCMonth()]}</span></span></p>
-    <div class="mo-dm">${ms.map(moede).join("")}</div>
+    <div class="mo-dm">${ms.map((m) => moede(m, h)).join("")}</div>
   </section>`).join("\n");
   };
   // Kommende møder uge for uge: Denne uge, Næste uge, så ugenummeret
@@ -60,5 +60,5 @@ export function moedeListe({ kommende, seneste, idag, esc, href, billede, tag, n
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
   ${kommende.length ? [...uger].map(([man, ms]) => `<h3 class="mo-uge">${ugeNavn(man)}</h3>\n${dage(ms)}`).join("\n") : `<p class="intro">Der er ingen offentliggjorte dagsordener til kommende møder lige nu.</p>`}
   <h2 class="mo-gh" id="seneste">Seneste møder</h2>
-  ${seneste.length ? dage(seneste) : `<p class="intro">Ingen møder de seneste tre uger.</p>`}`;
+  ${seneste.length ? dage(seneste, 3) : `<p class="intro">Ingen møder de seneste tre uger.</p>`}`;
 }

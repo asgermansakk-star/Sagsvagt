@@ -159,7 +159,7 @@
     color: var(--kalk); background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; }
   /* Kun indholdet toner frem, ikke selve laget: står en animation stille (set i Chromium, når dialogen åbnes med klik), dækker
      den mørke flade stadig siden bagved */
-  .tilmeld-side > * { animation: tak-ind .4s ease both; }
+  .tilmeld-side > * { animation: tak-ind .3s ease both; }
   .tilmeld-side[hidden] { display: none; }
   .tilmeld-side.straks > * { animation: none; } /* åbnet fra et link: vis den med det samme */
   @keyframes tak-ind { from { opacity: 0; } }
@@ -216,7 +216,7 @@
      folder sig sammen, og det næste glider ind nedefra. Til sidst lyser knappen op. */
   form.trinvis { display: flex; flex-direction: column; gap: 0; }
   .trinvis .felt, .trinvis .flueben { max-height: 0; min-height: 0; opacity: 0; margin: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; transform: translateY(18px); pointer-events: none;
-    transition: max-height .45s ease, opacity .35s ease, transform .45s ease, margin .45s ease, padding .45s ease; }
+    transition: max-height .3s ease, opacity .25s ease, transform .3s ease, margin .45s ease, padding .45s ease; }
   .trinvis .aktiv, .trinvis .forrige { max-height: 360px; opacity: 1; margin-bottom: 16px; transform: none; pointer-events: auto; overflow: visible; }
   .trinvis .flueben.aktiv, .trinvis .flueben.forrige { padding: 10px 0; min-height: 44px; }
   .trinvis.start .felt, .trinvis.start .flueben { transition: none; }

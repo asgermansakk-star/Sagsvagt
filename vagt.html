@@ -133,7 +133,7 @@ try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=
   /* Kvitteringen er en side for sig, der dækker hele skærmen (flyttes ud i <body>, når tilmeldingen er gået igennem) */
   /* Tilmeldingen er en side for sig, der dækker hele skærmen: den åbnes af alle "Skriv dig op"-knapper (#tilmeld) */
   .tilmeld-side { display: grid; grid-template-rows: auto 1fr; position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain;
-    color: var(--kalk); background: var(--moedet); background-color: var(--nat); animation: tak-ind .4s ease both; }
+    color: var(--kalk); background: var(--moedet); background-color: var(--nat); animation: tak-ind .3s ease both; }
   .tilmeld-side[hidden] { display: none; }
   .tilmeld-side { overflow-x: hidden; isolation: isolate; }
   .tilmeld-side.straks { animation: none; } /* åbnet fra et link: vis den med det samme (animationer kan stå stille, mens siden indlæses) */
@@ -177,7 +177,7 @@ try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=
      og det næste glider ind nedefra. Til sidst lyser knappen op. Uden JavaScript står alle felter som før. */
   form.trinvis { display: flex; flex-direction: column; gap: 0; }
   .trinvis .felt, .trinvis .flueben { max-height: 0; min-height: 0; opacity: 0; margin: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; transform: translateY(18px); pointer-events: none;
-    transition: max-height .45s ease, opacity .35s ease, transform .45s ease, margin .45s ease, padding .45s ease; }
+    transition: max-height .3s ease, opacity .25s ease, transform .3s ease, margin .45s ease, padding .45s ease; }
   .trinvis .aktiv, .trinvis .forrige { max-height: 180px; opacity: 1; margin-bottom: 16px; transform: none; pointer-events: auto; overflow: visible; }
   .trinvis .flueben.aktiv, .trinvis .flueben.forrige { padding: 10px 0; min-height: 44px; }
   .trinvis.start .felt, .trinvis.start .flueben { transition: none; }
