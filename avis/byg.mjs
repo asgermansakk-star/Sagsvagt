@@ -645,6 +645,7 @@ async function main() {
   const luftfotos = await bygLuftfotos(plankort, H), laeserfotos = await laesLaeserfotos(ROD);
   const billedeSti = (s) => plankort.get(s.id)?.fil || stedKort.get(s.id)?.fil || emneFil(s);
   H.billedeSti = billedeSti;
+  H.plankort = plankort; // kommunernes forsider (avis/kommuner.mjs → nyForside)
   // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)
   const topBillede = (s, rod) => (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`);
   const flereBilleder = (s, rod) => luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) + laeserfotoFigur(s, laeserfotos, rod, esc);
