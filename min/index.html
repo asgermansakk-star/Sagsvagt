@@ -1856,11 +1856,11 @@
   // Forslag, mens man skriver (Asger 6/12-2026): et kvart sekund efter sidste tast, fra tre tegn. Kun det nyeste svar vises.
   let adrTimer = 0, adrNr = 0;
   // Forslagene tættest på læserens adresse, ellers på kommunens hovedby (assets/kommune-midte.json, bygget af avis/byg.mjs)
-  let MIDTE = null;
+  let KOMMUNE_MIDTE = null;
   async function naerPunkt() {
     if (profil.adresse) return { lat: profil.adresse.lat, lon: profil.adresse.lon };
-    MIDTE ??= await fetch("../assets/kommune-midte.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    const m = MIDTE[profil.kommuner?.[0]] || MIDTE.koebenhavn;
+    KOMMUNE_MIDTE ??= await fetch("../assets/kommune-midte.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const m = KOMMUNE_MIDTE[profil.kommuner?.[0]] || KOMMUNE_MIDTE.koebenhavn;
     return m ? { lat: m[0], lon: m[1] } : null;
   }
   const visListe = (felt, vis) => { felt.querySelector(".adr-res").hidden = !vis; felt.querySelector("input").setAttribute("aria-expanded", String(vis)); };
