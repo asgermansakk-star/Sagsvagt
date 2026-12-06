@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <title>Følg byrådet i Billund – Sagsvagt</title>
 <meta name="description" content="Få besked, når byrådet og udvalgene i Billund Kommune tager dit emne op. Skriv dig op, så åbner Sagsvagt i Billund.">
 <link rel="canonical" href="https://sagsvagt.dk/kommune/billund.html">
@@ -48,7 +49,7 @@
   <h2>Indtil da</h2>
   <p>Billund Kommune lægger selv dagsordener og referater ud på <a href="https://billund.dk/" rel="nofollow">billund.dk</a>.</p>
   <h2>Andre kommuner i Region Syddanmark</h2>
-  <ul class="chips"><li><a href="assens.html">Assens <span class="aaben">åben</span></a></li><li><a href="esbjerg.html">Esbjerg <span class="aaben">åben</span></a></li><li><a href="fanoe.html">Fanø <span class="aaben">åben</span></a></li><li><a href="fredericia.html">Fredericia <span class="aaben">åben</span></a></li><li><a href="faaborg-midtfyn.html">Faaborg-Midtfyn <span class="aaben">åben</span></a></li><li><a href="haderslev.html">Haderslev <span class="aaben">åben</span></a></li><li><a href="kerteminde.html">Kerteminde <span class="aaben">åben</span></a></li><li><a href="kolding.html">Kolding <span class="aaben">åben</span></a></li><li><a href="langeland.html">Langeland <span class="aaben">åben</span></a></li><li><a href="middelfart.html">Middelfart <span class="aaben">åben</span></a></li><li><a href="nordfyn.html">Nordfyn <span class="aaben">åben</span></a></li><li><a href="nyborg.html">Nyborg <span class="aaben">åben</span></a></li><li><a href="odense.html">Odense <span class="aaben">åben</span></a></li><li><a href="svendborg.html">Svendborg <span class="aaben">åben</span></a></li><li><a href="soenderborg.html">Sønderborg <span class="aaben">åben</span></a></li><li><a href="toender.html">Tønder <span class="aaben">åben</span></a></li><li><a href="varde.html">Varde <span class="aaben">åben</span></a></li><li><a href="vejen.html">Vejen <span class="aaben">åben</span></a></li><li><a href="vejle.html">Vejle <span class="aaben">åben</span></a></li><li><a href="aeroe.html">Ærø <span class="aaben">åben</span></a></li><li><a href="aabenraa.html">Aabenraa <span class="aaben">åben</span></a></li></ul>
+  <ul class="chips"><li><a href="assens.html">Assens</a></li><li><a href="esbjerg.html">Esbjerg</a></li><li><a href="fanoe.html">Fanø</a></li><li><a href="fredericia.html">Fredericia</a></li><li><a href="faaborg-midtfyn.html">Faaborg-Midtfyn</a></li><li><a href="haderslev.html">Haderslev</a></li><li><a href="kerteminde.html">Kerteminde</a></li><li><a href="kolding.html">Kolding</a></li><li><a href="langeland.html">Langeland</a></li><li><a href="middelfart.html">Middelfart</a></li><li><a href="nordfyn.html">Nordfyn</a></li><li><a href="nyborg.html">Nyborg</a></li><li><a href="odense.html">Odense</a></li><li><a href="svendborg.html">Svendborg</a></li><li><a href="soenderborg.html">Sønderborg</a></li><li><a href="toender.html">Tønder</a></li><li><a href="varde.html">Varde</a></li><li><a href="vejen.html">Vejen</a></li><li><a href="vejle.html">Vejle</a></li><li><a href="aeroe.html">Ærø</a></li><li><a href="aabenraa.html">Aabenraa</a></li></ul>
 </div></div><style>
   .kommune-side .kicker a { color: inherit; }
   .kommune-tilmeld { background: var(--nat); color: var(--kalk); border-radius: 12px; padding: 24px 26px; margin: 26px 0 34px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
@@ -57,15 +58,23 @@
   .kommune-tilmeld .btn { white-space: nowrap; }
   .kommune-side h2 { font-size: 1.25rem; margin: 34px 0 10px; }
   .kommune-side .punkter { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 46em; }
-  .chips .aaben { font-size: .72rem; font-weight: 700; background: var(--vin); color: var(--kalk); border-radius: 6px; padding: 2px 6px; margin-left: 4px; }
+  .chips .paa-vej { font: 600 .72rem/1.2 var(--rund, inherit); color: var(--muted); background: color-mix(in srgb, var(--nat) 7%, transparent); border-radius: 999px; padding: 3px 8px; margin-left: 6px; }
   .region-h { font-size: 1.125rem; margin: 30px 0 10px; }
 </style>
 </main>
 <!--#include virtual="/del/fod.html" -->
 <script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
+/* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".
+   Uden JavaScript står alle sager der. Et #anker til en skjult sag viser listen frem til den. */
+(function(){var T=function(b,n){var t=+b.dataset.trin;b.textContent=n>t?"Vis "+t+" mere af "+n:n>1?"Vis de sidste "+n:"Vis den sidste"};
+function vis(l,n){var s=l.querySelectorAll(":scope>.flere-skjult"),b=l.nextElementSibling;for(var i=0;i<s.length&&i<n;i++)s[i].classList.remove("flere-skjult");if(s.length<=n)b.remove();else T(b,s.length-n);return s[0]}
+document.querySelectorAll(".flere-liste").forEach(function(l){var v=+l.dataset.vis,k=l.children;if(k.length<=v)return;for(var i=v;i<k.length;i++)k[i].classList.add("flere-skjult");var b=document.createElement("button");b.type="button";b.className="flere-knap";b.dataset.trin=v;l.after(b);T(b,k.length-v)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flere-knap");if(!b)return;var f=vis(b.previousElementSibling,+b.dataset.trin),a=f&&f.querySelector("h2 a, h3 a");if(a)a.focus({preventScroll:true})});
+function anker(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),h=e&&e.closest(".flere-skjult");if(!h)return;var l=h.parentNode;vis(l,[].indexOf.call(l.querySelectorAll(":scope>.flere-skjult"),h)+1);e.scrollIntoView()}
+addEventListener("hashchange",anker);anker()})();
 /* "Mere" (menu og tab-bjælke) lukker ved klik udenfor, på et punkt eller med Escape */
 document.addEventListener("click",function(e){document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){if(!d.contains(e.target)||e.target===d||e.target.closest("div a"))d.open=false})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){d.open=false;d.querySelector("summary").focus()})});

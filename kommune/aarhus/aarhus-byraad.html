@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <title>Aarhus Byråd, Aarhus Kommune – Sagsvagt</title>
 <meta name="description" content="Sager og beslutninger fra Aarhus Byråd i Aarhus Kommune, hentet fra kommunens dagsordener og referater.">
 <link rel="canonical" href="https://sagsvagt.dk/kommune/aarhus/aarhus-byraad.html">
@@ -31,7 +32,7 @@
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-aarhus.html" -->
 <main id="indhold">
-<div class="wrap"><div class="listing"><p class="kicker"><a href="../aarhus.html">Aarhus</a></p><h1>Aarhus Byråd</h1><article><p class="kicker"><span class="status">Behandlet 2. december</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-12-02-aarhus-byraad-2.html">Borgerforslag: Forbind cykelstien under Dokk1 med Havnegade og Åboulevarden</a></h2></article>
+<div class="wrap"><div class="listing"><p class="kicker"><a href="../aarhus.html">Aarhus</a></p><h1>Aarhus Byråd</h1><div class="flere-liste" data-vis="20"><article><p class="kicker"><span class="status">Behandlet 2. december</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-12-02-aarhus-byraad-2.html">Borgerforslag: Forbind cykelstien under Dokk1 med Havnegade og Åboulevarden</a></h2></article>
 <article><p class="kicker"><span class="status">Behandlet 2. december</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-12-02-aarhus-byraad-3.html">Forventet regnskab 2026 for Aarhus Kommune, pr. 30. september</a></h2></article>
 <article><p class="kicker"><span class="status">Behandlet 2. december</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-12-02-aarhus-byraad-4.html">Diverse sager i relation til forventet regnskab 2026</a></h2></article>
 <article><p class="kicker"><span class="status">Behandlet 2. december</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-12-02-aarhus-byraad-5.html">God Mad til Aarhus - Fødevarestrategi 2026 – 2030</a></h2></article>
@@ -160,13 +161,21 @@
 <article><p class="kicker"><span class="status">Behandlet 3. juni</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-06-03-aarhus-byraad-15.html">Forslag fra V om skærpet og uanmeldt tilsyn med kønsopdelt svømning</a></h2></article>
 <article><p class="kicker"><span class="status">Behandlet 3. juni</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-06-03-aarhus-byraad-16.html">Forslag fra RV om etablering af tech-startup rugekasse i Aarhus</a></h2></article>
 <article><p class="kicker"><span class="status">Behandlet 3. juni</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-06-03-aarhus-byraad-18.html">Budgetforslag fra LA om etablering af Changing places-toiletter i Aarhus Kommune</a></h2></article>
-<article><p class="kicker"><span class="status">Behandlet 3. juni</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-06-03-aarhus-byraad-19.html">Budgetforslag fra SF om udvidelse og styrkelse af Kaløvigskolen</a></h2></article></div></div>
+<article><p class="kicker"><span class="status">Behandlet 3. juni</span></p><h2 class="hl"><a href="../../sag/aarhus-2026-06-03-aarhus-byraad-19.html">Budgetforslag fra SF om udvidelse og styrkelse af Kaløvigskolen</a></h2></article></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
 <script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
+/* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".
+   Uden JavaScript står alle sager der. Et #anker til en skjult sag viser listen frem til den. */
+(function(){var T=function(b,n){var t=+b.dataset.trin;b.textContent=n>t?"Vis "+t+" mere af "+n:n>1?"Vis de sidste "+n:"Vis den sidste"};
+function vis(l,n){var s=l.querySelectorAll(":scope>.flere-skjult"),b=l.nextElementSibling;for(var i=0;i<s.length&&i<n;i++)s[i].classList.remove("flere-skjult");if(s.length<=n)b.remove();else T(b,s.length-n);return s[0]}
+document.querySelectorAll(".flere-liste").forEach(function(l){var v=+l.dataset.vis,k=l.children;if(k.length<=v)return;for(var i=v;i<k.length;i++)k[i].classList.add("flere-skjult");var b=document.createElement("button");b.type="button";b.className="flere-knap";b.dataset.trin=v;l.after(b);T(b,k.length-v)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flere-knap");if(!b)return;var f=vis(b.previousElementSibling,+b.dataset.trin),a=f&&f.querySelector("h2 a, h3 a");if(a)a.focus({preventScroll:true})});
+function anker(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),h=e&&e.closest(".flere-skjult");if(!h)return;var l=h.parentNode;vis(l,[].indexOf.call(l.querySelectorAll(":scope>.flere-skjult"),h)+1);e.scrollIntoView()}
+addEventListener("hashchange",anker);anker()})();
 /* "Mere" (menu og tab-bjælke) lukker ved klik udenfor, på et punkt eller med Escape */
 document.addEventListener("click",function(e){document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){if(!d.contains(e.target)||e.target===d||e.target.closest("div a"))d.open=false})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){d.open=false;d.querySelector("summary").focus()})});

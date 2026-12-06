@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <title>Følg byrådet i Ishøj – Sagsvagt</title>
 <meta name="description" content="Få besked, når byrådet og udvalgene i Ishøj Kommune tager dit emne op. Skriv dig op, så åbner Sagsvagt i Ishøj.">
 <link rel="canonical" href="https://sagsvagt.dk/kommune/ishoej.html">
@@ -48,7 +49,7 @@
   <h2>Indtil da</h2>
   <p>Ishøj Kommune lægger selv dagsordener og referater ud på <a href="https://ishoj.dk/" rel="nofollow">ishoj.dk</a>.</p>
   <h2>Andre kommuner i Region Hovedstaden</h2>
-  <ul class="chips"><li><a href="albertslund.html">Albertslund <span class="aaben">åben</span></a></li><li><a href="alleroed.html">Allerød <span class="aaben">åben</span></a></li><li><a href="ballerup.html">Ballerup <span class="aaben">åben</span></a></li><li><a href="bornholm.html">Bornholm <span class="aaben">åben</span></a></li><li><a href="broendby.html">Brøndby <span class="aaben">åben</span></a></li><li><a href="dragoer.html">Dragør <span class="aaben">åben</span></a></li><li><a href="egedal.html">Egedal <span class="aaben">åben</span></a></li><li><a href="fredensborg.html">Fredensborg <span class="aaben">åben</span></a></li><li><a href="frederiksberg.html">Frederiksberg <span class="aaben">åben</span></a></li><li><a href="frederikssund.html">Frederikssund <span class="aaben">åben</span></a></li><li><a href="furesoe.html">Furesø <span class="aaben">åben</span></a></li><li><a href="gentofte.html">Gentofte <span class="aaben">åben</span></a></li><li><a href="gladsaxe.html">Gladsaxe <span class="aaben">åben</span></a></li><li><a href="glostrup.html">Glostrup <span class="aaben">åben</span></a></li><li><a href="gribskov.html">Gribskov <span class="aaben">åben</span></a></li><li><a href="halsnaes.html">Halsnæs <span class="aaben">åben</span></a></li><li><a href="helsingoer.html">Helsingør <span class="aaben">åben</span></a></li><li><a href="herlev.html">Herlev <span class="aaben">åben</span></a></li><li><a href="hilleroed.html">Hillerød <span class="aaben">åben</span></a></li><li><a href="hvidovre.html">Hvidovre <span class="aaben">åben</span></a></li><li><a href="hoeje-taastrup.html">Høje-Taastrup <span class="aaben">åben</span></a></li><li><a href="hoersholm.html">Hørsholm <span class="aaben">åben</span></a></li><li><a href="../index.html">København <span class="aaben">åben</span></a></li><li><a href="lyngby-taarbaek.html">Lyngby-Taarbæk <span class="aaben">åben</span></a></li><li><a href="rudersdal.html">Rudersdal <span class="aaben">åben</span></a></li><li><a href="roedovre.html">Rødovre <span class="aaben">åben</span></a></li><li><a href="taarnby.html">Tårnby <span class="aaben">åben</span></a></li><li><a href="vallensbaek.html">Vallensbæk <span class="aaben">åben</span></a></li></ul>
+  <ul class="chips"><li><a href="albertslund.html">Albertslund</a></li><li><a href="alleroed.html">Allerød</a></li><li><a href="ballerup.html">Ballerup</a></li><li><a href="bornholm.html">Bornholm</a></li><li><a href="broendby.html">Brøndby</a></li><li><a href="dragoer.html">Dragør</a></li><li><a href="egedal.html">Egedal</a></li><li><a href="fredensborg.html">Fredensborg</a></li><li><a href="frederiksberg.html">Frederiksberg</a></li><li><a href="frederikssund.html">Frederikssund</a></li><li><a href="furesoe.html">Furesø</a></li><li><a href="gentofte.html">Gentofte</a></li><li><a href="gladsaxe.html">Gladsaxe</a></li><li><a href="glostrup.html">Glostrup</a></li><li><a href="gribskov.html">Gribskov</a></li><li><a href="halsnaes.html">Halsnæs</a></li><li><a href="helsingoer.html">Helsingør</a></li><li><a href="herlev.html">Herlev</a></li><li><a href="hilleroed.html">Hillerød</a></li><li><a href="hvidovre.html">Hvidovre</a></li><li><a href="hoeje-taastrup.html">Høje-Taastrup</a></li><li><a href="hoersholm.html">Hørsholm</a></li><li><a href="../index.html">København</a></li><li><a href="lyngby-taarbaek.html">Lyngby-Taarbæk</a></li><li><a href="rudersdal.html">Rudersdal</a></li><li><a href="roedovre.html">Rødovre</a></li><li><a href="taarnby.html">Tårnby</a></li><li><a href="vallensbaek.html">Vallensbæk</a></li></ul>
 </div></div><style>
   .kommune-side .kicker a { color: inherit; }
   .kommune-tilmeld { background: var(--nat); color: var(--kalk); border-radius: 12px; padding: 24px 26px; margin: 26px 0 34px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
@@ -57,15 +58,23 @@
   .kommune-tilmeld .btn { white-space: nowrap; }
   .kommune-side h2 { font-size: 1.25rem; margin: 34px 0 10px; }
   .kommune-side .punkter { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 46em; }
-  .chips .aaben { font-size: .72rem; font-weight: 700; background: var(--vin); color: var(--kalk); border-radius: 6px; padding: 2px 6px; margin-left: 4px; }
+  .chips .paa-vej { font: 600 .72rem/1.2 var(--rund, inherit); color: var(--muted); background: color-mix(in srgb, var(--nat) 7%, transparent); border-radius: 999px; padding: 3px 8px; margin-left: 6px; }
   .region-h { font-size: 1.125rem; margin: 30px 0 10px; }
 </style>
 </main>
 <!--#include virtual="/del/fod.html" -->
 <script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
+/* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".
+   Uden JavaScript står alle sager der. Et #anker til en skjult sag viser listen frem til den. */
+(function(){var T=function(b,n){var t=+b.dataset.trin;b.textContent=n>t?"Vis "+t+" mere af "+n:n>1?"Vis de sidste "+n:"Vis den sidste"};
+function vis(l,n){var s=l.querySelectorAll(":scope>.flere-skjult"),b=l.nextElementSibling;for(var i=0;i<s.length&&i<n;i++)s[i].classList.remove("flere-skjult");if(s.length<=n)b.remove();else T(b,s.length-n);return s[0]}
+document.querySelectorAll(".flere-liste").forEach(function(l){var v=+l.dataset.vis,k=l.children;if(k.length<=v)return;for(var i=v;i<k.length;i++)k[i].classList.add("flere-skjult");var b=document.createElement("button");b.type="button";b.className="flere-knap";b.dataset.trin=v;l.after(b);T(b,k.length-v)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flere-knap");if(!b)return;var f=vis(b.previousElementSibling,+b.dataset.trin),a=f&&f.querySelector("h2 a, h3 a");if(a)a.focus({preventScroll:true})});
+function anker(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),h=e&&e.closest(".flere-skjult");if(!h)return;var l=h.parentNode;vis(l,[].indexOf.call(l.querySelectorAll(":scope>.flere-skjult"),h)+1);e.scrollIntoView()}
+addEventListener("hashchange",anker);anker()})();
 /* "Mere" (menu og tab-bjælke) lukker ved klik udenfor, på et punkt eller med Escape */
 document.addEventListener("click",function(e){document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){if(!d.contains(e.target)||e.target===d||e.target.closest("div a"))d.open=false})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){d.open=false;d.querySelector("summary").focus()})});

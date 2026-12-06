@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 <title>Møder siden sidst og kommende møder og arrangementer – Sagsvagt</title>
 <meta name="description" content="Formanden indstiller, at: 1. orienteringen tages til efterretning. 2. deltagelse i kommende arrangementer i Danske Ældreråd drøftes.">
 <link rel="canonical" href="https://sagsvagt.dk/sag/norddjurs-2026-10-01-aeldreraadet-5.html">
@@ -125,8 +126,8 @@
     </article>
     <aside class="side">
       <aside class="paa-mail">
-  <h2 class="rubrik">Politik, der rammer dig, hver mandag</h2>
-  <a href="../vagt.html?fra=sag&amp;kommune=Norddjurs#tilmeld">Skriv dig op</a>
+  <h2 class="rubrik">Vil du også have ugens sager på mail?</h2>
+  <a href="../min/#mandagsmail">Slå mandagsmailen til</a>
 </aside>
       <h2 class="rubrik">Mere fra Ældrerådet</h2><article class="mini"><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h3 class="hl"><a href="../sag/norddjurs-2026-12-03-aeldreraadet-1.html">1. Dialog med formand for Sundheds-, Pleje- og Omsorgsudvalget, kl. 9.00</a></h3></article><article class="mini"><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h3 class="hl"><a href="../sag/norddjurs-2026-12-03-aeldreraadet-3.html">3. Drøftelse af emner til årsberetning</a></h3></article><article class="mini"><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h3 class="hl"><a href="../sag/norddjurs-2026-12-03-aeldreraadet-4.html">4. Udarbejdelse af konkret forslag om kollektiv trafik for ældre</a></h3></article><article class="mini"><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h3 class="hl"><a href="../sag/norddjurs-2026-12-03-aeldreraadet-5.html">5. Møder siden sidst og kommende møder og arrangementer</a></h3></article><article class="mini"><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h3 class="hl"><a href="../sag/norddjurs-2026-12-03-aeldreraadet-6.html">6. Kommunikation og synlighed</a></h3></article>
     </aside>
@@ -137,6 +138,14 @@
 <!--#include virtual="/del/fod.html" -->
 <script>/* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
+/* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".
+   Uden JavaScript står alle sager der. Et #anker til en skjult sag viser listen frem til den. */
+(function(){var T=function(b,n){var t=+b.dataset.trin;b.textContent=n>t?"Vis "+t+" mere af "+n:n>1?"Vis de sidste "+n:"Vis den sidste"};
+function vis(l,n){var s=l.querySelectorAll(":scope>.flere-skjult"),b=l.nextElementSibling;for(var i=0;i<s.length&&i<n;i++)s[i].classList.remove("flere-skjult");if(s.length<=n)b.remove();else T(b,s.length-n);return s[0]}
+document.querySelectorAll(".flere-liste").forEach(function(l){var v=+l.dataset.vis,k=l.children;if(k.length<=v)return;for(var i=v;i<k.length;i++)k[i].classList.add("flere-skjult");var b=document.createElement("button");b.type="button";b.className="flere-knap";b.dataset.trin=v;l.after(b);T(b,k.length-v)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flere-knap");if(!b)return;var f=vis(b.previousElementSibling,+b.dataset.trin),a=f&&f.querySelector("h2 a, h3 a");if(a)a.focus({preventScroll:true})});
+function anker(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),h=e&&e.closest(".flere-skjult");if(!h)return;var l=h.parentNode;vis(l,[].indexOf.call(l.querySelectorAll(":scope>.flere-skjult"),h)+1);e.scrollIntoView()}
+addEventListener("hashchange",anker);anker()})();
 /* "Mere" (menu og tab-bjælke) lukker ved klik udenfor, på et punkt eller med Escape */
 document.addEventListener("click",function(e){document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){if(!d.contains(e.target)||e.target===d||e.target.closest("div a"))d.open=false})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){d.open=false;d.querySelector("summary").focus()})});
