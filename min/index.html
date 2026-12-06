@@ -794,14 +794,57 @@
   .strimmel button, .strimmel button:hover, .strimmel button:nth-child(even), .strimmel button:nth-child(3n) { transform: none; border-radius: 16px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 8px 18px -12px rgba(0,0,0,.6); }
   .strimmel button:hover { transform: translateY(-2px); }
   .strimmel [aria-pressed="true"], .strimmel [aria-pressed="true"]:hover { background: var(--indigo); }
-  .radar-typer button, .radar-typer button:hover, .radar-typer button:nth-child(odd), .radar-typer button:nth-child(even) { transform: none; border-radius: 999px; background: var(--a-flade); box-shadow: none; padding-inline: 14px; font-family: var(--rund); }
-  .radar-typer button[aria-pressed="false"] { background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(238,232,222,.3); }
-  .radar-skaerm::before, .radar-mini::before { -webkit-mask: none !important; mask: none !important; inset: -2% !important; border-radius: 50%; background: var(--a-flade) !important; }
-  .radar-skaerm .radar-bund { -webkit-mask: none !important; mask: none !important; border-radius: 50%; overflow: hidden; background: var(--a-flade-2) !important; }
-  .radar-sweep { -webkit-mask: none !important; mask: none !important; }
-  .radar-gitter > .radar-skaerm { filter: drop-shadow(0 18px 30px rgba(0,0,0,.45)); }
+  /* Radaren som natkort (6/12-2026): mørk skive med kortet i natfarver, tynde lyse ringe, en blød viser og lysende punkter.
+     Ingen papirskive. Hver slags har stadig sin egen form, så farven ikke er eneste tegn. */
+  .radar-typer button, .radar-typer button:hover, .radar-typer button:nth-child(odd), .radar-typer button:nth-child(even) { transform: none; border-radius: 999px; padding-inline: 14px; font-family: var(--rund);
+    color: var(--kalk-lys); background: rgba(238,232,222,.1); box-shadow: inset 0 0 0 1px rgba(238,232,222,.22); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .radar-typer button:hover { background: rgba(238,232,222,.16); }
+  .radar-typer button span { color: rgba(238,232,222,.6); font-variant-numeric: tabular-nums; }
+  .radar-typer button[aria-pressed="false"] { opacity: .55; background: transparent; box-shadow: inset 0 0 0 1px rgba(238,232,222,.16); text-decoration: line-through; }
+  .radar-skaerm, .radar-mini { isolation: isolate; overflow: hidden !important; border-radius: 50% !important; filter: none !important;
+    background: radial-gradient(circle at 50% 50%, #1C2448 0%, #12162A 55%, #0B0C12 100%) !important;
+    box-shadow: inset 0 0 0 1px rgba(238,232,222,.3), 0 0 0 9px rgba(11,12,18,.55), 0 0 0 10px rgba(238,232,222,.14), 0 30px 60px -24px rgba(0,0,0,.9) !important; }
+  .radar-skaerm::before, .radar-mini::before { content: none !important; }
+  .radar-skaerm::after { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, transparent 0 46%, rgba(11,12,18,.7) 100%) !important; }
+  .radar-skaerm .radar-bund { -webkit-mask: none !important; mask: none !important; border-radius: 50%; overflow: hidden; background: none !important; filter: none !important; }
+  .radar-bund .leaflet-tile-pane { filter: invert(1) grayscale(1) brightness(.7) contrast(1.25) sepia(.5) hue-rotate(190deg) saturate(1.8) !important; }
+  .radar-bund.klar .leaflet-tile-pane { opacity: .5 !important; }
+  .radar-sweep, .radar-skaerm .radar-sweep, .radar-mini .radar-sweep, .radar-skaerm.med-kort .radar-sweep { -webkit-mask: none !important; mask: none !important; -webkit-clip-path: none; clip-path: none; inset: 0;
+    background: conic-gradient(from 0deg, transparent 0 82%, rgba(183,187,216,.04) 86%, rgba(220,169,165,.2) 99.4%, rgba(238,232,222,.55) 100%) !important; mix-blend-mode: screen; }
+  .radar-skaerm .ring, .radar-skaerm.med-kort .ring { stroke: rgba(238,232,222,.2); stroke-width: 1; stroke-dasharray: none; }
+  .radar-skaerm .ring:last-of-type { stroke: rgba(238,232,222,.32); }
+  .radar-skaerm .akse, .radar-skaerm.med-kort .akse { stroke: rgba(238,232,222,.09); }
+  .radar-skaerm :is(.ring-tal, .nord), .radar-skaerm.med-kort :is(.ring-tal, .nord) { stroke: none; paint-order: normal; }
+  .radar-skaerm .ring-tal, .radar-skaerm.med-kort .ring-tal { fill: rgba(238,232,222,.62); font: 600 9.5px var(--rund); letter-spacing: .02em; }
+  .radar-skaerm .nord, .radar-skaerm.med-kort .nord { fill: var(--rosen); font: 700 10.5px var(--rund); }
+  .radar-skaerm .hjem, .radar-skaerm.med-kort .hjem { fill: var(--kalk-lys); stroke: var(--vin); stroke-width: 3; filter: drop-shadow(0 0 7px rgba(220,169,165,.85)); }
+  .radar-skaerm .prik { filter: none; }
+  .radar-skaerm .prik :is(circle, rect, path) { stroke: #0B0C12; stroke-width: 1.5; }
+  .radar-skaerm :is(.prik, .radar-typer) .sag :is(circle, rect, path), .radar-skaerm .sag :is(circle, rect, path), .radar-typer .sag :is(circle, rect, path) { fill: var(--kalk-lys); }
+  .radar-skaerm .byg :is(circle, rect, path), .radar-typer .byg :is(circle, rect, path) { fill: #E8877C; }
+  .radar-skaerm .hoer :is(circle, rect, path), .radar-typer .hoer :is(circle, rect, path) { fill: #9FA8E6; }
+  .radar-skaerm .nyt :is(circle, rect, path), .radar-typer .nyt :is(circle, rect, path) { fill: #E8B04B; }
+  .radar-skaerm .sag { filter: drop-shadow(0 0 4px rgba(238,232,222,.55)); }
+  .radar-skaerm .byg { filter: drop-shadow(0 0 4px rgba(232,135,124,.6)); }
+  .radar-skaerm .hoer { filter: drop-shadow(0 0 4px rgba(159,168,230,.6)); }
+  .radar-skaerm .nyt { filter: drop-shadow(0 0 4px rgba(232,176,75,.6)); }
+  .radar-skaerm :is(.prik:hover, .prik:focus-visible, .prik.valgt) :is(circle, rect, path) { stroke: var(--kalk-lys); stroke-width: 2; }
+  @keyframes radar-ny { 50% { stroke: var(--kalk-lys); stroke-width: 2.5; } }
+  .radar-adr { color: rgba(238,232,222,.72) !important; }
   .radar-fod button { border-radius: 999px; }
   .radar .adr-raekke input { border-radius: 14px; background: var(--a-flade); }
+  /* Sidehovedet i Min avis ved siden af glaspanelet: ingen bjælke klistret til toppen, men en rolig række i indholdets bredde
+     med datoen til venstre og Konto til højre på samme linje (Asger 6/12-2026: "Dimensionerne er off") */
+  @media (min-width: 1000px) {
+    html:not(.ude) body .masthead.min-hoved::before { content: none !important; display: none !important; }
+    html:not(.ude) .min-hoved { position: relative !important; top: auto; background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html:not(.ude) .min-hoved .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 0; min-height: 0; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
+    html:not(.ude) .min-hoved .mh-row { display: flex; align-items: center; }
+    html:not(.ude) .min-hoved .mh-edition { margin: 0; line-height: 1.4; }
+    html:not(.ude) .min-hoved .mh-nav { flex: none; order: 3; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; min-height: 0; }
+    html:not(.ude) .min-hoved .mh-nav .konto { position: static; margin: 0; }
+  }
   @media (max-width: 760px) { .radar, .radar.tom { padding: 26px 18px 22px !important; margin: 32px 0 40px !important; } }
   @media (max-width: 720px) {
     .masthead .mh-nav { background: color-mix(in srgb, var(--a-flade) 82%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); border-top: 0 !important; box-shadow: inset 0 1px 0 var(--a-kant); }
