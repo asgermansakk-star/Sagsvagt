@@ -34,7 +34,9 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .mrk{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px 7px 8px;font:600 12.5px var(--sans)}
 .mrk i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lyng);color:var(--nat);font:800 12px var(--sans);font-style:normal}
 .mrk small{display:block;font:500 11px var(--sans);color:rgba(230,223,211,.7)}
-.eks{border-radius:999px;padding:6px 12px;font:600 11.5px var(--sans);color:rgba(230,223,211,.85)}
+.eks{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px 4px 4px;font:600 11.5px var(--sans);color:rgba(230,223,211,.85)}
+/* Eksemplet (erhverv.html → Eksempel): mærket står i toppen i alle bredder, også på mobil */
+.eks b{border-radius:999px;padding:4px 10px;background:var(--rosen);color:var(--nat);font:700 12px var(--sans);letter-spacing:.01em}
 
 /* Lagene på kortet */
 .lag{position:absolute;z-index:3;left:24px;top:76px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 48px - 400px)}
@@ -222,7 +224,7 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
   .bar .prod{display:none}
   .lag{max-width:none;top:64px;left:16px;right:0;flex-wrap:nowrap;overflow-x:auto;padding-right:16px;scrollbar-width:none}
   .lag::-webkit-scrollbar{display:none}.lag button{flex:none}
-  .bar{padding:14px 16px}.bar .eks{display:none}.mrk small{display:none}
+  .bar{padding:14px 16px}.bar .eks{padding:4px}.bar .eks span,.bar .eks:not([hidden])~.mrk{display:none}.mrk small{display:none}
   .forklaring{left:16px;bottom:34px}.kilde{left:16px;bottom:12px}
   .side{position:relative;right:auto;top:auto;width:auto;margin:-28px 16px 0;z-index:4}
   .pop{left:16px!important;right:16px;width:auto;top:auto!important;bottom:16px}
@@ -317,7 +319,7 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
     $("#firma").textContent = k.firma;
     $("#ini").textContent = k.firma.slice(0, 2).toUpperCase();
     $("#kom-n").textContent = k.kommuner.map(function (x) { return x.navn; }).join(", ");
-    if (d.eksempel) { $("#eks").hidden = false; $("#eks").textContent = "Eksempel med rigtige sager fra " + dato(idag); }
+    if (d.eksempel) { $("#eks").hidden = false; $("#eks").innerHTML = "<b>Eksempel</b><span>med rigtige sager fra " + esc(dato(idag)) + "</span>"; }
 
     // ---- Kortet og nålene ----
     // Forhåndsvisningen er det statiske natkort fra repoet. Leaflet (også fra repoet) lægger billedet som et lag, så nålene kan følge zoom.

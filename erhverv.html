@@ -60,17 +60,6 @@
   .tal div { padding-top: 14px; } .tal div + div { border-left: 1px solid rgba(230,223,211,.22); padding-left: 18px; }
   .tal b { display: block; font: 800 2.25rem/1 var(--sans); letter-spacing: -.02em; }
   .tal span { display: block; margin-top: 6px; font-size: .8125rem; color: rgba(230,223,211,.78); }
-  /* Udsnit af en rigtig rapport */
-  .udsnit { background: var(--kalk-lys); color: var(--nat); border-radius: var(--r-kort); padding: 20px 22px 8px; box-shadow: 0 30px 70px -30px rgba(0,0,0,.65); }
-  .udsnit > p { font: 700 .6875rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-  .sig { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--rule); }
-  /* Emnetegningerne er 16:9 og går helt ud til kanten: kassen har samme format, så intet skæres af (fix/billeder) */
-  .sig img { width: 76px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--kalk-mork); }
-  .sig small { display: block; font: 700 .6875rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .sig small i { font-style: normal; color: var(--indigo); }
-  .sig small em { font-style: normal; color: var(--vin); }
-  .sig b { display: block; font-size: .9375rem; line-height: 1.3; margin-top: 2px; }
-
   section.afsnit { padding: 88px 0; }
   section.afsnit + section.afsnit { border-top: 1px solid rgba(14,15,20,.14); }
   .afsnit h2 { font: 800 clamp(1.75rem, 1.2rem + 1.8vw, 2.625rem)/1.1 var(--sans); letter-spacing: -.02em; max-width: 22ch; }
@@ -98,9 +87,8 @@
   .top::before { content: ""; position: absolute; z-index: -1; right: max(-140px, -10vw); top: 40px; width: min(520px, 80vw); aspect-ratio: 1; background: url(assets/nyt/skive-indigo.webp) center / contain no-repeat; pointer-events: none; }
   .top::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(100% - 6px); height: 60px; background: url(assets/nyt/kant-nat.webp) center top / 1440px 120px repeat-x; transform: scaleY(-1); pointer-events: none; }
   html { background: var(--nat); }
-  .produkt, .funk div, .udsnit { background: var(--kalk-lys) url(assets/nyt/papir.webp) 0 0 / 640px repeat; border: 0; border-radius: 22px 6px; box-shadow: 0 1px 2px rgba(14,15,20,.1), 0 18px 32px -22px rgba(14,15,20,.5); }
-  .udsnit { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 30px 60px -20px rgba(0,0,0,.85); transform: rotate(-.8deg); }
-  .sig img, .produkt img { border-radius: 0; -webkit-mask: url(assets/nyt/riv-maske.webp) center / 111% 114% no-repeat; mask: url(assets/nyt/riv-maske.webp) center / 111% 114% no-repeat; }
+  .produkt, .funk div { background: var(--kalk-lys) url(assets/nyt/papir.webp) 0 0 / 640px repeat; border: 0; border-radius: 22px 6px; box-shadow: 0 1px 2px rgba(14,15,20,.1), 0 18px 32px -22px rgba(14,15,20,.5); }
+  .produkt img { border-radius: 0; -webkit-mask: url(assets/nyt/riv-maske.webp) center / 111% 114% no-repeat; mask: url(assets/nyt/riv-maske.webp) center / 111% 114% no-repeat; }
   .pilot { overflow: hidden; border-radius: 0; -webkit-mask: url(assets/nyt/riv-maske.webp) center / 105% 105% no-repeat; mask: url(assets/nyt/riv-maske.webp) center / 105% 105% no-repeat; }
   .pilot::before { content: ""; position: absolute; z-index: -1; right: -80px; top: -110px; width: 320px; aspect-ratio: 1; background: url(assets/nyt/skive-indigo.webp) center / contain no-repeat; pointer-events: none; }
   footer { position: relative; isolation: isolate; margin-top: 40px; }
@@ -336,7 +324,7 @@
       <a class="logo" href="./"><img src="assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"><span>Erhverv</span></a>
       <a class="link" href="#produkter">Produkter</a>
       <a class="link" href="#saadan">Sådan virker det</a>
-      <a class="link" href="erhverv/eksempel.html">Eksempel</a>
+      <a class="link" href="erhverv/overblik.html">Eksempel</a>
       <a class="btn btn-lys" href="#proeve">Prøv gratis</a>
     </nav>
     <div class="helt">
@@ -346,12 +334,17 @@
         <div class="knapper"><a class="btn btn-lys" href="#proeve">Prøv gratis i 30 dage</a><a class="btn btn-stille" href="#book">Book en gennemgang</a></div>
         <div class="tal"><div><b class="n-aabne">96</b><span>kommuner læst hver dag</span></div><!-- Kilde: avis/kvalitet.json 5/12-2026, 51.528 dagsordenspunkter i 95 kommuner (rundet ned, så tallet holder) --><div><b>50.000+</b><span>dagsordens&shy;punkter</span></div><div><b>Mandag</b><span>ny rapport hver uge</span></div></div>
       </div>
-      <aside class="udsnit" aria-label="Udsnit af en rapport">
-        <p>Udsnit af rapporten for Vejle</p>
-        <div class="sig"><img src="assets/emner/byggeri.svg" alt=""><div><small>Byudvikling og lokalplaner · <i>Idé</i></small><b>Igangsætning af lokalplan nr. 1459, boligområde ved Grundet Skovby</b></div></div>
-        <div class="sig"><img src="assets/emner/klima.svg" alt=""><div><small>Klima og energi · Vedtaget</small><b>Energipark Give</b></div></div>
-        <div class="sig"><img src="assets/emner/trafik.svg" alt=""><div><small>Infrastruktur · <em>På dagsordenen 28. oktober</em></small><b>Anlægsbevilling til klimasikring af Skyttehusvejen i Vejle</b></div></div>
-      </aside>
+      <!-- Udsnittet er kundens overblik (erhverv/overblik.html) i lille format og et link til eksemplet. Tal, sager og nåle
+           kommer fra erhverv/overblik-eksempel.json (avis/signaler.mjs --eksempel), som overblikket selv bruger. -->
+      <a class="udsnit" id="udsnit" href="erhverv/overblik.html" aria-label="Se eksemplet: kundens overblik med rigtige sager">
+        <div class="u-kort" aria-hidden="true"><div class="u-lag" id="u-lag"></div><span class="u-eks">Eksempel</span><span class="u-kom" id="u-kom"></span></div>
+        <div class="u-krop">
+          <p class="u-h">Ugen i jeres kommuner</p>
+          <div class="u-tal"><div><span>Nye sager</span><b id="u-nye"></b><small>7 dage</small></div><div><span>På møder</span><b id="u-moeder"></b><small>14 dage</small></div></div>
+          <ul class="u-feed" id="u-feed"></ul>
+          <span class="u-aabn">Åbn eksemplet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
     </div>
   </div>
 </header>
@@ -449,6 +442,36 @@
 <footer><div class="wrap"><img src="assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"><span>Sagsvagt Erhverv · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S · <a href="mailto:mansa@sagsvagt.dk">mansa@sagsvagt.dk</a></span></div></footer>
 
 <script>
+  // Udsnittet: samme tal, sager og nåle som i kundens overblik (erhverv/overblik.html), fra eksemplets data. Hentes efter
+  // load, så siden ikke venter på det; fejler det, står kortet og linket til eksemplet stadig.
+  addEventListener("load", () => fetch("erhverv/overblik-eksempel.json").then((r) => r.json()).then((d) => {
+    const MDR = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+    const TIDLIG = { ide: 1, forslag: 1, hoering: 1, endelig: 1 }, el = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const dt = (x) => new Date(x + "T12:00:00"), plus = (x, n) => { const t = dt(x); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+    const dato = (x) => `${dt(x).getDate()}. ${MDR[dt(x).getMonth()]}`;
+    const S = d.signaler || [], idag = d.meta.genereret.slice(0, 10), stadier = {};
+    d.meta.stadier.forEach((x) => (stadier[x.id] = x.navn));
+    // Tallene regnes som i overblik.html: nye de sidste 7 dage og på møder de næste 14
+    el("u-nye").textContent = S.filter((s) => s.dato > plus(idag, -7) && s.dato <= idag).length;
+    el("u-moeder").textContent = S.filter((s) => s.dato > idag && s.dato <= plus(idag, 14)).length;
+    el("u-kom").textContent = d.kunde.kommuner.map((k) => k.navn).join(" · ");
+    const sen = S.filter((s) => s.dato <= idag).sort((a, b) => b.dato.localeCompare(a.dato) || (b.rv || 0) - (a.rv || 0)).slice(0, 2);
+    el("u-feed").innerHTML = sen.map((s) => `<li><i style="--c:var(--${TIDLIG[s.sd] ? "lyng" : "rosen"})">${esc(s.kn.slice(0, 2).toUpperCase())}</i><div><b>${esc(s.t)}</b><small>${esc(`${s.kn} · ${stadier[s.sd] || ""} · ${dato(s.dato)}`)}</small></div></li>`).join("");
+    // Nålene på natkortet: kortet zoomes, så alle sager med et sted kan ses (samme projektion som sted() i overblik.html)
+    const K = d.kort, lag = el("u-lag"), px = (lon, lat) => { const n = 256 * 2 ** K.z, r = lat * Math.PI / 180; return [(lon + 180) / 360 * n - K.ox, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n - K.oy]; };
+    const p = S.filter((s) => s.geo).map((s) => [...px(s.geo[1], s.geo[0]), TIDLIG[s.sd] ? "lyng" : "rosen"]);
+    if (!p.length) return;
+    lag.innerHTML = p.map(([x, y, c]) => `<i style="left:${(x / K.W * 100).toFixed(2)}%;top:${(y / K.H * 100).toFixed(2)}%;--c:var(--${c})"></i>`).join("");
+    const x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), y0 = Math.min(...p.map((q) => q[1])), y1 = Math.max(...p.map((q) => q[1]));
+    const tilpas = () => {
+      const cw = lag.parentNode.clientWidth, ch = lag.parentNode.clientHeight, luft = 28;
+      const sk = Math.max(Math.min((cw - 2 * luft) / (x1 - x0 || 1), (ch - 2 * luft) / (y1 - y0 || 1)), cw / K.W, ch / K.H);
+      const l = Math.min(0, Math.max(cw - K.W * sk, cw / 2 - (x0 + x1) / 2 * sk)), t = Math.min(0, Math.max(ch - K.H * sk, ch / 2 - (y0 + y1) / 2 * sk));
+      Object.assign(lag.style, { width: `${K.W * sk}px`, height: `${K.H * sk}px`, left: `${l}px`, top: `${t}px` });
+    };
+    tilpas(); addEventListener("resize", tilpas); el("udsnit").classList.add("klar");
+  }).catch(() => {}));
   // Antallet af åbne kommuner kommer fra kommune/aabne.json, så tallet passer
   fetch("kommune/aabne.json").then((r) => r.json()).then((l) => document.querySelectorAll(".n-aabne").forEach((el) => (el.textContent = l.length))).catch(() => {});
   // Prøven: kommunerne vælges fra listen over åbne kommuner (kommune/aabne.json), højst fem
