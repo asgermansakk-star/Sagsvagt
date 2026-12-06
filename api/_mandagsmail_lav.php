@@ -229,7 +229,7 @@ function mm_spoerg_tekst(string $link): string {
 // Flyttes lanceringen, så ret datoerne. Boksene findes kun her på serveren (som spørgeskemaet), så forhåndsvisningen i
 // Min avis og avis/tjek-mandagsmail.mjs (der bruger uger i oktober) er uændrede.
 const MM_LANCERING_FRA = '2026-12-07';
-const MM_LANCERING_TIL = '2026-12-14';
+const MM_LANCERING_TIL = '2026-12-07'; // Asger 6/12: lanceringen kommer med i mailen mandag 7/12, ikke igen 14/12
 function mm_lancering(string $idag): bool { return $idag >= MM_LANCERING_FRA && $idag <= MM_LANCERING_TIL; }
 const MM_NYT = ['Din avis er forsiden: dagens sag, det besluttede og de næste møder i din kommune',
     'Avisen og Min avis i én menu, også på telefonen', 'Nattilstand til aftenlæsningen'];
