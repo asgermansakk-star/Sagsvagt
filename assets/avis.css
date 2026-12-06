@@ -1148,3 +1148,14 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
 [data-tema="nat"] .prisk.fremhaev { --nat: #0E0F14; --kalk: #E6DFD3; color: #E6DFD3;
   background: radial-gradient(80% 160% at 0% 0%, var(--skifer) 0%, #28377A 22%, var(--blaek) 48%, transparent 72%),
     radial-gradient(70% 160% at 100% 100%, var(--rubin) 0%, #8A2430 22%, var(--bordeaux) 50%, transparent 75%), #0E0F14 !important; }
+/* Mødet-fladen i nattilstand (Asger 6/12-2026, "Fungerer kun i lys tilstand"): --moedet blev regnet ud med den lyse --nat
+   om natten, så midten af fladen blev lys og teksten mørk. Fladen får sin egen mørke bund, og de mørke kort (mandagsmail-boksen,
+   den fremhævede pris og kommunens tilmelding) beholder dagens kalk og nat, så tekst og knap står som om dagen. */
+:root[data-tema="nat"] {
+  --moedet:
+    radial-gradient(80% 160% at 0% 0%, var(--skifer) 0%, #28377A 22%, var(--blaek) 48%, transparent 72%),
+    radial-gradient(70% 160% at 100% 100%, var(--rubin) 0%, #8A2430 22%, var(--bordeaux) 50%, transparent 75%),
+    #0E0F14;
+}
+[data-tema="nat"] :is(.paa-mail, .prisk.fremhaev, .kommune-tilmeld) { --kalk: #E6DFD3; --nat: #0E0F14; --grafit: #2A2B33; }
+[data-tema="nat"] .paa-mail { box-shadow: inset 0 0 0 1px rgba(238,232,222,.08); }
