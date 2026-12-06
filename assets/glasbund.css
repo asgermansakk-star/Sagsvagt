@@ -44,8 +44,16 @@ html:not(.ude) body:has(> .bundmenu) { padding-bottom: 0; }
   /* Menu: panelet som et ark over bjælken, med et slør bag */
   html.gm-ark .gm-slor { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(14,15,20,.38); }
   html.gm-ark .gm { display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: 60; left: 12px; right: 12px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
-    width: auto; max-width: 520px; margin-inline: auto; max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain; transform: none; padding: 10px; border-radius: 28px;
+    width: auto; max-width: 520px; margin-inline: auto; transform: none; padding: 10px; border-radius: 28px;
+    /* Asger 7/12-2026: panellet må ikke gå op under statuslinjen. Det viser et udsnit (højst 68 % af skærmen og altid luft
+       over sig), og resten scrolles frem; en blød fade nederst viser, at der er mere. */
+    max-height: min(68dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 84px - 64px));
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
     background: var(--a-flade, var(--flade)); box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), 0 30px 80px rgba(14,15,20,.3); animation: gm-op .22s cubic-bezier(.2,.8,.2,1); }
+  /* Punkterne må ikke krympe for at passe ind; så kan panelet scrolle */
+  html.gm-ark .gm > * { flex-shrink: 0; }
+  html.gm-ark .gm::after { content: ""; position: sticky; bottom: -10px; flex: none; height: 32px; margin: 0 -10px -10px; pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--a-flade, var(--flade)) 0%, transparent), var(--a-flade, var(--flade))); border-radius: 0 0 28px 28px; }
   html.gm-ark .gm-logo { display: none; }
   html.gm-ark .gm-p { height: 46px; font-size: 16px; }
   @keyframes gm-op { from { opacity: 0; transform: translateY(12px); } }
