@@ -1041,3 +1041,27 @@ html.ude .masthead.to .mh-handling { gap: 10px; flex-direction: row-reverse; }
   .mo-m h4 { padding-top: 0; }
   .mo-p img { width: 76px; height: 52px; }
 }
+
+/* Nattilstand på avisens sider og i Min avis (Asger 6/12-2026: kontakten må ikke forsvinde, når man går ind på en side).
+   Kontakten står nederst i glaspanelet (avis/nyforside.mjs glasMenu) og sætter html[data-tema]; uden eget valg følger den systemet.
+   Farverne er forsidens nattilstand (assets/avisforside.css). --nat og --kalk bytter plads, så tekst bliver lys og mørke knapper lyse;
+   natkortene har deres egne faste farver og står som før. */
+button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; }
+.vippe { margin-left: auto; position: relative; width: 38px; height: 22px; flex: none; border-radius: 999px; background: color-mix(in srgb, var(--nat) 16%, transparent); transition: background .2s; }
+.vippe::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--a-flade); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s; }
+[aria-pressed="true"] .vippe { background: var(--vin); }
+[aria-pressed="true"] .vippe::after { transform: translateX(16px); }
+@media (prefers-reduced-motion: reduce) { .vippe, .vippe::after { transition: none; } }
+:root[data-tema="nat"] {
+  color-scheme: dark;
+  --nat: #EEE8DE; --kalk: #0E0F14; --grafit: #FFFFFF; --muted: #A8A4A0; --sten: #6E6B68; --rule: rgba(238,232,222,.14); --felt-kant: #77736F;
+  --a-bund: #0B0C10; --a-flade: #16171D; --a-flade-2: #1C1D24; --a-kant: rgba(238,232,222,.08);
+  --a-gloed: radial-gradient(60% 34% at 18% -6%, rgba(40,55,122,.55), transparent 70%), radial-gradient(55% 30% at 88% -4%, rgba(138,36,48,.42), transparent 70%);
+  --vin: #DCA9A5; --indigo: #B7BBD8; --fejl-flade: #3A1E22; --ok-flade: #1E2238;
+}
+[data-tema="nat"] .gm { background: color-mix(in srgb, var(--a-flade) 70%, transparent); box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 1px 0 rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.5); }
+[data-tema="nat"] .gm .logo-nat { display: none; }
+[data-tema="nat"] .gm .logo-kalk { display: block; }
+[data-tema="nat"] .gm-p:hover { background: rgba(238,232,222,.06); }
+[data-tema="nat"] .gm-p[aria-current] { background: rgba(238,232,222,.09); }
+[data-tema="nat"] .gm-p small { color: #8D8A86; }

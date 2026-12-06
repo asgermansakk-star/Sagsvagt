@@ -14,4 +14,8 @@
   <div class="gm-streg"></div>
   <a class="gm-p" href="/kommune/"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>København<small>Skift</small></a>
   <a class="gm-p" href="/erhverv.html"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Erhverv</a>
+  <button class="gm-p" id="nat" type="button" aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Nattilstand<span class="vippe" aria-hidden="true"></span></button>
+  <script>/* Nattilstand på alle sider med panelet (Asger 6/12-2026): følger systemet, indtil man selv vælger, og huskes i sv-tema */
+  (function(){var k=document.getElementById("nat"),r=document.documentElement;if(!k)return;function n(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches}
+  k.setAttribute("aria-pressed",n());k.onclick=function(){r.dataset.tema=n()?"dag":"nat";k.setAttribute("aria-pressed",n());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}})();</script>
 </aside>

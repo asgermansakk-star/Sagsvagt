@@ -47,7 +47,7 @@ export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="t
 // (del/glasmenu.html), Asger 6/12-2026: "Det skal være et gennemgående design" og "Find en måde, hvor disse to designs kan merge".
 // Øverst avisen, så Min avis' egne sider, så kommunen og Erhverv. rod: sti til roden. aktiv: sidens punkt. k: kommunen (null = København).
 // did(id) giver data-id i de fælles filer, hvor siden selv markerer sit punkt. Min avis' punkter har data-side, som min/index.html markerer.
-export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc = (x) => x, nat = false }) {
+export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc = (x) => x, nat = true }) {
   const r = k ? `${rod}kommune/${k.slug}` : "";
   const avis = k
     ? [[`${r}.html`, "I dag", "avis", "k-forside"], [`${r}/emne/`, "Emner", "emner", "k-emne"], [`${r}/moeder.html`, "Møder", "moeder", "k-moeder"], [`${r}/partier.html`, "Politikerne", "partier", "k-partier"], [`${r}/soeg.html`, "Søg", "soeg", "k-soeg"]]
@@ -62,7 +62,10 @@ export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc =
   <div class="gm-streg"></div>
   <a class="gm-p" href="${rod}kommune/">${ikon("sted")}${esc(k?.navn || "København")}<small>Skift</small></a>
   ${p(`${rod}erhverv.html`, "Erhverv", "erhverv", "erhverv")}${nat ? `
-  <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
+  <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>
+  <script>/* Nattilstand på alle sider med panelet (Asger 6/12-2026): følger systemet, indtil man selv vælger, og huskes i sv-tema */
+  (function(){var k=document.getElementById("nat"),r=document.documentElement;if(!k)return;function n(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches}
+  k.setAttribute("aria-pressed",n());k.onclick=function(){r.dataset.tema=n()?"dag":"nat";k.setAttribute("aria-pressed",n());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}})();</script>` : ""}
 </aside>
 `;
 }
@@ -249,9 +252,7 @@ ${oe}
 </div>
 
 <script>
-/* Nattilstand: følger systemet, indtil man selv vælger */
-(function(){var k=document.getElementById("nat"),r=document.documentElement;function n(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches}
-k.setAttribute("aria-pressed",n());k.onclick=function(){r.dataset.tema=n()?"dag":"nat";k.setAttribute("aria-pressed",n());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}})();
+/* Nattilstanden styres af glaspanelet (glasMenu) */
 /* "Vis flere" under Kort nyt */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".nyt[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Husk kommunen: har man valgt en anden kommune, står vejen dertil øverst */

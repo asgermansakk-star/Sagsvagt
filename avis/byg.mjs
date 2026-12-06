@@ -336,7 +336,8 @@ async function bygFaelles() {
 // konto.js gør kun resten af siden utilgængelig for tastatur og skærmlæser og viser laget, hvis sessionen er udløbet.
 // Hvilket sidehoved (Asger 6/12-2026): "ude" på alle sider, når browseren ikke er logget ind. Så viser avis.css design ét
 // (logo, menuen og Log ind i én række som på sagsvagt.dk's forside); logget ind står avisens hoved i to etager.
-const UDE = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}</script>`;
+// Nattilstand (sv-tema fra glaspanelet; uden eget valg følger den systemet) sættes, før siden tegnes.
+const UDE = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>`;
 const LOGIN_FOER = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("laast")}catch(e){}</script>
 <style>html.laast,html.laast body{overflow:hidden}html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .login-lag{display:none}html.laast .login-lag{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Montserrat",system-ui,sans-serif}
