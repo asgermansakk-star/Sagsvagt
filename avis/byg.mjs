@@ -393,6 +393,14 @@ ${faelles ? `<!--#include virtual="/del/fod.html" -->\n` : sidefod(rod)}<script>
 (function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
 ` : ""}/* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
+/* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".
+   Uden JavaScript står alle sager der. Et #anker til en skjult sag viser listen frem til den. */
+(function(){var T=function(b,n){var t=+b.dataset.trin;b.textContent=n>t?"Vis "+t+" mere af "+n:n>1?"Vis de sidste "+n:"Vis den sidste"};
+function vis(l,n){var s=l.querySelectorAll(":scope>.flere-skjult"),b=l.nextElementSibling;for(var i=0;i<s.length&&i<n;i++)s[i].classList.remove("flere-skjult");if(s.length<=n)b.remove();else T(b,s.length-n);return s[0]}
+document.querySelectorAll(".flere-liste").forEach(function(l){var v=+l.dataset.vis,k=l.children;if(k.length<=v)return;for(var i=v;i<k.length;i++)k[i].classList.add("flere-skjult");var b=document.createElement("button");b.type="button";b.className="flere-knap";b.dataset.trin=v;l.after(b);T(b,k.length-v)});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flere-knap");if(!b)return;var f=vis(b.previousElementSibling,+b.dataset.trin),a=f&&f.querySelector("h2 a, h3 a");if(a)a.focus({preventScroll:true})});
+function anker(){var e=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))),h=e&&e.closest(".flere-skjult");if(!h)return;var l=h.parentNode;vis(l,[].indexOf.call(l.querySelectorAll(":scope>.flere-skjult"),h)+1);e.scrollIntoView()}
+addEventListener("hashchange",anker);anker()})();
 /* "Mere" (menu og tab-bjælke) lukker ved klik udenfor, på et punkt eller med Escape */
 document.addEventListener("click",function(e){document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){if(!d.contains(e.target)||e.target===d||e.target.closest("div a"))d.open=false})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.mere[open],details.tab-mere[open]").forEach(function(d){d.open=false;d.querySelector("summary").focus()})});
@@ -502,6 +510,11 @@ const topHistorie = (s, rod, billede) => `<article class="lead">
 // Billederne hentes med lav prioritet, så de ikke konkurrerer med tophistoriens billede. Uden det fik Chrome nogle gange
 // givet dem høj prioritet, og så tog Aarhus-siden 5,1 s i stedet for 3,5 s om at vise tophistorien (kørsel 47029890238, 3/12-2026).
 const VIS = 12;
+// Lange lister (emne-, bydels- og udvalgssider): alle sager står i HTML'en, så søgemaskiner og browsere uden JavaScript
+// ser dem alle. Scriptet i side() skjuler alt efter de første FLERE med en klasse og sætter en "Vis 20 mere af 143"-pille
+// under listen. Et #anker til en sag i den skjulte del viser listen frem til den. elementer: én HTML-streng pr. sag.
+const FLERE = 20;
+const flereListe = (elementer) => elementer.length > FLERE + 5 ? `<div class="flere-liste" data-vis="${FLERE}">${elementer.join("\n")}</div>` : elementer.join("\n");
 const sagGitter = (liste, rod, billede) => liste.length ? `<section class="gitter" aria-label="Flere sager"><div class="gk-liste">${liste.map((s, i) => `<article class="gk"${i >= VIS ? " hidden" : ""}><a class="gk-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img src="${rod}${billede(s)}" alt="" loading="lazy" fetchpriority="low"></a>${s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : ""}<h2 class="hl"><a href="${rod}${s.url}">${esc(s.titel)}</a></h2></article>`).join("")}</div>${liste.length > VIS ? `<button type="button" class="vis-flere" data-vis="${VIS}">Vis flere</button>` : ""}</section>` : "";
 // Mandagsmailen er et tilvalg til avisen, ikke det man skriver sig op til (Asger 6/12-2026): boksen sender til Min avis, hvor
 // man slår den til. Er man ikke logget ind, beder Min avis om login først.
@@ -634,7 +647,7 @@ async function main() {
   }
   console.log(`${alle.length} punkter, ${sager.length} publiceres i København${andre.length ? `, ${andre.length} i andre kommuner` : ""}`);
 
-  const H = { ROD, IDAG, SITE_URL, esc, side, kicker, emneLinks, hvorNavn, stor, kortDato, datoTekst, ugedag, slug, saetninger, erLokaludvalg, bydel, vagtBoks, notits, topHistorie, sagGitter, EMNER, MDR, d };
+  const H = { ROD, IDAG, SITE_URL, esc, side, kicker, emneLinks, hvorNavn, stor, kortDato, datoTekst, ugedag, slug, saetninger, erLokaludvalg, bydel, vagtBoks, notits, topHistorie, sagGitter, flereListe, EMNER, MDR, d };
   const { prSted, stederFor } = await findSteder(sager, ROD); // gader, pladser og parker (avis/steder.mjs)
   // Grafik: plankort (lokalplaner), stedkort (gader og steder), luftfoto (kun med nøgle), godkendte læserfotos.
   // Øverst på sagen står plankortet, ellers stedkortet, ellers emnets illustration (assets/emner/).
@@ -769,7 +782,7 @@ async function main() {
       titel: `${lu ? `${navn}: Nyt fra lokaludvalget` : navn} – Sagsvagt`,
       beskrivelse: `Sager og beslutninger fra ${lu ? `${navn} Lokaludvalg` : `${navn} i Københavns Kommune`}, hentet fra de officielle dagsordener og referater.`,
       sti, rod: "../", aktiv: u === "Borgerrepræsentationen" ? "br" : lu ? "bydel" : "udvalg",
-      indhold: `<div class="wrap"><div class="listing"><h1>${esc(lu ? `${navn}` : navn)}</h1><p class="abonner"><a href="${kalenderLink(u, "../", H)}">Føj møderne til din kalender</a> · <a href="${feedLink(u, "../", H)}">RSS</a> · <a href="../boks.html?vis=boks/${lu ? `bydel/${slug(bydel(u))}` : `udvalg/${slug(u)}`}.html">Sæt på din hjemmeside</a></p>${prUdvalg.get(u).map((s) => liste(s)).join("\n")}</div></div>`,
+      indhold: `<div class="wrap"><div class="listing"><h1>${esc(lu ? `${navn}` : navn)}</h1><p class="abonner"><a href="${kalenderLink(u, "../", H)}">Føj møderne til din kalender</a> · <a href="${feedLink(u, "../", H)}">RSS</a> · <a href="../boks.html?vis=boks/${lu ? `bydel/${slug(bydel(u))}` : `udvalg/${slug(u)}`}.html">Sæt på din hjemmeside</a></p>${flereListe(prUdvalg.get(u).map((s) => liste(s)))}</div></div>`,
     }));
   }
   // visIntro: false, når introen kun gentager overskriften (den bruges stadig som beskrivelse til søgemaskiner)
@@ -787,7 +800,7 @@ async function main() {
     await writeFile(join(ROD, "emne", `${id}.html`), side({
       titel: `${e.navn} – Sagsvagt`, beskrivelse: `Sager om ${e.navn.toLowerCase()} fra byråd, udvalg og lokaludvalg i København.`,
       sti: `emne/${id}.html`, rod: "../", aktiv: "emne",
-      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">Alle emner</a></p><h1>${esc(e.navn)}</h1><p class="abonner"><a href="../feed/emne-${id}.xml">RSS for ${esc(e.navn.toLowerCase())}</a> · <a href="../boks.html?vis=boks/emne/${id}.html">Sæt på din hjemmeside</a></p>${emneChips(id)}${prEmne[id].map((s) => liste(s, true)).join("\n")}</div></div>`,
+      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">Alle emner</a></p><h1>${esc(e.navn)}</h1><p class="abonner"><a href="../feed/emne-${id}.xml">RSS for ${esc(e.navn.toLowerCase())}</a> · <a href="../boks.html?vis=boks/emne/${id}.html">Sæt på din hjemmeside</a></p>${emneChips(id)}${flereListe(prEmne[id].map((s) => liste(s, true)))}</div></div>`,
     }));
   }
   await writeFile(join(ROD, "emne", "index.html"), side({
