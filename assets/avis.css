@@ -26,7 +26,7 @@
   --fejl: var(--vin); --fejl-flade: #F3DEDB;
   --ok: var(--indigo); --ok-flade: #DCDFEE;
   --moedet:
-    radial-gradient(80% 160% at 0% 0%, var(--skifer) 0%, var(--indigo) 22%, var(--blaek) 48%, transparent 72%),
+    radial-gradient(80% 160% at 0% 0%, var(--skifer) 0%, #28377A 22%, var(--blaek) 48%, transparent 72%),
     radial-gradient(70% 160% at 100% 100%, var(--rubin) 0%, var(--vin) 22%, var(--bordeaux) 50%, transparent 75%),
     var(--nat);
   --sans: "Montserrat", system-ui, sans-serif;
@@ -1065,3 +1065,16 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
 [data-tema="nat"] .gm-p:hover { background: rgba(238,232,222,.06); }
 [data-tema="nat"] .gm-p[aria-current] { background: rgba(238,232,222,.09); }
 [data-tema="nat"] .gm-p small { color: #8D8A86; }
+
+/* fix/sag: sagens overrubrik (6/12-2026).
+   Status-pillen og udvalget lå begge i gitterets første celle (pillen til højre, udvalget til venstre), så lange udvalgsnavne
+   løb ind under pillen. Nu er overrubrikken én række, der brydes: pillen først, udvalget efter, og på telefonen på hver sin linje. */
+main > .wrap > .article > article > header > .kicker { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px 12px; grid-column: 1; grid-row: 1; margin: 0 0 14px; font-size: 0; }
+main > .wrap > .article > article > header > .kicker > .status { margin: 0 !important; flex: none; }
+main > .wrap > .article > article > header > .kicker > a { margin: 0 !important; min-width: 0; font-size: var(--sekundaer); line-height: 1.35; text-wrap: balance; }
+main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0; font: 600 .75rem/1.6 var(--rund); }
+/* Priser og Privatliv bruger nu avisens fælles sidehoved (og dermed nattilstanden). Plus-kortet er et natkort og beholder
+   sine faste farver om natten: --moedet regnes ud fra --nat på :root, som er lys i nattilstand. */
+[data-tema="nat"] .prisk.fremhaev { --nat: #0E0F14; --kalk: #E6DFD3; color: #E6DFD3;
+  background: radial-gradient(80% 160% at 0% 0%, var(--skifer) 0%, #28377A 22%, var(--blaek) 48%, transparent 72%),
+    radial-gradient(70% 160% at 100% 100%, var(--rubin) 0%, #8A2430 22%, var(--bordeaux) 50%, transparent 75%), #0E0F14 !important; }
