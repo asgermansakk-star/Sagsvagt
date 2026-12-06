@@ -25,7 +25,7 @@ const PUNKTER = 4;
  * @param {string} [o.kalender] link til kalenderfilen med alle møder
  */
 export function moedeListe({ kommende, seneste, idag, esc, href, billede, tag, navn, mere, kalender }) {
-  const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img src="${billede(s)}" alt="" loading="lazy" width="96" height="64"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
+  const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img src="${billede(s)}" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
   const moede = (m, h = 4) => {
     const vis = m.sager.filter((s) => !s.rutine).slice(0, PUNKTER), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
     const nBesl = m.sager.filter((s) => s.status === "besluttet").length;

@@ -181,7 +181,7 @@ main{padding:8px 0 64px}.note{font-size:13px;color:var(--muted);border-radius:16
 .type{margin-top:44px}.type-h{padding-bottom:10px;margin-bottom:8px}
 .type-h h2{font:700 28px/1.15 var(--serif);letter-spacing:-.02em}.type-h h2 span{font:700 14px var(--rund);color:var(--muted);margin-left:6px}.type-h p{color:var(--muted);font-size:14px;margin-top:4px}
 .signal{display:grid;grid-template-columns:160px minmax(0,1fr);gap:20px;padding:20px 22px;margin-bottom:12px;background:var(--a-flade);border-radius:22px;box-shadow:var(--skygge-kort)}
-.sb img{display:block;width:160px;aspect-ratio:16/10;object-fit:cover;border-radius:14px;background:var(--a-flade-2)}
+.sb img{display:block;width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--a-flade-2)}
 .kicker{font:700 11.5px/1.5 var(--rund);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .st{color:var(--rubin)}.st-ide,.st-forslag{color:var(--indigo)}.kom{color:var(--vin)}
 .signal h3{font:700 19px/1.3 var(--serif);letter-spacing:-.015em;margin-bottom:4px}.signal h3 a{color:var(--nat);text-decoration:none}.signal h3 a:hover{text-decoration:underline}

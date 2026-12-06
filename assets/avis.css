@@ -1159,3 +1159,10 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
 }
 [data-tema="nat"] :is(.paa-mail, .prisk.fremhaev, .kommune-tilmeld) { --kalk: #E6DFD3; --nat: #0E0F14; --grafit: #2A2B33; }
 [data-tema="nat"] .paa-mail { box-shadow: inset 0 0 0 1px rgba(238,232,222,.08); }
+
+/* fix/billeder: emnetegningerne (assets/emner, 1200×674 = 16:9) går helt ud til kanten, så de vises i kasser med samme
+   format. Så skæres kraner, fødder og huse ikke af. Gælder møderne (.mo-p); fotos, stedkort og natkort beskæres som før. */
+.mo-p img { width: 96px; height: auto; aspect-ratio: 16 / 9; }
+@media (max-width: 640px) { .mo-p img { width: 80px; height: auto; } }
+/* De små billedkort (.gk) står lige: den skæve vinkel fra papirtiden fik tegningerne til at se skåret ud i kanten */
+.gk:nth-child(n) .gk-billede { transform: none; }

@@ -46,8 +46,9 @@
 .laes-indhold .med-billede { display: flex; gap: 14px; align-items: flex-start; }
 .laes-indhold .med-billede > div { flex: 1; min-width: 0; }
 .laes-indhold .kort-billede { flex: none; order: 2; margin-top: 4px; }
-.laes-indhold .kort-billede img { display: block; width: 96px; height: 64px; object-fit: cover; border-radius: 10px; }
-@media (min-width: 640px) { .laes-indhold .kort-billede img { width: 132px; height: 88px; } }
+
+.laes-indhold .kort-billede img { display: block; width: 96px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
+@media (min-width: 640px) { .laes-indhold .kort-billede img { width: 128px; } }
 
 @media (min-width: 961px) {
   .laes-indhold .mellem .med-billede { flex-direction: column; gap: 12px; }
@@ -97,7 +98,7 @@
 .laes-indhold .sagskort .kort-start { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
 .laes-indhold .sagskort .kort-start p { margin: 0; max-width: 34ch; color: var(--muted); font-size: 14px; }
 .laes-indhold .kort-link { display: flex; gap: 12px; align-items: center; padding: 12px; margin: 0 0 22px; border-radius: var(--r-kort); background: var(--kalk-lys); color: var(--nat); text-decoration: none; font-size: var(--fodnote); line-height: 1.35; }
-.laes-indhold .kort-link img { width: 88px; height: 50px; object-fit: cover; border-radius: 8px; flex: none; }
+.laes-indhold .kort-link img { width: 88px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex: none; }
 .laes-indhold .kort-link b { font-size: 1rem; }
 
 

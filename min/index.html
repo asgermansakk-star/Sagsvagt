@@ -356,7 +356,8 @@
   .m-moede.markeret .dag { background: var(--lyng); color: var(--blaek); border-radius: 6px; padding: 2px 8px; margin-left: -8px; display: inline-block; }
 
   /* ---------- Billeder på sagerne: plankort, stedkort eller emnets tegning, som i avisen ---------- */
-  .kort-billede { display: block; overflow: hidden; border-radius: var(--r-felt); background: var(--kalk-lys); }
+  /* Emnetegningerne er 16:9 og går helt ud til kanten: alle billedkasser har samme format, så intet skæres af (fix/billeder) */
+  .kort-billede { display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--r-felt); background: var(--kalk-lys); }
   .kort-billede img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .kort-tekst { position: relative; }
   .lead.kort { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 0 28px; align-items: start; }
@@ -364,13 +365,13 @@
   .lead .dek { font-size: 1rem; }
   .second .kort-billede { aspect-ratio: 16 / 9; margin-bottom: 14px; }
   .second .hl { font-size: 1.1875rem; line-height: 1.25; }
-  .mini-raekke { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: start; }
-  .mini .kort-billede { width: 72px; height: 50px; margin-top: 3px; }
+  .mini-raekke { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .mini .kort-billede { width: 80px; margin-top: 3px; }
   /* I de smalle kolonner står gem og skriv under overskriften, så teksten får hele bredden */
   .mini .kicker { padding-right: 0; min-height: 0; }
   .mini .handl { position: static; margin: 4px 0 -6px -9px; }
   .liste li { grid-template-columns: 112px minmax(0, 1fr) auto; }
-  .liste li > .kort-billede { width: 112px; height: 74px; margin-top: 4px; }
+  .liste li > .kort-billede { width: 112px; margin-top: 4px; }
   .liste li:has(> .tom), .liste li:has(> .tom-tilstand) { grid-template-columns: 1fr; }
   /* Tomme tilstande (Gemte, Mine sager og søgningen, Debat): roligt hvidt kort med ikon, én linje og en pille-knap */
   .tom-tilstand { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 44px 24px 40px; text-align: center;
@@ -463,9 +464,8 @@
     .ed-tal div + div { padding-left: 12px; }
     .strimmel { gap: 6px; }
     .strimmel b { font-size: 1.375rem; }
-    .second .kort-billede { aspect-ratio: 2 / 1; }
-    .liste li { grid-template-columns: 76px minmax(0, 1fr); gap: 4px 14px; }
-    .liste li > .kort-billede { width: 76px; height: 54px; }
+    .liste li { grid-template-columns: 80px minmax(0, 1fr); gap: 4px 14px; }
+    .liste li > .kort-billede { width: 80px; }
     .liste li > .handl { grid-column: 2; justify-self: start; margin: 0 0 -6px -9px; }
     /* "Du følger" som én række: teksten står fast, og kun emnerne (.mine-rul) kan skubbes til siden. Rulleboksen ruller
        ikke lodret (luften giver plads til knappernes usynlige trykflader) og fjedrer ikke i enderne. */
