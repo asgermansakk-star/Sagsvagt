@@ -225,7 +225,8 @@
     // Mål på selve boksen: bogstavafstanden (em) regnes ud fra boksens skriftstørrelse
     boks.style.fontSize = "100px";
     const pl = parseFloat(getComputedStyle(boks).paddingLeft) || 0, plads = document.documentElement.clientWidth - pl * 2, b = o.getBoundingClientRect().width;
-    boks.style.fontSize = b ? Math.min(232, Math.floor(100 * plads / b)) + "px" : "";
+    const fyld = parseFloat(getComputedStyle(boks).getPropertyValue("--ord-fyld")) || 1; // stilren.css lader ordet fylde lidt mindre end hele bredden
+    boks.style.fontSize = b ? Math.min(232, Math.floor(100 * plads * fyld / b)) + "px" : "";
   };
   const saet = (navn) => { navn = String(navn || "").trim(); if (navn && navn.length <= 24) o.textContent = navn.toLocaleUpperCase("da-DK"); pas(); };
   let valgt = null; try { valgt = JSON.parse(localStorage.getItem("svKommune") || "null"); } catch (e) {}

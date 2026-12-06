@@ -801,7 +801,8 @@ main > .wrap > .article > .side > .paa-mail { grid-column: 1 / -1; order: 9; mar
   --rule: rgba(14,15,20,.12);
 }
 html { background: var(--a-bund); }
-body { background: var(--a-gloed) no-repeat, var(--a-bund) !important; letter-spacing: -.011em; }
+/* Lyset øverst har en fast højde: målt i procent af siden flyttede det sig, når siden blev længere (fx når Søg viser resultater) */
+body { background: var(--a-gloed) center top / 100% 900px no-repeat, var(--a-bund) !important; letter-spacing: -.011em; }
 .riv { display: none !important; } /* loadingskærmen med det revne papir */
 
 /* Overskrifter i rubrikskrift, små ord og knapper i den runde */
@@ -932,3 +933,19 @@ main > .wrap > .article .vej-trin.her.kommer { --f: var(--indigo); background: c
 main > .wrap > .article .vej-trin.her, main > .wrap > .article .vej-trin.her * { color: var(--nat); }
 main > .wrap > .article .vej-trin.her .vej-st { color: var(--f); font-weight: 600; }
 main > .wrap > .article .vej-trin:has(+ .her) { background: none; }
+
+/* "Læs også" under sagen: et lille ord i vin over en rubrik i New York, og sagerne på hvide kort (ingen papirlabel) */
+main > .wrap > .article > .side { border-top: 1px solid var(--a-kant); }
+main > .wrap > .article > .side > .rubrik { font: 700 clamp(1.625rem, 1.3rem + 1vw, 2rem)/1.1 var(--serif); letter-spacing: -.02em; }
+main > .wrap > .article > .side > .rubrik::before { display: block; width: auto; height: auto; margin: 0 0 8px; background: none; color: var(--vin);
+  font: 700 .75rem/1.3 var(--rund); letter-spacing: .08em; text-transform: uppercase; }
+main > .wrap > .article > .side > .mini { gap: 10px; padding: 22px 22px 24px; border: 0; border-radius: 22px; background: var(--a-flade);
+  box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -32px rgba(14,15,20,.4); transition: transform .2s var(--ease, ease), box-shadow .2s; }
+main > .wrap > .article > .side > .mini:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--a-kant), 0 24px 44px -28px rgba(14,15,20,.45); }
+main > .wrap > .article > .side > .mini .hl { font: 700 1.1875rem/1.25 var(--serif); letter-spacing: -.012em; }
+main > .wrap > .article > .side > .mini .hl a { color: var(--nat); }
+main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
+
+/* Søg: felterne står på hvidt med en tynd kant, så deres farve ikke afhænger af baggrunden bag dem */
+.soeg-felt input, .soeg-felt select { background-color: var(--a-flade) !important; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(14,15,20,.16); }
+.soeg-felt input:focus, .soeg-felt select:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--indigo); }

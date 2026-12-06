@@ -11,7 +11,7 @@
 }
 html { background: var(--a-bund); }
 body { color: var(--nat); font: 400 1.0625rem/1.5 var(--sans); letter-spacing: -.011em;
-  background: radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.20), transparent 70%) no-repeat, radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%) no-repeat, var(--a-bund); }
+  background: radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.20), transparent 70%) center top / 100% 900px no-repeat, radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%) center top / 100% 900px no-repeat, var(--a-bund); }
 h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
 .korn, .papir, .papir-m { background: none; }
 .kant, .collage .del, .tilmeld .del, .tilmeld-top .del, .maerke img, .maerkat img { display: none !important; }
@@ -43,10 +43,16 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em
 .hero::before { content: ""; position: absolute; z-index: -1; inset: 16px 16px 0; border-radius: 32px; background: var(--natkort);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 30px 60px -36px rgba(14,15,20,.75); }
 @media (min-width: 1000px) { .hero::before { background-image: linear-gradient(180deg, rgba(14,15,20,.28), rgba(14,15,20,.62)), url(natkort/koebenhavn.jpg); } }
-/* Ordet måles af scriptet i vagt.html ud fra skærmens bredde minus venstre margen to gange, så margenen her er tekstens indryk */
-.ord { font-family: var(--serif); font-weight: 700; letter-spacing: -.035em; line-height: .95; color: var(--rosen);
+/* Ordet måles af scriptet i vagt.html ud fra skærmens bredde minus venstre margen to gange, så margenen her er tekstens indryk.
+   Optiske rettelser (Asger 6/12-2026: "lær at lave imperfektion"): det store D har luft i sin venstre side, så ordet hænger
+   lidt ud til venstre, til stammen flugter med H'et under; versaler får en anelse luft; og ordet fylder ikke helt ud
+   til kanten, så det ikke står som et skilt, der er spændt ud mellem margenerne. */
+.ord { --ord-fyld: .93; font-family: var(--serif); font-weight: 700; letter-spacing: -.005em; line-height: .86; color: var(--rosen);
   padding-left: max(48px, calc((100vw - 1280px) / 2 + 48px)); }
-.hero-gitter { padding-top: 28px; gap: 56px; }
+#hero-ord { display: inline-block; margin-left: -.055em; }
+.hero-gitter { padding-top: 34px; gap: 56px; align-items: start; }
+/* Billedet står med toppen ud for spørgsmålets versalhøjde, ikke midt i kolonnen */
+.collage { margin-top: .55rem; }
 .hero h1 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); line-height: 1.06; color: var(--kalk-lys); }
 .hero .venstre { gap: 26px; }
 .find { border-top-color: rgba(238,232,222,.14); }
@@ -128,7 +134,7 @@ footer.korn a { color: var(--nat); }
 @media (max-width: 900px) {
   .hero { padding: 40px 0 44px; }
   .hero::before { inset: 10px 10px 0; border-radius: 28px; }
-  .hero .wrap { padding: 0 28px; }
+  .hero .wrap { padding-left: 28px; padding-right: 28px; }
   .ord { padding-left: 28px; }
   .hero-gitter { padding-top: 34px; }
   .hero h1 { font-size: 1.9375rem; }
