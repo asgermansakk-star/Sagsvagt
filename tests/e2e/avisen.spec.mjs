@@ -135,11 +135,20 @@ test("avisforsiden: glaspanel med menuen på computeren, glasbjælke med fire fa
   if (info.project.name === "computer") {
     await expect(page.locator("aside.gm")).toBeVisible();
     for (const n of ["I dag", "Emner", "Møder", "Søg", "Mine sager", "Gemte", "Erhverv"]) await expect(page.locator("aside.gm a", { hasText: n }).first()).toBeVisible();
-    await expect(page.locator(".bund")).toBeHidden();
+    await expect(page.locator(".gm-bund")).toBeHidden();
+    // Resten af avisen (Høringer, Kort …) foldes ud under "Mere" i panelet
+    await page.locator(".gm-mere summary").click();
+    await expect(page.locator("aside.gm a", { hasText: "Høringer" })).toBeVisible();
   } else {
     await expect(page.locator("aside.gm")).toBeHidden();
-    await expect(page.locator(".bund .faner a")).toHaveText(["I dag", "Emner", "Møder", "Politikerne"]);
-    await expect(page.locator(".bund .soeg")).toBeVisible();
+    await expect(page.locator(".gm-faner > *")).toHaveText(["I dag", "Møder", "Min avis", "Menu"]);
+    await expect(page.locator(".gm-soeg")).toBeVisible();
+    // Menu åbner panelet som et ark, Escape lukker det igen
+    await page.locator(".gm-menu").click();
+    await expect(page.locator("aside.gm")).toBeVisible();
+    await expect(page.locator(".gm-menu")).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("aside.gm")).toBeHidden();
   }
   // Nattilstand og "Vis flere" under Kort nyt
   const skjulte = await page.locator("#kortnyt .nyt[hidden]").count();
@@ -183,10 +192,11 @@ test("radaren i Min avis ligger under bundmenuen på telefonen", async ({ page }
   // Rul, så midten af radaren er bag bundmenuen
   await skaerm.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY + e.clientHeight / 2 - innerHeight + 40));
   const daekket = await page.evaluate(() => {
-    const n = document.querySelector("#min-nav").getBoundingClientRect(), ramt = [];
-    for (let x = 6; x < n.width - 6; x += 12) for (let y = n.top + 4; y < Math.min(n.bottom, innerHeight) - 4; y += 12) {
+    // Bundmenuen er den fælles glasbjælke fra glaspanelet (assets/glasbund.css)
+    const n = document.querySelector(".gm-faner").getBoundingClientRect(), ramt = [];
+    for (let x = n.left + 16; x < n.right - 16; x += 12) for (let y = n.top + 8; y < Math.min(n.bottom, innerHeight) - 8; y += 12) {
       const e = document.elementFromPoint(x, y);
-      if (!e?.closest("#min-nav")) ramt.push(e?.className?.baseVal ?? e?.className ?? "intet");
+      if (!e?.closest(".gm-faner")) ramt.push(e?.className?.baseVal ?? e?.className ?? "intet");
     }
     return ramt;
   });

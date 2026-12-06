@@ -316,7 +316,7 @@ async function bygFaelles() {
   await mkdir(join(ROD, "del"), { recursive: true });
   for (const [slugK, k] of delteHoveder) await writeFile(join(ROD, "del", `hoved-${slugK}.html`), avishoved("/", "", k));
   // Min avis (min/index.html) henter det fælles glaspanel herfra
-  await writeFile(join(ROD, "del", "glasmenu.html"), glasMenu({ rod: "/", esc }));
+  await writeFile(join(ROD, "del", "glasmenu.html"), glasMenu({ rod: "/", aktiv: "min", esc }) /* "min": Min avis-fanen i telefonens bjælke er markeret */);
   // Kommunernes midte (hovedbyen fra avis/natkort-steder.json), så adresseforslagene i Min avis kommer fra læserens kommune først
   try { const st = JSON.parse(await readFile(join(ROD, "avis", "natkort-steder.json"), "utf8"));
     await writeFile(join(ROD, "assets", "kommune-midte.json"), JSON.stringify(Object.fromEntries(Object.entries(st).map(([k, v]) => [k, [+v.lat.toFixed(4), +v.lon.toFixed(4)]])))); } catch {}
@@ -390,7 +390,7 @@ ${faelles ? `<!--#include virtual="/del/hoved-${kommune?.slug || "koebenhavn"}.h
 ${indhold}
 </main>
 ${faelles ? `<!--#include virtual="/del/fod.html" -->\n` : sidefod(rod)}<script>${faelles && aktiv ? `/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
 ` : ""}/* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* "Mere" (menu og tab-bjælke) lukker ved klik udenfor, på et punkt eller med Escape */

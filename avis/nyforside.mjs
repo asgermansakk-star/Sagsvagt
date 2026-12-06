@@ -41,6 +41,15 @@ export const IKON = {
   stjerne: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
   debat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
   mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  // Resten af avisen under "Mere" i panelet og telefonens Menu (Lucide)
+  hoeringer: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  kort: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+  bydel: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+  steder: '<path d="M12 13v8"/><path d="M12 3v3"/><path d="M18 6a2 2 0 0 1 1.387.56l2.307 2.22a1 1 0 0 1 0 1.44l-2.307 2.22A2 2 0 0 1 18 13H6a2 2 0 0 1-1.387-.56l-2.306-2.22a1 1 0 0 1 0-1.44l2.306-2.22A2 2 0 0 1 6 6z"/>',
+  udvalg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  mere: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  ned: '<path d="m6 9 6 6 6-6"/>',
+  menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
 };
 export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 // Glaspanelet: den fælles menu på computeren for avisens forside, alle avisens sider (avis/byg.mjs) og Min avis
@@ -52,11 +61,21 @@ export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc =
   const avis = k
     ? [[`${r}.html`, "I dag", "avis", "k-forside"], [`${r}/emne/`, "Emner", "emner", "k-emne"], [`${r}/moeder.html`, "Møder", "moeder", "k-moeder"], [`${r}/partier.html`, "Politikerne", "partier", "k-partier"], [`${r}/soeg.html`, "Søg", "soeg", "k-soeg"]]
     : [[`${rod}index.html`, "I dag", "avis", "forside"], [`${rod}emne/`, "Emner", "emner", "emne"], [`${rod}moeder.html`, "Møder", "moeder", "moeder"], [`${rod}partier.html`, "Politikerne", "partier", "partier"], [`${rod}soeg.html`, "Søg", "soeg", "soeg"]];
+  // Resten af avisen (Asger 6/12-2026, gennemgangens punkt 3): det, der før lå bag Menu-knappen nederst, foldes ud under "Mere"
+  const mere = k
+    ? [[`${r}/hoeringer.html`, "Høringer", "hoeringer", "k-hoeringer"], [`${r}/bydel/`, "Bydele", "bydel", "k-bydel"], [`${r}/sted/`, "Steder", "steder", "k-sted"], [`${r}/udvalg.html`, "Udvalgene", "udvalg", "k-udvalg"]]
+    : [[`${rod}hoeringer.html`, "Høringer", "hoeringer", "hoeringer"], [`${rod}kort.html`, "Kort", "kort", "kort"], [`${rod}bydel/`, "Bydele", "bydel", "bydel"], [`${rod}sted/`, "Steder", "steder", "sted"], [`${rod}udvalg/`, "Udvalgene", "udvalg", "udvalg"]];
   const min = [["#forside", "Min avis", "konto", "forside"], ["#sager", "Mine sager", "liste", "sager"], ["#gemte", "Gemte", "stjerne", "gemte"], ["#debat", "Debat", "debat", "debat"], ["#mandagsmail", "Mandagsmail", "mail", "mandagsmail"]];
   const p = (href, navn, ik, id) => `<a class="gm-p" href="${href}"${did(id)}${aktiv === id ? ' aria-current="page"' : ""}>${ikon(ik)}${navn}</a>`;
-  return `<aside class="gm" aria-label="Menu">
+  // Telefonens bjælke (under 1000 px, logget ind): mobilens udgave af panelet på avisens forside, alle avissider og Min avis.
+  // Samme punkter som øverst i panelet, Søg som rund knap ved siden af, og Menu åbner selve panelet som et ark nedefra.
+  const fane = (href, navn, ik, id) => `<a href="${href}"${did(id)}${aktiv === id ? ' aria-current="page"' : ""}>${ikon(ik)}<span>${navn}</span></a>`;
+  return `<aside class="gm" id="gm" aria-label="Menu">
   <a class="gm-logo" href="${rod || "./"}" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>
   ${avis.map((x) => p(...x)).join("\n  ")}
+  <details class="gm-mere"${mere.some((x) => x[3] === aktiv) ? " open" : ""}><summary class="gm-p">${ikon("mere")}Mere${ikon("ned")}</summary>
+  ${mere.map((x) => p(...x)).join("\n  ")}
+  </details>
   <div class="gm-streg"></div>
   ${min.map(([h, n, ik, side]) => `<a class="gm-p" href="${rod}min/${h}" data-side="${side}">${ikon(ik)}${n}</a>`).join("\n  ")}
   <div class="gm-streg"></div>
@@ -67,12 +86,25 @@ export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc =
   (function(){var k=document.getElementById("nat"),r=document.documentElement;if(!k)return;function n(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches}
   k.setAttribute("aria-pressed",n());k.onclick=function(){r.dataset.tema=n()?"dag":"nat";k.setAttribute("aria-pressed",n());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}})();</script>` : ""}
 </aside>
+<link rel="stylesheet" href="${rod}assets/glasbund.css">
+<div class="gm-bund">
+  <nav class="gm-faner" aria-label="Faner">
+    ${fane(avis[0][0], "I dag", "avis", avis[0][3])}
+    ${fane(avis[2][0], "Møder", "moeder", avis[2][3])}
+    ${fane(`${rod}min/`, "Min avis", "konto", "min")}
+    <button class="gm-menu" type="button" aria-controls="gm" aria-expanded="false">${ikon("menu")}<span>Menu</span></button>
+  </nav>
+  <a class="gm-soeg" href="${avis[4][0]}"${did(avis[4][3])}${aktiv === avis[4][3] ? ' aria-current="page"' : ""} aria-label="Søg">${ikon("soeg")}</a>
+</div>
+<div class="gm-slor" aria-hidden="true"></div>
+<script>/* Menu på telefonen: panelet åbner som et ark og lukker ved klik udenfor, på et punkt eller med Escape */
+(function(){var b=document.querySelector(".gm-menu"),g=document.getElementById("gm"),r=document.documentElement;if(!b||!g)return;
+function s(o){r.classList.toggle("gm-ark",o);b.setAttribute("aria-expanded",o)}
+b.onclick=function(e){e.stopPropagation();s(!r.classList.contains("gm-ark"))};
+document.addEventListener("click",function(e){if(r.classList.contains("gm-ark")&&(!g.contains(e.target)||e.target.closest("a")))s(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&r.classList.contains("gm-ark")){s(false);b.focus()}})})();</script>
 `;
 }
-const MENU = [
-  ["index.html", "I dag", "avis"], ["emne/", "Emner", "emner"], ["moeder.html", "Møder", "moeder"], ["partier.html", "Politikerne", "partier"],
-];
-
 export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort, raab = () => "", H, hoved, krop, efter }) {
   const { esc, hvorNavn, billedeSti, ROD } = H;
   const sprite = (await readFile(join(ROD, "assets", "emne-ikoner.svg"), "utf8")).replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "").replace(/<!--[\s\S]*?-->/g, "").trim();
@@ -243,13 +275,6 @@ ${oe}
 </main>
 
 <footer><span>Skrevet i almindeligt sprog af Sagsvagt ud fra kommunens egen tekst. <a href="om.html">Om Sagsvagt</a> · <a href="erhverv.html">Erhverv</a> · <a href="kommune/">Alle kommuner</a> · <a href="privatliv.html">Privatliv</a></span><span>Kort: © OpenStreetMap-bidragydere</span></footer>
-
-<div class="bund">
-  <nav class="faner glas-b" aria-label="Faner">
-    ${MENU.map(([h, n, i]) => `<a${i === "avis" ? ' class="on" aria-current="page"' : ""} href="${h}">${ikon(i)}${n}</a>`).join("\n    ")}
-  </nav>
-  <a class="soeg glas-b" href="soeg.html" aria-label="Søg">${ikon("soeg")}</a>
-</div>
 
 <script>
 /* Nattilstanden styres af glaspanelet (glasMenu) */
