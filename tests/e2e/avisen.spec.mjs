@@ -126,6 +126,10 @@ test("login-væggen kan lukkes: så vises en smagsprøve, og mandagsmailen kan f
   await expect(page.locator("main")).not.toHaveAttribute("inert", "");
   await expect(page.locator("#login-lag h2")).toHaveText(/Læs resten af avisen/);
   expect(await page.evaluate(() => document.querySelector("main").nextElementSibling.id)).toBe("login-lag");
+  // En adresse uden punktum efter @ afvises, før fluebenet tjekkes (Testpipeline 7/12-2026)
+  await page.fill("#ll-email", "test@eksempel");
+  await page.click(".ll-rad button");
+  await expect(page.locator(".ll-svar")).toHaveText(/gyldig e-mail/);
   // Fluebenet skal være sat
   await page.fill("#ll-email", "test@example.test");
   await page.click(".ll-rad button");

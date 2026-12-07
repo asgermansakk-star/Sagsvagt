@@ -46,7 +46,7 @@
       e.preventDefault();
       const svar = form.querySelector(".ll-svar"), knap = form.querySelector("button"), mail = form.email;
       const sig = (tekst, fejl) => { svar.textContent = tekst; svar.classList.toggle("fejl", !!fejl); };
-      if (!mail.value.trim() || !mail.checkValidity()) { sig("Skriv en gyldig e-mailadresse.", true); mail.focus(); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim()) || !mail.checkValidity()) { sig("Skriv en gyldig e-mailadresse.", true); mail.focus(); return; }
       if (!form.samtykke.checked) { sig("Sæt flueben, så vi må sende dig mandagsmailen.", true); form.samtykke.focus(); return; }
       knap.disabled = true; sig("Sender …");
       fetch("/api/tilmeld.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
