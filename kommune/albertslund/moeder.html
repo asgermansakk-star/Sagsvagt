@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">1</span></a><a href="#seneste">Seneste <span class="mo-tal">11</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">1</span></a><a href="#seneste">Seneste <span class="mo-tal">11</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -111,7 +111,7 @@
     </article><article class="mo-m">
       <h3><a href="plan-og-byudviklingsudvalget.html">Plan- og Byudviklingsudvalget</a></h3>
       <p class="mo-meta">Referat · 4 beslutninger · <a href="https://dagsordner.albertslund.dk/vis?id=8602ab91-d893-4ff4-96e8-c05e0359bb8c" rel="nofollow">Referatet hos kommunen</a></p>
-      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-2.html"><img src="../../assets/stedkort/nat/165-smedeland.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Trafik og cykler</span><b>At igangsætte lokalplan på Smedeland 12 og 16</b></span></a></li><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-4.html"><img src="../../assets/emner/generel-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>PBU - Beslutning om emner til årshjul 2027</b></span></a></li><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-6.html"><img src="../../assets/emner/kultur.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Kultur og fritid</span><b>PBU - Orientering fra By, Kultur &amp; Miljø</b></span></a></li><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-7.html"><img src="../../assets/emner/generel-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>PBU - Tema om retning for udvikling af Roskildevej</b></span></a></li></ol>
+      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-2.html"><img src="../../assets/stedkort/nat/165-smedeland.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Trafik og cykler</span><b>At igangsætte lokalplan på Smedeland 12 og 16</b></span></a></li><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-4.html"><img src="../../assets/emner/generel-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>PBU - Beslutning om emner til årshjul 2027</b></span></a></li><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-6.html"><img src="../../assets/emner/kultur.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Kultur og fritid</span><b>PBU - Orientering fra By, Kultur &amp; Miljø</b></span></a></li><li><a class="mo-p" href="../../sag/albertslund-2026-11-17-plan-og-byudviklingsudvalget-7.html"><img src="../../assets/stedkort/nat/165-roskildevej.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>PBU - Tema om retning for udvikling af Roskildevej</b></span></a></li></ol>
       
     </article></div>
   </section>
@@ -132,8 +132,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".
