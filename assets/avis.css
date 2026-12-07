@@ -529,7 +529,8 @@ footer.foot a:hover { text-decoration: underline; }
 .hverdag-tekst { margin: 0; font-size: 1.0625rem; line-height: 1.6; }
 .hverdag-hvem { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; }
 .hverdag-hvem > span:first-child { font-size: var(--fodnote); font-weight: 600; color: var(--muted); margin-right: 4px; }
-.hvem-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--kalk); border: 1px solid var(--rule); font-size: var(--fodnote); font-weight: 600; color: var(--blaek); }
+/* Teksten følger --nat, så den bliver lys i nattilstand (--blaek står fast og forsvandt på den mørke --kalk; Asger 7/12-2026) */
+.hvem-tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--kalk); border: 1px solid var(--rule); font-size: var(--fodnote); font-weight: 600; color: var(--nat); }
 .fi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; }
 .fi-grid > div { background: var(--kalk); border-radius: var(--r-felt); padding: 14px 16px 6px; border-top: 3px solid var(--skifer); }
 .fi-grid > .fi-imod { border-top-color: var(--rubin); }
