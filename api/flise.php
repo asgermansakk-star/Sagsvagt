@@ -1,19 +1,25 @@
 <?php
-// Kortbilleder (fliser) til radaren i Min avis. Læserens browser henter dem her hos os, og vores server henter dem
+// Kortbilleder (fliser) til radaren i Min avis og natkortet på Erhverv-kundens kortside (erhverv/overblik.html). Læserens browser henter dem her hos os, og vores server henter dem
 // hos OpenStreetMap, så OpenStreetMap hverken ser læserens IP-adresse eller hvilket område, læseren bor i.
-// Kun for loggede ind læsere og kun for Danmark, så det ikke bliver en åben genvej til OpenStreetMaps servere.
+// Kun for loggede ind læsere og Erhverv-kunder med en gyldig flisenøgle (t=, fra api/erhverv.php), og kun for Danmark, så det ikke bliver en åben genvej til OpenStreetMaps servere.
 // Fliserne gemmes i en uge (OpenStreetMaps regler for brug af fliser: gem dem, og angiv hvem I er).
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
 $b = bruger();
-if (!$b) { http_response_code(401); exit; }
+$hvem = $b ? 'flise:' . $b['id'] : null;
+if (!$hvem) {
+    require_once __DIR__ . '/_erhverv.php';
+    $kid = er_flise_kunde((string)($_GET['t'] ?? ''));
+    if ($kid) $hvem = 'flise:e' . $kid;
+}
+if (!$hvem) { http_response_code(401); exit; }
 session_write_close(); // ellers venter browserens fliser på hinanden
 
 $z = filter_input(INPUT_GET, 'z', FILTER_VALIDATE_INT);
 $x = filter_input(INPUT_GET, 'x', FILTER_VALIDATE_INT);
 $y = filter_input(INPUT_GET, 'y', FILTER_VALIDATE_INT);
-if (!is_int($z) || !is_int($x) || !is_int($y) || $z < 10 || $z > 18) { http_response_code(400); exit; }
+if (!is_int($z) || !is_int($x) || !is_int($y) || $z < 7 || $z > 18) { http_response_code(400); exit; }
 
 // Danmark: 54,4–57,9° N og 7,8–15,3° Ø
 $n = 2 ** $z;
@@ -28,8 +34,8 @@ $UGE = 7 * 86400;
 
 if (!is_file($fil) || filemtime($fil) < time() - $UGE) {
     // Nye fliser hentes højst 300 gange i timen pr. læser
-    if (for_mange('flise:' . $b['id'], 300, 3600)) { http_response_code(429); exit; }
-    noter_forsoeg('flise:' . $b['id']);
+    if (for_mange($hvem, 300, 3600)) { http_response_code(429); exit; }
+    noter_forsoeg($hvem);
     $ctx = stream_context_create(['http' => [
         'header' => "User-Agent: Sagsvagt/1.0 (+" . rtrim($K['site_url'], '/') . "/om.html)\r\n",
         'timeout' => 8, 'ignore_errors' => true,

@@ -1,5 +1,5 @@
 <?php
-// Sagsvagt Erhverv: kundens rapportside (erhverv/rapport.html) henter sine signaler her med nøglen fra linket.
+// Sagsvagt Erhverv: kundens kortside (erhverv/overblik.html) og listen (erhverv/sager.html) henter data her med nøglen fra linket.
 //   rapport: kunden, signalerne og kundens vurderinger. Tæller besøget (sidst set og forrige besøg, så siden kan vise "nyt").
 //            Plus overblikket: tilJer, maaske, aaben og kommuner (api/_erhverv.php, "Overblikket").
 //   vurder:  kunden markerer et signal som relevant (ja), ikke relevant (nej) eller fjerner markeringen ('').
@@ -147,4 +147,5 @@ svar(200, [
     'maaske' => er_maaske($kunde, $signaler, $tilJer),
     'aaben' => er_aaben($kunde, $signaler),
     'kommuner' => er_daekning($kunde, $signaler),
+    'fliser' => er_flise_noegle($kunde), // natkortet på kortsiden (api/flise.php)
 ]);

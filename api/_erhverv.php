@@ -3,7 +3,8 @@
 // Kunderne ligger kun i databasen (aldrig i repoet). Signalerne kommer fra api/_erhverv-signaler.json, som robotten bygger
 // hver dag (node avis/signaler.mjs --indeks). Kundens egne søgeord findes i kommunernes sager.json, som avisen lægger på siden.
 //
-// Rapportlinket er erhverv/rapport.html#k=<id>-<version>-<signatur>. Nøglen står efter #, så den aldrig sendes til serveren
+// Kundens link er erhverv/overblik.html#k=<id>-<version>-<signatur> (kortsiden; før 7/12-2026 rapport.html, som nu sender videre).
+// Nøglen står efter #, så den aldrig sendes til serveren
 // i adressen (og ikke havner i logfiler); siden sender den i et POST. "Nyt link" på admin-siden hæver versionen, så gamle
 // links holder op med at virke. Mailen kan altid lave linket, fordi det er signeret og ikke gemt.
 //
@@ -66,7 +67,14 @@ function er_tabeller(PDO $db): void {
 
 // ---------- Link og adgang ----------
 function er_noegle(array $kunde): string { $id = (int)$kunde['id']; $v = (int)$kunde['version']; return "$id-$v-" . signatur("erhverv:$id:$v"); }
-function er_link(array $kunde): string { global $K; return $K['site_url'] . 'erhverv/rapport.html#k=' . er_noegle($kunde); }
+function er_link(array $kunde): string { global $K; return $K['site_url'] . 'erhverv/overblik.html#k=' . er_noegle($kunde); }
+// Flisenøglen til kortsidens natkort: kunden henter kortets fliser gennem api/flise.php (så OpenStreetMap ikke ser kunden).
+// Den er kortlivet (12 timer) og står i flisernes adresse, så selve kundenøglen aldrig kommer i en adresse eller en log.
+function er_flise_noegle(array $kunde): string { $id = (int)$kunde['id']; $udl = time() + 12 * 3600; return "$id.$udl." . signatur("erhverv-flise:$id:$udl"); }
+function er_flise_kunde(string $t): ?int {
+    if (!preg_match('/^(\d{1,9})\.(\d{10})\.([a-f0-9]{32})$/', $t, $m) || (int)$m[2] < time() || !signatur_ok("erhverv-flise:{$m[1]}:{$m[2]}", $m[3])) return null;
+    return (int)$m[1];
+}
 // Kunden bag en nøgle, hvis nøglen er gyldig og ikke erstattet af et nyere link. Stoppede kunder og kunder på pause får null.
 function er_kunde(PDO $db, string $noegle, bool $kunAktive = true): ?array {
     if (!preg_match('/^(\d{1,9})-(\d{1,6})-([a-f0-9]{32})$/', $noegle, $m) || !signatur_ok("erhverv:{$m[1]}:{$m[2]}", $m[3])) return null;

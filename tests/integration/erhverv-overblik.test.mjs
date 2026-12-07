@@ -95,12 +95,21 @@ const hent = async () => {
   return (rapport = await r.json());
 };
 
-test("de gamle nøgler er der stadig, så erhverv/rapport.html virker som før", async () => {
+test("de gamle nøgler er der stadig, så kortsiden og listen virker som før", async () => {
   const d = await hent();
   for (const n of ["kunde", "meta", "signaler", "foelger", "udbud", "pipeline", "pipelineStatus", "udbudGrupper", "vurderinger"]) assert.ok(n in d, n);
   assert.deepEqual(d.kunde.kommuner.map((k) => k.slug), ["vejle", "kolding", "laesoe"]);
   // Søgeordssagen fra sager.json er med i signalerne
   assert.ok(d.signaler.some((s) => s.id === "vejle-ord" && s.ty.ord === "havnebad"));
+});
+
+test("kortsidens natkort: flisenøglen giver adgang til api/flise.php, uden nøgle eller med en forkert er der lukket", async () => {
+  const d = await hent();
+  assert.match(d.fliser, /^\d+\.\d{10}\.[a-f0-9]{32}$/);
+  // Uden for Danmark svarer serveren 404 uden at hente noget hos OpenStreetMap; det viser, at nøglen blev godtaget
+  assert.equal((await fetch(URL_ + "api/flise.php?z=10&x=0&y=0&t=" + d.fliser)).status, 404);
+  assert.equal((await fetch(URL_ + "api/flise.php?z=10&x=0&y=0")).status, 401);
+  assert.equal((await fetch(URL_ + "api/flise.php?z=10&x=0&y=0&t=" + d.fliser.replace(/.$/, (c) => (c === "0" ? "1" : "0")))).status, 401);
 });
 
 test("tilJer: højst tre, kun den rigtige sag og kun én gang pr. sag", async () => {
@@ -272,8 +281,10 @@ test("salgssiden: kun for redaktionen, mail sendes fra serveren, sms laves til B
   // En aktiv kunde kan ikke få formularen til bestilling
   const aktiv = await saelg({ handling: "send", til: "kunde@example.test", firma: "Testfirma", kommuner: ["vejle"], hvad: "bestil" }, c);
   assert.equal(aktiv.status, 400); assert.match((await aktiv.json()).fejl, /allerede kunde/);
-  // Rapportsiden åbner formularen, når linket har &bestil
-  assert.match(readFileSync(join(ROD, "erhverv", "rapport.html"), "utf8"), /\(\^\|&\)bestil\(&\|\$\)/);
+  // Linket går til kortsiden, som åbner formularen, når linket har &bestil; gamle rapport.html-links sendes videre med alt efter #
+  assert.match(sms.link, /erhverv\/overblik\.html#k=/);
+  assert.match(readFileSync(join(ROD, "erhverv", "overblik.html"), "utf8"), /\(\^\|&\)bestil\(&\|\$\)/);
+  assert.match(readFileSync(join(ROD, "erhverv", "rapport.html"), "utf8"), /location\.replace\("overblik\.html" \+ location\.hash\)/);
 });
 
 test("salgssiden: brancher gemmes, QR-koden opretter prøven uden at sende noget, og listen viser, om rapporten er åbnet", async () => {
