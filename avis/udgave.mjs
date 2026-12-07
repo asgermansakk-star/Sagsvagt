@@ -22,11 +22,13 @@ const escJs = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "
 
 // Søgesiden. rod: vej til sidens rod. data: adressen på sagerne (JSON). valg: [{ navn, href }] for kommunevælgeren,
 // href fra roden. aktiv: den valgte kommune. emner: { id: { navn } }.
-export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug }) {
+// veje: [[href, navn]] til resten af Find-fanen (emner, kort, steder, bydele), som piller under søgefeltet (Asger 7/12-2026)
+export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug, veje = [] }) {
   const vaelger = valg.length > 1 ? `<label class="soeg-kommune"><span>Kommune</span><select id="kommune-valg" aria-label="Vælg kommune">${valg.map((v) => `<option value="${escJs(rod + v.href)}"${v.navn === aktiv ? " selected" : ""}>${escJs(v.navn)}</option>`).join("")}</select></label>` : "";
   return `<div class="wrap"><div class="listing soeg-side">
-  <h1>Søg i sagerne</h1>
-  <form class="soeg-felt" role="search" onsubmit="return false"><input type="search" id="q" placeholder="fx cykelsti, skole eller budget" aria-label="Søg i sagerne" autocomplete="off">${vaelger}</form>
+  <h1>Find</h1>
+  <form class="soeg-felt" role="search" onsubmit="return false"><input type="search" id="q" placeholder="fx cykelsti, skole eller budget" aria-label="Søg i sagerne" autocomplete="off">${vaelger}</form>${veje.length ? `
+  <nav class="mo-vaelg find-veje" aria-label="Find">${veje.map(([h, t]) => `<a href="${h}">${escJs(t)}</a>`).join("")}</nav>` : ""}
   <ul class="chips" id="emnefilter" aria-label="Vis kun ét emne"><li><button type="button" data-emne="" aria-pressed="true">Alle emner</button></li>${Object.entries(emner).map(([id, e]) => `<li><button type="button" data-emne="${id}" aria-pressed="false">${escJs(e.navn)}</button></li>`).join("")}</ul>
   <p class="intro" id="antal" aria-live="polite"></p>
   <div id="resultater"></div>
@@ -170,7 +172,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
     href: (s) => `../../${s.url}`, billede: (s) => `../../${billedeSti(s)}`,
     tag: (s) => s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : "",
     navn: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">${esc(m.udvalg)}</a>` : esc(m.udvalg),
-    mere: (m) => `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>` })}
+    mere: (m) => `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>`, veje: [["udvalg.html", "Udvalg"], ["partier.html", "Politikerne"], ["hoeringer.html", "Høringer"]] })}
 </div></div>`,
   });
 
@@ -205,7 +207,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
   await writeFile(join(ROD, R, "sager.json"), JSON.stringify(data));
   await skriv(`${R}/soeg.html`, {
     titel: `Søg i sagerne, ${k.navn} – Sagsvagt`, beskrivelse: `Søg i alle sager fra byrådet og udvalgene i ${k.kommune}.`, rod: "../../", aktiv: "k-soeg",
-    indhold: soegIndhold({ rod: "../../", data: "sager.json", antal: egne.length, valg, aktiv: k.navn, emner: EMNER, slug: k.slug }),
+    indhold: soegIndhold({ rod: "../../", data: "sager.json", antal: egne.length, valg, aktiv: k.navn, emner: EMNER, slug: k.slug, veje: [["emne/", "Emner"], ["sted/", "Steder"], ["bydel/", "Bydele"]] }),
   });
   return stier;
 }

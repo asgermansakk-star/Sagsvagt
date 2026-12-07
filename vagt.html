@@ -217,7 +217,8 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
   <a class="logo" href="./" aria-label="Sagsvagt, til forsiden"><img src="assets/sagsvagt-vandret-nat.svg" alt="Sagsvagt" width="112" height="36"></a>
   <a class="top-kommune" href="kommune/"><b id="top-kommune-navn">København</b><span>Skift kommune</span></a>
   <script>try{var k=JSON.parse(localStorage.getItem("svKommune")||"null");if(k&&k.n)document.getElementById("top-kommune-navn").textContent=k.n}catch(e){}</script>
-  <nav aria-label="Hovedmenu"><a href="./" aria-current="page">Forside</a><a href="erhverv.html">Erhverv</a><a href="soeg.html">Søg</a></nav>
+  <!-- Samme faner som glasmenuen (Asger 7/12-2026, én menu); på telefonen står de i glasbjælken nederst, Mig med Erhverv m.m. -->
+  <nav aria-label="Hovedmenu"><a href="./" aria-current="page">I dag</a><a href="moeder.html">Møder</a><a href="soeg.html">Find</a></nav>
   <div class="hand"><a class="knap linje log-ind" href="min/">Log ind</a><a class="knap" href="#tilmeld">Skriv dig op</a><a class="top-ikon" href="min/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.3-3.2 4-4.9 7.2-4.9s5.9 1.7 7.2 4.9"/><circle cx="12" cy="12" r="10.2"/></svg><span>Min side</span></a></div>
 </div></header>
 
@@ -318,11 +319,6 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
 </footer>
 
 <!--#include virtual="/del/menu.html" -->
-<script>
-/* Menuen nederst kommer først frem, når toppen er rullet forbi, så den ikke dækker søgefeltet */
-(() => { const m = document.querySelector(".bundmenu"), top = document.querySelector(".hero"); if (!m || !top || !("IntersectionObserver" in window)) return;
-  m.classList.add("gemt"); new IntersectionObserver(([e]) => m.classList.toggle("gemt", e.isIntersecting), { rootMargin: "0px 0px -35% 0px" }).observe(top); })();
-</script>
 <script>
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

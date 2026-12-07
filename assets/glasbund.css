@@ -1,64 +1,69 @@
-/* Glaspanelets telefonudgave og "Mere" (Asger 6/12-2026, gennemgangens punkt 1 og 3). Hentes af glaspanelet selv (avis/nyforside.mjs
-   glasMenu), så den står på avisens forside, alle avissider og Min avis. Logget ind er der nu én menu overalt:
-   - computer: panelet til venstre; Menu-knappen nederst er væk, og resten af avisen ligger under "Mere" i panelet
-   - telefon og tablet (under 1000 px): en svævende glasbjælke med I dag, Møder, Min avis og Menu, Søg som rund knap for sig,
-     og Menu åbner selve panelet som et ark nedefra. Avishovedets "Skriv dig op", tab-bjælken og Menu-knappen skjules.
-   Logget ud (html.ude) er uændret: design ét med tab-bjælken og Menu-knappen.
-   Farverne virker både med avis.css (--a-flade, --nat, --muted, --a-kant) og forsidens avisforside.css (--flade, --tekst, --graa, --kant). */
-.gm-bund, .gm-slor { display: none; }
-/* Min avis har sin egen .ikon-knap (rund, lys ved hover); ikonerne i panelet og bjælken er kun streg-ikoner */
-.gm .ikon, .gm-bund .ikon { display: block; background: none !important; border-radius: 0; }
+/* Én menu overalt (Asger 7/12-2026: "Den skal være dumhedstæt og nem at finde rundt i"). Hentes af menuen selv (glasMenu i
+   avis/nyforside.mjs), så den står på avisens forsider, alle avissider, Min avis og sagsvagt.dk's forside (del/menu.html).
+   Fire faner, ens logget ind og ud: I dag, Møder, Find og Mig.
+   - computer (fra 1000 px): fanerne i glaspanelet til venstre (avis.css og avisforside.css); Mig åbner arket ved siden af
+   - telefon og tablet: en svævende glasbjælke nederst; Mig åbner arket nedefra over bjælken
+   Arket viser et udsnit og kan scrolles, så det aldrig går op under statuslinjen (Asger 7/12-2026).
+   Farverne virker med avis.css (--a-flade, --nat, --muted, --a-kant), forsidens avisforside.css (--flade, --tekst, --graa, --kant)
+   og sagsvagt.dk's forside (stilren.css); resten har faste reserver. */
+:where(.gm), .gm-bund, .gm-slor, .gm-mig[hidden] { display: none; }
+.gm .ikon, .gm-bund .ikon, .gm-mig .ikon { display: block; background: none !important; border-radius: 0; }
+/* Logget ud (klassen "ude" sættes af menuens script ud fra sv-inde) står Log ind og Skriv dig op øverst i Mig */
+.gm-mig:not(.ude) .mig-ud, .gm-mig.ude .mig-ind { display: none !important; }
 
-/* "Mere" i panelet: foldes ud på stedet; står man på en af siderne, er den åben fra start */
-.gm-mere > .gm-p:not(summary) { margin-top: 2px; }
-.gm-mere > summary { list-style: none; cursor: pointer; }
-.gm-mere > summary::-webkit-details-marker { display: none; }
-.gm-mere > summary .ikon:last-child { margin-left: auto; width: 16px; height: 16px; transition: transform .2s; }
-.gm-mere[open] > summary .ikon:last-child { transform: rotate(180deg); }
-.gm-mere[open] > summary { color: var(--nat, var(--tekst)); }
-@media (prefers-reduced-motion: reduce) { .gm-mere > summary .ikon:last-child { transition: none; } }
+/* Mig-arket: samme punkter på telefon og computer */
+.gm-mig { display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: 60; padding: 10px; border-radius: 28px; font-family: var(--rund, system-ui, sans-serif);
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: none;
+  background: var(--a-flade, var(--flade, #FCFBF8)); color: var(--nat, var(--tekst, #0E0F14));
+  box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant, rgba(14,15,20,.08))), 0 30px 80px rgba(14,15,20,.3); animation: gm-op .22s cubic-bezier(.2,.8,.2,1); }
+.gm-mig > * { flex-shrink: 0; }
+.gm-mig .gm-p { display: flex; width: 100%; align-items: center; gap: 12px; height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: none; cursor: pointer; text-align: left;
+  color: var(--nat, var(--tekst, #0E0F14)); font: 600 16px var(--rund, system-ui, sans-serif); text-decoration: none; transition: background .2s; }
+.gm-mig .gm-p:hover { background: color-mix(in srgb, var(--nat, var(--tekst, #0E0F14)) 5%, transparent); }
+.gm-mig .gm-p:focus-visible { outline: 2px solid var(--vin, #8A2430); outline-offset: -2px; }
+.gm-mig .gm-p .ikon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; color: var(--muted, var(--graa, #56535A)); }
+.gm-mig .gm-p small { margin-left: auto; font: 600 13px var(--rund, system-ui, sans-serif); color: var(--muted, var(--graa, #56535A)); white-space: nowrap; }
+.gm-mig .gm-streg { flex: none; height: 1px; margin: 6px 12px; background: var(--a-kant, var(--kant, rgba(14,15,20,.08))); }
+.gm-mig .vippe { margin-left: auto; position: relative; width: 38px; height: 22px; flex: none; border-radius: 999px; background: color-mix(in srgb, var(--nat, var(--tekst, #0E0F14)) 16%, transparent); transition: background .2s; }
+.gm-mig .vippe::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #FCFBF8; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s; }
+.gm-mig [aria-pressed="true"] .vippe { background: var(--vin, #8A2430); }
+.gm-mig [aria-pressed="true"] .vippe::after { transform: translateX(16px); }
+.mig-fod { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 12px 6px; font: 600 13px var(--rund, system-ui, sans-serif); }
+.mig-fod a { color: var(--muted, var(--graa, #56535A)); text-decoration: none; padding: 6px 0; }
+.mig-fod a:hover { color: var(--nat, var(--tekst, #0E0F14)); }
+html.gm-ark .gm-slor { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(14,15,20,.38); }
+@keyframes gm-op { from { opacity: 0; transform: translateY(12px); } }
 
-/* Logget ind: Menu-knappen nederst er afløst af panelet (computer) og bjælken (telefon) */
-html:not(.ude) .bundmenu { display: none !important; }
-html:not(.ude) body:has(> .bundmenu) { padding-bottom: 0; }
+/* Computer: panelets Mig-knap ligner de andre faner, og arket står ved siden af panelet */
+button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; }
+.gm button.gm-p { font: 600 15px var(--rund, system-ui, sans-serif); }
+.gm button.gm-p[aria-expanded="true"] { background: color-mix(in srgb, var(--nat, var(--tekst, #0E0F14)) 8%, transparent); color: var(--nat, var(--tekst, #0E0F14)); }
+@media (min-width: 1000px) {
+  .gm-mig { left: 284px; top: 50%; transform: translateY(-50%); width: 340px; max-height: calc(100vh - 40px); }
+  @keyframes gm-op { from { opacity: 0; } }
+  html.gm-ark .gm-slor { background: rgba(14,15,20,.12); }
+}
 
 @media (max-width: 999px) {
-  html:not(.ude) .tabbar { display: none !important; }
-  html:not(.ude) .masthead .mh-handling, html:not(.ude) .masthead.to .mh-nav { display: none !important; }
-  html:not(.ude) body, html:not(.ude) body:has(> .bundmenu) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-
-  html:not(.ude) .gm-bund { position: fixed; z-index: 61; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: 520px; margin-inline: auto;
-    display: flex; gap: 10px; align-items: center; font-family: var(--rund); }
-  .gm-faner, .gm-soeg { background: color-mix(in srgb, var(--a-flade, var(--flade)) 84%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
-    box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), inset 0 1px 0 rgba(255,255,255,.3), 0 12px 34px rgba(14,15,20,.18); }
-  .gm-faner { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; border-radius: 999px; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .gm-bund { position: fixed; z-index: 61; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: 520px; margin-inline: auto;
+    display: flex; font-family: var(--rund, system-ui, sans-serif); }
+  .gm-faner { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 5px; border-radius: 999px;
+    background: color-mix(in srgb, var(--a-flade, var(--flade, #FCFBF8)) 84%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant, rgba(14,15,20,.08))), inset 0 1px 0 rgba(255,255,255,.3), 0 12px 34px rgba(14,15,20,.18); }
   .gm-faner a, .gm-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; margin: 0; padding: 6px 0 5px; border: 0; border-radius: 999px;
-    background: none; color: var(--muted, var(--graa)); font: 600 10.5px/1.2 var(--rund); letter-spacing: 0; text-decoration: none; cursor: pointer; transition: background .2s, color .2s; }
+    background: none; color: var(--muted, var(--graa, #56535A)); font: 600 10.5px/1.2 var(--rund, system-ui, sans-serif); letter-spacing: 0; text-decoration: none; cursor: pointer; transition: background .2s, color .2s; }
   .gm-bund .ikon { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  .gm-faner a[aria-current], .gm-menu[aria-expanded="true"] { background: color-mix(in srgb, var(--nat, var(--tekst)) 9%, transparent); color: var(--vin); }
-  .gm-faner a:focus-visible, .gm-menu:focus-visible, .gm-soeg:focus-visible { outline: 2px solid var(--vin); outline-offset: 2px; }
-  .gm-soeg { display: grid; place-items: center; width: 62px; height: 62px; flex: none; border-radius: 50%; color: var(--nat, var(--tekst)); }
-  .gm-soeg[aria-current] { color: var(--vin); }
-  .gm-soeg .ikon { width: 24px; height: 24px; }
-
-  /* Menu: panelet som et ark over bjælken, med et slør bag */
-  html.gm-ark .gm-slor { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(14,15,20,.38); }
-  html.gm-ark .gm { display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: 60; left: 12px; right: 12px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
-    width: auto; max-width: 520px; margin-inline: auto; transform: none; padding: 10px; border-radius: 28px;
-    /* Asger 7/12-2026: panellet må ikke gå op under statuslinjen. Det viser et udsnit (højst 68 % af skærmen og altid luft
-       over sig), og resten scrolles frem; en blød fade nederst viser, at der er mere. */
-    max-height: min(68dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 84px - 64px));
-    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
-    background: var(--a-flade, var(--flade)); box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), 0 30px 80px rgba(14,15,20,.3); animation: gm-op .22s cubic-bezier(.2,.8,.2,1); }
-  /* Punkterne må ikke krympe for at passe ind; så kan panelet scrolle */
-  html.gm-ark .gm > * { flex-shrink: 0; }
-  html.gm-ark .gm::after { content: ""; position: sticky; bottom: -10px; flex: none; height: 32px; margin: 0 -10px -10px; pointer-events: none;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--a-flade, var(--flade)) 0%, transparent), var(--a-flade, var(--flade))); border-radius: 0 0 28px 28px; }
-  html.gm-ark .gm-logo { display: none; }
-  html.gm-ark .gm-p { height: 46px; font-size: 16px; }
-  @keyframes gm-op { from { opacity: 0; transform: translateY(12px); } }
+  .gm-faner a[aria-current], .gm-menu[aria-current], .gm-menu[aria-expanded="true"] { background: color-mix(in srgb, var(--nat, var(--tekst, #0E0F14)) 9%, transparent); color: var(--vin, #8A2430); }
+  .gm-faner a:focus-visible, .gm-menu:focus-visible { outline: 2px solid var(--vin, #8A2430); outline-offset: 2px; }
+  /* Arket: højst 68 % af skærmen og altid luft over sig; resten scrolles frem, og en blød fade nederst viser, at der er mere */
+  .gm-mig { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); max-width: 520px; margin-inline: auto;
+    max-height: min(68dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 84px - 64px)); }
+  .gm-mig::after { content: ""; position: sticky; bottom: -10px; flex: none; height: 24px; margin: 0 -10px -10px; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--a-flade, var(--flade, #FCFBF8))); border-radius: 0 0 28px 28px; }
 }
-@media (max-width: 999px) and (prefers-reduced-motion: reduce) { html.gm-ark .gm { animation: none; } .gm-faner a, .gm-menu { transition: none; } }
-[data-tema="nat"] .gm-faner, [data-tema="nat"] .gm-soeg { box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), inset 0 1px 0 rgba(255,255,255,.06), 0 12px 34px rgba(0,0,0,.5); }
+@media (prefers-reduced-motion: reduce) { .gm-mig { animation: none; } .gm-faner a, .gm-menu, .gm-mig .vippe, .gm-mig .vippe::after { transition: none; } }
+[data-tema="nat"] .gm-faner { box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), inset 0 1px 0 rgba(255,255,255,.06), 0 12px 34px rgba(0,0,0,.5); }
+[data-tema="nat"] .gm-mig { box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), 0 30px 80px rgba(0,0,0,.6); }
 [data-tema="nat"] .gm-slor { background: rgba(0,0,0,.55); }
-@media print { .gm-bund, .gm-slor { display: none !important; } }
+@media print { .gm-bund, .gm-slor, .gm-mig { display: none !important; } }

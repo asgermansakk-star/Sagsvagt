@@ -24,7 +24,8 @@ const PUNKTER = 4;
  * @param {Function} o.mere   møde → "Se alle sager fra …"-link eller ""
  * @param {string} [o.kalender] link til kalenderfilen med alle møder
  */
-export function moedeListe({ kommende, seneste, idag, esc, href, billede, tag, navn, mere, kalender }) {
+// veje: [[href, navn]] til resten af Møder-fanen (udvalg, politikerne, høringer), som piller øverst (Asger 7/12-2026, én menu)
+export function moedeListe({ kommende, seneste, idag, esc, href, billede, tag, navn, mere, kalender, veje = [] }) {
   const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img src="${billede(s)}" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
   const moede = (m, h = 4) => {
     const vis = m.sager.filter((s) => !s.rutine).slice(0, PUNKTER), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
@@ -54,7 +55,7 @@ export function moedeListe({ kommende, seneste, idag, esc, href, billede, tag, n
     : `Uge ${ugeNr(man)}<span> · ${d(man).getUTCDate()}.${d(man).getUTCMonth() === d(plus(man, 4)).getUTCMonth() ? "" : ` ${MDR[d(man).getUTCMonth()].slice(0, 3)}.`}–${d(plus(man, 4)).getUTCDate()}. ${MDR[d(plus(man, 4)).getUTCMonth()].slice(0, 3)}.</span>`;
   const n = (x) => `<span class="mo-tal">${x}</span>`;
   return `<nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende ${n(kommende.length)}</a><a href="#seneste">Seneste ${n(seneste.length)}</a>
+    <a href="#kommende">Kommende ${n(kommende.length)}</a><a href="#seneste">Seneste ${n(seneste.length)}</a>${veje.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join("")}
     ${kalender ? `<a class="mo-kal" href="${kalender}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Føj alle møder til din kalender</a>` : ""}
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>

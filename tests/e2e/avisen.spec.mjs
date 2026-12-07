@@ -41,7 +41,7 @@ test("logget ind er forsiden selve avisen, og glaspanelet står også på avisen
   await page.goto("/emne/");
   if (info.project.name === "computer") {
     await expect(page.locator("aside.gm")).toBeVisible();
-    await expect(page.locator("aside.gm a[aria-current]")).toHaveText("Emner");
+    await expect(page.locator("aside.gm a[aria-current]")).toHaveText("Find"); // Emner hører under Find (én menu, 7/12-2026)
     await expect(page.locator("header.masthead")).toBeHidden();
   } else await expect(page.locator("aside.gm")).toBeHidden();
 });
@@ -112,45 +112,56 @@ test("uden login dækker et login-lag avisens forsider, men siden bliver liggend
   await expect(page).toHaveURL(new RegExp(sag.replace(/[.]/g, "\\.") + "$"));
 });
 
-test("forsidens menu har kun Forside, Erhverv og Søg og er ikke bredere end en telefon (uden login)", async ({ page }) => {
+test("forsidens menu har de samme faner som avisen, og på telefonen står de kun i glasbjælken (uden login)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await expect(page.locator("header nav[aria-label=Hovedmenu] a")).toHaveText(["Forside", "Erhverv", "Søg"]);
+  await expect(page.locator("header nav[aria-label=Hovedmenu] a")).toHaveText(["I dag", "Møder", "Find"]);
   await page.setViewportSize({ width: 375, height: 800 });
-  const hoejre = await page.locator("header nav[aria-label=Hovedmenu] a").last().evaluate((a) => a.getBoundingClientRect().right);
-  expect(hoejre).toBeLessThanOrEqual(375);
+  await expect(page.locator("header nav[aria-label=Hovedmenu]")).toBeHidden();
+  await expect(page.locator(".gm-faner")).toBeVisible();
 });
 
-test("resten af menuen ligger i menuen nederst på sagsvagt.dk's forside (uden login)", async ({ page }) => {
+// Én menu (Asger 7/12-2026): de samme fire faner logget ind og ud; Mig åbner et ark med det, der er ens eget
+test("sagsvagt.dk's forside har de fire faner på telefonen, og Mig har Log ind og Skriv dig op (uden login)", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobil", "glasbjælken står kun på telefonen");
   await page.goto("/");
-  await page.locator("#sker-h").scrollIntoViewIfNeeded();
-  await page.locator(".bundmenu summary").click();
-  await expect(page.locator(".bm-ark")).toContainText("Avisen");
-  await expect(page.locator(".bm-ark")).toContainText("Høringer");
+  await expect(page.locator(".gm-faner > *")).toHaveText(["I dag", "Møder", "Find", "Mig"]);
+  await expect(page.locator('.gm-faner a[aria-current="page"]')).toHaveText("I dag");
+  await page.locator(".gm-faner [data-mig]").click();
+  await expect(page.locator("#mig")).toBeVisible();
+  await expect(page.locator("#mig a", { hasText: "Log ind" })).toBeVisible();
+  await expect(page.locator("#mig a", { hasText: "Skriv dig op" })).toBeVisible();
+  await expect(page.locator("#mig a", { hasText: "Mine sager" })).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mig")).toBeHidden();
 });
 
-test("avisforsiden: glaspanel med menuen på computeren, glasbjælke med fire faner og Søg på telefonen", async ({ page }, info) => {
+for (const inde of [false, true]) test(`avisens sider har én menu med I dag, Møder, Find og Mig (${inde ? "logget ind" : "uden login"})`, async ({ page }, info) => {
+  await page.goto("/moeder.html");
+  if (inde) { await page.evaluate(() => localStorage.setItem("sv-inde", "1")); await page.reload(); }
+  await expect(page.locator(".tabbar, .bundmenu, .mh-nav")).toHaveCount(0);
+  const faner = info.project.name === "computer" ? page.locator("aside.gm > .gm-p") : page.locator(".gm-faner > *");
+  await expect(faner).toHaveText(["I dag", "Møder", "Find", "Mig"]);
+  await expect(faner.nth(1)).toHaveAttribute("aria-current", "page");
+  await expect(info.project.name === "computer" ? page.locator(".gm-bund") : page.locator("aside.gm")).toBeHidden();
+  // Udvalg, politikerne og høringer ligger under Møder
+  for (const n of ["Udvalg", "Politikerne", "Høringer"]) await expect(page.locator(".mo-vaelg a", { hasText: n }).first()).toBeVisible();
+  // Mig: logget ind står ens egne sider, logget ud Log ind
+  await faner.nth(3).click();
+  await expect(page.locator("#mig")).toBeVisible();
+  await expect(faner.nth(3)).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#mig a", { hasText: inde ? "Mine sager" : "Log ind" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mig")).toBeHidden();
+  // Find har emner, kort og steder som piller
+  await page.goto("/soeg.html");
+  for (const n of ["Emner", "Kort", "Steder", "Bydele"]) await expect(page.locator(".find-veje a", { hasText: n })).toBeVisible();
+});
+
+test("avisforsiden: \"Vis flere\" under Kort nyt viser flere", async ({ page }) => {
   await page.goto("/index.html");
   await page.evaluate(() => localStorage.setItem("sv-inde", "1"));
   await page.reload();
-  if (info.project.name === "computer") {
-    await expect(page.locator("aside.gm")).toBeVisible();
-    for (const n of ["I dag", "Emner", "Møder", "Søg", "Mine sager", "Gemte", "Erhverv"]) await expect(page.locator("aside.gm a", { hasText: n }).first()).toBeVisible();
-    await expect(page.locator(".gm-bund")).toBeHidden();
-    // Resten af avisen (Høringer, Kort …) foldes ud under "Mere" i panelet
-    await page.locator(".gm-mere summary").click();
-    await expect(page.locator("aside.gm a", { hasText: "Høringer" })).toBeVisible();
-  } else {
-    await expect(page.locator("aside.gm")).toBeHidden();
-    await expect(page.locator(".gm-faner > *")).toHaveText(["I dag", "Møder", "Min avis", "Menu"]);
-    await expect(page.locator(".gm-soeg")).toBeVisible();
-    // Menu åbner panelet som et ark, Escape lukker det igen
-    await page.locator(".gm-menu").click();
-    await expect(page.locator("aside.gm")).toBeVisible();
-    await expect(page.locator(".gm-menu")).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Escape");
-    await expect(page.locator("aside.gm")).toBeHidden();
-  }
-  // Nattilstand og "Vis flere" under Kort nyt
   const skjulte = await page.locator("#kortnyt .nyt[hidden]").count();
   if (skjulte) { await page.locator(".vis-flere").click(); expect(await page.locator("#kortnyt .nyt[hidden]").count()).toBeLessThan(skjulte); }
 });

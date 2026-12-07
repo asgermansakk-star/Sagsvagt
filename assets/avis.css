@@ -950,31 +950,15 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 .soeg-felt input, .soeg-felt select { background-color: var(--a-flade) !important; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(14,15,20,.16); }
 .soeg-felt input:focus, .soeg-felt select:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--indigo); }
 
-/* Avisens hoved, når man ikke er logget ind (html.ude, sat af det lille script i hovedet på alle sider): design ét som på sagsvagt.dk's
-   forside. Kommunen skjules, menuen rykker op i samme række som logoet, og kontoikonet bliver til en Log ind-pille. */
-@media (min-width: 721px) {
-  html.ude .masthead.to { position: sticky; }
-  html.ude .masthead.to .mh-edition { display: none; }
-  html.ude .masthead.to .mh-nav { position: absolute; inset: 0 0 auto; border: 0; pointer-events: none; }
-  html.ude .masthead.to .mh-nav .wrap { justify-content: flex-start; min-height: 84px; align-items: center; padding-left: 206px; } /* flugter med menuen på forsiden */
-  html.ude .masthead.to .mh-nav a { pointer-events: auto; }
-  html.ude .masthead.to .mh-top { min-height: 84px; }
-}
-html.ude .masthead .mh-ikon { flex-direction: row; min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 .9375rem var(--rund); opacity: 1; }
-html.ude .masthead .mh-ikon svg { display: none; }
-html.ude .masthead .mh-ikon .ud { display: inline !important; }
-.mh-ikon .ud, html.ude .masthead .mh-ikon .ind { display: none !important; }
-html.ude .masthead.to .mh-handling { gap: 10px; flex-direction: row-reverse; }
-
-/* Glaspanelet til venstre på computeren, som på avisens forside (assets/avisforside.css), på alle avisens sider, når man er
-   logget ind (Asger 6/12-2026: "Det skal være et gennemgående design"). Logget ud står avishovedet (design ét). */
+/* Glaspanelet til venstre på computeren, som på avisens forside (assets/avisforside.css), på alle avisens sider, logget ind og
+   ud (Asger 6/12 og 7/12-2026: "Det skal være et gennemgående design", én menu). */
 .gm { display: none; }
 @media (min-width: 1000px) {
-  html:not(.ude) body { padding-left: 284px; }
-  html:not(.ude) .masthead:not(.min-hoved) { display: none !important; }
-  html:not(.ude) body::before { content: ""; position: fixed; z-index: -1; left: -140px; top: 14vh; width: 540px; height: 72vh; pointer-events: none; filter: blur(70px); opacity: .5;
+  html body { padding-left: 284px; }
+  html .masthead:not(.min-hoved) { display: none !important; }
+  html body::before { content: ""; position: fixed; z-index: -1; left: -140px; top: 14vh; width: 540px; height: 72vh; pointer-events: none; filter: blur(70px); opacity: .5;
     background: radial-gradient(40% 32% at 40% 30%, rgba(40,55,122,.4), transparent 70%), radial-gradient(40% 30% at 60% 74%, rgba(138,36,48,.34), transparent 70%); }
-  html:not(.ude) .gm { display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none; position: fixed; z-index: 45; left: 20px; top: 50%; transform: translateY(-50%); width: 244px; padding: 18px 10px 12px; border-radius: 30px;
+  html .gm { display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none; position: fixed; z-index: 45; left: 20px; top: 50%; transform: translateY(-50%); width: 244px; padding: 18px 10px 12px; border-radius: 30px;
     background: color-mix(in srgb, var(--a-flade) 60%, transparent); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
     box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 1px 0 rgba(255,255,255,.35), 0 24px 60px rgba(14,15,20,.14); }
 }
@@ -983,8 +967,8 @@ html.ude .masthead.to .mh-handling { gap: 10px; flex-direction: row-reverse; }
 .gm .logo-kalk { display: none; }
 /* Min avis: panelet afløser sidernes faner og logoet på computeren; datoen og Konto bliver stående øverst */
 @media (min-width: 1000px) {
-  html:not(.ude) .min-hoved .mh-logo, html:not(.ude) .min-hoved .mh-nav > a { display: none !important; }
-  html:not(.ude) .min-hoved .mh-edition { border-left: 0; padding-left: 0; }
+  html .min-hoved .mh-logo, html .min-hoved .mh-nav > a { display: none !important; }
+  html .min-hoved .mh-edition { border-left: 0; padding-left: 0; }
 }
 .gm-p { display: flex; flex: none; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 14px; color: var(--muted); font: 600 15px var(--rund); text-decoration: none; transition: background .2s, color .2s; }
 .gm-p:hover { background: rgba(14,15,20,.05); color: var(--nat); }
@@ -996,7 +980,7 @@ html.ude .masthead.to .mh-handling { gap: 10px; flex-direction: row-reverse; }
 
 /* Møder som en rolig kalenderliste (avis/moedeliste.mjs, Asger 6/12-2026: "Møder siden skal laves om").
    Uge for uge; hver dag ét hvidt kort med datoen i samme brik som forsidens "De næste dage"; punkterne som en kort liste. */
-.moeder .mo-vaelg { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 6px; }
+.moeder .mo-vaelg, .find-veje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 6px; }
 .mo-vaelg a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 15px var(--rund); color: var(--nat); text-decoration: none;
   background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); transition: background .2s, transform .2s; }
 .mo-vaelg a:hover { background: #fff; transform: translateY(-1px); }

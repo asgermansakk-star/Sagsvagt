@@ -177,3 +177,5 @@ html.inde .top .hand { margin-left: auto; gap: 18px; }
   html.inde .top .logo img { height: 36px; }
   html.inde .top-ikon span { display: none; }
 }
+/* Én menu (Asger 7/12-2026): på telefonen står fanerne i glasbjælken nederst (del/menu.html), så rækken øverst skjules */
+@media (max-width: 999px) { #bar nav[aria-label="Hovedmenu"] { display: none; } }
