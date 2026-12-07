@@ -8,7 +8,9 @@
 <link rel="stylesheet" href="../assets/fonts/montserrat.css">
 <style>
 /* Kundens overblik: natkortet over kundens kommuner er scenen; sagerne står som nåle på kortet, og tallene ligger som papirkort ovenpå.
-   Skitse: data kommer fra overblik-eksempel.json i samme form som api/erhverv.php. */
+   To tilstande: med #k=<nøgle> (linket i mailen og fra salget) hentes kundens egne data med POST til ../api/erhverv.php,
+   og natkortet bygges af OpenStreetMaps fliser gennem api/flise.php, så OpenStreetMap ikke ser kunden. Uden nøgle vises
+   eksemplet fra overblik-eksempel.json med det statiske natkort. Prøvekunder får "Vi vil gerne fortsætte" (før i rapport.html). */
 :root{--nat:#0E0F14;--blaek:#0C1430;--indigo:#28377A;--indigo-lys:#5D6BA8;--vin:#8A2430;--rubin:#B04A50;--rosen:#DCA9A5;--lyng:#B7BBD8;--kalk:#E6DFD3;--kalk-lys:#EEE8DE;--kalk-mork:#D9D1C3;--rule:#CFC6B8;--muted:#56535A;--sans:Montserrat,system-ui,sans-serif;--r:18px;--skygge:0 1px 0 rgba(255,255,255,.5) inset,0 18px 40px -18px rgba(14,15,20,.55),0 2px 6px rgba(14,15,20,.18)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--kalk);color:var(--nat);font:500 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
@@ -36,6 +38,7 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .mrk small{display:block;font:500 11px var(--sans);color:rgba(230,223,211,.7)}
 .eks{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px 4px 4px;font:600 11.5px var(--sans);color:rgba(230,223,211,.85)}
 /* Eksemplet (erhverv.html → Eksempel): mærket står i toppen i alle bredder, også på mobil */
+.eks[hidden]{display:none}
 .eks b{border-radius:999px;padding:4px 10px;background:var(--rosen);color:var(--nat);font:700 12px var(--sans);letter-spacing:.01em}
 
 /* Lagene på kortet */
@@ -212,6 +215,25 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
   .ring{grid-template-columns:104px minmax(0,1fr);gap:12px}.ring svg{width:104px;height:104px}
 }
 .alle{display:flex;justify-content:center;padding:0 24px 72px}
+/* Prøvekunder: "Vi vil gerne fortsætte" og formularen med faktureringsoplysninger (før i rapport.html) */
+.proeve p{font:600 14px/1.45 var(--sans);color:var(--muted)}.proeve p b{color:var(--nat)}
+.proeve .btn{margin-top:12px;min-height:44px;padding:0 20px;font-size:14px}
+.proeve .tak{color:var(--nat)}
+dialog.bestil{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:var(--r);padding:0;background:var(--kalk-lys);color:var(--nat);box-shadow:0 24px 60px rgba(14,15,20,.35)}
+dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
+.bestil form{display:grid;gap:14px;padding:24px}
+.bestil h2{font:800 22px/1.15 var(--sans);letter-spacing:-.01em}
+.bestil label{display:grid;gap:6px;font:700 14px var(--sans)}
+.bestil input[type=text],.bestil input[type=email],.bestil textarea{width:100%;min-height:44px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px rgba(14,15,20,.16);padding:8px 12px;font:500 16px var(--sans);color:var(--nat)}
+.bestil textarea{min-height:80px;resize:vertical}
+.bestil fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}.bestil legend{font:700 14px var(--sans);margin-bottom:6px}
+.bestil .valg{display:flex;gap:8px;flex-wrap:wrap}.bestil .valg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(14,15,20,.16);font-weight:600;cursor:pointer}
+.bestil .valg label:has(input:checked){box-shadow:inset 0 0 0 2px var(--nat)}
+.bestil .knapper{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.bestil .btn{min-height:44px;padding:0 20px;font-size:14px}.bestil .btn[disabled]{opacity:.6;cursor:wait}
+.bestil .fejl{color:var(--vin);font-weight:700}
+.bestil input:focus-visible,.bestil textarea:focus-visible,.bestil .btn:focus-visible,.proeve .btn:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.fejlside h1{font:800 19px/1.2 var(--sans);margin-bottom:8px}.fejlside p+p{margin-top:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;border-radius:999px;padding:11px 18px;background:var(--nat);color:var(--kalk);font:600 13px var(--sans);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
 
 /* ---------- Telefon og smalle skærme ---------- */
@@ -258,6 +280,11 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
   </div>
 
   <div class="side">
+    <section class="kort proeve" id="proeve" aria-labelledby="proeve-h" hidden>
+      <p id="proeve-h"></p>
+      <button type="button" class="btn" id="fortsaet">Vi vil gerne fortsætte</button>
+      <p class="tak" id="tak" tabindex="-1" hidden></p>
+    </section>
     <section class="kort" aria-labelledby="ugen">
       <div class="kort-h"><h1 id="ugen">Ugen i jeres kommuner</h1><a class="rund" id="ugen-alle" href="sager.html" aria-label="Se alle signaler, pipeline og udbud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
       <div class="fire">
@@ -287,6 +314,24 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
   </section>
 </div>
 <div class="alle"><a class="btn" id="alle-link" href="sager.html">Se alle signaler, pipeline og udbud</a></div>
+<dialog class="bestil" id="bestil" aria-labelledby="bestil-h">
+  <form method="dialog" id="bestil-form" novalidate>
+    <h2 id="bestil-h">Fortsæt med Sagsvagt Erhverv</h2>
+    <label>Firma<input type="text" name="firma" autocomplete="organization" maxlength="120" required></label>
+    <label>CVR-nummer<input type="text" name="cvr" inputmode="numeric" maxlength="11" required></label>
+    <label>Fakturaen sendes til<input type="email" name="fakturamail" autocomplete="email" maxlength="254" required></label>
+    <label>Kontaktperson<input type="text" name="kontakt" autocomplete="name" maxlength="100"></label>
+    <label>EAN-nummer<input type="text" name="ean" inputmode="numeric" maxlength="16" placeholder="Kun for offentlige kunder"></label>
+    <label>Ordrenummer eller reference<input type="text" name="reference" maxlength="60" placeholder="Hvis det skal stå på fakturaen"></label>
+    <fieldset><legend>Betaling</legend><div class="valg">
+      <label><input type="radio" name="betaling" value="md" checked> Pr. måned</label>
+      <label><input type="radio" name="betaling" value="aar"> Pr. år</label>
+    </div></fieldset>
+    <label>Besked (valgfri)<textarea name="kommentar" maxlength="1000"></textarea></label>
+    <p class="fejl" id="bestil-fejl" role="alert" hidden></p>
+    <div class="knapper"><button type="button" class="btn lys" id="bestil-luk">Fortryd</button><button type="submit" class="btn" id="bestil-send">Send</button></div>
+  </form>
+</dialog>
 
 <script>
 (function () {
@@ -309,16 +354,85 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
   var kortKoe = [];
   window.svKort = { filtrer: function (v) { kortKoe.push(["filtrer", v]); return true; }, vis: function (id) { kortKoe.push(["vis", id]); return true; } };
 
-  fetch("overblik-eksempel.json").then(function (r) { return r.json(); }).then(tegn);
+  // ---- Data: med #k=<nøgle> kundens egne (samme kald som sager.html), ellers eksemplet ----
+  var NOEGLE = (location.hash.match(/(?:^#|&)k=([0-9a-f-]+)(?:&|$)/i) || [])[1] || "";
+  var api = function (data) {
+    data.k = NOEGLE;
+    return fetch("../api/erhverv.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.fejl || "Det kunne ikke gemmes. Prøv igen om lidt."); return j; }); });
+  };
+  function visFejl(t) {
+    $(".side").innerHTML = '<section class="kort fejlside"><h1>Siden kunne ikke åbnes</h1><p>' + esc(t) + '</p><p><a href="../erhverv.html">Om Sagsvagt Erhverv</a></p></section>';
+    $(".under") && ($(".under").hidden = true); $(".alle").hidden = true;
+  }
+  if (NOEGLE) api({ handling: "rapport" }).then(tegn).catch(function (e) { visFejl(e.message || "Siden kunne ikke hentes. Prøv igen om lidt."); });
+  else fetch("overblik-eksempel.json").then(function (r) { if (!r.ok) throw new Error("Eksemplet kunne ikke hentes."); return r.json(); }).then(tegn)
+    .catch(function (e) { visFejl(e.message || "Eksemplet kunne ikke hentes."); });
+
+  // api/erhverv.php sender typerne som {"signaler:plan": navn}, eksemplet som {signaler: [{id, navn}]}
+  function typerListe(t) {
+    if (t && Array.isArray(t.signaler)) return t.signaler;
+    return Object.keys(t || {}).filter(function (k) { return k.indexOf("signaler:") === 0; }).map(function (k) { return { id: k.slice(9), navn: t[k] }; });
+  }
+  // Kundens natkort: der er intet billede, så kortets udsnit regnes ud fra sagernes steder (zoom 10-pixels), og fliserne
+  // hentes gennem vores egen server med den kortlivede flisenøgle fra api/erhverv.php
+  function kundeKort(S, fliser) {
+    var g = S.filter(function (s) { return s.geo; }).map(function (s) { return px(s.geo[1], s.geo[0], 10); });
+    if (!g.length) g = [px(9.5, 56.2, 10)]; // ingen steder endnu: Danmark
+    var xs = g.map(function (p) { return p[0]; }), ys = g.map(function (p) { return p[1]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var W = Math.max(900, (x1 - x0) * 1.3), H = Math.max(520, (y1 - y0) * 1.3);
+    return { fil: "", fliser: "../api/flise.php?z={z}&x={x}&y={y}&t=" + encodeURIComponent(fliser || ""), z: 10,
+      ox: Math.round((x0 + x1) / 2 - W / 2), oy: Math.round((y0 + y1) / 2 - H / 2), W: Math.round(W), H: Math.round(H), kilde: "Kort: © OpenStreetMap-bidragydere", tilpas: [x0, y0, x1, y1] };
+  }
+
+  // "Vi vil gerne fortsætte": formularen med faktureringsoplysninger sendes til api/erhverv.php (handling fortsaet). Asger
+  // får en mail, og hjernen laver salgskladderne. Prøven, prisen og status ændres ikke af knappen. (Flyttet fra rapport.html.)
+  function fortsaet(k) {
+    var dlg = $("#bestil"), f = $("#bestil-form"), knap = $("#fortsaet"), fejlEl = $("#bestil-fejl");
+    var slut = k.proeve_slut ? dato(String(k.proeve_slut).slice(0, 10)) : ""; // "6. jan." slutter selv med punktum
+    $("#proeve-h").innerHTML = "I prøver Sagsvagt Erhverv" + (slut ? " til <b>" + esc(slut) + "</b>" + (/\.$/.test(slut) ? "" : ".") : ".");
+    $("#proeve").hidden = false;
+    knap.addEventListener("click", function () {
+      if (!f.firma.value) { f.firma.value = k.firma || ""; f.fakturamail.value = k.email || ""; f.kontakt.value = k.kontakt || ""; f.cvr.value = k.cvr || ""; }
+      fejlEl.hidden = true;
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+      (f.cvr.value ? f.fakturamail : f.cvr).focus();
+    });
+    $("#bestil-luk").addEventListener("click", function () { dlg.close ? dlg.close() : dlg.removeAttribute("open"); knap.focus(); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = function (n) { return f[n].value.trim(); }, cvr = v("cvr").replace(/\s+/g, ""), ean = v("ean").replace(/\s+/g, "");
+      var fejl = !/^\d{8}$/.test(cvr) ? ["cvr", "CVR-nummeret skal være 8 cifre."]
+        : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("fakturamail")) ? ["fakturamail", "Skriv den e-mail, fakturaen skal sendes til."]
+        : ean && !/^\d{13}$/.test(ean) ? ["ean", "EAN-nummeret skal være 13 cifre. Lad feltet være tomt, hvis I ikke har et."]
+        : !v("firma") ? ["firma", "Skriv firmaets navn."] : null;
+      if (fejl) { fejlEl.textContent = fejl[1]; fejlEl.hidden = false; f[fejl[0]].focus(); return; }
+      var send = $("#bestil-send"); if (send.disabled) return; send.disabled = true; fejlEl.hidden = true;
+      api({ handling: "fortsaet", firma: v("firma"), cvr: cvr, fakturamail: v("fakturamail"), kontakt: v("kontakt"), ean: ean, reference: v("reference"),
+            betaling: f.betaling.value || "md", kommentar: v("kommentar") }).then(function () {
+        dlg.close ? dlg.close() : dlg.removeAttribute("open");
+        knap.hidden = true;
+        var t = $("#tak"); t.textContent = "Tak. Asger sender en ordrebekræftelse med prisen inden for én hverdag. Indtil da er alt åbent."; t.hidden = false; t.focus();
+      }, function (e2) {
+        send.disabled = false;
+        fejlEl.textContent = e2.message || "Det kom ikke frem. Prøv igen, eller skriv til mansa@sagsvagt.dk."; fejlEl.hidden = false;
+      });
+    });
+    // Linket fra salgssiden med "&bestil" (min/saelg.html) åbner formularen med det samme
+    if (/(^|&)bestil(&|$)/.test(location.hash.slice(1))) knap.click();
+  }
 
   function tegn(d) {
     var k = d.kunde, S = d.signaler, idag = d.meta.genereret.slice(0, 10);
-    var typer = {}; (d.meta.typer.signaler || []).forEach(function (t) { typer[t.id] = t.navn; });
+    var typer = {}; typerListe(d.meta.typer).forEach(function (t) { typer[t.id] = t.navn; });
+    if (!d.kort) d.kort = kundeKort(S, d.fliser);
     var stadier = {}; d.meta.stadier.forEach(function (s) { stadier[s.id] = s.navn; });
     $("#prod").textContent = k.produktnavn;
     $("#firma").textContent = k.firma;
     $("#ini").textContent = k.firma.slice(0, 2).toUpperCase();
     $("#kom-n").textContent = k.kommuner.map(function (x) { return x.navn; }).join(", ");
+    if (!d.eksempel && k.status === "proeve") fortsaet(k);
     if (d.eksempel) { $("#eks").hidden = false; $("#eks").innerHTML = "<b>Eksempel</b><span>med rigtige sager fra " + esc(dato(idag)) + "</span>"; }
 
     // ---- Kortet og nålene ----
@@ -332,7 +446,7 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
     var roligt = matchMedia("(prefers-reduced-motion: reduce)").matches, grov = matchMedia("(pointer: coarse)").matches;
     var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     var vigtig = function (a, b) { return (b.rv || 0) - (a.rv || 0) || ((b.f || {}).beloeb_kr || 0) - ((a.f || {}).beloeb_kr || 0); };
-    flade.style.backgroundImage = "url(" + K.fil + ")";
+    if (K.fil) flade.style.backgroundImage = "url(" + K.fil + ")";
     // Uden Leaflet dækker billedet fladen (cover): regn ud, hvor en lat/lon lander i fladens pixels
     function sted(g) {
       var w = flade.clientWidth, h = flade.clientHeight, sk = Math.max(w / K.W, h / K.H);
@@ -355,6 +469,17 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
     }
 
     var medSted = S.filter(function (s) { return s.geo; });
+    // Kundens kort: udsnittet lægges, så alle nåle står i det frie område, ikke under lag-pillerne, forklaringen eller panelet.
+    // Kaldes, når pillerne er tegnet, og før kortet startes.
+    function tilpas() {
+      if (!K.tilpas) return;
+      var o = fri(), w = flade.clientWidth, h = flade.clientHeight, f = K.tilpas;
+      var bw = Math.max(f[2] - f[0], 40), bh = Math.max(f[3] - f[1], 40), fw = o.r - o.l - 56, fh = o.b - o.t - 56;
+      if (!w || !h || fw < 60 || fh < 60) return;
+      var sk = Math.min(fw / bw, fh / bh, 8); // højst zoom 13
+      K.W = w / sk; K.H = h / sk;
+      K.ox = (f[0] + f[2]) / 2 - (o.l + o.r) / 2 / sk; K.oy = (f[1] + f[3]) / 2 - (o.t + o.b) / 2 / sk;
+    }
     // Højst tre etiketter, én pr. kommune: de vigtigste sager. En skjult etiket erstattes ikke af en ny.
     var set = {}, etiketter = medSted.slice().sort(vigtig).filter(function (s) { if (set[s.kn]) return false; set[s.kn] = 1; return true; }).slice(0, 3);
     var NOEGLE = "sv-etiket-skjult", skjulte = {};
@@ -478,7 +603,10 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
         + '<div class="chips">' + (f.beloeb_kr ? '<span class="chip">' + kr(f.beloeb_kr).join(" ") + "</span>" : "") + (f.boliger ? '<span class="chip">' + Math.round(f.boliger) + " boliger</span>" : "") + (s.ty && s.ty.signaler ? '<span class="chip">' + esc(typer[s.ty.signaler] || "") + "</span>" : "") + "</div>"
         + '<div class="knapper"><a class="btn" href="../' + esc(s.url) + '">Læs sagen</a><button class="btn lys" type="button" data-foelg>Følg sagen</button></div>';
       el.querySelector(".luk").addEventListener("click", luk);
-      el.querySelector("[data-foelg]").addEventListener("click", function () { toast(d.eksempel ? "I eksemplet gemmes intet. Hos jer kommer sagen i mandagsmailen, når den rykker." : "Følger"); });
+      el.querySelector("[data-foelg]").addEventListener("click", function () {
+        if (d.eksempel) return toast("I eksemplet gemmes intet. Hos jer kommer sagen i mandagsmailen, når den rykker.");
+        api({ handling: "foelg", id: s.id, til: 1 }).then(function () { toast("I følger sagen. Den kommer i mandagsmailen, når den rykker."); }, function (e) { toast(e.message); });
+      });
       el.addEventListener("click", function (e) { e.stopPropagation(); });
       ramme.appendChild(el);
       b.setAttribute("aria-expanded", "true"); s._nal.setAttribute("aria-expanded", "true"); aaben = { s: s, b: b, el: el };
@@ -548,7 +676,7 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
       + '<button type="button" data-k="alle" aria-label="Vis alle jeres kommuner" title="Vis alle jeres kommuner">' + IKON("M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2") + "</button></div>";
     function kilde() {
       $("#kilde").innerHTML = 'Kort: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bidragydere'
-        + (aktiv ? "" : '<span class="kilde-note"> · Kortet hentes fra OpenStreetMap, når du zoomer ind</span>');
+        + (aktiv || K.fliser ? "" : '<span class="kilde-note"> · Kortet hentes fra OpenStreetMap, når du zoomer ind</span>');
     }
     kilde();
     var ingenKort = function () { toast("Kortet kunne ikke hentes. Prøv igen om lidt."); };
@@ -567,7 +695,7 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
       if (!lk || aktiv) return;
       aktiv = true; engageret = true;
       lk.options.zoomSnap = 1; // hele zoomtrin, så fliserne er skarpe
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, bounds: graense, className: "fliser", updateWhenZooming: false, keepBuffer: 1 }).addTo(lk);
+      if (!K.fliser) L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, bounds: graense, className: "fliser", updateWhenZooming: false, keepBuffer: 1 }).addTo(lk);
       lk.doubleClickZoom.enable(); lk.touchZoom.enable(); lk.keyboard.enable();
       if (!grov) lk.dragging.enable(); // på touch flyttes kortet med to fingre, så siden kan scrolle med én
       flade.setAttribute("role", "region");
@@ -620,7 +748,8 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
       var bb = L.latLngBounds(lk.unproject([K.ox, K.oy], K.z), lk.unproject([K.ox + K.W, K.oy + K.H], K.z));
       graense = bb.pad(.6); lk.setMaxBounds(graense);
       lk.createPane("billede").style.zIndex = 150;
-      L.imageOverlay(K.fil, bb, { pane: "billede" }).on("load", function () { flade.classList.add("klar"); flade.style.backgroundImage = "none"; }).addTo(lk);
+      if (K.fil) L.imageOverlay(K.fil, bb, { pane: "billede" }).on("load", function () { flade.classList.add("klar"); flade.style.backgroundImage = "none"; }).addTo(lk);
+      else L.tileLayer(K.fliser, { minZoom: 7, maxZoom: 18, bounds: graense, className: "fliser", updateWhenZooming: false, keepBuffer: 1 }).once("load", function () { flade.classList.add("klar"); }).addTo(lk);
       daek();
       lk.on("zoomanim", function (e) { animZ = e.zoom; omgrupper(e); });
       lk.on("zoomend", function () { naale.classList.remove("anim"); if (animZ !== lk.getZoom()) grupper(lk.getZoom()); animZ = null; placer(); });
@@ -629,8 +758,8 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
       lk.on("dragend", function () { trukket = Date.now(); });
       grupper(lk.getZoom()); placer();
     }
-    addEventListener("resize", function () { if (!lk) { etiketter.forEach(function (s) { s._ew = 0; }); grupper(zoomNu()); placer(); } });
-    grupper(zoomNu()); placer();
+    addEventListener("resize", function () { if (!lk) { tilpas(); etiketter.forEach(function (s) { s._ew = 0; }); grupper(zoomNu()); placer(); } });
+    tilpas(); grupper(zoomNu()); placer();
     // Leaflet ligger i repoet; det henter ingenting udefra, før man zoomer
     new Promise(function (ok, fejl) {
       if (window.L) return ok();
