@@ -85,8 +85,8 @@
 </section>
 <section class="ek" aria-labelledby="em-kultur">
   <h2 id="em-kultur" class="ek-h"><a href="kultur.html">Kultur og fritid<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></h2>
-  <ul class="ek-l"><li><a href="../../../sag/frederikssund-2026-12-09-oekonomiudvalget-232.html"><b>Etablering af padelbane ved Skibbyhallen</b><small>Økonomiudvalget · 9. december</small></a></li><li><a href="../../../sag/frederikssund-2026-12-01-beskaeftigelse-erhverv-og-unge-76.html"><b>Frederikssund Erhvervs afrapportering for 2025</b><small>Beskæftigelse, Erhverv og Unge · 1. december</small></a></li><li><a href="../../../sag/frederikssund-2026-11-26-folkeoplysningsudvalget-40.html"><b>Rammer og foreløbigt program for idræts,- fritids- og lederprisarrangement 2026</b><small>Folkeoplysningsudvalget · 26. november</small></a></li></ul>
-  <a class="ek-alle" href="kultur.html">Alle 59 sager</a>
+  <ul class="ek-l"><li><a href="../../../sag/frederikssund-2026-12-09-oekonomiudvalget-232.html"><b>Etablering af padelbane ved Skibbyhallen</b><small>Økonomiudvalget · 9. december</small></a></li><li><a href="../../../sag/frederikssund-2026-12-08-fritid-og-kultur-156.html"><b>Inventar til Kulturhuset Elværket</b><small>Fritid og Kultur · 8. december</small></a></li><li><a href="../../../sag/frederikssund-2026-12-01-beskaeftigelse-erhverv-og-unge-76.html"><b>Frederikssund Erhvervs afrapportering for 2025</b><small>Beskæftigelse, Erhverv og Unge · 1. december</small></a></li></ul>
+  <a class="ek-alle" href="kultur.html">Alle 60 sager</a>
 </section>
 <section class="ek" aria-labelledby="em-erhverv">
   <h2 id="em-erhverv" class="ek-h"><a href="erhverv.html">Erhverv og job<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></h2>
@@ -95,8 +95,8 @@
 </section></div></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

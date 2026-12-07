@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">1</span></a><a href="#seneste">Seneste <span class="mo-tal">12</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">2</span></a><a href="#seneste">Seneste <span class="mo-tal">12</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -46,6 +46,16 @@
       <h4><a href="oekonomiudvalget.html">Økonomiudvalget</a></h4>
       <p class="mo-meta">5 punkter på dagsordenen · <a href="https://dagsordner.vordingborg.dk/vis?id=32e2aaa0-af40-4070-b445-56996220a02a" rel="nofollow">Dagsordenen hos kommunen</a></p>
       <ol class="mo-pl"><li><a class="mo-p" href="../../sag/vordingborg-2026-12-09-oekonomiudvalget-2.html"><img src="../../assets/emner/skole.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Skoler og børn</span><b>Beslutningssag - Frigivelse af midler vedr. lokalløn 2026 og 2027</b></span></a></li><li><a class="mo-p" href="../../sag/vordingborg-2026-12-09-oekonomiudvalget-4.html"><img src="../../assets/emner/generel-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>Beslutningssag - Finansiering af ekstra direktørstilling</b></span></a></li><li><a class="mo-p" href="../../sag/vordingborg-2026-12-09-oekonomiudvalget-5.html"><img src="../../assets/emner/generel-4.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>Orienteringssag - Likviditetsprognose pr. 30. november 2026</b></span></a></li><li><a class="mo-p" href="../../sag/vordingborg-2026-12-09-oekonomiudvalget-6.html"><img src="../../assets/emner/skole-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Skoler og børn</span><b>Orienteringssag - Midler til minimumsnormeringer frem til skolestart</b></span></a></li></ol>
+      
+    </article></div>
+  </section>
+<h3 class="mo-uge">Næste uge</h3>
+<section class="mo-dag">
+    <p class="mo-d"><span class="mo-d-tal num">14</span><span class="mo-d-tekst"><b>Mandag</b><span>14. december</span></span></p>
+    <div class="mo-dm"><article class="mo-m">
+      <h4><a href="seniorraadet.html">Seniorrådet</a></h4>
+      <p class="mo-meta">8 punkter på dagsordenen · <a href="https://dagsordner.vordingborg.dk/vis?id=a0fe28b0-206a-4542-bc5c-70057986e784" rel="nofollow">Dagsordenen hos kommunen</a></p>
+      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/vordingborg-2026-12-14-seniorraadet-5.html"><img src="../../assets/emner/aeldre-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Høringssager</b></span></a></li></ol>
       
     </article></div>
   </section>
@@ -141,8 +151,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

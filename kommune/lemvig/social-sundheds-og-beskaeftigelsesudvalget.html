@@ -32,7 +32,7 @@
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-lemvig.html" -->
 <main id="indhold">
-<div class="wrap"><div class="listing"><p class="kicker"><a href="../lemvig.html">Lemvig</a></p><h1>Social-, Sundheds- og Beskæftigelsesudvalget</h1><div class="flere-liste" data-vis="20"><article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/lemvig-2026-12-09-social-sundheds-og-beskaeftigelsesudvalget-1.html">Samarbejdsaftale med Vennekredse på plejecentre i kommunen</a></h2></article>
+<div class="wrap"><div class="listing"><p class="kicker"><a href="../lemvig.html">Lemvig</a></p><h1>Social-, Sundheds- og Beskæftigelsesudvalget</h1><div class="flere-liste" data-vis="20"><article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/lemvig-2026-12-09-social-sundheds-og-beskaeftigelsesudvalget-1.html">Den kommunale investeringsmotor - Proces for udmøntning af den kommunale investeringsmotor 2027 og 2028</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/lemvig-2026-12-09-social-sundheds-og-beskaeftigelsesudvalget-2.html">Ensomhedsmidler - Overblik over forbrug og tilgængelige midler til bekæmpelse af ensomhed</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/lemvig-2026-12-09-social-sundheds-og-beskaeftigelsesudvalget-3.html">§18 tilskud - Fordeling af midler til frivilligt socialt arbejde i 2027</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span> <span class="frist-maerke snart" title="Høringsfrist 2026-12-07">Høring: sidste dag i dag</span></p><h2 class="hl"><a href="../../sag/lemvig-2026-12-09-social-sundheds-og-beskaeftigelsesudvalget-4.html">Kvalitetsstandarder 2027</a></h2></article>
@@ -100,8 +100,8 @@
 <article><p class="kicker"><span class="status besluttet">Besluttet 11. august</span></p><h2 class="hl"><a href="../../sag/lemvig-2026-08-11-social-sundheds-og-beskaeftigelsesudvalget-14.html">Danmark i Bevægelse</a></h2></article></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

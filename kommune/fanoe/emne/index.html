@@ -90,13 +90,13 @@
 </section>
 <section class="ek" aria-labelledby="em-erhverv">
   <h2 id="em-erhverv" class="ek-h"><a href="erhverv.html">Erhverv og job<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></h2>
-  <ul class="ek-l"><li><a href="../../../sag/fanoe-2026-08-17-byraadet-4.html"><b>Midtvejsregulering 2026</b><small>Byrådet · 17. august</small></a></li><li><a href="../../../sag/fanoe-2026-08-17-byraadet-5.html"><b>Hjemtagning af beskæftigelsesområdet</b><small>Byrådet · 17. august</small></a></li></ul>
-  <a class="ek-alle" href="erhverv.html">Alle 5 sager</a>
+  <ul class="ek-l"><li><a href="../../../sag/fanoe-2026-12-07-oekonomiudvalget-4.html"><b>Erhvervelse af areal ved redningsstationen i Sønderho</b><small>Økonomiudvalget · 7. december</small></a></li><li><a href="../../../sag/fanoe-2026-08-17-byraadet-4.html"><b>Midtvejsregulering 2026</b><small>Byrådet · 17. august</small></a></li><li><a href="../../../sag/fanoe-2026-08-17-byraadet-5.html"><b>Hjemtagning af beskæftigelsesområdet</b><small>Byrådet · 17. august</small></a></li></ul>
+  <a class="ek-alle" href="erhverv.html">Alle 6 sager</a>
 </section></div></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

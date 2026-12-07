@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">2</span></a><a href="#seneste">Seneste <span class="mo-tal">9</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">2</span></a><a href="#seneste">Seneste <span class="mo-tal">9</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -96,8 +96,8 @@
     <p class="mo-d"><span class="mo-d-tal num">30</span><span class="mo-d-tekst"><b>Mandag</b><span>30. november</span></span></p>
     <div class="mo-dm"><article class="mo-m">
       <h3><a href="aeldreraadet.html">Ældrerådet</a></h3>
-      <p class="mo-meta">Referatet er ikke offentliggjort endnu · <a href="https://dagsordener.rebild.dk/vis?id=f6ae8122-0150-4d6d-b08f-f1283db4dbf8" rel="nofollow">Dagsordenen hos kommunen</a></p>
-      
+      <p class="mo-meta">Referat · 3 beslutninger · <a href="https://dagsordener.rebild.dk/vis?id=75d4ad95-7f09-4581-acbf-444ff84c6cf7" rel="nofollow">Referatet hos kommunen</a></p>
+      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/rebild-2026-11-30-aeldreraadet-7.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Nyt fra forvaltningen</b></span></a></li><li><a class="mo-p" href="../../sag/rebild-2026-11-30-aeldreraadet-8.html"><img src="../../assets/emner/bolig-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Boliger</span><b>Status på ventelister til plejeboliger</b></span></a></li><li><a class="mo-p" href="../../sag/rebild-2026-11-30-aeldreraadet-10.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Besøg af centerchef for Center Sundhed Kultur og Fritid kl. 10.30-12.30</b></span></a></li></ol>
       
     </article></div>
   </section>
@@ -131,8 +131,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

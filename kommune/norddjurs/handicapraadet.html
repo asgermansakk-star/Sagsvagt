@@ -32,12 +32,7 @@
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-norddjurs.html" -->
 <main id="indhold">
-<div class="wrap"><div class="listing"><p class="kicker"><a href="../norddjurs.html">Norddjurs</a></p><h1>Handicaprådet</h1><article><p class="kicker"><span class="status">Behandlet 3. december</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-12-03-handicapraadet-1.html">Oplæg og orientering om udviklingsproces vedrørende målgrupper i fremtidens botilbud</a></h2></article>
-<article><p class="kicker"><span class="status">Behandlet 3. december</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-12-03-handicapraadet-4.html">Handicaprådets årsberetning 2026</a></h2></article>
-<article><p class="kicker"><span class="status">Behandlet 3. december</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-12-03-handicapraadet-5.html">Handicaprådets mødeplan 2027</a></h2></article>
-<article><p class="kicker"><span class="status">Behandlet 3. december</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-12-03-handicapraadet-6.html">Drøftelse af emner til dialogmøder med udvalgene i 2027</a></h2></article>
-<article><p class="kicker"><span class="status">Behandlet 3. december</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-12-03-handicapraadet-7.html">Beredskabsplan for handicappede</a></h2></article>
-<article><p class="kicker"><span class="status besluttet">Besluttet 5. november</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-11-05-handicapraadet-2.html">Budgetopfølgning for handicaprådet 3. kvartal 2026</a></h2></article>
+<div class="wrap"><div class="listing"><p class="kicker"><a href="../norddjurs.html">Norddjurs</a></p><h1>Handicaprådet</h1><article><p class="kicker"><span class="status besluttet">Besluttet 5. november</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-11-05-handicapraadet-2.html">Budgetopfølgning for handicaprådet 3. kvartal 2026</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 5. november</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-11-05-handicapraadet-3.html">Kvalitetskrav til leverandører af madservice (Sammenhæng til Serviceloven)</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 5. november</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-11-05-handicapraadet-4.html">Kvalitetskrav til leverandører af pleje og praktisk hjælp (Sammenhæng til Serviceloven)</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 5. november</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-11-05-handicapraadet-5.html">Kvalitetskrav til leverandører af helhedspleje i Norddjurs Kommune (Sammenhæng til Ældreloven)</a></h2></article>
@@ -59,8 +54,8 @@
 <article><p class="kicker"><span class="status besluttet">Besluttet 3. september</span></p><h2 class="hl"><a href="../../sag/norddjurs-2026-09-03-handicapraadet-5.html">Handicaprådets arbejdsplan 2026</a></h2></article></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

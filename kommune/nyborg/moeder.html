@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">4</span></a><a href="#seneste">Seneste <span class="mo-tal">10</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">4</span></a><a href="#seneste">Seneste <span class="mo-tal">10</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -44,7 +44,7 @@
     <p class="mo-d"><span class="mo-d-tal num">7</span><span class="mo-d-tekst"><b>I dag</b><span>7. december</span></span></p>
     <div class="mo-dm"><article class="mo-m">
       <h4><a href="oekonomi-og-erhvervsudvalget.html">Økonomi- og Erhvervsudvalget</a></h4>
-      <p class="mo-meta">17 punkter på dagsordenen · <a href="https://dagsordener.nyborg.dk/vis?id=8bdfd15f-2cb5-40b6-be5e-93f8a40ba5ac" rel="nofollow">Dagsordenen hos kommunen</a></p>
+      <p class="mo-meta">18 punkter på dagsordenen · <a href="https://dagsordener.nyborg.dk/vis?id=bf51aa43-79f9-4836-a405-e3c95bcfa76c" rel="nofollow">Dagsordenen hos kommunen</a></p>
       <ol class="mo-pl"><li><a class="mo-p" href="../../sag/nyborg-2026-12-07-oekonomi-og-erhvervsudvalget-2.html"><img src="../../assets/emner/budget-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Rammeudmelding og tidsplan for udarbejdelse af budget 2028</b></span></a></li><li><a class="mo-p" href="../../sag/nyborg-2026-12-07-oekonomi-og-erhvervsudvalget-3.html"><img src="../../assets/emner/budget.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Ledelsesrapportering pr. 30. september 2026</b></span></a></li><li><a class="mo-p" href="../../sag/nyborg-2026-12-07-oekonomi-og-erhvervsudvalget-5.html"><img src="../../assets/emner/generel.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>Svar til Ankestyrelsen vedr. børnesagsbarometret 2026</b></span></a></li><li><a class="mo-p" href="../../sag/nyborg-2026-12-07-oekonomi-og-erhvervsudvalget-6.html"><img src="../../assets/emner/skole.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Skoler og børn</span><b>Tilpasning af serviceniveauet i Funktionsklasserne på Nybroen</b></span></a></li></ol>
       <p class="mo-mere">10 sager mere · <a href="oekonomi-og-erhvervsudvalget.html">Se alle sager fra Økonomi- og Erhvervsudvalget</a></p>
     </article></div>
@@ -150,8 +150,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

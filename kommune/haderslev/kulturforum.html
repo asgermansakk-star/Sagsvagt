@@ -32,7 +32,13 @@
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-haderslev.html" -->
 <main id="indhold">
-<div class="wrap"><div class="listing"><p class="kicker"><a href="../haderslev.html">Haderslev</a></p><h1>Kulturforum</h1><article><p class="kicker"><span class="status besluttet">Besluttet 17. november</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-11-17-kulturforum-2.html">Royal Run 2027 Haderslev - side events</a></h2></article>
+<div class="wrap"><div class="listing"><p class="kicker"><a href="../haderslev.html">Haderslev</a></p><h1>Kulturforum</h1><article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-12-10-kulturforum-2.html">Kulturkalender 2026: Præsentation af evaluering</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-12-10-kulturforum-3.html">Kulturforummets budget 2027</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-12-10-kulturforum-4.html">Forslag til ansøgningsfrister i 2027 for puljen til åbne, kulturelle arrangementer</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-12-10-kulturforum-5.html">Forummets deltagelse i konferencer, seminar og årsmøder</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-12-10-kulturforum-6.html">Foreningsdagen 2027</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-12-10-kulturforum-7.html">Startnumre til Royal Run 2027 i Haderslev</a></h2></article>
+<article><p class="kicker"><span class="status besluttet">Besluttet 17. november</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-11-17-kulturforum-2.html">Royal Run 2027 Haderslev - side events</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 17. november</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-11-17-kulturforum-4.html">Opsamling på Fælles Inspirationsmøde 2026</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 17. november</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-11-17-kulturforum-5.html">Foreningsdagen 2027</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 17. november</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-11-17-kulturforum-6.html">Ansøgninger til puljen til åbne kulturelle arrangementer (november 2026)</a></h2></article>
@@ -49,8 +55,8 @@
 <article><p class="kicker"><span class="status besluttet">Besluttet 25. august</span></p><h2 class="hl"><a href="../../sag/haderslev-2026-08-25-kulturforum-7.html">Orientering (august 2026)</a></h2></article></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

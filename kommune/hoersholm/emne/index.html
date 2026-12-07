@@ -81,7 +81,7 @@
 <section class="ek" aria-labelledby="em-budget">
   <h2 id="em-budget" class="ek-h"><a href="budget.html">Budget og økonomi<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></h2>
   <ul class="ek-l"><li><a href="../../../sag/hoersholm-2026-12-11-sundheds-aeldre-og-socialudvalget-2.html"><b>Status på budgetaftale 2026 - SÆSU (opfølgning 2)</b><small>Sundheds-, Ældre- og Socialudvalget · 11. december</small></a></li><li><a href="../../../sag/hoersholm-2026-12-11-sundheds-aeldre-og-socialudvalget-4.html"><b>Udmøntning af budgetaftale 2027-2030 på aktivitetsområdet</b><small>Sundheds-, Ældre- og Socialudvalget · 11. december</small></a></li><li><a href="../../../sag/hoersholm-2026-12-10-boerne-og-skoleudvalget-2.html"><b>Daginstitutionen Regnbuen - udvide kapaciteten</b><small>Børne- og Skoleudvalget · 10. december</small></a></li></ul>
-  <a class="ek-alle" href="budget.html">Alle 73 sager</a>
+  <a class="ek-alle" href="budget.html">Alle 74 sager</a>
 </section>
 <section class="ek" aria-labelledby="em-kultur">
   <h2 id="em-kultur" class="ek-h"><a href="kultur.html">Kultur og fritid<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></h2>
@@ -95,8 +95,8 @@
 </section></div></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

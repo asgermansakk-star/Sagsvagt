@@ -48,7 +48,7 @@
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-16.html">Godkendelse af styrket opfølgning på budgetaftalens initiativer i udmøntningsplanen</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-17.html">Godkendelse af ordning om spørgetid for Byrådet</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-19.html">Godkendelse af Den generelle beredskabsplan og Beredskabspolitikken for 2026-2029</a></h2></article>
-<article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-20.html">Godkendelse af kulturpolitik</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-20.html">Godkendelse af Sønderborg Kommunes Kulturpolitik 2027-2036</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-21.html">Godkendelse af samarbejds- og økonomiaftale 2027-2029 med Museum Sønderjylland</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-22.html">Godkendelse af udvidelse af botilbuddet Løvkær - Godkendelse af anlægsbevilling og Skema A</a></h2></article>
 <article><p class="kicker"><span class="status kommer">På dagsordenen 9. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-09-oekonomi-og-strategiudvalget-24.html">Orientering om udbudsplan varer- tjenesteydelser og IT 2027</a></h2></article>
@@ -139,8 +139,8 @@
 <article><p class="kicker"><span class="status besluttet">Besluttet 22. april</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-04-22-oekonomi-og-strategiudvalget-33.html">Åben orientering fra formand, medlemmer og direktion</a></h2></article></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

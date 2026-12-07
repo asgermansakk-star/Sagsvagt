@@ -32,7 +32,16 @@
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-soenderborg.html" -->
 <main id="indhold">
-<div class="wrap"><div class="listing"><p class="kicker"><a href="../soenderborg.html">Sønderborg</a></p><h1>Fritidsrådet</h1><article><p class="kicker"><span class="status besluttet">Besluttet 21. oktober</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-10-21-fritidsraadet-2.html">Godkendelse af fordeling af Aktivitetspuljen 2026</a></h2></article>
+<div class="wrap"><div class="listing"><p class="kicker"><a href="../soenderborg.html">Sønderborg</a></p><h1>Fritidsrådet</h1><article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-2.html">Godkendelse af fordeling af Idrætstalentpuljen 2026</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-3.html">Drøftelse af det fremtidige samarbejde med de 3 samråd</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-4.html">Drøftelse af evaluering af Fritidskonferencen</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-5.html">Orientering om ny puljestruktur</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-6.html">Orientering om evaluering af Kultur- og Idrætsnatten 2026</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-7.html">Orientering om DGI samarbejde 2027</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-8.html">Orientering om nye godkendte folkeoplysende foreninger</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-9.html">Orientering om omfordeling på voksenundervisningsområde</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 10. december</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-12-10-fritidsraadet-10.html">Generel orientering</a></h2></article>
+<article><p class="kicker"><span class="status besluttet">Besluttet 21. oktober</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-10-21-fritidsraadet-2.html">Godkendelse af fordeling af Aktivitetspuljen 2026</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 21. oktober</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-10-21-fritidsraadet-3.html">Godkendelse af fordeling af tilskud til folkeoplysende voksenundervisning 2027</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 21. oktober</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-10-21-fritidsraadet-4.html">Godkendelse af mødekalender 2027</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 21. oktober</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-10-21-fritidsraadet-5.html">Drøftelse af model for fordeling af faste tider i haller</a></h2></article>
@@ -48,8 +57,8 @@
 <article><p class="kicker"><span class="status besluttet">Besluttet 14. september</span></p><h2 class="hl"><a href="../../sag/soenderborg-2026-09-14-fritidsraadet-8.html">Generel orientering</a></h2></article></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

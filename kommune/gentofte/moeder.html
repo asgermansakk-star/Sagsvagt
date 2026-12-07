@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">4</span></a><a href="#seneste">Seneste <span class="mo-tal">11</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">4</span></a><a href="#seneste">Seneste <span class="mo-tal">11</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -159,7 +159,7 @@
     <p class="mo-d"><span class="mo-d-tal num">16</span><span class="mo-d-tekst"><b>Mandag</b><span>16. november</span></span></p>
     <div class="mo-dm"><article class="mo-m">
       <h3>Handicaprådet</h3>
-      <p class="mo-meta">Referatet er ikke offentliggjort endnu · <a href="https://dagsordener.gentofte.dk/vis?id=489ac60d-2272-4d37-b336-d3b31259cf70" rel="nofollow">Dagsordenen hos kommunen</a></p>
+      <p class="mo-meta">Referat · <a href="https://dagsordener.gentofte.dk/vis?id=53d11a7e-ca22-4a38-9fa8-e8868f0a3f35" rel="nofollow">Referatet hos kommunen</a></p>
       
       
     </article></div>
@@ -167,8 +167,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

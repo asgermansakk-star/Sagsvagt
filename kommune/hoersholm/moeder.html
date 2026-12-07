@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">6</span></a><a href="#seneste">Seneste <span class="mo-tal">4</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">6</span></a><a href="#seneste">Seneste <span class="mo-tal">4</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -91,9 +91,9 @@
     <p class="mo-d"><span class="mo-d-tal num">3</span><span class="mo-d-tekst"><b>Torsdag</b><span>3. december</span></span></p>
     <div class="mo-dm"><article class="mo-m">
       <h3><a href="oekonomiudvalget.html">Økonomiudvalget</a></h3>
-      <p class="mo-meta">Referatet er ikke offentliggjort endnu · <a href="https://dagsordener.horsholm.dk/vis?id=82106f89-9e84-434c-bbdf-1b20e9daddeb" rel="nofollow">Dagsordenen hos kommunen</a></p>
-      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-1.html"><img src="../../assets/emner/skole-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Skoler og børn</span><b>Jægerhuset - muligheder for nybyg</b></span></a></li><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-2.html"><img src="../../assets/emner/budget.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Evaluering af budgetprocessen 2027-2030</b></span></a></li><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-3.html"><img src="../../assets/emner/budget-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Status på budgetaftale 2026 (opfølgning 2)</b></span></a></li><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-4.html"><img src="../../assets/emner/klima-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Klima og grønt</span><b>Udvikling af Rungsted Havn - orientering om status på projektudviklingen</b></span></a></li></ol>
-      <p class="mo-mere">13 sager mere og 1 rutinesag · <a href="oekonomiudvalget.html">Se alle sager fra Økonomiudvalget</a></p>
+      <p class="mo-meta">Referat · 19 beslutninger · <a href="https://dagsordener.horsholm.dk/vis?id=a555d69f-e907-4085-91f1-ecb4d9da1517" rel="nofollow">Referatet hos kommunen</a></p>
+      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-2.html"><img src="../../assets/emner/budget.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Evaluering af budgetprocessen 2027-2030</b></span></a></li><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-3.html"><img src="../../assets/emner/budget-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Status på budgetaftale 2026 (opfølgning 2)</b></span></a></li><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-4.html"><img src="../../assets/emner/klima-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Klima og grønt</span><b>Udvikling af Rungsted Havn - orientering om status på projektudviklingen</b></span></a></li><li><a class="mo-p" href="../../sag/hoersholm-2026-12-03-oekonomiudvalget-5.html"><img src="../../assets/emner/budget-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Driftsopfølgning 4, 2026</b></span></a></li></ol>
+      <p class="mo-mere">14 sager mere og 1 rutinesag · <a href="oekonomiudvalget.html">Se alle sager fra Økonomiudvalget</a></p>
     </article></div>
   </section>
 <section class="mo-dag">
@@ -126,8 +126,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

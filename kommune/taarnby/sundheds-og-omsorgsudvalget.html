@@ -32,7 +32,12 @@
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-taarnby.html" -->
 <main id="indhold">
-<div class="wrap"><div class="listing"><p class="kicker"><a href="../taarnby.html">Tårnby</a></p><h1>Sundheds- og Omsorgsudvalget</h1><div class="flere-liste" data-vis="20"><article><p class="kicker"><span class="status besluttet">Besluttet 9. november</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-11-09-sundheds-og-omsorgsudvalget-2.html">Orientering; Fællesmøde med Seniorrådet (kl. 15.30-16.15)</a></h2></article>
+<div class="wrap"><div class="listing"><p class="kicker"><a href="../taarnby.html">Tårnby</a></p><h1>Sundheds- og Omsorgsudvalget</h1><div class="flere-liste" data-vis="20"><article><p class="kicker"><span class="status kommer">På dagsordenen 14. december</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-12-14-sundheds-og-omsorgsudvalget-3.html">Afgørelser fra Ankestyrelsen fremlægges</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 14. december</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-12-14-sundheds-og-omsorgsudvalget-4.html">Anbefalet prioritering i indsatskataloget i Center for Social Indsats og Udvikling</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 14. december</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-12-14-sundheds-og-omsorgsudvalget-5.html">Orientering; Dataunderstøttet styring - aktivitetsudviklingen for hjemmeplejen</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 14. december</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-12-14-sundheds-og-omsorgsudvalget-6.html">Orientering; Tilsyn på plejehjemmet Pyrus Alle</a></h2></article>
+<article><p class="kicker"><span class="status kommer">På dagsordenen 14. december</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-12-14-sundheds-og-omsorgsudvalget-8.html">Orientering; Tilsyn på Televænget Styrelsen for Patientsikkerhed 2026</a></h2></article>
+<article><p class="kicker"><span class="status besluttet">Besluttet 9. november</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-11-09-sundheds-og-omsorgsudvalget-2.html">Orientering; Fællesmøde med Seniorrådet (kl. 15.30-16.15)</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 9. november</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-11-09-sundheds-og-omsorgsudvalget-4.html">Afgørelser fra Ankestyrelsen fremlægges</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 9. november</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-11-09-sundheds-og-omsorgsudvalget-5.html">Kvalitetsstandarder 2026-2027</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 9. november</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-11-09-sundheds-og-omsorgsudvalget-6.html">Handleplan for velfærdsteknologi 2026-2028 – fra strategi til handling</a></h2></article>
@@ -67,8 +72,8 @@
 <article><p class="kicker"><span class="status besluttet">Besluttet 10. august</span></p><h2 class="hl"><a href="../../sag/taarnby-2026-08-10-sundheds-og-omsorgsudvalget-9.html">Orientering; Akuttelefonen - årsrapport 2025</a></h2></article></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

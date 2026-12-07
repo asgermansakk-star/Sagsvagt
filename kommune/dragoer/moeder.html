@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">1</span></a><a href="#seneste">Seneste <span class="mo-tal">7</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">1</span></a><a href="#seneste">Seneste <span class="mo-tal">7</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -44,9 +44,9 @@
     <p class="mo-d"><span class="mo-d-tal num">10</span><span class="mo-d-tekst"><b>Torsdag</b><span>10. december</span></span></p>
     <div class="mo-dm"><article class="mo-m">
       <h4><a href="oekonomiudvalget.html">Økonomiudvalget</a></h4>
-      <p class="mo-meta">23 punkter på dagsordenen · <a href="https://dagsordener.dragoer.dk/vis?id=e9d9f4b3-3445-4629-8b1f-74b89d0a2743" rel="nofollow">Dagsordenen hos kommunen</a></p>
-      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-2.html"><img src="../../assets/emner/byggeri.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Byggeri og lokalplaner</span><b>Endelig vedtagelse af Lokalplan 88</b></span></a></li><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-3.html"><img src="../../assets/emner/generel-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>Godkendelse af Spildevandsplan 2026-2032 til høring</b></span></a></li><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-4.html"><img src="../../assets/emner/budget-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Budget og økonomi</span><b>Afslutning af ESCO3</b></span></a></li><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-5.html"><img src="../../assets/emner/byggeri.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Byggeri og lokalplaner</span><b>Håndtering af genoptagelsen af tidligere byggesager</b></span></a></li></ol>
-      <p class="mo-mere">17 sager mere · <a href="oekonomiudvalget.html">Se alle sager fra Økonomiudvalget</a></p>
+      <p class="mo-meta">26 punkter på dagsordenen · <a href="https://dagsordener.dragoer.dk/vis?id=2f637e4e-86ad-4f75-855e-e196ab63df78" rel="nofollow">Dagsordenen hos kommunen</a></p>
+      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-1.html"><img src="../../assets/emner/generel.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>1. Beslutning - Styrkelse af indkøbsfunktionen</b></span></a></li><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-3.html"><img src="../../assets/emner/klima-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Klima og grønt</span><b>3. Beslutning - Afslutning af ESCO3</b></span></a></li><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-4.html"><img src="../../assets/emner/byggeri-3.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Byggeri og lokalplaner</span><b>4. Beslutning - Håndtering af genoptagelsen af tidligere byggesager</b></span></a></li><li><a class="mo-p" href="../../sag/dragoer-2026-12-10-oekonomiudvalget-5.html"><img src="../../assets/emner/generel.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>5. Beslutning - Delegation af beslutningskompetence vedr. afvigelse fra klasseloft</b></span></a></li></ol>
+      <p class="mo-mere">18 sager mere · <a href="oekonomiudvalget.html">Se alle sager fra Økonomiudvalget</a></p>
     </article></div>
   </section>
   <h2 class="mo-gh" id="seneste">Seneste møder</h2>
@@ -100,8 +100,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

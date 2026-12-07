@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">5</span></a><a href="#seneste">Seneste <span class="mo-tal">9</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">5</span></a><a href="#seneste">Seneste <span class="mo-tal">9</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -114,8 +114,8 @@
       <p class="mo-mere">4 sager mere · <a href="handicapraadet.html">Se alle sager fra Handicaprådet</a></p>
     </article><article class="mo-m">
       <h3><a href="omsorgs-og-sundhedsudvalget.html">Omsorgs- og Sundhedsudvalget</a></h3>
-      <p class="mo-meta">Referatet er ikke offentliggjort endnu · <a href="https://dagsordener.helsingor.dk/vis?id=f1a3e503-c44c-427e-b246-a994e76e84f2" rel="nofollow">Dagsordenen hos kommunen</a></p>
-      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-1.html"><img src="../../assets/emner/aeldre-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Orientering: Nærsundhedsplanen i Sundhedsråd Nordsjælland</b></span></a></li><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-2.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Orientering: Haderslev Kommunes erfaringer med E-distrikt</b></span></a></li><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-4.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Plejehjemmet Kristinehøj - handleplan for afvikling af merforbrug i 2026</b></span></a></li><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-5.html"><img src="../../assets/emner/aeldre-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Ophør af Politik for værdigt ældreliv</b></span></a></li></ol>
+      <p class="mo-meta">Referat · 7 beslutninger · <a href="https://dagsordener.helsingor.dk/vis?id=1e92d983-9612-46b0-b56e-93be24f061a3" rel="nofollow">Referatet hos kommunen</a></p>
+      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-2.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Orientering: Haderslev Kommunes erfaringer med E-distrikt</b></span></a></li><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-4.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Plejehjemmet Kristinehøj - handleplan for afvikling af merforbrug i 2026</b><small>Indstillingen godkendt.</small></span></a></li><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-5.html"><img src="../../assets/emner/aeldre-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Ophør af Politik for værdigt ældreliv</b></span></a></li><li><a class="mo-p" href="../../sag/helsingoer-2026-12-01-omsorgs-og-sundhedsudvalget-6.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Godkendelse af kvalitetsstandarder for sundhed og omsorg 2027</b></span></a></li></ol>
       <p class="mo-mere">3 sager mere · <a href="omsorgs-og-sundhedsudvalget.html">Se alle sager fra Omsorgs- og Sundhedsudvalget</a></p>
     </article></div>
   </section>
@@ -154,8 +154,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

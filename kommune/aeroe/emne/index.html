@@ -40,8 +40,8 @@
 </section>
 <section class="ek" aria-labelledby="em-klima">
   <h2 id="em-klima" class="ek-h"><a href="klima.html">Klima og grønt<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></h2>
-  <ul class="ek-l"><li><a href="../../../sag/aeroe-2026-11-17-teknik-miljoe-og-havneudvalget-7.html"><b>Life Ring projekt i Stokkeby Nor og muligheden for fondsløsning</b><small>Teknik-, miljø- og havneudvalget · 17. november</small></a></li><li><a href="../../../sag/aeroe-2026-10-26-direktionen-2.html"><b>Klimatilpasningsplan til drøftelse</b><small>Direktionen · 26. oktober</small></a></li><li><a href="../../../sag/aeroe-2026-10-26-direktionen-4.html"><b>Kommunalbestyrelsens temamøde</b><small>Direktionen · 26. oktober</small></a></li></ul>
-  <a class="ek-alle" href="klima.html">Alle 6 sager</a>
+  <ul class="ek-l"><li><a href="../../../sag/aeroe-2026-12-09-birkholmsudvalget-2.html"><b>Klimatilpasningsplan for Ærø Kommune</b><small>Birkholmsudvalget · 9. december</small></a></li><li><a href="../../../sag/aeroe-2026-11-17-teknik-miljoe-og-havneudvalget-7.html"><b>Life Ring projekt i Stokkeby Nor og muligheden for fondsløsning</b><small>Teknik-, miljø- og havneudvalget · 17. november</small></a></li><li><a href="../../../sag/aeroe-2026-10-26-direktionen-2.html"><b>Klimatilpasningsplan til drøftelse</b><small>Direktionen · 26. oktober</small></a></li></ul>
+  <a class="ek-alle" href="klima.html">Alle 7 sager</a>
 </section>
 <section class="ek" aria-labelledby="em-affald">
   <h2 id="em-affald" class="ek-h"><a href="affald.html">Affald<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></h2>
@@ -95,8 +95,8 @@
 </section></div></div></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

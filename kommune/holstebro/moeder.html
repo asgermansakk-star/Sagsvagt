@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   <nav class="mo-vaelg" aria-label="Møder">
-    <a href="#kommende">Kommende <span class="mo-tal">3</span></a><a href="#seneste">Seneste <span class="mo-tal">12</span></a>
+    <a href="#kommende">Kommende <span class="mo-tal">3</span></a><a href="#seneste">Seneste <span class="mo-tal">13</span></a><a href="udvalg.html">Udvalg</a><a href="partier.html">Politikerne</a><a href="hoeringer.html">Høringer</a>
     
   </nav>
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
@@ -86,6 +86,11 @@
       <p class="mo-meta">Referat · 5 beslutninger · <a href="https://dagsordener.holstebro.dk/vis?id=2504ab90-a4c7-4474-9d24-02f1d21dbd8e" rel="nofollow">Referatet hos kommunen</a></p>
       <ol class="mo-pl"><li><a class="mo-p" href="../../sag/holstebro-2026-12-02-natur-miljoe-og-klimaudvalget-2.html"><img src="../../assets/emner/generel.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>Forslag til risikostyringsplan for Vestlige Limfjord, Holstebro Kommune</b></span></a></li><li><a class="mo-p" href="../../sag/holstebro-2026-12-02-natur-miljoe-og-klimaudvalget-3.html"><img src="../../assets/emner/bolig-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Boliger</span><b>Behandling af vandværkstakster 2027</b></span></a></li><li><a class="mo-p" href="../../sag/holstebro-2026-12-02-natur-miljoe-og-klimaudvalget-4.html"><img src="../../assets/emner/affald.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Affald</span><b>Behandling af spildevandstakster og takster for tømningsordning 2027</b></span></a></li><li><a class="mo-p" href="../../sag/holstebro-2026-12-02-natur-miljoe-og-klimaudvalget-6.html"><img src="../../assets/emner/bolig-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Boliger</span><b>Ændret anvendelse af maskinhus til bolig på Birk 2, Mejrup</b></span></a></li></ol>
       <p class="mo-mere">1 sag mere · <a href="natur-miljoe-og-klimaudvalget.html">Se alle sager fra Natur-, Miljø- og Klimaudvalget</a></p>
+    </article><article class="mo-m">
+      <h3><a href="profilraad-noerre-boulevard-skolen.html">Profilråd Nørre Boulevard Skolen</a></h3>
+      <p class="mo-meta">Referat · 3 beslutninger · <a href="https://dagsordener.holstebro.dk/vis?id=c4c44cf0-8fab-4de9-8048-c7a6d69029d1" rel="nofollow">Referatet hos kommunen</a></p>
+      <ol class="mo-pl"><li><a class="mo-p" href="../../sag/holstebro-2026-12-02-profilraad-noerre-boulevard-skolen-3.html"><img src="../../assets/emner/aeldre.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag b">Ældre og sundhed</span><b>Nyt fra...(20 min.)</b></span></a></li><li><a class="mo-p" href="../../sag/holstebro-2026-12-02-profilraad-noerre-boulevard-skolen-4.html"><img src="../../assets/emner/generel-4.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><b>Evaluering af forsøg på P-pladsen (10 min.)</b></span></a></li><li><a class="mo-p" href="../../sag/holstebro-2026-12-02-profilraad-noerre-boulevard-skolen-6.html"><img src="../../assets/emner/kultur-2.jpg" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t"><span class="emne-tag r">Skoler og børn</span><b>Princip for madkultur (30 min.)</b></span></a></li></ol>
+      
     </article><article class="mo-m">
       <h3><a href="teknisk-udvalg.html">Teknisk Udvalg</a></h3>
       <p class="mo-meta">Referat · 5 beslutninger · <a href="https://dagsordener.holstebro.dk/vis?id=3f637f19-85f4-4fb5-b5a0-a5a49dae22ea" rel="nofollow">Referatet hos kommunen</a></p>
@@ -151,8 +156,8 @@
 </div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

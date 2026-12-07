@@ -32,16 +32,18 @@
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-kerteminde.html" -->
 <main id="indhold">
-<div class="wrap"><div class="listing"><p class="kicker"><a href="../kerteminde.html">Kerteminde</a></p><h1>Handicaprådet</h1><article><p class="kicker"><span class="status">Behandlet 3. december</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-12-03-handicapraadet-2.html">Dialog og beslutning om udkast til Pejlemærker for samarbejdet i Handicaprådet</a></h2></article>
-<article><p class="kicker"><span class="status">Behandlet 3. december</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-12-03-handicapraadet-4.html">Godkendelse af mødeplan 2027 for møder i Handicaprådet</a></h2></article>
+<div class="wrap"><div class="listing"><p class="kicker"><a href="../kerteminde.html">Kerteminde</a></p><h1>Handicaprådet</h1><article><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-12-03-handicapraadet-2.html">Dialog og beslutning om udkast til Pejlemærker for samarbejdet i Handicaprådet</a></h2></article>
+<article><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-12-03-handicapraadet-3.html">Status for budget 2026 samt orientering om nyt budget 2027</a></h2></article>
+<article><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-12-03-handicapraadet-4.html">Godkendelse af mødeplan 2027 for møder i Handicaprådet</a></h2></article>
+<article><p class="kicker"><span class="status besluttet">Besluttet 3. december</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-12-03-handicapraadet-5.html">Gensidig information</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 28. september</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-09-28-handicapraadet-2.html">Give Handicaprådet indblik i hvordan de forskellige input til politikken er håndteret</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 28. september</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-09-28-handicapraadet-3.html">Dialog med hinanden om at skabe et bedre grundlag for det fremtidige samarbejde</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 1. september</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-09-01-handicapraadet-4.html">Orientering om handicapforhold på Frivilligcenter Svanehøj</a></h2></article>
 <article><p class="kicker"><span class="status besluttet">Besluttet 1. september</span></p><h2 class="hl"><a href="../../sag/kerteminde-2026-09-01-handicapraadet-5.html">Gensidig orientering</a></h2></article></div></div>
 </main>
 <!--#include virtual="/del/fod.html" -->
-<script>/* Menuen kommer fra den fælles fil: marker sidens punkt (og "Mere", hvis punktet ligger der) */
-(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id!==a)return;x.setAttribute("aria-current","page");var d=x.closest("details");if(d&&d.classList.contains("gm-mere"))d.open=true;else if(d&&x.tagName==="A")d.querySelector("summary").setAttribute("aria-current","page")})})();
+<script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */
+(function(){var a=document.body.dataset.aktiv;document.querySelectorAll("[data-id]").forEach(function(x){if(x.dataset.id.split(" ").indexOf(a)>=0)x.setAttribute("aria-current","page")})})();
 /* "Vis flere" under forsidens gitter: de næste sager; knappen forsvinder, når alle er vist */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".gk[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Lange lister (flereListe i avis/byg.mjs): de første sager vises, resten skjules her med en klasse bag "Vis 20 mere af 143".

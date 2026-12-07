@@ -654,6 +654,22 @@
    "dato": "2026-12-01",
    "punkter": 10,
    "parser": 3
+  },
+  "1f86bc03-bd2f-4b6d-8e42-477c2c2eec69": {
+   "lastmod": "2026-12-07",
+   "type": "referat",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-02",
+   "punkter": 8,
+   "parser": 3
+  },
+  "f052be3d-58d2-4662-b384-1a166db6f703": {
+   "lastmod": "2026-12-07",
+   "type": "dagsorden",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "punkter": 8,
+   "parser": 3
   }
  },
  "sager": {
@@ -14824,19 +14840,23 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Godkendelse af dagsorden",
    "afsnit": [
     {
      "titel": "Resumé",
-     "tekst": "Klaus Bach har meldt afbud til hele mødet."
+     "tekst": "Klaus Bach og Dennis W. Clausen har meldt afbud til hele mødet."
     },
     {
      "titel": "Indstilling",
      "tekst": "Center for Politik og Kommunikation indstiller til Økonomiudvalget;\n1. at godkende dagsorden."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
     }
    ],
    "bilag": []
@@ -14846,10 +14866,10 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Meddelelser",
    "afsnit": [
     {
@@ -14859,6 +14879,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Center for Politik og Kommunikation indstiller til Økonomiudvalget;\n1. at tage orienteringen til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Taget til efterretning."
     }
    ],
    "bilag": []
@@ -14868,10 +14892,10 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Beslutning; Idékatalog til fornyelse af Kastruplundgade",
    "afsnit": [
     {
@@ -14885,6 +14909,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Center for By, Miljø og Klima indstiller til Økonomiudvalget, at det overfor\nKommunalbestyrelsen anbefales;\n1. at godkende kataloget\n2. at administrationen udarbejder et konkret forslag til handlinger baseret på\nidékataloget, herunder belyse forventet behov for anlægsmidler og muligheden for at\nsøge ekstern støtte\n/SGJ"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillinger godkendt."
     }
    ],
    "bilag": []
@@ -14894,10 +14922,10 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 4,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Beslutning; Frigivelse af anlægsmidler til nye vinduer på Tårnby Rådhus",
    "afsnit": [
     {
@@ -14911,6 +14939,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Center for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 10.019.000 kr. på investeringsoveringen i 2027, til\nudskiftning af vinduer på Tårnby Rådhus.\n/SGJ"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
     }
    ],
    "bilag": []
@@ -14920,10 +14952,10 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Beslutning; Frigivelse af anlægsmidler til nyindretning af scene på Kulturzonen",
    "afsnit": [
     {
@@ -14937,6 +14969,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Center for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 425.000 kr. på investeringsoveringen i 2027, til\nindretning af scenen på Kulturzonen.\n2. at give mandat til at der kan søges om fondsmidler til projektet.\n/SGJ"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillinger godkendt."
     }
    ],
    "bilag": []
@@ -14946,10 +14982,10 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Beslutning; Budgetopfølgning pr. oktober 2026",
    "afsnit": [
     {
@@ -14963,6 +14999,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Center for Økonomi, Digitalisering og IT indstiller til Økonomiudvalget;\n1. at tage budgetopfølgning pr. oktober 2026 til efterretning.\n2. at omplacering fra Børne- og Skoleudvalget, (Specialundervisning og rådgivning)\ntil Økonomiudvalget på 0,1 mio. kr. i 2026 og 0,3 mio. kr. i 2027 og frem og\ntil Børne- og Skoleudvalget, (Særlig udsatte børn og unge) på 0,3 mio. kr. i\n\n2027 og frem godkendes.\n/LAR"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "1. Taget til efterretning.\n2. Godkendt."
     }
    ],
    "bilag": []
@@ -14972,10 +15012,10 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Beslutning; Ansøgning om garantistillelser fra Tårnby Forsyning A/S",
    "afsnit": [
     {
@@ -14989,6 +15029,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Center for Økonomi, Digitalisering og It indstiller, at Økonomiudvalget anbefaler over for\nKommunalbestyrelsen;\n\n1. at der stilles de ønskede garantier til byggelån på i alt 636,0 mio. kr., som\nefterfølgende konverteres til endelig finansiering med kommunegaranti på de\nafholdte beløb, dog maksimalt 636,0 mio. kr. totalt, samt\n2. at der opkræves løbende garantiprovision på 0,40 % årligt for TårnbyForsyning Vand\nA/S og TårnbyForsyning Spildevand A/S samt 0,55 % årligt for TårnbyForsyning\nVarme A/S, af lånenes restgæld.\n/LAR"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstillinger godkendt."
     }
    ],
    "bilag": []
@@ -14998,10 +15042,10 @@
    "kommune": "Tårnby",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-02",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.taarnby.dk/vis?id=22e38411-1485-400b-b576-c2dddb07d5ff",
-   "hentet": "2026-11-27T14:04:42.113Z",
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=1f86bc03-bd2f-4b6d-8e42-477c2c2eec69",
+   "hentet": "2026-12-07T15:36:24.604Z",
    "titel": "Beslutning: Anmodning om indtægtsbevilling til projekt Karenshøj",
    "afsnit": [
     {
@@ -15014,7 +15058,11 @@
     },
     {
      "titel": "Indstilling",
-     "tekst": "Center for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at tage til efterretning, at Tårnby Kommune i 2026 vil viderefakturere Tårnby\nForsyning for udgifter til forsyningens anlægsarbejder i forbindelse med Karenshøj\nprojektet på samlet 5.885.888,25 kr.\n2. at godkende, at der meddeles en indtægtsbevilling på 5.885.888 kr. i 2026, svarende\ntil de udgifter, som Tårnby Kommune har afholdt på vegne af Tårnby Forsyning, og\nsom efterfølgende viderefaktureres til forsyningen.\n/SGJ\n\nBeslutning; Frigivelse af midler på puljen Daginstitutioner, renovering af\nbygninger 2027 (Orientering til fagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 4.600.000 kr. på investeringsoveringen i 2027 på puljen\n\ndaginstitutioner, renovering af bygninger.\n2. at sende sagen til orientering i Bygge- og Ejendomsudvalget.\n/SGJ\n\nBeslutning; Frigivelse af midler på puljen Ekstraordinære\nejendomsudgifter 2027, planlagt vedligehold (Orientering til fagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 12.000.000 kr. på investeringsoveringen i 2027 på\npuljen ekstraordinære ejendomsudgifter 2027, planlagt vedligehold.\n\n2. at sende sagen til orientering i Bygge- og Ejendomsudvalget.\n/SGJ\n\nBeslutning; Frigivelse af midler på puljen Ekstraordinære\nejendomsudgifter, kultur og fritid (Orientering til fagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 3.000.000 kr. på investeringsoveringen i 2027 på puljen\nekstraordinære ejendomsudgifter 2027, kultur og fritid.\n\n2. at sende sagen til orientering i Bygge- og Ejendomsudvalget og Kultur- og\nFritidsudvalget.\n/SGJ\n\nBeslutning; Frigivelse af midler på puljen Skolerenovering og\nmodernisering 2027 (Orientering til fagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n\n1. at frigive de afsatte midler på 20.000.000 kr. på investeringsoveringen i 2027 på\npuljen Skolerenovering og modernisering.\n2. at sende sagen til Bygge- og Ejendomsudvalget og Børne- og Skoleudvalget.\n/SGJ\n\nBeslutning; Frigivelse af anlægsmidler til slidlag 2027 (Orientering til\nfagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at anlægsbevilling til slidlag på 10 mio. kr. frigives.\n2. at sende sagen til orientering i Teknik- og Miljøudvalget.\n/SGJ\n\nBeslutning; Frigivelse af anlægsmidler til slidlag på cykelstier 2027\n(Orientering til fagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at anlægsbevilling til slidlag på cykelstier på 5 mio. kr. frigives.\n2. at sende sagen til Teknik- og Miljøudvalget til orientering.\n/SGJ\n\nBeslutning; Frigivelse af anlægsmidler til afvandingsledninger 2027\n(Orientering til fagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at budgetteret anlægsbevilling på 2.040.000 kr. samt -44.000 kr. frigives.\n2. at sende sagen til orientering i Teknik- og Miljøudvalget.\n/SGJ\n\nBeslutning; Reparation af belægning på kørebaner 2027 (Orientering til\nfagudvalg)\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at der frigives 2.930.000 kr. til reparation af belægninger på kørebaner.\n2. at sende sagen til orientering i Teknik- og Miljøudvalget.\n/SGJ\n\nBeslutning; Overførsel af puljemidler vedrørende flere pædagogiske\nkompetencer (Orientering til fagudvalg)\n\nCenter for Skole og Fritidsliv indstiller til Økonomiudvalget;\n1. at godkende overførslen af udgiftsneutrale tillægsbevillinger på i alt 615.000 kr. fra\n2. at sende sagen til orientering til Børne- og Skoleudvalget\nSGJ\n\nOrientering; Organisationssag\n\nCenter for Politik og Kommunikation indstiller til Økonomiudvalget;\n1. at orienteringen tages til efterretning.\n\nOrientering; Status på fleksjobpuljen (Orientering til fagudvalg)\n\nCenter for Beskæftigelse og Borgerservice indstiller til Økonomiudvalget;\n1. at tage orienteringen om Fleksjobpuljen til efterretning\n2. at sende sagen til orientering i Arbejdsmarkeds- og Beskæftigelsesudvalget\n/SGJ\n\nOrientering; Status på EGU-pladser (Orientering til fagudvalg)\n\nCenter for Beskæftigelse og Borgerservice indstiller til Økonomiudvalget;\n1. at tage orienteringen om kommunale EGU-praktikpladser til efterretning\n2. at sende sagen til orientering i Arbejdsmarkeds- og Beskæftigelsesudvalget samt\nBørne- og Skoleudvalget.\n/SGJ\n\nEventuelt\n\nUnderskriftsark"
+     "tekst": "Center for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at tage til efterretning, at Tårnby Kommune i 2026 vil viderefakturere Tårnby\nForsyning for udgifter til forsyningens anlægsarbejder i forbindelse med Karenshøj\nprojektet på samlet 5.885.888,25 kr.\n2. at godkende, at der meddeles en indtægtsbevilling på 5.885.888 kr. i 2026, svarende\ntil de udgifter, som Tårnby Kommune har afholdt på vegne af Tårnby Forsyning, og\nsom efterfølgende viderefaktureres til forsyningen.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 4.600.000 kr. på investeringsoveringen i 2027 på puljen\n\ndaginstitutioner, renovering af bygninger.\n2. at sende sagen til orientering i Bygge- og Ejendomsudvalget.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 12.000.000 kr. på investeringsoveringen i 2027 på\npuljen ekstraordinære ejendomsudgifter 2027, planlagt vedligehold.\n\n2. at sende sagen til orientering i Bygge- og Ejendomsudvalget.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at frigive de afsatte midler på 3.000.000 kr. på investeringsoveringen i 2027 på puljen\nekstraordinære ejendomsudgifter 2027, kultur og fritid.\n\n2. at sende sagen til orientering i Bygge- og Ejendomsudvalget og Kultur- og\nFritidsudvalget.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n\n1. at frigive de afsatte midler på 20.000.000 kr. på investeringsoveringen i 2027 på\npuljen Skolerenovering og modernisering.\n2. at sende sagen til Bygge- og Ejendomsudvalget og Børne- og Skoleudvalget.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at anlægsbevilling til slidlag på 10 mio. kr. frigives.\n2. at sende sagen til orientering i Teknik- og Miljøudvalget.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at anlægsbevilling til slidlag på cykelstier på 5 mio. kr. frigives.\n2. at sende sagen til Teknik- og Miljøudvalget til orientering.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at budgetteret anlægsbevilling på 2.040.000 kr. samt -44.000 kr. frigives.\n2. at sende sagen til orientering i Teknik- og Miljøudvalget.\n/SGJ\n\nCenter for By, Miljø og Klima indstiller til Økonomiudvalget;\n1. at der frigives 2.930.000 kr. til reparation af belægninger på kørebaner.\n2. at sende sagen til orientering i Teknik- og Miljøudvalget.\n/SGJ\n\nCenter for Skole og Fritidsliv indstiller til Økonomiudvalget;\n1. at godkende overførslen af udgiftsneutrale tillægsbevillinger på i alt 615.000 kr. fra\n2. at sende sagen til orientering til Børne- og Skoleudvalget\nSGJ\n\nCenter for Politik og Kommunikation indstiller til Økonomiudvalget;\n1. at orienteringen tages til efterretning.\n\nCenter for Beskæftigelse og Borgerservice indstiller til Økonomiudvalget;\n1. at tage orienteringen om Fleksjobpuljen til efterretning\n2. at sende sagen til orientering i Arbejdsmarkeds- og Beskæftigelsesudvalget\n/SGJ\n\nCenter for Beskæftigelse og Borgerservice indstiller til Økonomiudvalget;\n1. at tage orienteringen om kommunale EGU-praktikpladser til efterretning\n2. at sende sagen til orientering i Arbejdsmarkeds- og Beskæftigelsesudvalget samt\nBørne- og Skoleudvalget.\n/SGJ"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "1. Taget til efterretning.\n2. Godkendt.\n\nBeslutning; Frigivelse af midler på puljen Daginstitutioner, renovering af\nbygninger 2027 (Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nBeslutning; Frigivelse af midler på puljen Ekstraordinære\nejendomsudgifter 2027, planlagt vedligehold (Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nBeslutning; Frigivelse af midler på puljen Ekstraordinære\nejendomsudgifter, kultur og fritid (Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nBeslutning; Frigivelse af midler på puljen Skolerenovering og\nmodernisering 2027 (Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nBeslutning; Frigivelse af anlægsmidler til slidlag 2027 (Orientering til\nfagudvalg)\n\nIndstillinger godkendt.\n\nBeslutning; Frigivelse af anlægsmidler til slidlag på cykelstier 2027\n(Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nBeslutning; Frigivelse af anlægsmidler til afvandingsledninger 2027\n(Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nIndstillinger godkendt.\n\nBeslutning; Reparation af belægning på kørebaner 2027 (Orientering til\nfagudvalg)\n\nIndstillinger godkendt.\n\nBeslutning; Overførsel af puljemidler vedrørende flere pædagogiske\nkompetencer (Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nOrientering; Organisationssag\n\nTaget til efterretning.\n\nOrientering; Status på fleksjobpuljen (Orientering til fagudvalg)\n\nIndstillinger godkendt.\n\nOrientering; Status på EGU-pladser (Orientering til fagudvalg)\n\n1. Taget til efterretning.\n2. Godkendt.\n\nEventuelt\n\nIntet.\n\nUnderskriftsark\n\nAlle mødedeltagere har underskrevet beslutningsprotokollen."
     }
    ],
    "bilag": []
@@ -16592,6 +16640,193 @@
    "titel": "Eventuelt",
    "afsnit": [],
    "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-1": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-1",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Godkendelse af dagsorden",
+   "afsnit": [
+    {
+     "titel": "Indstilling",
+     "tekst": "Center for Politik og Kommunikation indstiller til Sundheds- og Omsorgsudvalget;\n1. at godkende dagsorden."
+    }
+   ],
+   "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-2": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-2",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Meddelelser",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Orientering, information og referater til udvalget.\n\nUddybende bemærkninger\n1. Almindelig orientering\n2. Nyt om sundhedsreformen\n3. Brev om ældres ret til selvbestemmelse fra børne-, ældre- og boligministeren"
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Center for Politik og Kommunikation indstiller til Sundheds- og Omsorgsudvalget;\n1. at tage meddelelserne til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-3": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-3",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Afgørelser fra Ankestyrelsen fremlægges",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Afgørelser fra Ankestyrelsen fremlægges.\n\nUddybende bemærkninger\nBilag A - afgørelse om kompensationsberettigende udgifter\nHjemvist\nBilag B - afgørelse om APV-hjælpemidler\nHjemvist\nBilag C - afgørelse om vedligeholdelsestræning\nMedhold\n\nBorgerinddragelse\nIkke relevant.\n\nLovgrundlag\nLovgrundlag oplyses i de enkelte ankeafgørelser."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Ingen økonomiske konsekvenser.\n\nPåtegning\nIkke relevant."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Center for Politik og Kommunikation indstiller til Sundheds- og Omsorgsudvalget,\n1. at tage afgørelserne til efterretning."
+    }
+   ],
+   "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-4": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-4",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Beslutning; Anbefalet prioritering i indsatskataloget i Center for Social Indsats og Udvikling",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "På mødet den 14. september 2026 behandlede Sundheds- og Omsorgsudvalget\nIndsatskatalog 2026 og et strategisk notat om udvikling af tilbudsviften på det\nspecialiserede socialområde for voksne. Udvalget tog materialet til efterretning og\ngodkendte, at administrationen arbejdede videre med et beslutningsoplæg om den\nanbefalede prioritering af udviklingssporene.\nEtablering af et opgangsfællesskab og et nyt lokalt aktivitets- og samværstilbud er\nefterfølgende vedtaget med Budget 2027. Der er afsat midler til udviklings- og\netableringsarbejdet i 2027, og fra 2028 er der indarbejdet forventede nettobesparelser.\nDenne sag fremlægges med henblik på, at Sundheds- og Omsorgsudvalget godkender\nden overordnede prioritering og tager den foreløbige plan for udviklingen af tilbudsviften\ntil efterretning. Ved sagen er vedlagt et notat med overblik over den samlede portefølje af\nudviklingsspor på det specialiserede socialområde for voksne samt bilag 1, der viser den\nforeløbige tidshorisont og prioritering.\n\nUddybende bemærkninger"
+    },
+    {
+     "titel": "Baggrund",
+     "tekst": "Der blev i 2025 gennemført et servicetjek af det voksenspecialiserede område i Tårnby\nKommune. Servicetjekket pegede blandt andet på behov for en strategi for Tårnby Kommunes\ninterne tilbud. Som led i den efterfølgende handleplan udarbejdede administrationen\nIndsatskatalog 2026 og et strategisk notat om udvikling af tilbudsviften, som Sundheds- og\nOmsorgsudvalget behandlede den 14. september 2026.\nDet strategiske notat udpegede syv udviklingsspor: 1) opgangsfællesskab, 2) et nyt lokalt\naktivitets- og samværstilbud, 3) socialpsykiatriske afklaringspladser, 4) et åbent\nfællesskabstilbud efter § 79, 5) styrkede gruppe- og individuelle forløb efter §§ 82 a og b, 6)\nstyrket opsøgende støtte efter § 99 og 7) beskyttet beskæftigelse. Sporene skal ses som én\nsamlet portefølje, fordi udviklingen af ét tilbud kan få betydning for målgrupper, kapacitet og\nindhold i andre tilbud.\nPrioritering af udviklingsarbejdet i 2027\nMed Budget 2027 er etableringen af et opgangsfællesskab og et nyt lokalt aktivitets- og\nsamværstilbud vedtaget. Der er afsat 650.000 kr. i 2027 til udviklings- og etableringsarbejdet\nfor hvert tilbud, og fra 2028 er der indarbejdet forventede årlige nettobesparelser på\nhenholdsvis 1,075 mio. kr. og 2,430 mio. kr. Der er derfor en klar tidsmæssig forventning til\nimplementeringen af de to tilbud. Begge tilbud indebærer omfattende udviklings- og\n\nimplementeringsopgaver, som skal prioriteres i 2027.\nDet forventes, at lovforslaget om pligt til at oprette socialpsykiatriske afklaringspladser træder i\nkraft den 1. juni 2027. Sundheds- og Omsorgsudvalget har den 10. august 2026 besluttet, at to\nsocialpsykiatriske afklaringspladser skal etableres i regi af Televænget. Det udgør en særskilt\nimplementeringsopgave, som skal prioriteres i 2027, forudsat at Folketinget vedtager\nlovforslaget.\nMed Budget 2027 er det besluttet, at administrationen skal undersøge mulighederne for på sigt\nat etablere skæve boliger til udsatte borgere i nogle af de boliger, der i dag anvendes til\nindkvartering af ukrainske flygtninge. Undersøgelsen er ikke i sig selv en beslutning om\netablering, men betragtes i denne sammenhæng som et yderligere udviklingsspor i\ntilbudsviften.\nAdministrationen vurderer fortsat, at et stærkt forebyggende spor er væsentligt for udviklingen\naf tilbudsviften. Arbejdet med de forebyggende udviklingsspor fastholdes.\nFor de udviklingsspor, hvor der ikke er afsat særskilte midler i Budget 2027, skal tilpasning og\nvidereudvikling ske inden for den eksisterende økonomiske ramme. Ændringer, der medfører\nmerudgifter, vil forudsætte omprioritering inden for den eksisterende økonomiske ramme eller\nen særskilt bevilling.\nBilag 2 giver et samlet overblik over porteføljen og de enkelte udviklingsspors indhold.\nTværgående forudsætninger for realisering\nUdvikling af nye tilbud og tilpasning af eksisterende tilbud afhænger af et tæt samspil mellem\nden socialfaglige udvikling og de fysiske rammer. Afklaring af målgruppe, behov, kapacitet,\nfagligt indhold og organisering sker i vekselvirkning med de igangværende afklaringer af\nplacering og bygningsmæssige muligheder.\nFor opgangsfællesskabet og det nye lokale aktivitets- og samværstilbud har afklaringen af\nplacering og fysiske rammer særlig betydning for tidsplanen. Hvis de budgetterede besparelser\nfra 2028 skal kunne realiseres, er det nødvendigt, at de igangværende afklaringer hurtigt kan\nføre frem til konkrete beslutninger om placering og de nødvendige bygningsmæssige rammer.\nHvor der er behov for ombygning eller anden tilpasning af eksisterende rammer, kan arbejdet\nmed placering og fysiske rammer få afgørende betydning for, hvornår tilbuddet kan etableres.\nDe socialfaglige analyser og arbejdet med placering og fysiske rammer skal ske parallelt og\nkoordineres løbende. Relevante godkendelsesprocesser skal tilsvarende indarbejdes i\nplanlægningen.\nOverordnet plan og videre proces\nUdviklingsarbejdet tilrettelægges efter en foreløbig plan, hvor de forskellige udviklingsspor\nløber parallelt med forskellig intensitet og tidshorisont. Bilag 1 viser den foreløbige plan,\nherunder de væsentligste arbejds- og afklaringspunkter. Planen er ikke udtømmende, og\ntidshorisonten kan justeres i takt med afklaringer om blandt andet placering, lokaler, lovgivning\nog godkendelser.\n\nAdministrationen følger udviklingsarbejdet på tværs af porteføljen. Konkrete politiske sager\nforelægges, når der er behov for beslutninger om blandt andet placering, anlæg, økonomi,\norganisering eller væsentlige ændringer af tilbuddenes indhold og kapacitet.\n\nBorgerinddragelse\nInddragelse af borgere og pårørende indgår som en central forudsætning i udviklingen og\netableringen af de enkelte tilbud. Formen og omfanget af inddragelsen tilpasses det konkrete\nudviklingsspor og målgruppen.\n\nHøring\nSagen forelægges Handicaprådet og Udsatterådet til orientering.\n\nLovgrundlag\nLov om social service.\nLovforslag L 55 om pligt til at oprette afklaringspladser blev fremsat den 8. oktober 2026.\nLovforslaget er under Folketingets behandling og indeholder forslag om ikrafttræden den 1. juni"
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Med Budget 2027 er der afsat 650.000 kr. i 2027 til udviklings- og etableringsarbejdet for hvert\naf de to tilbud: opgangsfællesskabet og det nye lokale aktivitets- og samværstilbud. Der er\ndesuden afsat en anlægsbevilling på 6,5 mio. kr. til det nye aktivitets- og samværstilbud. Fra\n2028 er der indarbejdet forventede årlige nettobesparelser på henholdsvis 1,075 mio. kr. og\n2,430 mio. kr.\nDer er ikke afsat særskilte driftsmidler til kapacitetsudvidelser eller udvikling af nye tilbud inden\nfor de øvrige udviklingsspor i den samlede portefølje. Ændringer, der medfører merudgifter, vil\nderfor forudsætte omprioritering inden for den eksisterende økonomiske ramme eller en\nsærskilt bevilling. Sagen har herudover ikke i sig selv nye økonomiske konsekvenser.\n\nPåtegning\nIkke relevant.\n\nTidligere politisk behandling\nSundheds- og Omsorgsudvalget godkendte den 26. maj 2025 handleplanen for Center for\nSocial Indsats og Udvikling. Udvalget blev orienteret om status på handleplanen den 9. marts\n2026 og den 9. november 2026.\nUdvalget blev orienteret om de socialpsykiatriske afklaringspladser den 13. maj 2026. Den 10.\naugust 2026 besluttede udvalget, at der etableres to socialpsykiatriske afklaringspladser i regi\naf Televænget.\nDen 14. september 2026 behandlede udvalget Indsatskatalog 2026 og det strategiske notat\n\nom udvikling af tilbudsviften og godkendte, at administrationen arbejdede videre med et\nbeslutningsoplæg om den anbefalede prioritering.\nEtablering af opgangsfællesskabet og det nye lokale aktivitets- og samværstilbud er\nefterfølgende vedtaget med Budget 2027."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Center for Social Indsats og Udvikling indstiller til Sundheds- og Omsorgsudvalget,\n1. at godkende den overordnede prioritering af udviklingen af tilbudsviften på det\nspecialiserede socialområde for voksne,\n2. at godkende den beskrevne videre proces, herunder at administrationen arbejder\nvidere med udviklingssporene og forelægger særskilte politiske sager, når der er\ngrundlag for politisk stillingtagen,\n3. at tage den foreløbige tidsplan for udviklingen af tilbudsviften, jf. bilag 1, til\nefterretning.\n/LAR"
+    }
+   ],
+   "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-5": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-5",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Orientering; Dataunderstøttet styring - aktivitetsudviklingen for hjemmeplejen",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Center for Rehabilitering, Omsorg og Sundhed har i samarbejde med Center for\nØkonomi, Digitalisering og It udarbejdet en plan for genopretning og styring af økonomien\ni Center for Rehabilitering, Omsorg og Sundhed. Økonomiudvalget godkendte planen den\n17. december 2025. Et af fokusområderne er dataunderstøttet styring, hvor et væsentligt\nelement er opbygning af data og brugen heraf. Et element heri er også, hvorledes\nudvalget kan følge aktivitetsudviklingen på området.\nSundheds- og Omsorgsudvalget får præsenteret aktivitetsdata for hjemmeplejen fire\ngange årligt i marts, juni, september og december. I denne sag fremlægges notatet med\naktivitetsudvikling for hjemmeplejen til orientering.\n\nUddybende bemærkninger\nDataunderstøttet styring indebærer blandt andet, at det politiske niveau løbende kan følge\naktivitetsudviklingen på ældre- og sundhedsområdet. Data vil indgå i styringen igennem hele\nledelseskæden, så ledere på alle niveauer i højere grad inddrager data i deres daglige\nplanlægning og i tilrettelæggelsen af indsatserne.\nSundheds- og Omsorgsudvalget bliver fire gange årligt præsenteret for data: marts, juni,\nseptember og december.\nPå nærværende møde præsenteres Sundheds- og Omsorgsudvalget for aktivitetsdata\nvedrørende hjemmepleje, der rummer et budget på ca. 179,2 mio. kr. i 2026 (løn- og\ndriftsudgifter), og ansvar for ca. 1.486 borgere. Der arbejdes videre med udvikling af data for\nogså plejehjem og sundhedsområdet i nævnte rækkefølge. Ligesom der frem mod 2027 vil\narbejdes hen imod en kobling af aktivitets- og budgetdata.\nAktivitetsudviklingen i hjemmeplejen\nHjemmeplejens økonomi skal fremover være aktivitetsbaseret og aktivitetsudviklingen skal\nfølges i antallet af visiterede borgere og visiterede timer. Disse parametre vil danne grundlag\nfor både budgettildeling og den løbende ressourceanvendelse. Økonomi- og\nressourcestyringen i hjemmeplejen beror på en effektiv rute- og vagtplanlægning og en optimal\nudnyttelse af de samlede personaleressourcer.\nHjemmeplejen har udarbejdet en ny tildelings- og styringsmodel, hvor budgettet fremover\ntildeles af visitationen til de enkelte teams i hjemmeplejen. Budgettet tildeles baseret på\nvisiterede timer til de enkelte forløb for borgerne, og forløbstakster, som tager højde for\nfaggruppernes timepriser og personalesammensætningen indenfor de enkelte forløb.\n\nSundheds- og Omsorgsudvalget præsenteres for centrale aktivitetsdata for hjemmeplejen i det\nvedlagte bilag \"Aktivitetsudviklingen i hjemmeplejen\". Bilaget omfatter både servicelovs-,\nsundhedslovs- og ældrelovsydelser og er baseret på visiterede timer, antal visiterede borgere\nsamt visiterede timer pr. borger i perioden januar 2024 til oktober 2026. Bilaget viser både\nkommunale ydelser og ydelser leveret af private leverandører. I forbindelse med\nimplementeringen af ældreloven visiteres borgere fremover til plejeforløb. Bilaget viser også\nden løbende revisitering fra visiterede timer og borgere under serviceloven, til plejeforløb under\nældreloven.\nI forhold til tidligere statusnotater er der mindre afvigelser i data, idet KMD som er Tårnby\nkommunes dataleverandør har ændret måden som data er konfigureret på.\nHovedpointer fra notatet \"Aktivitetsdata for hjemmeplejen\":\nUdviklingen i visiterede timer (aktivitetsniveauet) i hjemmeplejen har været faldende siden\noktober 2025 og frem til oktober 2026.\nSammenlignes januar-oktober 2025 med januar-oktober 2026, er der et fald på 19.095\ntimer fra 206.906 timer til 187.811 timer eller 9,2%.\nFaldet i visiterede timer ses på tværs af både servicelovs- og sundhedslovsydelser, og\ngælder både kommunale og private leverandører. Faldet skyldes primært et lavere antal\nvisiterede timer pr. borger og færre antal visiterede borgere.\nUdviklingen skal ses i sammenhæng med ændret skærpet visitationspraksis i forbindelse\nmed implementeringen af ældreloven, hvor effekten især ses i de sidste måneder af 2025\nog i starten af 2026.\nRevisiteringen af servicelovsydelser til ældrelovsforløb under ældreloven er i gang. Pr.\noktober 2026 er ca. 82 pct. af timerne omlagt, og en stigende andel af borgere og timer\novergår til ældreloven.\n\nBorgerinddragelse\nIkke relevant.\n\nLovgrundlag\nIkke relevant."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Status for budgetopfølgning præsenteres i den løbende budgetopfølgning.\n\nPåtegning\nIkke relevant.\n\nTidligere politisk behandling\nØkonomiudvalgsmøde den 17. december 2025.\n\nSundheds- og Omsorgsudvalgsmøde den 13. maj 2026.\nSundheds- og Omsorgsudvalgsmøde den 14. september 2026."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Center for Rehabilitering, Omsorg og Sundhed indstiller til Sundheds- og\nOmsorgsudvalget,\n1. at tage orienteringen til efterretning.\n/LAR"
+    }
+   ],
+   "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-6": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-6",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Orientering; Tilsyn på plejehjemmet Pyrus Alle",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Styrelsen for Patientsikkerhed har gennemført et reaktivt, sundhedsfagligt tilsyn på\nplejehjemmet Pyrus Alle den 22. september 2026. Tilsynet blev gennemført på baggrund\naf en bekymringshenvendelse.\nStyrelsen vurderer samlet, at der er mindre problemer af betydning for\npatientsikkerheden.\nCenter for Rehabilitering, Omsorg og Sundhed orienterer med denne sag udvalget om\ntilsynet.\n\nUddybende bemærkninger\nTilsynets vurdering\nEt reaktivt sundhedsfagligt tilsyn fra Styrelsen for Patientsikkerhed er et tilsyn, der kun\nindledes, hvis Styrelsen modtager en konkret bekymring for patientsikkerheden på enheden.\nTilsynet er baseret på observationer, interview samt gennemgang af journaler, instrukser og\nmedicin.\nDen samlede kvalitetsvurdering kategoriserer det sundhedsfaglige tilsyn fra Styrelsen for\npatientsikkerhed ud fra et af følgende fire niveauer:\n0: Ingen problemer med betydning for patientsikkerheden\n1: Mindre problemer med betydning for patientsikkerheden\n2: Større problemer med betydning for patientsikkerheden\n3: Kritiske problemer med betydning for patientsikkerheden\nStyrelsen for Patientsikkerhed konstaterede enkelte, spredte tilfælde, hvor der ikke var\nfyldestgørende beskrivelser af borgernes problemområder og den iværksatte pleje og\nbehandling.\nPlejehjemmet Pyrus Allé fremstod sundhedsfagligt velorganiseret med gode arbejdsgange.\nDerfor er vurderingen, at Plejehjemmet Pyrus Alle vil være i stand til at rette op på de\nkonstaterede mangler ud fra den rådgivning, der blev givet under tilsynsbesøget.\nDen endelige rapport fra Styrelsen for Patientsikkerhed er vedlagt som bilag til sagen.\n\nBorgerinddragelse\nIkke relevant.\n\nLovgrundlag\nIkke relevant."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Ingen økonomiske konsekvenser.\n\nPåtegning\nIkke relevant."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Center for Rehabilitering, Omsorg og Sundhed indstiller til Sundheds- og\nOmsorgsudvalget;\n1. at tage orienteringen til efterretning.\n/LAR"
+    }
+   ],
+   "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-8": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-8",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Orientering; Tilsyn på Televænget Styrelsen for Patientsikkerhed 2026",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Styrelsen for Patientsikkerhed har gennemført et sundhedsfagligt tilsyn på Televænget\nden 1. september 2026. Tilsynet blev gennemført på baggrund af en\nbekymringshenvendelse.\nStyrelsen vurderer samlet, at der er mindre problemer af betydning for\npatientsikkerheden. Tilsynet har peget på mangler i den sundhedsfaglige dokumentation\nsamt fund af sterile sprøjter med overskredet udløbsdato. Styrelsen har givet tre\nhenstillinger, som Televænget skal følge op på.\nStyrelsen vurderer samtidig, at Televænget generelt har en patientsikkerhedsmæssig\nforsvarlig praksis og selv vil kunne rette op på de konstaterede mangler. Tilsynet er\nafsluttet efter partshøring.\nTilsynsrapporten er vedlagt som bilag.\n\nUddybende bemærkninger\nTilsynets vurdering\nStyrelsen for Patientsikkerhed gennemførte den 1. september 2026 et sundhedsfagligt tilsyn på\nTelevænget på baggrund af en bekymringshenvendelse. Tilsynet omfattede blandt andet\ngennemgang af journaler, instrukser og medicinhåndtering samt samtaler med medarbejdere\nog ledelse.\nStyrelsen vurderer samlet, at der er mindre problemer af betydning for patientsikkerheden. Det\ner styrelsens vurdering, at Televænget generelt har en patientsikkerhedsmæssig forsvarlig\npraksis, og at tilbuddet kan følge op på de forhold, der blev peget på under tilsynet. Styrelsen\nfor Patientsikkerhed har givet tre henstillinger; to i journalføring og en under\nmedicinhåndtering.\nJournalføring\nTilsynet peger på, at der er behov for at styrke den sundhedsfaglige journalføring, så\nborgernes aktuelle helbredstilstand, relevante risici og den iværksatte pleje og behandling\nfremgår tydeligt af journalerne. Det gælder blandt andet dokumentation af ændringer i\nborgernes tilstand og aftaler om, hvornår der skal reageres på målinger som vægt og blodtryk.\nStyrelsen fremhævede samtidig, at medarbejderne havde et godt kendskab til borgerne og\nkunne redegøre for den pleje, behandling og opfølgning, der var gennemført. Bemærkningerne\nhandlede således om, at arbejdet også skal være tilstrækkeligt dokumenteret i journalerne, så\nmedarbejderne har et fælles og opdateret grundlag for den sundhedsfaglige indsats.\n\nMedicinhåndtering\nVed tilsynet blev der fundet sterile 1 ml-sprøjter, hvor udløbsdatoen var overskredet. Styrelsen\nhar derfor henstillet til, at der sikres en løbende kontrol af medicin og sterile produkter, så\nprodukter efter udløbsdatoen ikke opbevares.\nHenstillinger fra Styrelsen for Patientsikkerhed\nStyrelsen for Patientsikkerhed har givet tre henstillinger, som vedrører den sundhedsfaglige\ndokumentation, opfølgning på pleje og behandling samt kontrol af udløbsdatoer på medicin og\nsterile produkter.\nEfter partshøring fastholdt styrelsen sin samlede vurdering og afsluttede tilsynet. Styrelsen\nvurderer, at Televænget kan rette op på de forhold, der blev påpeget, med udgangspunkt i den\nrådgivning, der blev givet under tilsynet.\nI praksis betyder det, at Styrelsen for Patientsikkerhed ikke har fundet anledning til at udstede\npåbud eller skærpet tilsyn i forhold til Sundhedsloven.\nOpfølgning og videre proces\nI forhold til henstilling nr. 5 gennemgås samtlige beboersager i samarbejde med en\nsygeplejerske fra Center for Rehabilitering, Omsorg og Sundhed. En sundhedsfaglig\nmedarbejder fra det relevante team på Televænget deltager i gennemgangen for at sikre, at\nmedarbejderne på tværs af husets teams styrkes i korrekt journalføring af beboernes aktuelle\nproblemer og risici.\nI forhold til henstilling nr. 7 afholdes der ugentlige møder med Center for Rehabilitering,\nOmsorg og Sundhed med fokus på sundhedsfaglige ydelser. Møderne faciliteres af en\nsygeplejerske fra Center for Rehabilitering, Omsorg og Sundhed og skal styrke\nmedarbejdernes kompetencer i både at vurdere, drøfte og dokumentere de sygeplejefaglige\nydelser.\nI forhold til henstilling nr. 10 gennemgås og opdateres Televængets eksisterende arbejdsgang.\nFormålet er at tydeliggøre, hvornår gennemgangen skal foretages, hvem der er ansvarlig, og\nhvordan det dokumenteres, at gennemgangen er udført.\n\nBorgerinddragelse\nIkke relevant.\n\nLovgrundlag\nIkke relevant."
+    },
+    {
+     "titel": "Økonomi",
+     "tekst": "Ingen økonomiske konsekvenser.\n\nPåtegning\n\nIkke relevant."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Center for Social Indsats og Udvikling indstiller til Sundheds- og Omsorgsudvalget;\n1. at tage tilsynsrapporten fra Styrelsen for Patientsikkerhed til efterretning.\n/LAR"
+    }
+   ],
+   "bilag": []
+  },
+  "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-10": {
+   "id": "taarnby-2026-12-14-sundheds-og-omsorgsudvalget-10",
+   "kommune": "Tårnby",
+   "udvalg": "Sundheds- og Omsorgsudvalget",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 10,
+   "kilde": "https://dagsordener.taarnby.dk/vis?id=f052be3d-58d2-4662-b384-1a166db6f703",
+   "hentet": "2026-12-07T15:36:32.101Z",
+   "titel": "Eventuelt",
+   "afsnit": [],
+   "bilag": []
   }
  },
  "sitemaps": {
@@ -16616,7 +16851,7 @@
    "tjekket": "2026-12-07"
   },
   "https://dagsordener.taarnby.dk/Sitemap/ForCommittee?committeeId=4f753743-3e29-4857-9a4f-6fa91f391280": {
-   "senest": "2026-11-27",
+   "senest": "2026-12-07",
    "tjekket": "2026-12-07"
   },
   "https://dagsordener.taarnby.dk/Sitemap/ForCommittee?committeeId=e20c3b49-ba1a-4324-8907-25e8eb2d6662": {
@@ -16624,7 +16859,7 @@
    "tjekket": "2026-12-07"
   },
   "https://dagsordener.taarnby.dk/Sitemap/ForCommittee?committeeId=82b8f44b-064e-4a01-852c-841a2958180d": {
-   "senest": "2026-11-10",
+   "senest": "2026-12-07",
    "tjekket": "2026-12-07"
   },
   "https://dagsordener.taarnby.dk/Sitemap/ForCommittee?committeeId=b0cf0b72-7760-462a-a3ab-ddd1807bc8e1": {
@@ -16660,7 +16895,7 @@
    "tjekket": "2026-11-19"
   }
  },
- "opdateret": "2026-12-07T02:28:11.851Z",
+ "opdateret": "2026-12-07T15:36:32.103Z",
  "kommune": "Tårnby",
  "parser": 3
 }
