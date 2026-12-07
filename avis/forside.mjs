@@ -35,7 +35,10 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   let collage;
   if (valgt) {
     const s = findSag(valgt.sag);
-    collage = `<img class="foto" src="/${esc(valgt.billede)}" width="${valgt.bredde}" height="${valgt.hoejde}" alt="${esc(valgt.alt)}" fetchpriority="high">
+    // "udgaver" i forside.json: mindre webp-udgaver af billedet. Fotoet vises ca. 320 px bredt på en telefon og 564 px på computeren
+    // (assets/stilren.css), så telefonen skal ikke hente det fulde billede (Testpipeline 7/12-2026: det var forsidens LCP).
+    const srcset = (valgt.udgaver || []).length ? ` srcset="${valgt.udgaver.map((u) => `/${esc(u.billede)} ${u.bredde}w`).join(", ")}" sizes="(max-width: 899px) calc(100vw - 56px), 564px"` : "";
+    collage = `<img class="foto" src="/${esc(valgt.billede)}"${srcset} width="${valgt.bredde}" height="${valgt.hoejde}" alt="${esc(valgt.alt)}" fetchpriority="high">
       ${maerkat(s ? href(s) : valgt.h.url, `Høring til ${dag(valgt.h.frist)}`)}
       <figcaption>${esc(valgt.tekst)}</figcaption>`;
   } else {
