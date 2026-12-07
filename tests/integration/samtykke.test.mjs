@@ -70,6 +70,21 @@ test("uden konto og uden flueben: bekræftelsen lover ingen mandagsmail", async 
   assert.equal(kan(MANDAG, m), 0);
 });
 
+test("kun mandagsmailen fra login-væggen: e-mail og kommune er nok, ingen konto, og fluebenet skal være sat", async () => {
+  const m = "kunmail@example.test";
+  const kun = (mere) => post("tilmeld.php", { email: m, kommuner: "København", kilde: "login-væg /index.html", kun: "mail", ...mere });
+  const uden = await kun({ samtykke: false });
+  assert.equal(uden.status, 400); assert.match((await uden.json()).fejl, /flueben/);
+  assert.equal(sql(`SELECT COUNT(*) n FROM abonnenter WHERE email = '${m}'`)[0].n, 0);
+  const r = await kun({ samtykke: true, adgangskode: "bliver-ikke-brugt-123" });
+  assert.equal(r.status, 200); assert.equal((await r.json()).inde, undefined, "ingen konto og intet login");
+  const rk = sql(`SELECT kommuner, adgangskode, status FROM abonnenter WHERE email = '${m}'`)[0];
+  assert.equal(rk.kommuner, "København"); assert.equal(rk.adgangskode, null); assert.equal(rk.status, "tilmeldt");
+  assert.equal(kan(MANDAG, m), 0, "intet før bekræftelsen");
+  assert.ok((await bekraeft(m)).status < 400);
+  assert.equal(kan(MANDAG, m), 1); assert.equal(kan(ANDRE, m), 1);
+});
+
 test("en gammel side uden fluebenet giver kun mandagsmailen, og gamle tilmeldinger beholder den", async () => {
   const m = "gammel@example.test";
   await tilmeld(m); await bekraeft(m);

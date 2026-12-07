@@ -112,6 +112,35 @@ test("uden login dækker et login-lag avisens forsider, men siden bliver liggend
   await expect(page).toHaveURL(new RegExp(sag.replace(/[.]/g, "\\.") + "$"));
 });
 
+test("login-væggen kan lukkes: så vises en smagsprøve, og mandagsmailen kan fås med kun e-mail (uden login)", async ({ page }) => {
+  let sendt = null;
+  await page.route("**/api/tilmeld.php", (r) => { sendt = r.request().postDataJSON(); return r.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, bekraeft: true }) }); });
+  await page.goto("/kommune/aarhus.html");
+  await expect(page.locator("#login-lag h2")).toHaveText(/Log ind for at læse avisen/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).toHaveClass(/smag/);
+  await expect(page.locator("html")).not.toHaveClass(/laast/);
+  // Avisens første del kan læses og bruges; kortet står under den
+  await expect(page.locator("main h1")).toBeVisible();
+  await expect(page.locator("main h1")).toBeFocused();
+  await expect(page.locator("main")).not.toHaveAttribute("inert", "");
+  await expect(page.locator("#login-lag h2")).toHaveText(/Læs resten af avisen/);
+  expect(await page.evaluate(() => document.querySelector("main").nextElementSibling.id)).toBe("login-lag");
+  // Fluebenet skal være sat
+  await page.fill("#ll-email", "test@example.test");
+  await page.click(".ll-rad button");
+  await expect(page.locator(".ll-svar")).toHaveText(/flueben/);
+  expect(sendt).toBeNull();
+  await page.check(".ll-ja input");
+  await page.click(".ll-rad button");
+  await expect(page.locator(".ll-mail")).toContainText("Tjek din mail");
+  expect(sendt).toMatchObject({ email: "test@example.test", kommuner: "Aarhus", kun: "mail", samtykke: true });
+  // Næste side i samme fane starter med smagsprøven
+  await page.goto("/index.html");
+  await expect(page.locator("html")).toHaveClass(/smag/);
+  await expect(page.locator(".ll-luk")).toBeHidden();
+});
+
 test("forsidens menu har de samme faner som avisen, og på telefonen står de kun i glasbjælken (uden login)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
