@@ -26,6 +26,11 @@ $alleEmner = trim(implode(', ', array_filter([$valgte, $emner])), ', ');
 // Fluebenet "Ja tak, Sagsvagt må sende mig mandagsmailen og andre informationer": valgfrit, for man må ikke skulle sige ja til
 // reklame for at få en konto. Sender siden ikke feltet (en gammel side i browseren), sagde man kun ja til mandagsmailen.
 $samtykke = array_key_exists('samtykke', $d) ? (filter_var($d['samtykke'], FILTER_VALIDATE_BOOLEAN) ? 'ja' : 'nej') : null;
+// Kun mandagsmailen (Asger 7/12-2026): på avisens login-væg kan man skrive sig op med kun sin e-mail og kommunen, siden
+// man stod på, uden konto og adgangskode. Mandagsmailen og andre informationer er ét flueben, og her skal det være sat, for
+// mandagsmailen er det eneste, man skriver sig op til. Andre felter end e-mail, kommune og kilde bruges ikke.
+$kunMail = ($d['kun'] ?? '') === 'mail';
+if ($kunMail && $samtykke !== 'ja') fejl(400, 'Sæt flueben, så vi må sende dig mandagsmailen.');
 // Fornavn og efternavn står i hver sin boks; navn er dem samlet (ældre sider sender kun navn). Fornavnet bliver Min avis' og mandagsmailens hilsen.
 $fornavn = $felt('fornavn', 40); $efternavn = $felt('efternavn', 60);
 $navn = mb_substr(trim("$fornavn $efternavn"), 0, 100) ?: $felt('navn', 100);
@@ -41,11 +46,11 @@ $fandtes = $q->fetch();
 // Adgangskode ved tilmelding: påkrævet, når mindst én af kommunerne er åben, så ingen ender med en tilmelding uden konto.
 // Kravet gælder også en e-mail, der findes i forvejen, så svaret ikke afslører, hvem der er skrevet op. Kun en ny e-mail får koden gemt:
 // en eksisterende tilmelding eller konto får aldrig en ny adgangskode herfra (så ingen kan overtage en andens); den bruger "Glemt adgangskode".
-$kode = (string)($d['adgangskode'] ?? '');
+$kode = $kunMail ? '' : (string)($d['adgangskode'] ?? '');
 $konto = false;
 $aabne = array_column(json_decode((string)@file_get_contents(__DIR__ . '/../kommune/aabne.json'), true) ?: [], 'navn');
 $iAaben = (bool)array_intersect(array_map('trim', explode(',', $kommuner)), $aabne);
-if ($kode === '' && $iAaben) svar(400, ['fejl' => 'Vælg en adgangskode på mindst 10 tegn, så du kan logge ind på Min avis.', 'kraever_kode' => true]);
+if ($kode === '' && $iAaben && !$kunMail) svar(400, ['fejl' => 'Vælg en adgangskode på mindst 10 tegn, så du kan logge ind på Min avis.', 'kraever_kode' => true]);
 if ($kode !== '') {
     if (mb_strlen($kode) < 10) fejl(400, 'Adgangskoden skal være på mindst 10 tegn.');
     if (mb_strlen($kode) > 200) fejl(400, 'Adgangskoden er for lang.');
@@ -59,6 +64,11 @@ $ny = !$fandtes || $fandtes['status'] === 'medlem';
 $laast = $fandtes && $fandtes['bekraeftet'] !== null && $fandtes['mail_afmeldt'] === null && !in_array($fandtes['status'], ['afmeldt', 'medlem'], true);
 if ($laast) {
     // Intet ændres
+} elseif ($fandtes && $kunMail) {
+    // Kun mandagsmailen fra en, der er skrevet op i forvejen uden at have bekræftet: de valg, der står, bliver stående
+    $db->prepare("UPDATE abonnenter SET bekraeftet = CASE WHEN status IN ('afmeldt', 'medlem') OR mail_afmeldt IS NOT NULL THEN NULL ELSE bekraeftet END, mail_afmeldt = NULL,
+        kommuner = COALESCE(NULLIF(kommuner, ''), ?), status = CASE WHEN status IN ('afmeldt', 'medlem') THEN 'tilmeldt' ELSE status END WHERE id = ?")
+       ->execute([$kommuner, $fandtes['id']]);
 } elseif ($fandtes) {
     // bekraeftet står først: MySQL bruger de nye værdier i resten af SET, så status og mail_afmeldt skal læses, før de ændres
     $db->prepare("UPDATE abonnenter SET bekraeftet = CASE WHEN status IN ('afmeldt', 'medlem') OR mail_afmeldt IS NOT NULL THEN NULL ELSE bekraeftet END, mail_afmeldt = NULL,

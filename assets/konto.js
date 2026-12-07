@@ -14,14 +14,53 @@
   const lukket = !!lag;
   const hent = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const glem = () => { try { localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {} };
+  const H = document.documentElement;
+  // Smagsprøven (Asger 7/12-2026): krydset eller Escape lukker væggen. Kortet flyttes ned under avisens første del, der toner
+  // ud, og det, der er skåret væk, kan ikke nås med tastaturet. Huskes i fanen, så næste side starter sådan.
+  const visSmag = () => {
+    H.classList.remove("laast"); H.classList.add("smag");
+    try { sessionStorage.setItem("sv-smag", "1"); } catch {}
+    for (const el of document.body.children) el.inert = false;
+    const main = document.querySelector("main");
+    if (!main) return;
+    main.after(lag); lag.classList.add("flyttet");
+    lag.removeAttribute("role"); lag.removeAttribute("aria-modal");
+    const graense = main.getBoundingClientRect().top + main.clientHeight - 60;
+    for (const el of main.querySelectorAll("a, button, input, [tabindex]")) if (el.getBoundingClientRect().top > graense) el.tabIndex = -1;
+  };
   const visLoginLag = () => {
-    document.documentElement.classList.add("laast");
+    if (H.classList.contains("smag")) { visSmag(); return; }
+    H.classList.add("laast");
     // Log ind fører tilbage til præcis denne adresse, også med ?… og #…
     lag.querySelector("a").href = "/min/?til=" + encodeURIComponent(location.pathname + location.search + location.hash);
     // Resten af siden kan hverken nås med tastaturet eller skærmlæseren, mens laget står der
     for (const el of document.body.children) if (el !== lag && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") el.inert = true;
     lag.querySelector("a").focus({ preventScroll: true });
   };
+  if (lag) {
+    lag.querySelector(".ll-luk")?.addEventListener("click", () => { visSmag(); scrollTo(0, 0); document.querySelector("main h1")?.setAttribute("tabindex", "-1"); document.querySelector("main h1")?.focus({ preventScroll: true }); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && H.classList.contains("laast")) lag.querySelector(".ll-luk")?.click(); });
+    // Mandagsmailen med kun e-mail (api/tilmeld.php, kun: "mail"): kommunen er den, siden hører til, og fluebenet skal være sat
+    const form = lag.querySelector(".ll-mail");
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const svar = form.querySelector(".ll-svar"), knap = form.querySelector("button"), mail = form.email;
+      const sig = (tekst, fejl) => { svar.textContent = tekst; svar.classList.toggle("fejl", !!fejl); };
+      if (!mail.value.trim() || !mail.checkValidity()) { sig("Skriv en gyldig e-mailadresse.", true); mail.focus(); return; }
+      if (!form.samtykke.checked) { sig("Sæt flueben, så vi må sende dig mandagsmailen.", true); form.samtykke.focus(); return; }
+      knap.disabled = true; sig("Sender …");
+      fetch("/api/tilmeld.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
+        body: JSON.stringify({ email: mail.value.trim(), kommuner: form.dataset.kommune || "", kilde: "login-væg " + location.pathname, kun: "mail", samtykke: true, _honey: form._honey.value }) })
+        .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok, j })))
+        .then(({ ok, j }) => {
+          knap.disabled = false;
+          if (!ok) { sig(j.fejl || "Det gik ikke. Prøv igen om lidt.", true); return; }
+          form.replaceChildren(Object.assign(document.createElement("p"), { className: "ll-svar", textContent: "Tjek din mail, og tryk på linket. Så får du mandagsmailen fra næste mandag." }));
+          form.firstChild.setAttribute("role", "status");
+        })
+        .catch(() => { knap.disabled = false; sig("Det gik ikke. Prøv igen om lidt.", true); });
+    });
+  }
   // Min avis spørger selv serveren og sætter flaget; linjen om bekræftelsen vises også der
   if (!hent("sv-inde")) { if (lukket) visLoginLag(); return; }
 
