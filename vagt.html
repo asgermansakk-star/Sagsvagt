@@ -26,6 +26,9 @@ try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Natkortet øverst er sidens største element (LCP). Det står i stilren.css som baggrund, så browseren finder det først sent; her hentes det med det samme (Testpipeline 7/12-2026) -->
+<link rel="preload" href="assets/mail/natkort/koebenhavn.jpg" as="image" media="(max-width: 999px)" fetchpriority="high">
+<link rel="preload" href="assets/natkort/koebenhavn.jpg" as="image" media="(min-width: 1000px)" fetchpriority="high">
 <link rel="stylesheet" href="assets/fonts/montserrat.css">
 <link rel="stylesheet" href="assets/riv.css">
 <style>

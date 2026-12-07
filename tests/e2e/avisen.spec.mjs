@@ -161,6 +161,9 @@ test("sagsvagt.dk's forside har de fire faner på telefonen, og Mig har Log ind 
   await expect(page.locator("#mig a", { hasText: "Log ind" })).toBeVisible();
   await expect(page.locator("#mig a", { hasText: "Skriv dig op" })).toBeVisible();
   await expect(page.locator("#mig a", { hasText: "Mine sager" })).toBeHidden();
+  // Fokus flytter ind i arket (første synlige link), og forsiden har ingen nattilstand, så knappen er der ikke
+  await expect(page.locator("#mig a", { hasText: "Log ind" })).toBeFocused();
+  await expect(page.locator("#mig #nat")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.locator("#mig")).toBeHidden();
 });
@@ -180,6 +183,7 @@ for (const inde of [false, true]) test(`avisens sider har én menu med I dag, M�
   await expect(page.locator("#mig")).toBeVisible();
   await expect(faner.nth(3)).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#mig a", { hasText: inde ? "Mine sager" : "Log ind" })).toBeVisible();
+  await expect(page.locator("#mig a", { hasText: inde ? "Min avis" : "Log ind" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#mig")).toBeHidden();
   // Find har emner, kort og steder som piller
