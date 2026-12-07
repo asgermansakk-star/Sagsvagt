@@ -105,7 +105,7 @@ export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc =
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
 if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="${rod || "/"}";if((location.pathname==="/"||location.pathname==="/vagt.html")&&x.parentNode.classList.contains("gm-faner"))x.setAttribute("aria-current","page")});
-function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=a.querySelector("a:not([hidden]),button");l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
+function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=[].find.call(a.querySelectorAll("a,button"),function(x){return x.getClientRects().length});l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});

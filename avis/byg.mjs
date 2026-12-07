@@ -227,7 +227,7 @@ async function bygFaelles() {
     await writeFile(join(ROD, "assets", "kommune-midte.json"), JSON.stringify(Object.fromEntries(Object.entries(st).map(([k, v]) => [k, [+v.lat.toFixed(4), +v.lon.toFixed(4)]])))); } catch {}
   await writeFile(join(ROD, "del", "fod.html"), sidefod("/"));
   // Menuen nederst på sagsvagt.dk's forside (vagt.html): avisen og alle kommuner står først
-  await writeFile(join(ROD, "del", "menu.html"), glasMenu({ rod: "/", esc }) /* samme fire faner på telefonen */);
+  await writeFile(join(ROD, "del", "menu.html"), glasMenu({ rod: "/", esc, nat: false }) /* samme fire faner på telefonen; forsiden har ingen nattilstand, så knappen er der ikke (Testpipeline 7/12-2026) */);
   if (forsidePapir) for (const [navn, html] of Object.entries(forsidePapir)) await writeFile(join(ROD, "del", `forside-${navn}.html`), html);
   // Prøveside til at tjekke, at serveren sætter filerne ind: https://sagsvagt.dk/del/proeve.html skal vise sidefoden
   await writeFile(join(ROD, "del", "proeve.html"), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prøve</title>\n<!--#include virtual="/del/fod.html" -->\n`);
