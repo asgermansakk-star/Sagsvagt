@@ -24,7 +24,6 @@
   <a class="gm-p mig-ud" href="/vagt.html?fra=menu#tilmeld"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>Skriv dig op</a>
   <div class="gm-streg"></div>
   <a class="gm-p" href="/kommune/"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>Kommune<small>København · Skift</small></a>
-  <button class="gm-p" id="nat" type="button" aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Nattilstand<span class="vippe" aria-hidden="true"></span></button>
   <div class="gm-streg"></div>
   <p class="mig-fod"><a href="/om.html">Om Sagsvagt</a><a href="/priser.html">Priser</a><a href="/erhverv.html">Erhverv</a><a href="/privatliv.html">Privatliv</a></p>
 </aside>
@@ -34,7 +33,7 @@
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
 if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="/";if((location.pathname==="/"||location.pathname==="/vagt.html")&&x.parentNode.classList.contains("gm-faner"))x.setAttribute("aria-current","page")});
-function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=a.querySelector("a:not([hidden]),button");l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
+function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=[].find.call(a.querySelectorAll("a,button"),function(x){return x.getClientRects().length});l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});

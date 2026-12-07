@@ -4,17 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
-<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("laast")}catch(e){}</script>
-<style>html.laast,html.laast body{overflow:hidden}html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.login-lag{display:none}html.laast .login-lag{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Montserrat",system-ui,sans-serif}
-.ll-kort{width:min(440px,100%);background:#EEE8DE;color:#0E0F14;border-radius:8px;padding:32px 28px;box-shadow:0 30px 80px -24px rgba(0,0,0,.7);text-align:center}
-.login-lag h2{margin:0 0 24px;font-size:1.75rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#0E0F14}
+<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add(sessionStorage.getItem("sv-smag")?"smag":"laast")}catch(e){}</script>
+<style>html.laast,html.laast body{overflow:hidden}html.laast body::after{content:"";position:fixed;inset:0;z-index:90;background:rgba(14,15,20,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.login-lag{display:none}html.laast .login-lag{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+html.smag main{position:relative;max-height:max(900px,140vh);overflow:clip}
+html.smag main::after{content:"";position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(to bottom,transparent,var(--bund,#EEE8DE) 85%);pointer-events:none}
+html.smag .login-lag.flyttet{display:flex;justify-content:center;position:relative;z-index:2;margin:-120px 0 64px;padding:0 16px}
+.ll-kort{position:relative;width:min(420px,100%);margin:auto;background:var(--flade,#FCFBF8);color:var(--tekst,#0E0F14);border-radius:22px;padding:36px 24px 24px;box-shadow:inset 0 0 0 1px var(--kant,rgba(14,15,20,.08)),0 30px 80px -24px rgba(0,0,0,.55);text-align:center;font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif}
+html.smag .ll-kort{box-shadow:inset 0 0 0 1px var(--kant,rgba(14,15,20,.08)),0 20px 50px -30px rgba(0,0,0,.35)}
+.login-lag h2{margin:0 8px 22px;font:700 1.75rem/1.12 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;letter-spacing:-.025em;color:inherit;text-wrap:balance}
+html.laast .ll-smag,html.smag .ll-mur,html.smag .ll-luk{display:none}
 .ll-knapper{display:flex;flex-direction:column;gap:10px}
-.login-lag a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;font-weight:700;font-size:1rem;text-decoration:none;background:#0E0F14;color:#EEE8DE}
-.login-lag a.linje{background:transparent;color:#0E0F14;box-shadow:inset 0 0 0 2px #0E0F14}
-.login-lag a:hover{background:#8A2430;color:#EEE8DE;box-shadow:none}
-.login-lag a:focus-visible{outline:3px solid #8A2430;outline-offset:3px}
-@media print{.login-lag,html.laast body::after{display:none}}</style>
+.ll-knapper a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:999px;font:600 1rem ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;text-decoration:none;background:var(--tekst,#0E0F14);color:var(--flade,#FCFBF8)}
+.ll-knapper a.linje{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.ll-knapper a:hover{background:var(--vin,#8A2430);color:var(--paa-vin,#FCFBF8);box-shadow:none}
+.ll-luk{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.ll-luk:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+.ll-mail{margin-top:22px;padding-top:20px;border-top:1px solid var(--kant,rgba(14,15,20,.1));text-align:left}
+.ll-mail>label:not(.ll-ja){display:block;margin:0 4px 10px;font-weight:600;font-size:.9375rem}
+.ll-rad{display:flex;gap:8px}
+.ll-rad input{flex:1;min-width:0;height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--flade-2,#F6F3EE);box-shadow:inset 0 0 0 1px var(--kant,rgba(14,15,20,.12));color:inherit;font:inherit}
+.ll-rad button{height:46px;padding:0 18px;border:0;border-radius:999px;background:var(--vin,#8A2430);color:var(--paa-vin,#FCFBF8);font:600 1rem ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;cursor:pointer}
+.ll-ja{display:flex;gap:10px;align-items:flex-start;margin:12px 4px 0;font-size:.8125rem;line-height:1.4;color:var(--graa,#56535A);cursor:pointer}
+.ll-ja input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--vin,#8A2430)}
+.ll-svar{margin:10px 4px 0;font-size:.875rem;font-weight:600}.ll-svar:empty{display:none}.ll-svar.fejl{color:var(--vin,#8A2430)}
+.login-lag a:focus-visible,.login-lag button:focus-visible,.login-lag input:focus-visible{outline:3px solid var(--vin,#8A2430);outline-offset:2px}
+@media print{.login-lag,html.laast body::after,html.smag main::after{display:none}html.smag main{max-height:none}}</style>
 <title>Sagsvagt i Gladsaxe: nyt fra byråd og udvalg – Sagsvagt</title>
 <meta name="description" content="Det, politikerne i Gladsaxe Kommune har besluttet og skal tage stilling til, fra byråd, udvalg og lokaludvalg.">
 <link rel="canonical" href="https://sagsvagt.dk/kommune/gladsaxe.html">
@@ -39,7 +54,7 @@
 <style>.nat-top{background-image:url(../assets/mail/natkort/gladsaxe.jpg)}@media (min-width:1000px){.nat-top{background-image:url(../assets/natkort/gladsaxe.jpg)}}</style>
 </head>
 <body>
-<div class="login-lag" id="login-lag" role="dialog" aria-modal="true" aria-labelledby="login-lag-h"><div class="ll-kort"><h2 id="login-lag-h">Log ind for at læse avisen</h2><div class="ll-knapper"><a href="/min/?til=%2Fkommune%2Fgladsaxe.html">Log ind</a><a class="linje" href="/vagt.html?fra=avis#tilmeld">Skriv dig op</a></div></div></div>
+<div class="login-lag" id="login-lag" role="dialog" aria-modal="true" aria-labelledby="login-lag-h"><div class="ll-kort"><button class="ll-luk" type="button" aria-label="Luk og se et udsnit af avisen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="login-lag-h"><span class="ll-mur">Log ind for at læse avisen</span><span class="ll-smag">Læs resten af avisen</span></h2><div class="ll-knapper"><a href="/min/?til=%2Fkommune%2Fgladsaxe.html">Log ind</a><a class="linje" href="/vagt.html?fra=avis#tilmeld">Skriv dig op</a></div><form class="ll-mail" data-kommune="Gladsaxe" novalidate><label for="ll-email">Eller få ugens sager i Gladsaxe på mail om mandagen</label><div class="ll-rad"><input id="ll-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Din e-mail" required><button type="submit">Send</button></div><input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label class="ll-ja"><input type="checkbox" name="samtykke"><span>Ja tak, Sagsvagt må sende mig mandagsmailen og andre informationer på mail om nye funktioner, Plus, Pro og arrangementer. Jeg kan sige nej igen når som helst.</span></label><p class="ll-svar" role="status" aria-live="polite"></p></form></div></div>
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="e-trafik" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5" /> <circle cx="5.5" cy="17.5" r="3.5" /> <circle cx="15" cy="5" r="1" /> <path d="M12 17.5V14l-3-3 4-3 2 3h2" /></symbol>
 <symbol id="e-klima" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /> <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></symbol>
@@ -90,7 +105,7 @@
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
 if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="../";if((location.pathname==="/"||location.pathname==="/vagt.html")&&x.parentNode.classList.contains("gm-faner"))x.setAttribute("aria-current","page")});
-function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=a.querySelector("a:not([hidden]),button");l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
+function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=[].find.call(a.querySelectorAll("a,button"),function(x){return x.getClientRects().length});l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
