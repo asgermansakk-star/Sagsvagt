@@ -30,6 +30,13 @@ $maske = fn(string $e) => preg_replace('/^(.)[^@]*(@.*)$/', '$1•••$2', $e)
 $seneste = array_map(fn($r) => ['email' => $maske($r['email']), 'kommuner' => $r['kommuner'], 'status' => $r['status'], 'oprettet' => $r['oprettet'], 'konto' => (bool)$r['konto']],
     $rk("SELECT email, kommuner, status, oprettet, adgangskode IS NOT NULL konto FROM abonnenter WHERE 1=1$uden ORDER BY oprettet DESC LIMIT 8", $admins));
 
+// Heatmap i Hjem (8/12-2026): hvor mange aktive tilmeldte følger hver kommune (kun optællinger, ingen personer)
+$prKommune = [];
+foreach ($rk("SELECT kommuner FROM abonnenter WHERE status NOT IN ('afmeldt')$uden", $admins) as $r) {
+    foreach (array_unique(array_filter(array_map('trim', preg_split('/[,;\n]+/', (string)$r['kommuner'])))) as $k) $prKommune[$k] = ($prKommune[$k] ?? 0) + 1;
+}
+arsort($prKommune);
+
 // Besøg fra den anonyme tæller (api/besoeg.php); tabellen findes først efter første besøg
 $besoeg = null;
 try {
@@ -38,7 +45,14 @@ try {
     foreach ($rk('SELECT dato, SUM(antal) n FROM besoeg WHERE dato >= ? GROUP BY dato', [$fra30]) as $r) $b['prDag'][$r['dato']] = (int)$r['n'];
     $b['sider'] = $rk('SELECT sti, SUM(antal) n FROM besoeg WHERE dato >= ? GROUP BY sti ORDER BY n DESC LIMIT 8', [$fra7]);
     $b['kilder'] = $rk('SELECT kilde, SUM(antal) n FROM besoeg WHERE dato >= ? GROUP BY kilde ORDER BY n DESC LIMIT 6', [$fra7]);
+    // besøg pr. kommune de sidste 30 dage, ud fra stien (/sag/<kommune>-<dato>-..., /kommune/<kommune>...)
+    $b['kommuner'] = [];
+    foreach ($rk("SELECT sti, SUM(antal) n FROM besoeg WHERE dato >= ? AND (sti LIKE '/sag/%' OR sti LIKE '/kommune/%') GROUP BY sti", [$fra30]) as $r) {
+        if (preg_match('#^/sag/([a-z0-9-]+?)-\d{4}-\d{2}-\d{2}-#', (string)$r['sti'], $m) || preg_match('#^/kommune/([a-z0-9-]+?)(?:\.html|/|$)#', (string)$r['sti'], $m))
+            $b['kommuner'][$m[1]] = ($b['kommuner'][$m[1]] ?? 0) + (int)$r['n'];
+    }
+    arsort($b['kommuner']);
     $besoeg = $b;
 } catch (PDOException $e) {}
 
-svar(200, ['antal' => $antal, 'ialt' => array_sum($antal), 'konti' => $konti, 'kontiPrDag' => $kontiPrDag, 'prDag' => $prDag, 'seneste' => $seneste, 'besoeg' => $besoeg]);
+svar(200, ['antal' => $antal, 'ialt' => array_sum($antal), 'konti' => $konti, 'kontiPrDag' => $kontiPrDag, 'prDag' => $prDag, 'seneste' => $seneste, 'prKommune' => $prKommune, 'besoeg' => $besoeg]);
