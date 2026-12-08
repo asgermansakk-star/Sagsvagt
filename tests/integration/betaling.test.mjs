@@ -22,6 +22,9 @@ let php, qpServer;
 // ---------- Falsk QuickPay ----------
 const kald = []; // alle forespørgsler: { metode, sti, hoveder, krop }
 let naesteId = 1000;
+// recurringFejl: HTTP-koden, QuickPay svarer på POST /recurring (null = 202). gikIgennem: om betalingen alligevel blev lavet.
+let recurringFejl = null, gikIgennem = false;
+const betalinger = {}; // order_id => betaling, som GET /payments?order_id= finder
 qpServer = httpServer((req, res) => {
   let raa = "";
   req.on("data", (d) => (raa += d));
@@ -32,6 +35,11 @@ qpServer = httpServer((req, res) => {
     let m;
     if (req.method === "POST" && req.url === "/subscriptions") return send(201, { id: ++naesteId, order_id: krop.order_id, type: "Subscription", state: "initial", accepted: false, operations: [] });
     if (req.method === "PUT" && (m = req.url.match(/^\/subscriptions\/(\d+)\/link$/))) return send(200, { url: `https://payment.quickpay.net/subscriptions/test-${m[1]}` });
+    if (req.method === "POST" && /^\/subscriptions\/\d+\/recurring$/.test(req.url) && recurringFejl) {
+      if (gikIgennem) betalinger[krop.order_id] = { id: ++naesteId, order_id: krop.order_id, type: "Payment", state: "processed", accepted: true, test_mode: false, operations: [op("authorize"), op("capture")] };
+      return send(recurringFejl, { message: recurringFejl >= 500 ? "Service unavailable" : "Subscription is not active" });
+    }
+    if (req.method === "GET" && (m = req.url.match(/^\/payments\?order_id=(.+)$/))) return send(200, betalinger[decodeURIComponent(m[1])] ? [betalinger[decodeURIComponent(m[1])]] : []);
     if (req.method === "POST" && (m = req.url.match(/^\/subscriptions\/(\d+)\/recurring$/))) return send(202, { id: ++naesteId, order_id: krop.order_id, type: "Payment", state: "pending", accepted: false, operations: [] });
     if (req.method === "POST" && (m = req.url.match(/^\/subscriptions\/(\d+)\/cancel$/))) return send(202, { id: +m[1], state: "cancelled" });
     send(404, { message: "Not found" });
@@ -72,6 +80,8 @@ const godkend = async (email, mere = {}) => {
   const a = aftale(email);
   return svarFraQp("Subscription", { id: +a.qp_id, order_id: a.ordre, accepted: true, state: "active", operations: [op("authorize")], metadata: { brand: "visa" }, ...mere });
 };
+// Det daglige træk, når det må fejle: giver fejlteksten (eller null) i stedet for at kaste
+const traekMedFejl = async () => { try { await traek(); return null; } catch (e) { return String(e.stdout || "") + String(e.stderr || ""); } };
 const sidsteTraek = (email) => sql(`SELECT t.* FROM betal_traek t JOIN abonnenter b ON b.id = t.abonnent_id WHERE b.email = '${email}' ORDER BY t.id DESC`)[0];
 
 before(async () => {
@@ -248,4 +258,53 @@ test("sletter læseren sin konto, stoppes aftalen, og betalingerne beholdes uden
 test("månederne følger bestillingsdagen, også når en måned er kortere", () => {
   const ud = kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_betaling.php'; echo json_encode([plus_maaned('2027-01-31'), plus_maaned('2027-02-28', '2027-01-31'), plus_maaned('2027-12-15'), betal_foerste_traek('2027-01-20')]);`);
   assert.deepEqual(JSON.parse(ud), ["2027-02-28", "2027-03-31", "2028-01-15", "2027-02-04"]);
+});
+
+test("svarer QuickPay ikke på et træk, tæller det ikke som afvist og trækkes ikke igen, før det er slået op", async () => {
+  const m = "netfejl@example.test";
+  const c = await laeser(m);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+  await godkend(m);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-15)}' WHERE email = '${m}'`);
+  const traekSendt = () => kald.filter((k) => k.metode === "POST" && k.sti === `/subscriptions/${aftale(m).qp_id}/recurring`).length;
+
+  // 1. QuickPay svarer 503, men har faktisk hævet pengene
+  recurringFejl = 503; gikIgennem = true;
+  assert.match(await traekMedFejl(), /QuickPay 503/, "fejlen vises under Drift");
+  let t = sidsteTraek(m);
+  assert.equal(t.status, "afventer");
+  assert.equal(t.qp_id, "");
+  assert.equal(aftale(m).fejl, 0, "tæller ikke med i de tre forsøg");
+  assert.doesNotMatch(mail(m), /Vi kunne ikke trække/, "ingen forkert mail om afvist betaling");
+  recurringFejl = null; gikIgennem = false;
+  assert.equal((await traek()).afventer, 1, "trækkes ikke igen, mens det afventer");
+  assert.equal(traekSendt(), 1);
+  koer(`UPDATE betal_traek SET oprettet = '2026-01-01T00:00:00Z' WHERE id = ${t.id}`);
+  assert.equal((await traek()).trukket, 0);
+  t = sidsteTraek(m);
+  assert.equal(t.status, "betalt", "fundet på ordrenummeret");
+  assert.ok(t.qp_id);
+  assert.equal(traekSendt(), 1, "ikke trukket to gange");
+  assert.ok(aftale(m).betalt_til > dag(0));
+
+  // 2. QuickPay svarer 503, og trækket nåede aldrig frem: det sendes igen uden at tælle som afvist
+  koer(`UPDATE betal_aftaler SET betalt_til = '${dag(0)}' WHERE id = ${aftale(m).id}`);
+  recurringFejl = 503;
+  await traekMedFejl();
+  recurringFejl = null;
+  koer(`UPDATE betal_traek SET oprettet = '2026-01-01T00:00:00Z' WHERE id = ${sidsteTraek(m).id}`);
+  assert.equal((await traek()).trukket, 1, "sendt igen");
+  assert.equal(sql(`SELECT status FROM betal_traek WHERE abonnent_id = ${abonnent(m).id} ORDER BY id`).map((r) => r.status).join(","), "betalt,ikke_sendt,afventer");
+  assert.equal(aftale(m).fejl, 0);
+
+  // 3. QuickPay siger nej (4xx): det er et afvist træk med mail
+  const s = sidsteTraek(m);
+  await svarFraQp("Payment", { id: +s.qp_id, order_id: s.ordre, accepted: true, state: "processed", operations: [op("authorize"), op("capture")] });
+  koer(`UPDATE betal_aftaler SET betalt_til = '${dag(0)}' WHERE id = ${aftale(m).id}`);
+  recurringFejl = 400;
+  assert.equal((await traek()).trukket, 1);
+  recurringFejl = null;
+  assert.equal(sidsteTraek(m).status, "afvist");
+  assert.equal(aftale(m).fejl, 1);
+  assert.match(mail(m), /Vi kunne ikke trække betalingen/);
 });

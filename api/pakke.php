@@ -30,7 +30,7 @@ if (count($slugs) > $maks) fejl(400, PAKKER[$ny]['navn'] . " giver op til $maks 
 $kommuner = implode(', ', array_map(fn($s) => $aabne[$s], $slugs));
 $fakturaTil = mb_substr(trim((string)($d['faktura_til'] ?? '')), 0, 200);
 $fortrudt = $ny === 'gratis' && pakke_kan_fortryde($b);
-$fristTil = pakke_fortryd_til(gmdate('Y-m-d'));
+$fristTil = pakke_fortryd_til(i_dag());
 $aftale = betal_aktiv($db, (int)$b['id']);
 
 if (betal_slaaet_til() && $ny !== 'gratis' && ($ny !== $nu || !empty($d['nyt_kort']))) {
@@ -47,7 +47,7 @@ if ($ny === 'gratis') {
 } else {
     // pakke_fra sættes kun ved en ny pakke (står før pakke, fordi MySQL bruger de nye værdier i resten af SET)
     $db->prepare("UPDATE abonnenter SET pakke_fra = CASE WHEN pakke = ? THEN pakke_fra ELSE ? END, pakke = ?, faktura_til = COALESCE(NULLIF(?, ''), faktura_til), kommuner = ? WHERE id = ?")
-       ->execute([$ny, gmdate('Y-m-d'), $ny, $fakturaTil, $kommuner, $b['id']]);
+       ->execute([$ny, i_dag(), $ny, $fakturaTil, $kommuner, $b['id']]);
 }
 
 // Mails kun, når pakken skifter (ikke når en betalende bare skifter kommuner)

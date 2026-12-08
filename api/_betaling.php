@@ -50,6 +50,13 @@ function betal_tabeller(PDO $db): void {
 }
 
 // ---------- QuickPays API (https://learn.quickpay.net/tech-talk/api/services/) ----------
+// En fejl fra QuickPay med HTTP-koden (0, når QuickPay ikke svarede). Kun et afslag (4xx) betyder, at QuickPay har sagt nej;
+// ved 0, 5xx, 408, 409 og 429 ved vi ikke, om forespørgslen gik igennem.
+final class QpFejl extends RuntimeException {
+    public int $http;
+    public function __construct(string $besked, int $http) { parent::__construct($besked); $this->http = $http; }
+    public function er_afslag(): bool { return $this->http >= 400 && $this->http < 500 && !in_array($this->http, [408, 409, 429], true); }
+}
 function qp(string $metode, string $sti, array $data = [], array $hoveder = []): array {
     $k = betal_konfig();
     if (!$k) throw new RuntimeException('QuickPay er ikke sat op i _konfig.php.');
@@ -62,9 +69,9 @@ function qp(string $metode, string $sti, array $data = [], array $hoveder = []):
     if ($metode !== 'GET') curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data ?: new stdClass(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     $raa = curl_exec($ch);
     $kode = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    if ($raa === false) throw new RuntimeException('QuickPay svarer ikke: ' . curl_error($ch));
+    if ($raa === false) throw new QpFejl('QuickPay svarer ikke: ' . curl_error($ch), 0);
     $j = json_decode((string)$raa, true);
-    if ($kode >= 400) throw new RuntimeException("QuickPay $kode: " . mb_substr(is_array($j) ? (string)($j['message'] ?? json_encode($j)) : (string)$raa, 0, 200));
+    if ($kode >= 400) throw new QpFejl("QuickPay $kode: " . mb_substr(is_array($j) ? (string)($j['message'] ?? json_encode($j)) : (string)$raa, 0, 200), $kode);
     return is_array($j) ? $j : [];
 }
 // Ordrenumre skal være unikke hos QuickPay og 4-20 tegn. Den tilfældige ende gør, at en tom testdatabase ikke genbruger et nummer.
@@ -152,7 +159,7 @@ function betal_aftale_svar(PDO $db, array $s): string {
     }
     $nu = pakke_af($b); $ny = $a['pakke'];
     $db->prepare("UPDATE abonnenter SET pakke_fra = CASE WHEN pakke = ? THEN pakke_fra ELSE ? END, pakke = ?, kommuner = ? WHERE id = ?")
-       ->execute([$ny, gmdate('Y-m-d'), $ny, $a['kommuner'], $b['id']]);
+       ->execute([$ny, i_dag(), $ny, $a['kommuner'], $b['id']]);
     if ($nu !== $ny) pakke_mails($b, $nu, $ny, $a['kommuner'], '', false, true);
     return 'aktiv';
 }
@@ -246,6 +253,20 @@ function betal_maaske_traek(bool $tving = false): array {
         foreach ($q->fetchAll() as $t) {
             try { betal_traek_svar($db, qp('GET', "/payments/{$t['qp_id']}")); } catch (Throwable $e) { $ud['fejl'][] = $e->getMessage(); }
         }
+        // Træk, hvor QuickPay ikke svarede på POST /recurring: find betalingen på ordrenummeret. Findes den ikke, nåede
+        // forespørgslen aldrig frem, og trækket lægges væk uden at tælle som afvist, så det sendes igen nedenfor.
+        $q = $db->prepare("SELECT * FROM betal_traek WHERE status = 'afventer' AND qp_id = '' AND oprettet < ?"); $q->execute([gmdate('Y-m-d\TH:i:s\Z', time() - 3600)]);
+        foreach ($q->fetchAll() as $t) {
+            try {
+                $fundet = qp('GET', '/payments?order_id=' . rawurlencode((string)$t['ordre']));
+                if ($fundet && isset($fundet[0]['id'])) {
+                    $db->prepare('UPDATE betal_traek SET qp_id = ? WHERE id = ?')->execute([(string)$fundet[0]['id'], $t['id']]);
+                    betal_traek_svar($db, $fundet[0]);
+                } else {
+                    $db->prepare("UPDATE betal_traek SET status = 'ikke_sendt', afgjort = ?, besked = 'QuickPay modtog aldrig trækket' WHERE id = ?")->execute([nu(), $t['id']]);
+                }
+            } catch (Throwable $e) { $ud['fejl'][] = "Træk {$t['id']}: " . $e->getMessage(); }
+        }
         $q = $db->query("SELECT a.*, b.pakke AS b_pakke, b.pakke_fra FROM betal_aftaler a JOIN abonnenter b ON b.id = a.abonnent_id WHERE a.status = 'aktiv'");
         foreach ($q->fetchAll() as $a) {
             if ($a['b_pakke'] !== $a['pakke'] || !$a['pakke_fra'] || !isset(PAKKER[$a['pakke']])) continue; // pakken er sat i hånden
@@ -275,8 +296,11 @@ function betal_traek_en(PDO $db, array $a, string $periode): void {
             ['amount' => $P['pris'] * 100, 'order_id' => $ordre, 'auto_capture' => true,
              'description' => "Sagsvagt {$P['navn']} fra " . pakke_dato($periode)], // description kræves af MobilePay
             ['QuickPay-Callback-Url: ' . $K['site_url'] . 'api/betal-svar.php']);
-    } catch (Throwable $e) {
-        // QuickPay sagde nej med det samme (fx en aftale, der er stoppet hos QuickPay): regnes som et afvist træk
+    } catch (QpFejl $e) {
+        // Kun et afslag fra QuickPay (fx en aftale, der er stoppet hos QuickPay) er et afvist træk. Svarede QuickPay ikke,
+        // eller fejlede de selv (5xx), kan pengene være hævet: trækket bliver stående som 'afventer' og slås op på
+        // ordrenummeret ved næste kørsel, eller callbacken afgør det. Det må ikke trækkes igen, og læseren får ingen mail.
+        if (!$e->er_afslag()) throw $e;
         betal_traek_afvist($db, ['id' => $tid, 'aftale_id' => $a['id']], mb_substr($e->getMessage(), 0, 250));
         return;
     }
