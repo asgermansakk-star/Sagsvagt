@@ -345,3 +345,27 @@ test("mails slås til og fra under Tilpas i Min avis", async ({ page }) => {
   // Svarer serveren ikke, står valget, som det var
   await mandag.click(); await expect(svar).toContainText("ikke gemt"); await expect(mandag).toBeChecked();
 });
+
+test("Hub: overblik med et kort pr. område, og hver tilmeldt har ét næste skridt og resten i en menu", async ({ page }) => {
+  const abonnenter = [
+    { id: 1, email: "a@example.test", status: "tilmeldt", kommuner: "København", emner: "Skoler", rolle: "Borger", oprettet: "2026-12-01T09:00:00Z" },
+    { id: 2, email: "b@example.test", status: "aktiv", kommuner: "København", emner: "", rolle: "Borger", oprettet: "2026-11-01T09:00:00Z" },
+  ];
+  const svar = { "admin/abonnenter.php": { abonnenter, antal: { tilmeldt: 1, aktiv: 1 } }, "admin/fotos.php": { fotos: [] }, "admin/feedback.php": { feedback: [] } };
+  await page.route("**/api/**", (r) => { const n = new URL(r.request().url()).pathname.replace(/^\/api\//, ""); return svar[n] ? r.fulfill({ json: svar[n] }) : r.fulfill({ status: 500, json: { fejl: "Ikke i testen" } }); });
+  await page.goto("/min/admin.html");
+  await expect(page.locator("#panel h1")).toHaveText("Hub");
+  await expect(page).toHaveTitle(/^Hub/);
+  await expect(page.locator(".ov")).toHaveCount(8);
+  await expect(page.locator("#ov-tilmeldte .ov-tal")).toHaveText("2");
+  await expect(page.locator("#ov-tilmeldte .ov-naeste")).toHaveText("Invitér 1 uden konto");
+  await expect(page.locator(".gruppe h2")).toHaveText(["Læsere", "Udsendelser", "Salg"]);
+  await page.locator("#kun-nye").uncheck();
+  await expect(page.locator("#raekker tr")).toHaveCount(2);
+  await expect(page.locator("#raekker [data-inviter]")).toHaveCount(1); // kun den uden konto har et næste skridt
+  await page.locator("#raekker .hub-mere summary").first().click();
+  await expect(page.locator("details.hub-mere[open] [data-slet]")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("details.hub-mere[open]")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+});
