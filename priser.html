@@ -70,12 +70,14 @@
     <a class="btn" data-pakke-knap="pro" href="mailto:mansa@sagsvagt.dk?subject=Sagsvagt%20Pro">Skriv til os</a>
   </section>
 </div>
-<p>Priserne er med moms. Du betaler med faktura og kan opsige hver måned. Du har 14 dages fortrydelsesret: fortryder du inden 14 dage efter bestillingen, betaler du ingenting. Vil du skifte din gratis kommune, så <a href="mailto:mansa@sagsvagt.dk?subject=Skift%20kommune">skriv til os</a>. Virksomheder kan bruge <a href="erhverv.html">Sagsvagt Erhverv</a>.</p>
+<p>Priserne er med moms. <span id="betal-tekst">Du betaler med faktura og kan opsige hver måned.</span> Du har 14 dages fortrydelsesret: fortryder du inden 14 dage efter bestillingen, betaler du ingenting. Vil du skifte din gratis kommune, så <a href="mailto:mansa@sagsvagt.dk?subject=Skift%20kommune">skriv til os</a>. Virksomheder kan bruge <a href="erhverv.html">Sagsvagt Erhverv</a>.</p>
 </div></div>
 <script>
 // Er bestilling åben (slås til på admin-siden), bliver "Skriv til os" til "Bestil", som åbner Min avis med pakken valgt
 fetch("api/pakker.php", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
   if (!j || !j.aaben) return;
+  // Kort og MobilePay via QuickPay (api/_betaling.php), når redaktionen har slået det til i Hub
+  if (j.kort) document.getElementById("betal-tekst").textContent = "Du betaler med kort eller MobilePay, og beløbet trækkes hver måned. Du kan opsige hver måned.";
   document.querySelectorAll("[data-pakke-knap]").forEach(function (a) { a.href = "min/#pakke=" + a.getAttribute("data-pakke-knap"); a.textContent = "Bestil"; });
 }).catch(function () {});
 </script>

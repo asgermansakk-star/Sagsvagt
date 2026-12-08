@@ -3,8 +3,11 @@
 // Gratis kan ikke selv skifte kommune (det gør redaktionen). Nye bestillinger kræver, at bestilling er åben (_pakker.php);
 // skift inden for pakken og opsigelse virker altid. Ved bestilling og opsigelse får redaktionen en mail om fakturaen,
 // og læseren får en kvittering. Opsiger læseren inden for de 14 dages fortrydelsesret, har de fortrudt og betaler ingenting.
+// Er betaling med kort og MobilePay slået til (api/_betaling.php), sendes en bestilling til QuickPays betalingsside i stedet:
+// svaret har betal_url, og pakken skifter først, når QuickPay melder, at aftalen er godkendt. nyt_kort: Skift betaling.
 declare(strict_types=1);
 require __DIR__ . '/_pakker.php';
+require __DIR__ . '/_betaling.php';
 
 $d = kraev_post();
 $db = db(); pakker_tabeller($db);
@@ -28,6 +31,15 @@ $kommuner = implode(', ', array_map(fn($s) => $aabne[$s], $slugs));
 $fakturaTil = mb_substr(trim((string)($d['faktura_til'] ?? '')), 0, 200);
 $fortrudt = $ny === 'gratis' && pakke_kan_fortryde($b);
 $fristTil = pakke_fortryd_til(gmdate('Y-m-d'));
+$aftale = betal_aktiv($db, (int)$b['id']);
+
+if (betal_slaaet_til() && $ny !== 'gratis' && ($ny !== $nu || !empty($d['nyt_kort']))) {
+    try { $url = betal_start($db, $b, $ny, $kommuner); }
+    catch (Throwable $e) { error_log('Sagsvagt betaling: ' . $e->getMessage()); fejl(502, 'Betalingen kunne ikke startes lige nu. Prøv igen om lidt, eller skriv til mansa@sagsvagt.dk.'); }
+    svar(200, ['ok' => true, 'betal_url' => $url]);
+}
+// Opsiger man, eller skifter man pakke med faktura, stopper aftalen hos QuickPay, så der ikke trækkes mere
+if ($aftale && $ny !== $nu) betal_opsig_aftale($db, $aftale);
 
 if ($ny === 'gratis') {
     // Fakturaoplysningerne slettes; de sendte fakturaer ligger i regnskabet (privatliv.html)
@@ -39,26 +51,6 @@ if ($ny === 'gratis') {
 }
 
 // Mails kun, når pakken skifter (ikke når en betalende bare skifter kommuner)
-if ($ny !== $nu) {
-    $P = PAKKER[$ny]; $F = PAKKER[$nu];
-    $linjer = $fortrudt
-        ? "{$b['email']} har fortrudt {$F['navn']} inden for de 14 dage og skal ikke betale noget. Følger nu {$kommuner} gratis.\nSend ingen faktura, og kreditér den, hvis den allerede er sendt.\n"
-        : ($ny === 'gratis'
-        ? "{$b['email']} har opsagt {$F['navn']} ({$F['pris']} kr. pr. måned) og følger nu {$kommuner} gratis.\nStop faktureringen fra næste måned.\n"
-        : "{$b['email']} har bestilt {$P['navn']} til {$P['pris']} kr. pr. måned inkl. moms" . ($nu !== 'gratis' ? " (før {$F['navn']})" : '') . ".\n"
-          . "Kommuner: {$kommuner}\nFaktura til: " . ($fakturaTil !== '' ? $fakturaTil : (($b['faktura_til'] ?? '') ?: $b['email'])) . "\n"
-          . "Fortrydelsesretten løber til og med " . pakke_dato($fristTil) . ". Send fakturaen, når den er udløbet; den regnes fra i dag. Admin-siden viser alle, der skal faktureres.\n");
-    @send_mail(TILMELDINGER_TIL, ($fortrudt ? 'Fortrudt' : ($ny === 'gratis' ? 'Opsagt' : 'Ny bestilling')) . ': ' . ($ny === 'gratis' ? $F['navn'] : $P['navn']) . " til {$b['email']}",
-        '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($linjer, ENT_QUOTES, 'UTF-8') . '</pre>', $linjer, $b['email']);
-    [$html, $tekst] = $fortrudt
-        ? mail_skabelon('Du har fortrudt ' . $F['navn'], "Du har fortrudt inden for de 14 dage, så du betaler ingenting. Du følger nu {$kommuner} gratis.\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
-            'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har fortrudt {$F['navn']} på Sagsvagt.")
-        : ($ny === 'gratis'
-        ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du følger nu {$kommuner} gratis. Du betaler ikke mere fra næste måned.\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
-            'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har opsagt {$F['navn']} på Sagsvagt.")
-        : mail_skabelon('Tak for din bestilling', "Du har nu Sagsvagt {$P['navn']} med {$kommuner}. Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail.\n\nDu kan skifte kommuner og opsige når som helst under Tilpas i Min avis.\n\nDu har 14 dages fortrydelsesret. Fortryder du senest " . pakke_dato($fristTil) . ", betaler du ingenting: tryk Opsig under Tilpas i Min avis, eller svar på denne mail.",
-            'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har bestilt {$P['navn']} på Sagsvagt."));
-    @send_mail($b['email'], $fortrudt ? "Du har fortrudt Sagsvagt {$F['navn']}" : ($ny === 'gratis' ? "Du har opsagt Sagsvagt {$F['navn']}" : "Tak for din bestilling af Sagsvagt {$P['navn']}"), $html, $tekst);
-}
+if ($ny !== $nu) pakke_mails($b, $nu, $ny, $kommuner, $fakturaTil, $fortrudt, $aftale !== null && $ny === 'gratis');
 svar(200, ['ok' => true, 'pakke' => $ny, 'kommuner' => $kommuner, 'fortrudt' => $fortrudt,
     'fortryd_til' => $ny !== 'gratis' ? ($ny !== $nu ? $fristTil : (pakke_kan_fortryde($b) ? pakke_fortryd_til($b['pakke_fra']) : null)) : null]);

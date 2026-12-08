@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/_pakker.php';
 require __DIR__ . '/_loft.php';
+require __DIR__ . '/_betaling.php';
 
 if (!loft_ok('pakker', 120, 600, ip())) { header('Retry-After: 600'); fejl(429, 'For mange forsøg. Vent lidt, og prøv igen.'); }
-svar(200, ['aaben' => pakker_aaben(db()), 'pakker' => PAKKER]);
+svar(200, ['aaben' => pakker_aaben(db()), 'pakker' => PAKKER, 'kort' => betal_slaaet_til()]);

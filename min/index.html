@@ -2179,7 +2179,8 @@
   // Højst maks kommuner: de øvrige felter lukkes, når grænsen er nået
   const graense = (boks, maks) => { const n = boks.querySelectorAll("input:checked").length; boks.querySelectorAll("input").forEach((i) => (i.disabled = !i.checked && n >= maks)); };
   function fyldPakke() {
-    const pk = server?.pakke || "gratis", liste = server?.pakker?.liste || {}, aaben = !!server?.pakker?.aaben, betaler = pk !== "gratis";
+    // kort: bestillingen betales med kort eller MobilePay hos QuickPay (api/_betaling.php) i stedet for faktura
+    const pk = server?.pakke || "gratis", liste = server?.pakker?.liste || {}, aaben = !!server?.pakker?.aaben, betaler = pk !== "gratis", kort = !!server?.pakker?.kort;
     const valg = VAELGER || (betaler ? pk : null), maks = liste[valg]?.kommuner || 1;
     $("#p-kommune-titel").textContent = betaler ? `Dine kommuner (${liste[pk]?.navn || ""})` : "Din kommune";
     $("#p-kommune").textContent = VALGTE.map(navnPaa).join(", ");
@@ -2192,20 +2193,24 @@
     }
     const pakker = $("#p-pakker");
     pakker.innerHTML = VAELGER
-      ? `<input id="p-faktura" maxlength="200" autocomplete="organization" placeholder="Navn eller firma på fakturaen (valgfrit)" aria-label="Navn eller firma på fakturaen"><button type="button" class="btn moerk" data-bestil="${VAELGER}">Bestil ${esc(liste[VAELGER].navn)} til ${liste[VAELGER].pris} kr. pr. måned</button><button type="button" class="link-knap" data-fortryd-pakke>Fortryd</button>`
+      ? `${kort ? "" : `<input id="p-faktura" maxlength="200" autocomplete="organization" placeholder="Navn eller firma på fakturaen (valgfrit)" aria-label="Navn eller firma på fakturaen">`}<button type="button" class="btn moerk" data-bestil="${VAELGER}">${kort ? "Gå til betaling:" : "Bestil"} ${esc(liste[VAELGER].navn)} til ${liste[VAELGER].pris} kr. pr. måned</button><button type="button" class="link-knap" data-fortryd-pakke>Fortryd</button>`
       : !betaler && aaben ? ["plus", "pro"].filter((id) => liste[id]).map((id) => `<button type="button" class="pk" data-pakke="${id}"><b>${esc(liste[id].navn)}</b> · ${liste[id].pris} kr. pr. måned · op til ${liste[id].kommuner} kommuner</button>`).join("") : "";
     pakker.hidden = !pakker.innerHTML;
     const fortryd = server?.fortryd_til;
-    $("#p-kommune-hint").innerHTML = betaler ? `${esc(liste[pk].navn)} giver op til ${liste[pk].kommuner} kommuner.${fortryd ? ` Du kan fortryde til og med ${dato(fortryd, { day: "numeric", month: "long" })} og betaler så ingenting.` : ""} <button type="button" class="link-knap" data-opsig>${fortryd ? "Fortryd" : "Opsig"} ${esc(liste[pk].navn)}</button>`
-      : VAELGER ? `Vælg op til ${maks} kommuner. Du får en faktura på mail og kan opsige når som helst. Du har 14 dages fortrydelsesret.`
+    const skiftBetaling = server?.betaling && kort ? ` <button type="button" class="link-knap" data-skift-betaling>Skift betaling</button>${server.betaling.fejl ? " Den seneste betaling blev afvist." : ""}` : "";
+    $("#p-kommune-hint").innerHTML = betaler ? `${esc(liste[pk].navn)} giver op til ${liste[pk].kommuner} kommuner.${fortryd ? ` Du kan fortryde til og med ${dato(fortryd, { day: "numeric", month: "long" })} og betaler så ingenting.` : ""} <button type="button" class="link-knap" data-opsig>${fortryd ? "Fortryd" : "Opsig"} ${esc(liste[pk].navn)}</button>${skiftBetaling}`
+      : VAELGER ? (kort ? `Vælg op til ${maks} kommuner. Du betaler med kort eller MobilePay hos QuickPay. Beløbet trækkes første gang efter de 14 dages fortrydelsesret og derefter hver måned. Du kan opsige når som helst.`
+        : `Vælg op til ${maks} kommuner. Du får en faktura på mail og kan opsige når som helst. Du har 14 dages fortrydelsesret.`)
       : aaben ? `Vil du skifte din gratis kommune, så ${SKRIV_TIL_OS}.` : `Vil du skifte kommune eller følge flere, så ${SKRIV_TIL_OS}. <a href="../priser.html">Se priserne</a>`;
   }
   // Gem en bestilling, nye kommuner eller en opsigelse, og hent sagerne fra de nye kommuner
-  async function gemPakke(pakke, slugs, fakturaTil = "") {
+  async function gemPakke(pakke, slugs, fakturaTil = "", nytKort = false) {
     const svar = $("#p-pakke-svar"), boks = $("#p-kommuner");
     boks.querySelectorAll("input").forEach((i) => (i.disabled = true)); svar.textContent = "Gemmer …";
     try {
-      const j = await api("pakke.php", { pakke, kommuner: slugs, faktura_til: fakturaTil });
+      const j = await api("pakke.php", { pakke, kommuner: slugs, faktura_til: fakturaTil, nyt_kort: nytKort });
+      // Med kort og MobilePay skifter pakken først, når QuickPay har godkendt betalingen (api/betal-svar.php)
+      if (j.betal_url) { svar.textContent = "Sender dig videre til betalingen …"; location.href = j.betal_url; return; }
       const skift = j.pakke !== (server.pakke || "gratis");
       server.pakke = j.pakke; server.fortryd_til = j.fortryd_til; server.tilmelding = { ...(server.tilmelding || {}), kommuner: j.kommuner }; VAELGER = null;
       await brugKommuner(j.kommuner.split(", ").map((n) => AABNE.find((a) => a.navn === n)?.slug).filter(Boolean));
@@ -2223,8 +2228,9 @@
     gemPakke(pk, slugs);
   });
   $("#panel").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-pakke],[data-bestil],[data-fortryd-pakke],[data-opsig]");
+    const t = e.target.closest("[data-pakke],[data-bestil],[data-fortryd-pakke],[data-opsig],[data-skift-betaling]");
     if (!t) return;
+    if (t.hasAttribute("data-skift-betaling")) { gemPakke(server.pakke, VALGTE.slice(0, server.pakker?.liste?.[server.pakke]?.kommuner || 1), "", true); return; }
     if (t.dataset.pakke) { VAELGER = t.dataset.pakke; fyldPakke(); $("#p-kommuner input")?.focus(); }
     else if (t.hasAttribute("data-fortryd-pakke")) { VAELGER = null; fyldPakke(); }
     else if (t.dataset.bestil) {
@@ -2452,6 +2458,25 @@
       const forud = !server.profil ? forudfyld() : [];
       $("#indlaes").hidden = true; $("#avis").hidden = false;
       fyldPanel(); tegn(); visSide(); visVelkomst(forud); hentFund();
+      // Tilbage fra QuickPays betalingsside (api/_betaling.php): ?betaling=ok eller ?betaling=afbrudt. QuickPays svar kan komme
+      // et øjeblik efter læseren, så siden spørger api/mig.php et par gange, indtil pakken er skiftet.
+      const betaling = q.get("betaling");
+      if (betaling) {
+        history.replaceState(null, "", location.pathname + location.hash);
+        if ($("#panel").hidden) vend();
+        const svar = $("#p-pakke-svar"); $("#pakke-felt").scrollIntoView({ block: "center" });
+        if (betaling !== "ok") svar.textContent = "Du afbrød betalingen. Der er ikke trukket noget.";
+        else {
+          svar.textContent = "Tak. Vi venter på svar fra QuickPay …";
+          const foer = server.pakke || "gratis";
+          for (let i = 0; i < 10; i++) {
+            await new Promise((ok) => setTimeout(ok, 1500));
+            const ny = await fetch("../api/mig.php", { credentials: "same-origin", cache: "no-store" }).then((r) => r.json()).catch(() => null);
+            if (ny && (ny.pakke !== foer || (ny.betaling && !server.betaling) || ny.betaling?.metode !== server.betaling?.metode)) { location.reload(); return; }
+          }
+          svar.textContent = "Tak. Betalingen er ikke bekræftet endnu. Du får en mail, så snart den er, og din pakke skifter af sig selv.";
+        }
+      }
       // Fra priser.html: min/#pakke=plus åbner Tilpas med Plus valgt (kun for Gratis, og kun når bestilling er åben)
       const bestil = (location.hash.match(/^#pakke=(plus|pro)$/) || [])[1];
       if (bestil && server?.pakker?.aaben && (server.pakke || "gratis") === "gratis") {

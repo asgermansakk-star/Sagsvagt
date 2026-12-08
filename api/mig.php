@@ -2,6 +2,7 @@
 // Hvem er logget ind? Min avis spørger her, når siden åbnes. 401 betyder: vis login.
 declare(strict_types=1);
 require __DIR__ . '/_pakker.php';
+require __DIR__ . '/_betaling.php';
 
 $db = db(); // Tjekker forbindelsen til databasen, så fejl i _konfig.php viser sig her, også når man ikke er logget ind
 pakker_tabeller($db);
@@ -20,5 +21,7 @@ svar(200, [
     // Plus og Pro (priser.html): læserens pakke, og om bestilling er åben
     'pakke' => pakke_af($b),
     'fortryd_til' => pakke_kan_fortryde($b) ? pakke_fortryd_til($b['pakke_fra']) : null,
-    'pakker' => ['aaben' => pakker_aaben($db), 'liste' => PAKKER],
+    // kort: nye bestillinger betales med kort eller MobilePay (api/_betaling.php). betaling: læserens aktive aftale, så Min avis kan vise Skift betaling
+    'pakker' => ['aaben' => pakker_aaben($db), 'liste' => PAKKER, 'kort' => betal_slaaet_til()],
+    'betaling' => ($a = betal_aktiv($db, (int)$b['id'])) ? ['metode' => $a['metode'], 'fejl' => (int)$a['fejl'] > 0] : null,
 ]);

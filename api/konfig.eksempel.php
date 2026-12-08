@@ -32,4 +32,14 @@ return [
     // Dem, der kan bruge admin-siden (min/admin.html). De skal selv have en konto.
     'admins' => ['mansa@sagsvagt.dk'],
 
+    // Plus og Pro med kort og MobilePay via QuickPay (api/_betaling.php). Udelad blokken, så bestilles der med faktura.
+    // Nøglerne findes i QuickPay Manager under Indstillinger → Integration: API-nøglen (API user) og kontoens private nøgle.
+    // Betalingen slås til for læserne i Hub (Plus og Pro), når nøglerne står her.
+    // 'quickpay' => [
+    //     'api_noegle' => 'SKRIV_API_NOEGLEN_HER',
+    //     'privat_noegle' => 'SKRIV_DEN_PRIVATE_NOEGLE_HER',
+    //     'test' => false,   // true: testkort giver en pakke (kun mens der testes)
+    //     'metoder' => '',   // tom: de metoder, der er slået til i QuickPay. Fx 'creditcard, mobilepay-subscriptions'
+    // ],
+
 ];

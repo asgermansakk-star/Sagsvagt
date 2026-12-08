@@ -42,3 +42,37 @@ function pakke_dato(string $iso): string { return date('j/n-Y', strtotime($iso))
 function pakker_kommuner(): array {
     return array_column(json_decode((string)@file_get_contents(__DIR__ . '/../kommune/aabne.json'), true) ?: [], 'navn', 'slug');
 }
+
+// Mails, når pakken skifter: redaktionen får besked, og læseren får en kvittering. $kort: betalt med kort eller MobilePay via
+// QuickPay (api/_betaling.php) i stedet for faktura. Teksterne til læseren ved kort er udkast, som Asger skal godkende.
+function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string $fakturaTil, bool $fortrudt, bool $kort): void {
+    global $K;
+    $P = PAKKER[$ny]; $F = PAKKER[$nu];
+    $fristTil = pakke_fortryd_til(gmdate('Y-m-d'));
+    $foersteTraek = date('Y-m-d', strtotime("$fristTil +1 day"));
+    $stop = $kort ? "Aftalen hos QuickPay er stoppet, så der trækkes ikke mere." : '';
+    $linjer = $fortrudt
+        ? "{$b['email']} har fortrudt {$F['navn']} inden for de 14 dage og skal ikke betale noget. Følger nu {$kommuner} gratis.\n" . ($kort ? "$stop Der er ikke trukket noget.\n" : "Send ingen faktura, og kreditér den, hvis den allerede er sendt.\n")
+        : ($ny === 'gratis'
+        ? "{$b['email']} har opsagt {$F['navn']} ({$F['pris']} kr. pr. måned) og følger nu {$kommuner} gratis.\n" . ($kort ? "$stop\n" : "Stop faktureringen fra næste måned.\n")
+        : "{$b['email']} har bestilt {$P['navn']} til {$P['pris']} kr. pr. måned inkl. moms" . ($nu !== 'gratis' ? " (før {$F['navn']})" : '') . ".\n"
+          . "Kommuner: {$kommuner}\n"
+          . ($kort
+            ? "Betaler med kort eller MobilePay via QuickPay. Første træk " . pakke_dato($foersteTraek) . ", når fortrydelsesretten er udløbet, og derefter hver måned. Der skal ikke sendes faktura.\n"
+            : "Faktura til: " . ($fakturaTil !== '' ? $fakturaTil : (($b['faktura_til'] ?? '') ?: $b['email'])) . "\n"
+              . "Fortrydelsesretten løber til og med " . pakke_dato($fristTil) . ". Send fakturaen, når den er udløbet; den regnes fra i dag. Admin-siden viser alle, der skal faktureres.\n"));
+    @send_mail(TILMELDINGER_TIL, ($fortrudt ? 'Fortrudt' : ($ny === 'gratis' ? 'Opsagt' : 'Ny bestilling')) . ': ' . ($ny === 'gratis' ? $F['navn'] : $P['navn']) . " til {$b['email']}",
+        '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($linjer, ENT_QUOTES, 'UTF-8') . '</pre>', $linjer, $b['email']);
+    $betaling = $kort
+        ? "Du betaler {$P['pris']} kr. pr. måned inkl. moms med det kort eller den MobilePay-aftale, du valgte. Første gang trækkes beløbet " . pakke_dato($foersteTraek) . ", når fortrydelsesfristen er udløbet, og derefter hver måned."
+        : "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail.";
+    [$html, $tekst] = $fortrudt
+        ? mail_skabelon('Du har fortrudt ' . $F['navn'], "Du har fortrudt inden for de 14 dage, så du betaler ingenting. Du følger nu {$kommuner} gratis.\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
+            'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har fortrudt {$F['navn']} på Sagsvagt.")
+        : ($ny === 'gratis'
+        ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du følger nu {$kommuner} gratis. " . ($kort ? 'Vi har stoppet din betalingsaftale, så der trækkes ikke flere penge.' : 'Du betaler ikke mere fra næste måned.') . "\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
+            'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har opsagt {$F['navn']} på Sagsvagt.")
+        : mail_skabelon('Tak for din bestilling', "Du har nu Sagsvagt {$P['navn']} med {$kommuner}. $betaling\n\nDu kan skifte kommuner og opsige når som helst under Tilpas i Min avis.\n\nDu har 14 dages fortrydelsesret. Fortryder du senest " . pakke_dato($fristTil) . ", betaler du ingenting: tryk Opsig under Tilpas i Min avis, eller svar på denne mail.",
+            'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har bestilt {$P['navn']} på Sagsvagt."));
+    @send_mail($b['email'], $fortrudt ? "Du har fortrudt Sagsvagt {$F['navn']}" : ($ny === 'gratis' ? "Du har opsagt Sagsvagt {$F['navn']}" : "Tak for din bestilling af Sagsvagt {$P['navn']}"), $html, $tekst);
+}

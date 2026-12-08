@@ -3,7 +3,7 @@
 // Kræver adgangskoden, så en åben computer ikke er nok. Feedback beholdes uden e-mail.
 // Er man også medlem af Sæt Dagsordenen, bliver rækken stående med status 'medlem'.
 declare(strict_types=1);
-require __DIR__ . '/_bootstrap.php';
+require __DIR__ . '/_pakker.php';
 
 $d = kraev_post();
 $b = bruger();
@@ -13,6 +13,11 @@ if (!password_verify((string)($d['adgangskode'] ?? ''), (string)$b['adgangskode'
 if (er_admin($b)) fejl(400, 'Redaktionens konto kan ikke slettes her.');
 
 $db = db();
+// Betaler man for Plus eller Pro med kort eller MobilePay, stoppes aftalen hos QuickPay. Aftaler og træk beholdes til regnskabet uden personen.
+require __DIR__ . '/_betaling.php';
+betal_opsig_alle($db, (int)$b['id']);
+$db->prepare('UPDATE betal_aftaler SET abonnent_id = NULL WHERE abonnent_id = ?')->execute([$b['id']]);
+$db->prepare('UPDATE betal_traek SET abonnent_id = NULL WHERE abonnent_id = ?')->execute([$b['id']]);
 $db->prepare('DELETE FROM tokens WHERE abonnent_id = ?')->execute([$b['id']]);
 try { $db->prepare('DELETE FROM push_abonnementer WHERE abonnent_id = ?')->execute([$b['id']]); } catch (PDOException $e) {} // findes kun, når push er brugt
 $db->prepare('DELETE FROM samtykker WHERE abonnent_id = ?')->execute([$b['id']]);

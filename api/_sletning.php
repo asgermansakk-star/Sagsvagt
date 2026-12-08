@@ -11,6 +11,11 @@ const SLET_EFTER_DAGE = 30;
 
 // Fjerner alt om en tilmeldt: links fra mails, push, mailkø og -historik. Feedback og svar på spørgeskemaet beholdes uden e-mail.
 function slet_abonnent(PDO $db, int $id, bool $medlem): void {
+    // En betalingsaftale stoppes hos QuickPay. Aftaler og træk beholdes til regnskabet, men uden forbindelse til personen.
+    require_once __DIR__ . '/_betaling.php';
+    betal_opsig_alle($db, $id);
+    $db->prepare('UPDATE betal_aftaler SET abonnent_id = NULL WHERE abonnent_id = ?')->execute([$id]);
+    $db->prepare('UPDATE betal_traek SET abonnent_id = NULL WHERE abonnent_id = ?')->execute([$id]);
     $db->prepare('DELETE FROM tokens WHERE abonnent_id = ?')->execute([$id]);
     foreach (['push_abonnementer', 'mandagsmail_koe', 'mandagsmail_sendt', 'samtykker', 'spoergeskema_sendt'] as $tabel) {
         try { $db->prepare("DELETE FROM $tabel WHERE abonnent_id = ?")->execute([$id]); } catch (PDOException $e) {} // findes kun, når de er brugt

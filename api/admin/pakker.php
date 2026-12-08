@@ -3,8 +3,12 @@
 //   status (standard): om bestilling er åben, og alle med Plus eller Pro (til fakturagrundlaget)
 //   aaben:  åbn ({til: true}) eller luk for bestilling i Min avis og på priser.html
 //   saet:   sæt en læsers pakke ({id, pakke: gratis|plus|pro}); går de til Gratis, beholdes kun den første kommune
+//   betaling: slå kort og MobilePay via QuickPay til ({til: true}) eller fra for nye bestillinger (api/_betaling.php).
+//            Kræver nøglerne i _konfig.php. Slås det fra, trækkes der stadig på de aftaler, der findes.
+//   traek:  kør dagens træk nu i stedet for at vente på næste besøg
 declare(strict_types=1);
 require __DIR__ . '/../_pakker.php';
+require __DIR__ . '/../_betaling.php';
 
 $d = kraev_post();
 kraev_admin();
@@ -12,10 +16,17 @@ $db = db(); pakker_tabeller($db);
 $handling = (string)($d['handling'] ?? 'status');
 
 if ($handling === 'aaben') pakker_saet_aaben($db, !empty($d['til']));
+if ($handling === 'betaling') {
+    if (!betal_konfig()) fejl(400, 'Skriv QuickPay-nøglerne i api/_konfig.php først (se konfig.eksempel.php).');
+    indst_saet('betaling:kort', empty($d['til']) ? '0' : '1');
+}
+$koersel = null;
+if ($handling === 'traek') { try { $koersel = betal_maaske_traek(true); } catch (Throwable $e) { $koersel = ['fejl' => [$e->getMessage()]]; } }
 if ($handling === 'saet') {
     $id = (int)($d['id'] ?? 0); $pakke = (string)($d['pakke'] ?? '');
     if (!isset(PAKKER[$pakke])) fejl(400, 'Ukendt pakke.');
     if ($pakke === 'gratis') {
+        betal_opsig_alle($db, $id); // betaler de med kort eller MobilePay, stopper aftalen
         $q = $db->prepare('SELECT kommuner FROM abonnenter WHERE id = ?'); $q->execute([$id]);
         $foerste = trim((string)(preg_split('/,|\/|\s+og\s+/iu', (string)$q->fetchColumn())[0] ?? ''));
         $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, kommuner = ? WHERE id = ?')->execute([$foerste, $id]);
@@ -24,5 +35,18 @@ if ($handling === 'saet') {
     }
 }
 $betalende = $db->query("SELECT id, email, pakke, pakke_fra, faktura_til, kommuner FROM abonnenter WHERE pakke IS NOT NULL AND status <> 'afmeldt' ORDER BY pakke_fra")->fetchAll();
-foreach ($betalende as &$r) $r['pris'] = PAKKER[$r['pakke']]['pris'] ?? 0;
-svar(200, ['aaben' => pakker_aaben($db), 'pakker' => PAKKER, 'betalende' => $betalende]);
+// Betaling pr. læser: faktura, eller kort/MobilePay med status, betalt til og afviste træk
+betal_tabeller($db);
+$aftaler = [];
+foreach ($db->query("SELECT abonnent_id, metode, betalt_til, fejl, sidste_fejl, test FROM betal_aftaler WHERE status = 'aktiv'")->fetchAll() as $a) $aftaler[$a['abonnent_id']] = $a;
+foreach ($betalende as &$r) {
+    $r['pris'] = PAKKER[$r['pakke']]['pris'] ?? 0;
+    $a = $aftaler[$r['id']] ?? null;
+    $r['betaling'] = $a ? ['metode' => $a['metode'], 'betalt_til' => $a['betalt_til'], 'foerste_traek' => betal_foerste_traek((string)$r['pakke_fra']),
+        'fejl' => (int)$a['fejl'], 'sidste_fejl' => $a['sidste_fejl'], 'test' => (bool)$a['test']] : null;
+}
+unset($r);
+$md = $db->prepare("SELECT COUNT(*) n, COALESCE(SUM(beloeb), 0) sum FROM betal_traek WHERE status = 'betalt' AND afgjort >= ?"); $md->execute([gmdate('Y-m-01')]);
+svar(200, ['aaben' => pakker_aaben($db), 'pakker' => PAKKER, 'betalende' => $betalende,
+    'kort' => ['sat_op' => betal_konfig() !== null, 'slaaet_til' => betal_slaaet_til(), 'test' => !empty(betal_konfig()['test']),
+        'denne_maaned' => $md->fetch(), 'sidst_koert' => indst_hent('drift:betaling'), 'fejl' => indst_hent('fejl:betaling'), 'koersel' => $koersel]]);

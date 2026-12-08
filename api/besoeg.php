@@ -71,3 +71,5 @@ $opgave('erhverv-varsel', function () { require_once __DIR__ . '/_erhverv.php'; 
 $opgave('tipalarm', function () { require_once __DIR__ . '/_tips.php'; tip_maaske_koer(); });
 // Afmeldte slettes 30 dage efter afmeldingen (api/_sletning.php), én gang i døgnet
 $opgave('sletning', function () { require_once __DIR__ . '/_sletning.php'; slet_maaske_koer(); });
+// Plus og Pro med kort eller MobilePay: de forfaldne måneder trækkes én gang i døgnet (api/_betaling.php)
+$opgave('betaling', function () { require_once __DIR__ . '/_betaling.php'; betal_maaske_traek(); });
