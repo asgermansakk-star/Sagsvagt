@@ -176,7 +176,7 @@ for (const inde of [false, true]) test(`avisens sider har én menu med I dag, M�
   await page.goto("/moeder.html");
   if (inde) { await page.evaluate(() => localStorage.setItem("sv-inde", "1")); await page.reload(); }
   await expect(page.locator(".tabbar, .bundmenu, .mh-nav")).toHaveCount(0);
-  const faner = info.project.name === "computer" ? page.locator("aside.gm > .gm-p") : page.locator(".gm-faner > *");
+  const faner = info.project.name === "computer" ? page.locator("aside.gm > .gm-p:not(.gm-fold)") : page.locator(".gm-faner > *");
   await expect(faner).toHaveText(["I dag", "Møder", "Find", "Mig"]);
   await expect(faner.nth(1)).toHaveAttribute("aria-current", "page");
   await expect(info.project.name === "computer" ? page.locator(".gm-bund") : page.locator("aside.gm")).toBeHidden();
@@ -193,6 +193,32 @@ for (const inde of [false, true]) test(`avisens sider har én menu med I dag, M�
   // Find har emner, kort og steder som piller
   await page.goto("/soeg.html");
   for (const n of ["Emner", "Kort", "Steder", "Bydele"]) await expect(page.locator(".find-veje a", { hasText: n })).toBeVisible();
+});
+
+test("glaspanelet står øverst til venstre og kan foldes sammen til ikoner, og valget huskes", async ({ page }, info) => {
+  test.skip(info.project.name !== "computer", "panelet findes kun på computeren");
+  await page.goto("/moeder.html");
+  const panel = page.locator("aside.gm"), fold = page.locator("aside.gm [data-fold]");
+  const boks = async () => panel.boundingBox();
+  expect((await boks()).y).toBeLessThan(30); // øverst, ikke midt på kanten
+  const bred = (await boks()).width;
+  await expect(fold).toHaveAttribute("aria-label", "Fold menuen sammen");
+  await fold.click();
+  await expect(page.locator("html")).toHaveClass(/gm-smal/);
+  await expect.poll(async () => (await boks()).width).toBeLessThan(bred / 2);
+  await expect(page.locator("aside.gm .gm-p").first()).toHaveAttribute("title", "I dag"); // navnet som værktøjstip
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/gm-smal/);
+  await page.locator("aside.gm [data-fold]").click();
+  await expect(page.locator("html")).not.toHaveClass(/gm-smal/);
+  await expect.poll(async () => (await boks()).width).toBe(bred);
+});
+
+test("login-siden er kun login-boksen med et link til tilmelding", async ({ page }) => {
+  await page.goto("/min/");
+  await expect(page.locator("#login-mail")).toBeVisible();
+  await expect(page.locator("#lukket h1")).toHaveCount(0);
+  await expect(page.locator("#login a", { hasText: "Skriv dig op" })).toHaveAttribute("href", /vagt\.html/);
 });
 
 test("avisforsiden: \"Vis flere\" under Kort nyt viser flere", async ({ page }) => {

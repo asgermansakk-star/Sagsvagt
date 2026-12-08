@@ -47,8 +47,8 @@ img{display:block;width:100%}
 /* Glaspanelet */
 .glas,.gm{display:none}
 @media (min-width:1000px){
-  body{padding-left:284px}
-  .top{margin-left:-284px;padding-left:284px}
+  body{padding-left:var(--gm-x,284px)}
+  .top{margin-left:calc(-1*var(--gm-x,284px));padding-left:var(--gm-x,284px)}
   .hoved-side .m-logo{display:none}
   body::before{content:"";position:fixed;z-index:-1;left:-140px;top:14vh;width:540px;height:72vh;pointer-events:none;filter:blur(70px);opacity:.5;
     background:radial-gradient(40% 32% at 40% 30%, color-mix(in srgb,var(--indigo) 40%,transparent), transparent 70%), radial-gradient(40% 30% at 60% 74%, color-mix(in srgb,var(--vin) 34%,transparent), transparent 70%)}

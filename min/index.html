@@ -788,6 +788,18 @@
   .lukket .login input:-webkit-autofill { -webkit-box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 0 0 100px var(--a-flade-2) !important; }
   .lukket .login button[type="submit"] { border-radius: 999px !important; min-height: 52px !important; font: 600 1rem var(--rund) !important; }
   .lukket .login button[type="submit"]:not(:disabled):hover { background: var(--vin) !important; }
+  /* Login-siden er kun login-boksen, midt på fladen ved siden af glaspanelet (Asger 8/12-2026). Det gamle sidehoved (.min-hoved)
+     er tomt, når man er logget ud, og skjules på computeren, hvor glaspanelet er menuen; på telefonen bliver logoet stående. */
+  .lukket-kun-login { display: flex !important; flex-direction: column; align-items: center; gap: 14px; max-width: none !important; }
+  .lukket-kun-login .login { width: min(440px, 100%); box-shadow: inset 0 0 0 1px var(--a-kant), 0 24px 60px -30px rgba(14,15,20,.35) !important; border-radius: 28px; }
+  .lukket-kun-login .app-link { margin: 0; }
+  .login .login-ny { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--a-kant); font: 500 15px/1.4 var(--rund); color: var(--muted); }
+  .login .login-ny a { color: var(--vin); font-weight: 600; text-decoration: none; }
+  .login .login-ny a:hover { text-decoration: underline; }
+  @media (min-width: 1000px) {
+    body:has(#lukket:not([hidden])) .min-hoved { display: none !important; }
+    .lukket-kun-login { justify-content: center; min-height: 100vh; padding: 32px 24px !important; }
+  }
   .topband, .sk-top { margin: 16px auto 8px; max-width: calc(100% - 32px); border-radius: 28px; overflow: hidden;
     background: #0E0F14 url(../assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
   @media (min-width: 1000px) { .topband, .sk-top { max-width: 1240px; background-image: url(../assets/natkort/koebenhavn.jpg) !important; } }
@@ -935,17 +947,11 @@
 <main id="main">
   <!-- Lukket: vises, indtil der er login -->
   <div class="wrap" id="lukket" hidden>
-    <div class="lukket">
-      <div>
-        <p class="papir-ord" style="--n:8" aria-hidden="true">Min avis</p>
-        <h1>Din egen udgave af Sagsvagt.</h1>
-        <div class="knapper">
-          <a class="btn moerk" href="../vagt.html?fra=min-avis">Skriv dig op</a>
-          <a class="btn linje" href="#login">Log ind</a>
-        </div>
-        <p class="app-link" id="app-link" hidden><button type="button">Læg Sagsvagt på hjemmeskærmen som app</button></p>
-      </div>
+    <!-- Kun login-boksen, midt på fladen (Asger 8/12-2026: "Fjern dette fra login siden og omroter så selve login feltet rykkes").
+         Overskriften og knapperne er væk; "Skriv dig op" står som et link nederst i boksen (rigtigLogin herunder). -->
+    <div class="lukket lukket-kun-login">
       <form class="login" id="login" novalidate onsubmit="return false" aria-describedby="login-note"></form>
+      <p class="app-link" id="app-link" hidden><button type="button">Læg Sagsvagt på hjemmeskærmen som app</button></p>
     </div>
   </div>
 
@@ -1342,7 +1348,8 @@
       <div class="label-raekke"><label for="login-kode">Adgangskode</label><a href="adgang.html" data-glemt>Glemt adgangskode?</a></div>
       <div class="kode-felt"><input id="login-kode" type="password" autocomplete="current-password"><button type="button" class="vis-kode" data-vis-kode aria-pressed="false" aria-label="Vis adgangskode">Vis</button></div>
       <button type="submit">Log ind</button>
-      <small id="login-note" role="status" aria-live="polite">Har du ingen adgangskode endnu? <a href="adgang.html" data-glemt style="color:inherit">Få et link på mail</a></small>`;
+      <small id="login-note" role="status" aria-live="polite">Har du ingen adgangskode endnu? <a href="adgang.html" data-glemt style="color:inherit">Få et link på mail</a></small>
+      <p class="login-ny">Ny på Sagsvagt? <a href="../vagt.html?fra=min-avis">Skriv dig op</a></p>`;
     f.onsubmit = (e) => {
       e.preventDefault();
       const note = $("#login-note"), knap = f.querySelector("button");

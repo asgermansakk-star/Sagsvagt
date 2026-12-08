@@ -73,11 +73,21 @@ export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc =
   const fane = ([href, navn, ik, ids], i) => `<a href="${href}"${i === 0 ? idag : ""}${did(ids)}${tændt(ids)}>${ikon(ik)}<span>${navn}</span></a>`;
   const migKnap = (klasse, indre) => `<button class="${klasse}" type="button" data-mig aria-controls="mig" aria-expanded="false"${aktiv === "min" ? ' aria-current="page"' : ""}>${indre}</button>`;
   const m = (href, navn, ik, ekstra = "", klasse = "") => `<a class="gm-p${klasse}" href="${rod}${href}">${ikon(ik)}${navn}${ekstra ? `<small>${ekstra}</small>` : ""}</a>`;
-  return `<aside class="gm" id="gm" aria-label="Menu">
-  <a class="gm-logo" href="${faner[0][0]}" data-idag aria-label="Sagsvagt, I dag"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>
+  // Det sammenfoldede panel (sv-panel = "smal") sættes på html, før panelet tegnes, så siden ikke hopper (Asger 8/12-2026)
+  return `<script>try{localStorage.getItem("sv-panel")==="smal"&&document.documentElement.classList.add("gm-smal")}catch(e){}</script>
+<aside class="gm" id="gm" aria-label="Menu">
+  <a class="gm-logo" href="${faner[0][0]}" data-idag aria-label="Sagsvagt, I dag"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"><img class="gm-sym logo-nat" src="${rod}assets/sagsvagt-symbol-roedblaa-lys.svg" width="245" height="300" alt="Sagsvagt"><img class="gm-sym logo-kalk" src="${rod}assets/sagsvagt-symbol-kalk.svg" width="245" height="300" alt="Sagsvagt"></a>
   ${faner.map(p).join("\n  ")}
   ${migKnap("gm-p", `${ikon("konto")}Mig`)}
+  <div class="gm-streg"></div>
+  <button class="gm-p gm-fold" type="button" data-fold aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path class="f-ind" d="m16 15-3-3 3-3"/><path class="f-ud" d="m14 9 3 3-3 3"/></svg>Fold sammen</button>
 </aside>
+<script>/* Fold panelet sammen og ud. Sammenfoldet får hver knap sit navn som værktøjstip. */
+(function(){var r=document.documentElement,b=document.querySelector("[data-fold]");if(!b)return;
+function v(sm){r.classList.toggle("gm-smal",sm);b.setAttribute("aria-pressed",sm);b.setAttribute("aria-label",sm?"Fold menuen ud":"Fold menuen sammen");
+document.querySelectorAll(".gm .gm-p").forEach(function(x){if(sm)x.title=x.textContent.trim();else x.removeAttribute("title")});b.title=sm?"Fold ud":""}
+v(r.classList.contains("gm-smal"));
+b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm-anim");v(sm);try{sm?localStorage.setItem("sv-panel","smal"):localStorage.removeItem("sv-panel")}catch(e){}}})();</script>
 <link rel="stylesheet" href="${rod}assets/glasbund.css">
 <div class="gm-bund">
   <nav class="gm-faner" aria-label="Faner">

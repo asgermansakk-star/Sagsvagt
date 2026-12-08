@@ -69,13 +69,22 @@ html.laast .ll-smag,html.smag .ll-mur,html.smag .ll-luk{display:none}
 <symbol id="e-erhverv" viewBox="0 0 24 24"><path d="M12 12h.01" /> <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /> <path d="M22 13a18.15 18.15 0 0 1-20 0" /> <rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
 <symbol id="e-affald" viewBox="0 0 24 24"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5" /> <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12" /> <path d="m14 16-3 3 3 3" /> <path d="M8.293 13.596 7.196 9.5 3.1 10.598" /> <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843" /> <path d="m13.378 9.633 4.096 1.098 1.097-4.096" /></symbol></svg>
 
+<script>try{localStorage.getItem("sv-panel")==="smal"&&document.documentElement.classList.add("gm-smal")}catch(e){}</script>
 <aside class="gm" id="gm" aria-label="Menu">
-  <a class="gm-logo" href="../kommune/vordingborg.html" data-idag aria-label="Sagsvagt, I dag"><img class="logo-nat" src="../assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="../assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>
+  <a class="gm-logo" href="../kommune/vordingborg.html" data-idag aria-label="Sagsvagt, I dag"><img class="logo-nat" src="../assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="../assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"><img class="gm-sym logo-nat" src="../assets/sagsvagt-symbol-roedblaa-lys.svg" width="245" height="300" alt="Sagsvagt"><img class="gm-sym logo-kalk" src="../assets/sagsvagt-symbol-kalk.svg" width="245" height="300" alt="Sagsvagt"></a>
   <a class="gm-p" href="../kommune/vordingborg.html" data-idag aria-current="page"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>I dag</a>
   <a class="gm-p" href="../kommune/vordingborg/moeder.html"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Møder</a>
   <a class="gm-p" href="../kommune/vordingborg/soeg.html"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find</a>
   <button class="gm-p" type="button" data-mig aria-controls="mig" aria-expanded="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/></svg>Mig</button>
+  <div class="gm-streg"></div>
+  <button class="gm-p gm-fold" type="button" data-fold aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path class="f-ind" d="m16 15-3-3 3-3"/><path class="f-ud" d="m14 9 3 3-3 3"/></svg>Fold sammen</button>
 </aside>
+<script>/* Fold panelet sammen og ud. Sammenfoldet får hver knap sit navn som værktøjstip. */
+(function(){var r=document.documentElement,b=document.querySelector("[data-fold]");if(!b)return;
+function v(sm){r.classList.toggle("gm-smal",sm);b.setAttribute("aria-pressed",sm);b.setAttribute("aria-label",sm?"Fold menuen ud":"Fold menuen sammen");
+document.querySelectorAll(".gm .gm-p").forEach(function(x){if(sm)x.title=x.textContent.trim();else x.removeAttribute("title")});b.title=sm?"Fold ud":""}
+v(r.classList.contains("gm-smal"));
+b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm-anim");v(sm);try{sm?localStorage.setItem("sv-panel","smal"):localStorage.removeItem("sv-panel")}catch(e){}}})();</script>
 <link rel="stylesheet" href="../assets/glasbund.css">
 <div class="gm-bund">
   <nav class="gm-faner" aria-label="Faner">

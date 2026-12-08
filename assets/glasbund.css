@@ -38,8 +38,36 @@ html.gm-ark .gm-slor { display: block; position: fixed; inset: 0; z-index: 55; b
 button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; }
 .gm button.gm-p { font: 600 15px var(--rund, system-ui, sans-serif); }
 .gm button.gm-p[aria-expanded="true"] { background: color-mix(in srgb, var(--nat, var(--tekst, #0E0F14)) 8%, transparent); color: var(--nat, var(--tekst, #0E0F14)); }
+/* Panelets mål (Asger 8/12-2026: "Gør så man kan forstørre og formindske sidebaren. Synes dimensionerne i forhold til hele siden
+   er helt off"). Panelet står øverst til venstre, er smallere end før (220 i stedet for 244 px) og kan foldes sammen til en stribe
+   med kun ikoner (64 px) med knappen nederst. Valget huskes i sv-panel og sættes på html (gm-smal), før siden tegnes (glasMenu).
+   Siden flytter med: avis.css og avisforside.css giver body og forsidens topbjælke plads efter --gm-x (kun der, hvor panelet
+   vises; sagsvagt.dk's forside henter også filen, men har intet panel). Reglerne her vinder over de to filers panel, fordi filen
+   hentes efter dem og har mindst samme vægt. */
 @media (min-width: 1000px) {
-  .gm-mig { left: 284px; top: 50%; transform: translateY(-50%); width: 340px; max-height: calc(100vh - 40px); }
+  :root { --gm-b: 220px; --gm-x: calc(var(--gm-b) + 40px); }
+  html.gm-smal { --gm-b: 64px; }
+  html body .gm { top: 16px; left: 16px; transform: none; width: var(--gm-b); padding: 14px 8px 10px; border-radius: 26px; gap: 1px; }
+  html body .gm-logo { padding: 2px 8px 12px; }
+  html body .gm-logo img { height: 28px; margin-left: -6px; }
+  html body .gm-logo .gm-sym { display: none !important; }
+  html body .gm .gm-p { height: 36px; gap: 10px; padding: 0 10px; border-radius: 12px; font: 600 14px var(--rund, system-ui, sans-serif); overflow: hidden; white-space: nowrap; }
+  html body .gm .gm-p .ikon { width: 19px; height: 19px; }
+  .gm .gm-fold { color: var(--muted, var(--graa, #56535A)); }
+  html.gm-smal body .gm .gm-streg { margin: 6px 10px; }
+  .gm .gm-fold .f-ud { display: none; }
+  /* Sammenfoldet: kun ikoner, logoet bliver til symbolet, og navnene står som værktøjstip (scriptet i glasMenu) */
+  html.gm-smal body .gm { padding: 12px 8px 8px; align-items: stretch; }
+  html.gm-smal body .gm-logo { padding: 0 0 10px; text-align: center; }
+  html.gm-smal body .gm-logo img:not(.gm-sym) { display: none !important; }
+  html.gm-smal:not([data-tema="nat"]) body .gm-logo .gm-sym.logo-nat, html.gm-smal[data-tema="nat"] body .gm-logo .gm-sym.logo-kalk { display: inline-block !important; height: 30px; width: auto; margin: 0; }
+  html.gm-smal body .gm .gm-p { justify-content: center; gap: 0; padding: 0; font-size: 0; }
+  html.gm-smal body .gm .gm-p small { display: none; }
+  html.gm-smal .gm .gm-fold .f-ind { display: none; }
+  html.gm-smal .gm .gm-fold .f-ud { display: inline; }
+  /* Kun når man selv trykker, glider panelet og siden; ikke når siden åbner */
+  html.gm-anim body, html.gm-anim body .gm, html.gm-anim body .top, html.gm-anim .gm-mig { transition: padding-left .28s cubic-bezier(.2,.8,.2,1), margin-left .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1), left .28s cubic-bezier(.2,.8,.2,1); }
+  .gm-mig { left: calc(var(--gm-b) + 28px); top: 16px; transform: none; width: 340px; max-height: calc(100vh - 32px); }
   @keyframes gm-op { from { opacity: 0; } }
   html.gm-ark .gm-slor { background: rgba(14,15,20,.12); }
 }
@@ -62,7 +90,7 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
   .gm-mig::after { content: ""; position: sticky; bottom: -10px; flex: none; height: 24px; margin: 0 -10px -10px; pointer-events: none;
     background: linear-gradient(to bottom, transparent, var(--a-flade, var(--flade, #FCFBF8))); border-radius: 0 0 28px 28px; }
 }
-@media (prefers-reduced-motion: reduce) { .gm-mig { animation: none; } .gm-faner a, .gm-menu, .gm-mig .vippe, .gm-mig .vippe::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html.gm-anim body, html.gm-anim body .gm, html.gm-anim body .top, html.gm-anim .gm-mig { transition: none; } .gm-mig { animation: none; } .gm-faner a, .gm-menu, .gm-mig .vippe, .gm-mig .vippe::after { transition: none; } }
 [data-tema="nat"] .gm-faner { box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), inset 0 1px 0 rgba(255,255,255,.06), 0 12px 34px rgba(0,0,0,.5); }
 [data-tema="nat"] .gm-mig { box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), 0 30px 80px rgba(0,0,0,.6); }
 [data-tema="nat"] .gm-slor { background: rgba(0,0,0,.55); }
