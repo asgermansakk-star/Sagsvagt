@@ -233,7 +233,9 @@ async function bygFaelles() {
   // ca. 300 ms hver på mobil). Filerne i assets/ er stadig dem, man retter i; adresserne i url() gøres absolutte, fordi siden ligger i roden.
   // stil-foer kommer før sidens egen <style>, stil-efter efter den, så rækkefølgen er som før.
   const indlejr = async (filer) => `<style>\n${(await Promise.all(filer.map(async (f) => (await readFile(join(ROD, f), "utf8"))
-    .replace(/url\((["']?)(?![a-z]+:|\/|#)([^)"']+)\1\)/gi, (_, q, u) => `url(${q}/${f.slice(0, f.lastIndexOf("/") + 1)}${u}${q})`)))).join("\n")}</style>\n`;
+    // Relative url() bliver absolutte, så de virker fra vagt.html. En data-URI springes helt over: url() inde i den (fx SVG-filteret
+    // url(%23n) i riv.css) peger på noget i selve billedet og må ikke røres (Testpipeline 8/12-2026: flaget blev sort uden korn).
+    .replace(/url\((["'])data:.*?\1\)|url\((["']?)(?![a-z]+:|\/|#|%23)([^)"']+)\2\)/gi, (hel, _d, q, u) => u === undefined ? hel : `url(${q}/${f.slice(0, f.lastIndexOf("/") + 1)}${u}${q})`)))).join("\n")}</style>\n`;
   await writeFile(join(ROD, "del", "vagt-stil-foer.html"), await indlejr(["assets/fonts/montserrat.css", "assets/riv.css"]));
   await writeFile(join(ROD, "del", "vagt-stil-efter.html"), await indlejr(["assets/forside.css", "assets/stilren.css"]));
   // Prøveside til at tjekke, at serveren sætter filerne ind: https://sagsvagt.dk/del/proeve.html skal vise sidefoden

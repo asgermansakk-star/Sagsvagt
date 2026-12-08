@@ -31,6 +31,13 @@ test("hver åben kommune har en forside og en sager.json med sider", indhold, ()
   }
 });
 
+test("de indlejrede stilark til vagt.html har absolutte stier, men rører ikke data-URI'er", () => {
+  const foer = readFileSync(join(ROD, "del", "vagt-stil-foer.html"), "utf8"), efter = readFileSync(join(ROD, "del", "vagt-stil-efter.html"), "utf8");
+  for (const css of [foer, efter]) assert.doesNotMatch(css, /url\((["']?)\/assets\/(?:[^)]*\/)?(?:#|%23)/i, "url() til et fragment må ikke få en sti foran");
+  assert.match(foer, /url\(%23n\)/, "riv.css' SVG-filter skal stå som url(%23n) inde i data-URI'en");
+  assert.match(foer, /url\((["']?)\/assets\/fonts\//, "skrifternes relative stier bliver absolutte");
+});
+
 test("kommunelisterne i avis/ er gyldige", () => {
   const kommuner = json("avis", "kommuner.json");
   assert.equal(new Set(kommuner.map((k) => k.slug)).size, kommuner.length, "to kommuner med samme slug");
