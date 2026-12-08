@@ -40,8 +40,10 @@ Se `brugsguide.png` for farvevarianter, frizone, minimumsstørrelser, palet og k
 ## Skrift
 Montserrat, SemiBold i logoet og Bold/Regular i tekst. Den er gratis under SIL Open Font License. Ordmærket er tegnet som konturer.
 
-## App-ikon (27/10)
-App-ikonet og favicon bruger nu den sorte udgave fra reklamefilmen: mærket i Kalk på flad Nat uden gradient. `byg_ikon_nat.py` bygger dem på Mac'en og kopierer dem til roden af `site/`. Kør den efter `byg_pakke.py`, ellers kommer gradient-ikonet tilbage. Den gamle udgave ligger uden for repoet i `Sagsvagt/identitet/logo-backup-foer-sort/`.
+## App-ikon (8/12-2026)
+App-ikonet og favicon bruger udgaven "Mødet": mærket i Kalk midt på en diagonal overgang fra rød (#D2323C) nederst til venstre til blå (#3448B0) øverst til højre, blandet i oklab med lidt ekstra farve i midten. `byg_ikon_moedet.mjs` bygger dem på Mac'en (`node identitet/logo/byg_ikon_moedet.mjs` fra `site/`, kræver Playwright) og kopierer dem til roden af `site/`. Kør den efter `byg_pakke.py` og `byg_ikon_nat.py`, ellers kommer et af de gamle ikoner tilbage. Ret `VERSION` i `sw.js`, når ikonerne skiftes, så installerede apps henter dem.
+
+Den sorte udgave fra reklamefilmen (mærket i Kalk på flad Nat, 27/10) bygges stadig af `byg_ikon_nat.py`. Den gamle gradient-udgave ligger uden for repoet i `Sagsvagt/identitet/logo-backup-foer-sort/`.
 
 ## Hvor pakken ligger
 Pakken ligger i repoet under `site/identitet/logo/`. Robotten lægger den ikke op på sagsvagt.dk (`--exclude '/identitet'` i `opdater-avisen.yml`). `Sagsvagt/identitet/logo` er en genvej hertil, så videoværktøjerne finder filerne. Kør `byg_pakke.py` via genvejen, for den henter geometrien fra `Sagsvagt/identitet/koncepter/`, som ikke er i repoet.
