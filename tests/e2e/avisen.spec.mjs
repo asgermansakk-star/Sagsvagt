@@ -195,12 +195,17 @@ for (const inde of [false, true]) test(`avisens sider har én menu med I dag, M�
   for (const n of ["Emner", "Kort", "Steder", "Bydele"]) await expect(page.locator(".find-veje a", { hasText: n })).toBeVisible();
 });
 
-test("glaspanelet står øverst til venstre og kan foldes sammen til ikoner, og valget huskes", async ({ page }, info) => {
+test("glaspanelet står fast midt på venstre kant og kan foldes sammen til ikoner, og valget huskes", async ({ page }, info) => {
   test.skip(info.project.name !== "computer", "panelet findes kun på computeren");
   await page.goto("/moeder.html");
   const panel = page.locator("aside.gm"), fold = page.locator("aside.gm [data-fold]");
   const boks = async () => panel.boundingBox();
-  expect((await boks()).y).toBeLessThan(30); // øverst, ikke midt på kanten
+  const midt = async () => { const b = await boks(); return Math.round(b.y + b.height / 2); };
+  const vh = page.viewportSize().height;
+  expect(Math.abs((await midt()) - vh / 2)).toBeLessThan(3); // midt på kanten
+  await page.mouse.wheel(0, 1500); await page.waitForTimeout(200);
+  expect(Math.abs((await midt()) - vh / 2)).toBeLessThan(3); // og bliver der, når man scroller
+  await page.mouse.wheel(0, -1500);
   const bred = (await boks()).width;
   await expect(fold).toHaveAttribute("aria-label", "Fold menuen sammen");
   await fold.click();

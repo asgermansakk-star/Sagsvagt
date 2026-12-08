@@ -50,7 +50,8 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
      og forstørres"). */
   :root { --gm-b: 220px; --gm-x: calc(var(--gm-b) + 40px); --gm-ekstra: calc(220px - var(--gm-b)); }
   html.gm-smal { --gm-b: 64px; }
-  html body .gm { top: 16px; left: 16px; transform: none; width: var(--gm-b); padding: 14px 8px 10px; border-radius: 26px; gap: 1px; }
+  /* Panelet står fast midt på venstre kant og bliver der, når man scroller (Asger 8/12-2026: "rykket ned så den er i midten", "sidde fast") */
+  html body .gm { position: fixed; top: 50%; left: 16px; transform: translateY(-50%); width: var(--gm-b); padding: 14px 8px 10px; border-radius: 26px; gap: 1px; }
   html body .gm-logo { padding: 2px 8px 12px; }
   html body .gm-logo img { height: 28px; margin-left: -6px; }
   html body .gm-logo .gm-sym { display: none !important; }
@@ -70,7 +71,7 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
   html.gm-smal .gm .gm-fold .f-ud { display: inline; }
   /* Kun når man selv trykker, glider panelet og siden; ikke når siden åbner */
   html.gm-anim body, html.gm-anim body .gm, html.gm-anim body .top, html.gm-anim .gm-mig, html.gm-anim body :is(main, footer, .wrap, .topband, .sk-top) { transition: padding-left .28s cubic-bezier(.2,.8,.2,1), margin-left .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1), left .28s cubic-bezier(.2,.8,.2,1), max-width .28s cubic-bezier(.2,.8,.2,1); }
-  .gm-mig { left: calc(var(--gm-b) + 28px); top: 16px; transform: none; width: 340px; max-height: calc(100vh - 32px); }
+  .gm-mig { left: calc(var(--gm-b) + 28px); top: 50%; transform: translateY(-50%); width: 340px; max-height: calc(100vh - 32px); }
   @keyframes gm-op { from { opacity: 0; } }
   html.gm-ark .gm-slor { background: rgba(14,15,20,.12); }
 }

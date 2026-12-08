@@ -96,6 +96,7 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
   </nav>
 </div>
 <aside class="gm-mig" id="mig" aria-label="Mig" hidden>
+  <!-- Logget ind skifter man kommune ved at skrive til redaktionen, for flere kommuner kræver et abonnement (Asger 8/12-2026) -->
   ${m("min/#forside", "Min avis", "konto", "", " mig-ind")}
   ${m("min/#sager", "Mine sager", "liste", "Følger", " mig-ind")}
   ${m("min/#gemte", "Gemte", "stjerne", "", " mig-ind")}
@@ -104,7 +105,8 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
   ${m("min/", "Log ind", "konto", "", " mig-ud")}
   ${m("vagt.html?fra=menu#tilmeld", "Skriv dig op", "mail", "", " mig-ud")}
   <div class="gm-streg"></div>
-  ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`)}${nat ? `
+  ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`, " mig-ud")}
+  <a class="gm-p mig-ind" href="mailto:mansa@sagsvagt.dk?subject=Skift%20kommune" title="Flere kommuner kræver et abonnement, så et skift går gennem redaktionen">${ikon("sted")}Skift kommune<small>Skriv til os</small></a>${nat ? `
   <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
   <div class="gm-streg"></div>
   <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a><a href="${rod}erhverv.html">Erhverv</a><a href="${rod}privatliv.html">Privatliv</a></p>
