@@ -207,6 +207,10 @@ test("glaspanelet står øverst til venstre og kan foldes sammen til ikoner, og 
   await expect(page.locator("html")).toHaveClass(/gm-smal/);
   await expect.poll(async () => (await boks()).width).toBeLessThan(bred / 2);
   await expect(page.locator("aside.gm .gm-p").first()).toHaveAttribute("title", "I dag"); // navnet som værktøjstip
+  // Avisen vokser med den plads, panelet giver fra sig, også når den ellers står i sin største bredde
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await expect.poll(() => page.locator(".wrap:visible").first().evaluate((e) => e.getBoundingClientRect().width)).toBeGreaterThan(1120 + 100);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/gm-smal/);
   await page.locator("aside.gm [data-fold]").click();

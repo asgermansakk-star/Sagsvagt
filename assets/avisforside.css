@@ -70,7 +70,7 @@ img{display:block;width:100%}
 [aria-pressed="true"] .vippe::after{transform:translateX(16px)}
 
 /* Indhold */
-main{max-width:1240px;margin:0 auto;padding:8px 24px 64px}
+main{max-width:calc(1240px + var(--gm-ekstra,0px));margin:0 auto;padding:8px 24px 64px}
 .hoved-side{padding:22px 2px 26px}
 .m-logo{display:block;margin:0 0 14px -6px}.m-logo img{height:30px;width:auto}
 .dato{font:600 13px var(--rund);letter-spacing:.08em;text-transform:uppercase;color:var(--graa)}
@@ -152,7 +152,7 @@ a.kort:hover .foto img{transform:scale(1.04)}
 .knap{display:inline-flex;align-items:center;gap:6px;margin-top:18px;height:40px;padding:0 16px;border-radius:999px;background:#EEE8DE;color:#0E0F14;font:600 14.5px var(--rund);transition:transform .2s var(--ease)}
 .knap:hover{transform:scale(1.03)}
 
-footer{max-width:1240px;margin:0 auto;padding:8px 26px 40px;font:500 12px var(--rund);color:var(--svag);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer{max-width:calc(1240px + var(--gm-ekstra,0px));margin:0 auto;padding:8px 26px 40px;font:500 12px var(--rund);color:var(--svag);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 /* Mellem tablet og bred skærm (fx 1024 px med glaspanelet): to kolonner, Dagens sag i hele bredden med billede og tekst side om side */
 @media (min-width:1000px) and (max-width:1279px){

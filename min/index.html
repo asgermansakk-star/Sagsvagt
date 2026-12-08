@@ -802,7 +802,7 @@
   }
   .topband, .sk-top { margin: 16px auto 8px; max-width: calc(100% - 32px); border-radius: 28px; overflow: hidden;
     background: #0E0F14 url(../assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
-  @media (min-width: 1000px) { .topband, .sk-top { max-width: 1240px; background-image: url(../assets/natkort/koebenhavn.jpg) !important; } }
+  @media (min-width: 1000px) { .topband, .sk-top { max-width: calc(1240px + var(--gm-ekstra, 0px)); background-image: url(../assets/natkort/koebenhavn.jpg) !important; } }
   .topband h1 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
   .min-hoved .mh-nav > a { min-height: 38px; margin: 7px 0; padding: 0 16px; border-radius: 999px; opacity: 1; color: var(--muted); }
   .min-hoved .mh-nav > a[aria-current] { box-shadow: inset 0 0 0 1px var(--a-kant); background: color-mix(in srgb, var(--nat) 8%, transparent); color: var(--nat); }
@@ -863,7 +863,7 @@
   @media (min-width: 1000px) {
     html:not(.ude) body .masthead.min-hoved::before { content: none !important; display: none !important; }
     html:not(.ude) .min-hoved { position: relative !important; top: auto; background: none !important; box-shadow: none !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-    html:not(.ude) .min-hoved .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 0; min-height: 0; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
+    html:not(.ude) .min-hoved .wrap { max-width: calc(1240px + var(--gm-ekstra, 0px)); margin: 0 auto; padding: 28px 24px 0; min-height: 0; flex-wrap: nowrap; align-items: center; justify-content: space-between; }
     html:not(.ude) .min-hoved .mh-row { display: flex; align-items: center; }
     html:not(.ude) .min-hoved .mh-edition { margin: 0; line-height: 1.4; }
     html:not(.ude) .min-hoved .mh-nav { flex: none; order: 3; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; min-height: 0; }

@@ -88,7 +88,7 @@ p.lille { font-size: var(--sekundaer); color: var(--muted); } /* småtekst under
 .kort-liste li { padding: 10px 0; border-top: 1px solid var(--rule); }
 .kort-liste li a { font-weight: 600; }
 .kort-liste li span { display: block; font-size: var(--sekundaer); color: var(--muted); }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.wrap { max-width: calc(1120px + var(--gm-ekstra, 0px)); margin: 0 auto; padding: 0 24px; } /* --gm-ekstra: avisen vokser, når glaspanelet foldes sammen (glasbund.css) */
 h1, h2, h3, h4 { margin: 0; letter-spacing: -.02em; line-height: 1.15; }
 p { margin: 0; }
 
