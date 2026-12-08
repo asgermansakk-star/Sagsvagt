@@ -9,25 +9,15 @@
 <link rel="preload" href="../assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts/montserrat.css">
 <link rel="stylesheet" href="../assets/avis.css">
+<link rel="stylesheet" href="../assets/redaktion.css">
 <style>
   /* Hub: redaktionens samlede side (før "Tilmeldte"). Kræver login som redaktør (admins i api/_konfig.php).
      Asger 8/12-2026: "rodet ud i siden". Øverst et overblik med et kort pr. område (tal, status og næste skridt),
      derunder områderne samlet i Læsere, Udsendelser og Salg. Samme Apple-design som avisen: lys bund med Mødets glød,
      hvide kort med hårfin kant, piller og rund skrift. Listen over tilmeldte følger liste-tjeklisten (pro-design afsnit 10). */
   html body.hub { background: var(--a-gloed) no-repeat, var(--a-bund); color: var(--nat); }
-  @media (min-width: 1000px) { html body.hub { padding-left: 0; } } /* ingen glaspanel her: Hub har sin egen topbjælke */
   .hub [hidden] { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  /* Topbjælken: lyst glas med logoet og redaktionens sider som piller */
-  .hub-top { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top);
-    background: color-mix(in srgb, var(--a-bund) 78%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 -1px 0 var(--a-kant); }
-  .hub-top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 60px; }
-  .hub-top .logo img { display: block; height: 34px; width: auto; margin-left: -8px; }
-  .hub-top nav { display: flex; gap: 4px; margin-left: auto; }
-  .hub-top nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font: 600 14px var(--rund); color: var(--nat); text-decoration: none; }
-  .hub-top nav a:hover { background: color-mix(in srgb, var(--nat) 6%, transparent); }
-  .hub-top nav a[aria-current] { background: var(--nat); color: var(--a-flade); }
 
   .side-admin { padding-top: 28px; padding-bottom: 96px; }
   .side-admin h1 { margin: 6px 0 22px -.04em; font: 700 clamp(2.6rem, 6vw, 3.6rem)/1 var(--serif); letter-spacing: -.03em; color: var(--nat); }
@@ -182,16 +172,14 @@
     details.import > :not(summary) { margin-left: 16px; margin-right: 16px; }
     details.import textarea { width: calc(100% - 32px); }
     .gruppe h2 { margin-top: 36px; font-size: 24px; }
-    .hub-top .wrap { min-height: 54px; }
-    .hub-top nav a { padding: 0 11px; font-size: 13px; }
     .handl-raekke .knap { width: 100%; justify-content: center; }
   }
 </style>
 </head>
-<body class="hub">
+<body class="hub redaktion">
 <header class="hub-top"><div class="wrap">
   <a class="logo" href="./" aria-label="Sagsvagt, til Min avis"><img src="../assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"></a>
-  <nav aria-label="Redaktionen"><a href="./">Min avis</a><a href="admin.html" aria-current="page">Hub</a><a href="erhverv-admin.html">Erhverv</a></nav>
+  <nav aria-label="Redaktionen"><a href="./">Min avis</a><a href="admin.html" aria-current="page">Hub</a><a href="erhverv-admin.html">Erhverv</a><a href="saelg.html">Sælg</a></nav>
 </div></header>
 <main><div class="wrap side-admin">
 

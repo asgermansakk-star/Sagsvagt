@@ -1,0 +1,20 @@
+/* Redaktionens sider (min/admin.html = Hub, min/erhverv-admin.html, min/saelg.html): én topbjælke i lyst glas med logoet
+   og siderne som piller. Avisens glaspanel er læsernes menu og findes ikke her, så body får ikke panelets plads til venstre
+   (avis.css giver ellers alle sider padding-left og skjuler sidehovedet på computeren). Asger 8/12-2026. */
+@media (min-width: 1000px) { html body.redaktion { padding-left: 0; } }
+.hub-top { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top);
+  background: color-mix(in srgb, var(--a-bund) 78%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 -1px 0 var(--a-kant); }
+.hub-top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; min-height: 60px; }
+.hub-top .logo img { display: block; height: 34px; width: auto; margin-left: -8px; }
+.hub-top nav { display: flex; gap: 4px; margin-left: auto; }
+.hub-top nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; font: 600 14px var(--rund); color: var(--nat); text-decoration: none; white-space: nowrap; }
+.hub-top nav a:hover { background: color-mix(in srgb, var(--nat) 6%, transparent); }
+.hub-top nav a[aria-current] { background: var(--nat); color: var(--a-flade); }
+.hub-top nav a:focus-visible { outline: 2px solid var(--vin); outline-offset: 2px; }
+@media (max-width: 599px) {
+  /* Telefon: logoet over pillerne, som fylder bredden */
+  .hub-top .wrap { gap: 2px 0; padding-top: 8px; padding-bottom: 8px; }
+  .hub-top .logo img { height: 30px; }
+  .hub-top nav { width: 100%; margin-left: -10px; }
+  .hub-top nav a { padding: 0 11px; font-size: 13px; }
+}
