@@ -29,8 +29,7 @@ try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=
 <!-- På computeren er natkortet øverst sidens største element (LCP). Det står i stilren.css som baggrund, så browseren finder det først sent; her hentes det med det samme.
      På telefonen er luftfotoet i collagen LCP, så natkortet hentes ikke i forvejen der: det delte båndbredden med fotoet (Testpipeline 7/12-2026) -->
 <link rel="preload" href="assets/natkort/koebenhavn.jpg" as="image" media="(min-width: 1000px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/fonts/montserrat.css">
-<link rel="stylesheet" href="assets/riv.css">
+<!--#include virtual="/del/vagt-stil-foer.html" -->
 <style>
   /* Paletten "Vin og blæk": rød og blå blok mødes om sagen. Ingen hvid.
      Opbygget efter Apples Human Interface Guidelines: få typestørrelser med tydeligt hierarki,
@@ -201,8 +200,7 @@ try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=
     .trinvis.klar .send, .trinvis .aktiv.bad { animation: none; }
   }
 </style>
-<link rel="stylesheet" href="assets/forside.css">
-<link rel="stylesheet" href="assets/stilren.css">
+<!--#include virtual="/del/vagt-stil-efter.html" -->
 <script>try{if(!/^(localhost|127[.])/.test(location.hostname)&&navigator.doNotTrack!=="1"){var f=new URLSearchParams(location.search).get("fra"),r=document.referrer&&new URL(document.referrer).hostname;fetch("/api/besoeg.php",{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:location.pathname,k:(f||(r&&r!==location.hostname?r:"")).slice(0,60)})})}}catch(e){}</script>
 </head>
 <body>

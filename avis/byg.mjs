@@ -229,6 +229,13 @@ async function bygFaelles() {
   // Menuen nederst på sagsvagt.dk's forside (vagt.html): avisen og alle kommuner står først
   await writeFile(join(ROD, "del", "menu.html"), glasMenu({ rod: "/", esc, nat: false }) /* samme fire faner på telefonen; forsiden har ingen nattilstand, så knappen er der ikke (Testpipeline 7/12-2026) */);
   if (forsidePapir) for (const [navn, html] of Object.entries(forsidePapir)) await writeFile(join(ROD, "del", `forside-${navn}.html`), html);
+  // Forsidens (vagt.html) stilark sat direkte ind i siden, så browseren ikke skal hente fire filer, før den kan tegne (Testpipeline 7/12-2026:
+  // ca. 300 ms hver på mobil). Filerne i assets/ er stadig dem, man retter i; adresserne i url() gøres absolutte, fordi siden ligger i roden.
+  // stil-foer kommer før sidens egen <style>, stil-efter efter den, så rækkefølgen er som før.
+  const indlejr = async (filer) => `<style>\n${(await Promise.all(filer.map(async (f) => (await readFile(join(ROD, f), "utf8"))
+    .replace(/url\((["']?)(?![a-z]+:|\/|#)([^)"']+)\1\)/gi, (_, q, u) => `url(${q}/${f.slice(0, f.lastIndexOf("/") + 1)}${u}${q})`)))).join("\n")}</style>\n`;
+  await writeFile(join(ROD, "del", "vagt-stil-foer.html"), await indlejr(["assets/fonts/montserrat.css", "assets/riv.css"]));
+  await writeFile(join(ROD, "del", "vagt-stil-efter.html"), await indlejr(["assets/forside.css", "assets/stilren.css"]));
   // Prøveside til at tjekke, at serveren sætter filerne ind: https://sagsvagt.dk/del/proeve.html skal vise sidefoden
   await writeFile(join(ROD, "del", "proeve.html"), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prøve</title>\n<!--#include virtual="/del/fod.html" -->\n`);
   console.log(`Fælles filer: ${delteHoveder.size} avishoveder og én sidefod i del/ (${FAELLES ? "siderne bruger dem" : "siderne bruger dem ikke endnu"})`);
