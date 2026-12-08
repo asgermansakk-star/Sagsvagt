@@ -18,7 +18,7 @@
   /* Salgssiden til mobilen (api/admin/saelg.php, Asger 3/12-2026): skriv kundens mail eller telefonnummer, og send rapporten
      som prøve eller med formularen til bestilling. Kræver login som redaktør. Mail sendes fra serveren; sms åbner Beskeder. */
   body { background: var(--kalk); }
-  .saelg { max-width: 520px; margin: 0 auto; padding: 22px 16px calc(120px + env(safe-area-inset-bottom)); }
+  .saelg { box-sizing: border-box; width: 100%; max-width: 520px; margin: 0 auto; padding: 22px 16px calc(120px + env(safe-area-inset-bottom)); } /* fuld bredde op til 520 px, også når body er flex */
   .saelg h1 { font-size: 1.75rem; letter-spacing: -.03em; margin: 0 0 18px; }
   .felt { display: grid; gap: 6px; margin: 0 0 16px; font: 700 .8125rem var(--sans); }
   .felt input { font: 500 1.0625rem var(--sans); padding: 13px 14px; border: 1.5px solid var(--felt-kant); border-radius: 10px; background: #fff; width: 100%; color: var(--nat); }
@@ -95,7 +95,7 @@
 <main class="saelg">
 
   <section id="login" class="login-boks" hidden>
-    <h1>Log ind</h1>
+    <h1>Redaktionen</h1>
     <form id="login-form" novalidate>
       <label class="felt">E-mail<input id="l-email" type="email" autocomplete="email"></label>
       <label class="felt">Adgangskode<input id="l-kode" type="password" autocomplete="current-password"></label>
