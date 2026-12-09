@@ -1216,3 +1216,10 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
 @media (max-width: 640px) { .mo-p img { width: 80px; height: auto; } }
 /* De små billedkort (.gk) står lige: den skæve vinkel fra papirtiden fik tegningerne til at se skåret ud i kanten */
 .gk:nth-child(n) .gk-billede { transform: none; }
+
+/* Meget smalle skærme, fx den lille skærm udenpå en Galaxy Z Flip (ca. 280 px, Asger 9/12-2026): logo, "Min avis" og Konto
+   kunne ikke stå på én række, så siden blev bredere end skærmen, og telefonen zoomede ud. Pillen "Min avis" gemmes her;
+   logoet og Konto bliver stående. */
+@media (max-width: 340px) {
+  .min-hoved .mh-min { display: none; }
+}
