@@ -483,6 +483,38 @@
    "dato": "2026-12-08",
    "punkter": 5,
    "parser": 3
+  },
+  "4c36b594-702a-42a6-9d22-f22163d5d6a0": {
+   "lastmod": "2026-12-09",
+   "type": "dagsorden",
+   "udvalg": "Ø-udvalget for Tunø",
+   "dato": "2026-12-14",
+   "punkter": 6,
+   "parser": 3
+  },
+  "fdfba648-6f78-4a19-82ad-59e47359555b": {
+   "lastmod": "2026-12-09",
+   "type": "dagsorden",
+   "udvalg": "Udvalget for Økonomi og Erhverv",
+   "dato": "2026-12-15",
+   "punkter": 3,
+   "parser": 3
+  },
+  "fdbd514b-37ff-40f8-8754-d705783ca1ed": {
+   "lastmod": "2026-12-09",
+   "type": "referat",
+   "udvalg": "Udvalget for Økonomi og Erhverv",
+   "dato": "2026-12-08",
+   "punkter": 18,
+   "parser": 3
+  },
+  "95017c5c-10ec-403f-b5b2-e51eb4ba3bf0": {
+   "lastmod": "2026-12-09",
+   "type": "dagsorden",
+   "udvalg": "Udvalget for Skole, Dagtilbud og Børneliv",
+   "dato": "2026-12-15",
+   "punkter": 3,
+   "parser": 3
   }
  },
  "sager": {
@@ -9379,15 +9411,15 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Godkendelse af forslag til dagsorden",
    "afsnit": [
     {
-     "titel": "Sagsfremstilling",
-     "tekst": "Forvaltningen indstiller\nAt forslag til dagsorden godkendes."
+     "titel": "Beslutning",
+     "tekst": "Udvalget for Økonomi og Erhverv beslutter at udskyde pkt. 22 til næste udvalgsmøde. Udvalget\ngodkender herefter dagsordenen."
     }
    ],
    "bilag": []
@@ -9397,15 +9429,15 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 2,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Efterretningsliste",
    "afsnit": [
     {
-     "titel": "Sagsfremstilling",
-     "tekst": "Forvaltningen indstiller\nAt bilagslisten tages til efterretning."
+     "titel": "Beslutning",
+     "tekst": "Taget til efterretning"
     }
    ],
    "bilag": []
@@ -9415,15 +9447,15 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Orientering til/fra borgmesteren",
    "afsnit": [
     {
-     "titel": "Sagsfremstilling",
-     "tekst": "Forvaltningen indstiller\nAt orienteringen tages til efterretning."
+     "titel": "Beslutning",
+     "tekst": "Det blev orienteret om følgende:\nTrivselsmåling Odder Kommune 2026\nMulig BESS-løsning (Battery Energy Storage System) til kommende el-færge\nMuligt ekstraordinært møde i Udvalget for Økonomi og Erhverv"
     }
    ],
    "bilag": []
@@ -9433,15 +9465,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 5,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Efterbetaling af merarbejde som følge af deltids-kendelse",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Baggrunden for sagen er EU-domstolenes afgørelse om, at deltidsansatte ikke må behandles\nmindre gunstigt end sammenlignelige fuldtidsansatte alene på grund af deltidsbeskæftigelsen.\nPå den baggrund er der truffet en faglig kendelse den 4. februar 2026 om honorering af\ndeltidsansattes arbejde ud over deres individuelt aftalte arbejdstid.\nI sagen søges bevilling til ekstra udgifter, som følge af EU-domstolenes afgørelse.\n\nBaggrund for sagen\nEn EU-dom slår fast, at deltidsansatte skal have overtidsbetaling fra første time, de arbejder ud\nover deres almindelige arbejdstid. Arbejdsretten har den 4. februar 2026 stadfæstet EUdommen i to sager, der vedrører det offentlige og det private arbejdsmarked. I begge tilfælde\nmed samme begrundelse: Det er i strid med deltidsdirektivet, at deltidsansatte ikke modtager\novertidsbetaling, når de arbejder i spændet mellem deres individuelle arbejdstid\n(deltidsnormen) og fuldtidsnormen. Normalt gælder overenskomster fremadrettet, men da\noverenskomster ikke må stride mod gældende ret, betyder de nye domme, at deltidsansatte\nhar krav på at få efterbetaling. Med udgangspunkt i danske forældelsesregler vurderes\nlønmodtagernes krav at gå fem år tilbage i tiden fra det tidspunkt, hvor man rejser sit krav.\n\nForvaltningens bemærkninger\nForvaltningen går nu i gang med tilbagebetalingen til nuværende og tidligere medarbejdere.\nDen samlede kommunale udgift skønnes aktuelt til ca. 8 mio. kr. inklusive efterbetaling og\nrelaterede omkostninger. Der er fortsat usikkerhed om både antallet af omfattede\nmedarbejdere og det samlede beløb, indtil datagrundlaget er valideret, de konkrete krav er\nberegnet, og renterne er opgjort.\nDer kan derfor i forbindelse med Økonomiopfølgningerne i 2027 blive behov for yderligere\ntillægsbevillinger.\nI budgetforliget 2027 er det besluttet, at merudgifter vedr. efterbetaling på baggrund af\nmerarbejde for deltidsansatte skal finansieres via et kassetræk.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt der bevilliges en tillægsbevilling på 8 mio. kr. til efterbetaling og relaterede\nomkostninger vedr. merarbejde for deltidsansatte."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9451,15 +9487,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 6,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Evaluering af budgetprocessen for 2027",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Budgetprocessen for 2027 er afsluttet, og forvaltningen skal nu påbegynde planlægningen af\nbudgetprocessen for 2028.\nSom led i forberedelserne ønsker forvaltningen, at Udvalget for Økonomi og Erhverv evaluerer\nbudgetprocessen for 2027 med henblik på at identificere, hvad der har fungeret godt, og hvor\nder er mulighed for forbedringer.\nEvalueringen skal bidrage til at kvalificere tilrettelæggelsen af den kommende budgetproces,\nherunder den politiske involvering, budgetmaterialets indhold og den administrative\nunderstøttelse.\n\nBudgetproceduren for 2028 forventes forelagt Økonomi- og Erhvervsudvalget til godkendelse i\njanuar 2027.\n\nBaggrund for sagen\nEn velfungerende budgetproces skal sikre et solidt og gennemsigtigt grundlag for de politiske\nprioriteringer og beslutninger om kommunens økonomi.\nForvaltningen ønsker derfor en evaluering af budgetprocessen for 2027 med fokus på\nudvalgets erfaringer og oplevelser af processens tilrettelæggelse og gennemførelse.\nFormålet er at fastholde de elementer, der har fungeret godt, og identificere eventuelle\nforbedringsmuligheder, som kan indarbejdes i budgetprocessen for 2028.\n\nForvaltningens bemærkninger\nForvaltningen foreslår, at evalueringen tager udgangspunkt i følgende temaer og spørgsmål:\n1. Budgetprocessens tilrettelæggelse\nVar budgetprocessens forløb, tidsplan og beslutningspunkter tydelige og\ngennemskuelige?\nVar der en hensigtsmæssig sammenhæng mellem de enkelte aktiviteter i\nbudgetprocessen?\n2. Budgetmaterialet\nGav det administrative budgetoplæg et tilstrækkeligt og forståeligt grundlag for de\npolitiske prioriteringer?\nVar materialets omfang, detaljeringsgrad og formidling hensigtsmæssig?\n3. Budgetseminaret\nBidrog budgetseminarets indhold og tilrettelæggelse til at skabe et godt grundlag for de\nefterfølgende budgetforhandlinger?\n\nVar der tilstrækkelig mulighed for dialog, spørgsmål og politiske drøftelser?\n4. Den politiske involvering\nBlev de politiske udvalg inddraget på de rette tidspunkter og i et passende omfang?\n5. Administrativ understøttelse\nFungerede den administrative understøttelse af budgetforhandlingerne tilfredsstillende?\nVar håndteringen af spørgsmål, svar og supplerende beregninger tilstrækkelig og\nrettidig?\nEvalueringen kan desuden omfatte øvrige forhold, som udvalget vurderer relevante for\ntilrettelæggelsen af budgetprocessen for 2028.\nForvaltningen vil inddrage udvalgets bemærkninger og forslag til forbedringer i udarbejdelsen\naf budgetproceduren for 2028.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\n\nForvaltningen indstiller\nAt Økonomi- og Erhvervsudvalget drøfter og evaluerer budgetprocessen for 2027 med\nhenblik på at kvalificere tilrettelæggelsen af budgetprocessen for 2028."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Udvalget for Økonomi og Erhverv drøfter processen og der peges bl.a. på følgende forhold:\nGenerelt god forvaltningsunderstøttelse\nOvervejelse omkring forvaltnings deltagelse i forhandlingerne\nUdvalgenes rolle i processen\nFaglig forvaltningsbistand\nInput fra drøftelsen indgår i arbejdet med udarbejdelse af budgetproces for 2027."
     }
    ],
    "bilag": []
@@ -9469,15 +9509,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 7,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Godkendelse af Kodeks for samarbejde i Kommunalbestyrelsen 2026-2029",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Kommunalbestyrelsen godkender Kodeks for samarbejde i Kommunalbestyrelsen.\n\nBaggrund for sagen\nSom en del af Kommunalbestyrelsens opstartsseminar i marts 2026 har Kommunalbestyrelsen\ndrøftet det tidligere \"Kodeks for samarbejde i Kommunalbestyrelsen 2022-2026\" med afsæt i\nden afgående Kommunalbestyrelses anbefalinger.\n\nForvaltningens bemærkninger\nPå opstartsseminaret deltog alle kommunalbestyrelsesmedlemmer i gruppedrøftelser omkring\nkodeks ud fra følgende punkter:\nFormulér jeres bud på forventninger til samarbejdet i Kommunalbestyrelsen\nVurdér om der på baggrund af forventningerne er behov for at justere kodeks for det\ngode samarbejde i Kommunalbestyrelsen\nDer blev særligt fremhævet vigtigheden i, at der skal være ordentlighed og respekt for\nhinanden samtidig med, at der skal være plads til uenigheder. Kommunalbestyrelsen skal være\nrollemodeller for demokratiet i måden der tales og samarbejdes på. Der skal derfor også være\ntransparens om processer og være plads til åbenhed om de svære aspekter i beslutninger, der\nskal træffes. Endelig havde Kommunalbestyrelsen et ønske om at bakke hinanden op på alle\nplatforme og have respekt for flertallets beslutninger.\nPå baggrund af drøftelserne udarbejdede forvaltningen et udkast til et revideret Kodeks for\nsamarbejde i Kommunalbestyrelsen. Det udkast blev præsenteret for udvalgsformændene på\nmøde den 27. oktober. Der var enkelte justeringer hertil, og det endelige oplæg sendes nu til\ngodkendelse i Kommunalbestyrelsen.\nOplæg til Kodeks for samarbejde i Kommunalbestyrelsen 2026-2029 indgår som bilag.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt Kommunalbestyrelsen godkender Kodeks for samarbejde i Kommunalbestyrelsen"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9487,15 +9531,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 8,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Fastsættelse af takster for spildevandsafledning i 2027",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Odder Spildevand A/S har fremsendt forslag til takstblad for spildevand 2027, vedhæftet i\nbilag.\nTakstblad 2027 indstilles til godkendelse hos kommunalbestyrelsen.\n\nBaggrund for sagen\nBestyrelsen for Odder Spildevand A/S har på bestyrelsesmødet den 11. november 2026\ngodkendt nedenstående:\nTakster\nVandafledningsbidraget pr. kubikmeter reguleres i forhold til 2026 jf. nedenstående tabel.\nBegrundelsen for regulering af takster på spildevand i 2027:\n\nFor at sikre en sund økonomisk balance er vi nødt til at foretage en nødvendig\ntakststigning i 2027 i overensstemmelse med Vandsektortilsynets økonomiske rammer\nPristalsregulering følger den generelle indeksregulering\nØget behov for klimatilpasning som fremtidssikring mod oversvømmelser og beskyttelse\naf naturen.\n\nSpildevandsafgiften til staten, som reguleres efter gældende lovgivning, er indeholdt i nedenfor\nanførte vandafledningsbidrag.\nTakster spildevand\n\nex.\nmoms\n\nm.\nmoms\n\nex.\nmoms\n\nm.\nmoms\n\nVandafledningsbidrag trin\n(for forbrug fra 0 til 500\nVandafledningsbidrag trin\n(for forbrug 501-20.000\nkr.\n\nVandafledningsbidrag trin\n(for forbrug fra 20.000\nkr.\n\nStikledningsbidrag\nFast årlig pris pr. stik:\n\nkr.\n\nkr.\n\nkr.\n\nkr.\n\nMed ovennævnte regulering vil en hustand, som afleder spildevand til Odder Spildevand A/S,\nopleve ovennævnte som en årlig merudgift inkl. moms på:\nKr. 64,00 ved et forbrug på 50 m3 pr. år (for en enlig).\nKr. 217,60 ved forbrug på 170 m3 pr. år (for en familie med 3 børn)\n\nTilslutningsbidraget pristalsreguleres efter gældende lovgivning og jf. Vandsektortilsynets\nindekstal inkl. moms fra kr. 83.463,75 i 2026 til kr. 85.875,00 i 2027.\n\nPriser for benyttelse af den fælles ordning for bortskaffelse af slam fra bundfældningstanke og\nsamletanke - \"Tømningsordningen\" - Indeks pristalsreguleres. Priserne er tilpasset faktisk\nafholdte udgifter, herunder interne omkostninger samt udgifter fastsat via et kontraktforhold\nmed en ekstern leverandør.\n\"Takstblad 2027\" er vedlagt som bilag\n\nForvaltningens bemærkninger\nTakstbladet skal godkendes af kommunen i henhold til § 3 i Betalingsloven (Bekendtgørelse af\nlov om betalingsregler for spildevandsforsyningsselskaber m.v. LBK nr. 1243 af 27/10/2025).\nKommunalbestyrelsen skal alene foretage en legalitetsprøvelse af bestyrelsens\ntakstfastsættelse, og kommunalbestyrelsen kan kun afvise at godkende taksterne, såfremt\ndisse er fastsat i strid med \"hvile i sig selv\" princippet og/eller prisloft fastsat af\nForsyningssekretariatet.\nStatsautoriseret Revisionspartnerselskab Price Waterhouse Cooper (PWC) har gennemgået\ntakstændringerne og vurderer, at de af bestyrelsen vedtagne takster for 2027 er i\noverensstemmelse med grundlaget for budgettet for 2027 og, at spildvandsforsyningen holder\nsig inden for prisloftet fastsat af Forsyningssekretariatet.\nNotat fra Odder Spildevand A/S's bestyrelsen samt revisorerklæring er vedlagt i bilag.\n\nSagens gang\n\nUdvalget for Økonomi og Erhverv den 8. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt \"Takstblad for 2027\" godkendes."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9505,10 +9553,10 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 9,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Forslag til ny tillæg nr. 1 til Spildevandsplan 2027",
    "afsnit": [
     {
@@ -9517,6 +9565,10 @@
     },
     {
      "titel": "Behandling i Udvalget for Klima, Natur og Planlægning 25. november 2026",
+     "tekst": "Indstilles til godkendelse"
+    },
+    {
+     "titel": "Beslutning",
      "tekst": "Indstilles til godkendelse"
     }
    ],
@@ -9527,15 +9579,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 10,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Renosyd I/S - Godkendelse af gebyrblad for 2027",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Kommunalbestyrelsen orienteres om Renosyd I/S' drifts- og anlægsbudget for 2027 og\nanmodes om at godkende gebyrbladet for 2027.\nDe almindelige affaldsgebyrer fastholdes på niveauet for 2026. Der indføres dog et nyt\nsærgebyr på 180 kr. årligt pr. boligenhed til finansiering af efterdriften af det nedlukkede deponi\npå Affaldscenter Skårup.\n\nBaggrund for sagen\nRenosyd I/S' bestyrelse har den 28. oktober 2026 andenbehandlet budget og gebyrblad for\n2027. Gebyrbladet fremsendes til kommunalbestyrelsens godkendelse efter\nmiljøbeskyttelseslovens § 48, mens drifts- og anlægsbudgettet fremsendes til orientering.\nVedlagt er baggrundsdokumenter fra Renosyd I/S' bestyrelses andenbehandling af budget\n(bilag 1-5) og gebyrblad 2027 (bilag 6) samt notat med Renosyd I/S' uddybende bemærkninger\n(bilag 7).\nDer er efter bestyrelsens behandling af budgettet startet drøftelser mellem Renosyd I/S og\nSkattestyrelsen i forhold til beregningerne af renterne i forbindelse med tilbagebetaling af\ntidligere opkrævet moms. Med de nuværende rentesatser, som Skattestyrelsen vil lægge til\ngrund for beregningen, risikerer Renosyd I/S at få væsentlig færre renteindtægter i\ntilbagebetalingen end det fremgår i budgetnotatet. Underdækningen på forventet 14,9 mio.\nkr. i 2027 kan derfor blive større, hvilket igen kan påvirke taksterne fra 2028 og frem.\nEndvidere vil eventuelt færre renteindtægter påvirke Renosyd I/S' likviditetsforhold.\nDe almindelige affaldsgebyrer pris- og lønfremskrives ikke fra 2026 til 2027 og fastholdes\nsåledes uændrede. Det forventes, at affaldsgebyrerne forhøjes i 2028 bl.a. som følge af prisog lønfremskrivning fra 2027 til 2028.\nDen manglende pris- og lønfremskrivning fra 2026 til 2027 indebærer en forventet\nunderdækning på 14,9 mio. kr. i 2027. Underdækningen er forudsat i budgettet og skal ses i\nsammenhæng med den overdækning, der er opbygget fra tidligere år.\nUnderdækningen skyldes primært en politisk beslutning om væsentlige ændringer i den\nøkonomiske implementering af producentansvaret for emballageaffald, som forventes at\npåvirke resultatet negativt med 9-10 mio. kr. Hertil kommer ekstraordinære prisstigninger på\ntransport og indsamling som følge af udviklingen i oliepriserne. Merudgiften hertil estimeres til\n4-5 mio. kr. ud over den almindelige prisudvikling.\nUnderdækningen finansieres af Renosyd I/S' akkumulerede overdækning fra tidligere år, som\nblandt andet er opstået som følge af Skattestyrelsens tilbagebetaling af tidligere opkrævet\nmoms. Ved at fastholde gebyrerne anvendes en del af denne overdækning dermed til at\nreducere borgernes betaling i 2027.\nSom den væsentligste ændring i gebyrbladet indføres et særgebyr på 180 kr. pr. boligenhed til\n\nefterdrift af det nedlukkede deponi på Affaldscenter Skårup. Skærpede miljøkrav og udsigt til\nen væsentlig længere efterbehandlingsperiode end oprindeligt forudsat bevirker, at de\neksisterende hensættelser ikke vurderes at være tilstrækkelige til den langsigtede efterdrift,\nblandt andet som følge af udgifter til håndtering og rensning af PFAS-holdigt perkolat.\nAnlægsbudgettet for 2027 udgør 5,85 mio. kr. og omfatter primært reinvesteringer i materiel\nsamt investeringer i elektrificering. Der optages ikke nye lån til disse investeringer i 2027.\nUdover investeringerne på 5,85 mio. kr. investeres der også i værdicirkel Odder med ca. 30\nmio. kr.\n\nForvaltningens bemærkninger\nForvaltningen vurderer, at budgettet afspejler de forventede drifts- og anlægsudgifter i 2027.\nDer er fortsat usikkerhed om blandt andet producentansvaret for emballageaffald, udviklingen i\nenergi- og transportpriser samt de fremtidige udgifter til efterdriften af deponiet.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt gebyrbladet for 2027 for Renosyd I/S, herunder særgebyret på 180 kr. pr. boligenhed\ntil efterdrift af deponiet på Affaldscenter Skårup, godkendes.\nAt drifts- og anlægsbudgettet for 2027 for Renosyd I/S tages til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9545,15 +9601,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 11,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Redegørelse til Planstrategi 2027 samt opfølgning på proces - og tidsplan",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Forvaltningen har udarbejdet en planredegørelse, der beskriver udviklingen i den fysiske\nplanlægning siden sidste kommuneplanrevision.\nForvaltningen indstiller til Kommunalbestyrelsen, at redegørelse til Planstrategi\n2027 godkendes og danner baggrund for udarbejdelse af Planstrategi 2027.\n\nBaggrund for sagen\nSagen blev sidst behandlet på møde i Kommunalbestyrelsen den 17. marts 2026 hvor proces\nsom beskrevet under forvaltningens bemærkninger samt vedlagte proces- og tidsplan tages til\nefterretning.\n\nJævnfør Planloven skal Kommunalbestyrelsen inden udgangen af den første halvdel af hver\nkommunal valgperiode offentliggøre en Planstrategi. Planstrategien skal bl.a.\nindeholde oplysninger om den planlægning, der er gennemført siden seneste\nkommuneplanrevision. I Planredegørelsen beskrives nedenstående punkter under hvert\nemne, der relaterer til kommuneplanens retningslinjer:\n\nUdviklingen siden sidste kommuneplanrevision, herunder konkret, hvilke planer og\nprojekter, der er udarbejdet.\nOversigt over nationale interesser i kommuneplanlægningen, 1. oktober 2025\nForslag til planlægningsmæssigt fokus i Kommuneplan 2029-2041\n\nLovrundlaget er\nPlanloven LBKG 2024-05-29 nr. 572\nKommuneplan 2025-2037\n\nForvaltningens bemærkninger\nPlanredegørelse\nPlanredegørelsen er inddelt i afsnit, der relaterer til den gældende kommuneplans\nretningslinjer. Under hvert afsnit er også beskrevet forslag til planlægningsmæssigt fokus i\nKommuneplan 2029-2041.\nForslagene til planlægningsmæssige fokusområder bygger på forvaltningens faglige\nvurderinger samt input fra Kommunalbestyrelsens workshop den 4. maj 2026 og\nborgerworkshops afholdt den 2. juni 2026 på Egmont Højskolen i Hou og den 10. juni 2026 i\n\nDen Økologiske Have. Notater fra workshopsene er vedlagt dagsordenen. Ved udvælgelsen af\nfokusområderne er der desuden lagt vægt på, at emnerne kan behandles inden for\nkommuneplanens rammer.\n\nDet fremgår ligeledes af Planredegørelsen side 6 og 7, hvilke afsnit, der skal revideres ved den\nkommende kommuneplanrevision. Der er således ikke tale om en fuld kommuneplanrevision\ndenne gang.\n\nProces for udarbejdelse af Planstrategi 2027\nProces for udarbejdelse af Planstrategi 2027 er vedhæftet. Det indgår i planen, at der i\noffentlighedsfasen forventes afholdet et borgermøde den 11. marts 2027.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt redegørelse til Planstrategi 2027 godkendes og danner baggrund for udarbejdelse af\nPlanstrategi 2027."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9563,15 +9623,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 12,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Orientering om igangsætning af tillæg nr. 14 til Kommuneplan 2025-2037 - Værdicirkel Odder",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Orientering om planlægningsprocessen for igangsætning af tillæg nr. 14 til Kommuneplan\n2025-2037 - Værdicirkel Odder.\n\nBaggrund for sagen\nIgangsætning af tillæg nr. 14 til Kommuneplan 2025-2037 er sammenhængende med\nplanlægning for Værdicirkel Odder og igangsætning af Lokalplan nr. 1174, der behandles på\nmøde i Udvalget for Klima, Natur og Planlægning den 25. november 2026.\nKommuneplantillægget skal skabe det nødvendige plangrundlag for at udlægge en del af\naflastningsområdet ved VærdiCirkel Odder.\n\nTillægget skal ændre den gældende kommuneplanramme og kommuneplanens retningslinje\nfor aflastningsområdet, så den maksimale ramme for større udvalgsvarebutikker og butikker til\npladskrævende varegrupper kan øges.\n\nLovgrundlaget er:\nPlanloven\nKommuneplan 2025-2037\n\nForvaltningens bemærkninger\nDa detailhandelsundersøgelsen endnu ikke er afsluttet, forelægges spørgsmålet om\nigangsætning af kommuneplantillægget ikke til beslutning på mødet den 8. december 2026.\n\nResultaterne af detailhandelsundersøgelsen og undersøgelsen af aflastningsområdet\npræsenteres på Kommunalbestyrelsens temamøde den 7. december 2026. På baggrund heraf\nforelægges sagen for Udvalget for Økonomi og Erhverv den 25. januar 2027 med henblik på\nstillingtagen til igangsætning af tillæg nr. 14 til Kommuneplan 2025-2037.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\n\nForvaltningen indstiller\nAt orienteringen tages til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9581,10 +9645,10 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 14,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Beslutning om kvalitetsstandarder på det specialiserede socialområde",
    "afsnit": [
     {
@@ -9593,6 +9657,10 @@
     },
     {
      "titel": "Behandling i Udvalget for Social, Handicap og Beskæftigelse 25. november 2026",
+     "tekst": "Indstilles til godkendelse"
+    },
+    {
+     "titel": "Beslutning",
      "tekst": "Indstilles til godkendelse"
     }
    ],
@@ -9603,15 +9671,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 16,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Godkendelse af rammeaftale for Lokalrådenes økonomi",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Kommunalbestyrelsen godkender rammeaftale for Lokalrådenes økonomi, der\nfastlægger Lokalrådnes anvendelse af kommunale tilskud samt regnskab og økonomisk tilsyn.\n\nBaggrund for sagen\nOdder Kommune yder et årligt tilskud til Lokalrådene. Formålet med tilskuddet er\nat understøtter udviklingen af lokalområderne ved at styrke fællesskaber og lokalt engagement.\nLokalrådene udmønter selv tilskuddet hvert år ved at uddele udviklingsmidler til aktiviteter,\nprojekter og tiltag i lokalområderne.\nDer har fra forvaltningen og lokalrådenes side været et ønske om at samle tidligere\nbeskrivelser af det kommunale tilskud i ét dokument. Dette dels for at rammesætte midlernes\nanvendelsesformål og dels at præcisere det tilsynskrav, som følger af kommunale midler.\nRammeaftalen for Lokalrådenes økonomi er vedhæftet som bilag. Rammeaftalen blev drøftet\npå dialogmøde mellem Lokalrådsformænd og Udvalgsformænd d. 28. oktober 2026.\n\nForvaltningens bemærkninger\nRammeaftalen fastlægger rammerne for det årlige kommunale tilskud på 350.000 kr., som\nfordeles mellem driftstilskud til de 12 lokalråd og fælles udviklingsmidler. Aftalen beskriver\nblandt andet, hvilke formål midlerne kan anvendes til, principperne for lokalrådenes uddeling af\nudviklingsmidler samt håndteringen af uforbrugte midler.\nRammeaftalen tydeliggør desuden kravene til regnskab, dokumentation og kommunens\nøkonomiske tilsyn. Der skelnes mellem det enkelte lokalråds foreningsregnskab, hvori\ndriftstilskuddet indgår, og det fælles regnskab for udviklingsmidlerne.\nDet fælles regnskab for udviklingsmidlerne fremlægges årligt på dialogmødet med\nKommunalbestyrelsen og danner grundlag for kommunens ordinære tilsyn. De enkelte\nlokalråds foreningsregnskaber fremsendes ikke som udgangspunkt til kommunen, men\nkommunen kan ved behov anmode om relevant dokumentation.\nRammeaftalen omhandler alene de økonomiske rammer. Drøftelsen af en fælles ramme for det\nøvrige samarbejde mellem Odder Kommune og lokalrådene fortsættes særskilt på kommende\ndialogmøder.\n\nSagens gang\nUdvalget for Økonomi og Erhverv d. 8. december 2026\nKommunalbestyrelsen d. 15. december 2026\n\nForvaltningen indstiller\nAt Kommunalbestyrelsen godkender rammeaftale for Lokalrådenes økonomi.\n\nAt Kommunalbestyrelsen godkender rammeaftale for Lokalrådenes økonomi."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9621,15 +9693,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 17,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Orientering om fundraisingindsatsen i Odder Kommune",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Kommunalbestyrelsen præsenteres for en status på fundraisingindsatsen for 2025-2026,\nherunder en status på indsatsens tre spor samt overblik over projekter med eksterne\nfinansiering, hvor Odder Kommune er medpart.\n\nBaggrund for sagen\nKommunalbestyrelsen har med budget 2025 afsat varige budgetmidler til Odder Kommunes\nstrategiske arbejde med fundraising. Fundraisingindsatsen er forankret i Ledelse & Udvikling,\nder har formuleret tre spor for indsatsen, der tilsammen skal understøtte udviklingen af\nprojekter og initiativer, som kan skabe værdi for borgere, lokalsamfund og kommunen som\nhelhed:\n- viden, værktøjer og kompetencer til lokale aktører\n- intern kompetenceopbygning og kvalificering af projekter\n- puljemidler til fundraising - økonomisk starthjælp og sparring\n\nForvaltningens bemærkninger\nFundraisingindsatsen forstås bredere end arbejdet med konkrete fondsansøgninger. Indsatsen\nskal også bidrage til at styrke samarbejder og partnerskaber mellem foreninger, erhvervsliv,\ncivilsamfund, kommune og fonde samt understøtte lokalt ejerskab og forankring af bæredygtige\nprojekter.\nKommunens rolle er således ikke nødvendigvis selv at være ansøger, men at være sparringsog samarbejdspartner og hjælpe projekter videre mod relevante samarbejder, værktøjer, puljer\nog fondsmuligheder.\nFundraisingindsatsen skal dermed både bidrage til at hjemtage ekstern finansiering og til at\nopbygge den projekt- og fundraisingkapacitet, der på længere sigt giver flere lokale aktører og\nkommunale fagområder mulighed for at realisere gode projekter.\nI bilag 1 præsenteres et overblik over projekter i 2025 og 2026, hvor der indgår fondsmidler,\npuljemidler og anden ekstern finansiering, hvor Odder Kommune er medpart. Fundraising sker\ni både stor og lille skala i hele kommunen og bredt i kommunens forvaltninger, også uden at\nOdder Kommune er medpart. Overblikket er således ikke fyldestgørende for de samlede\nmidler, der har skabt værdi og projekter i 2025 og 2026.\nFundraisingindsatsens tre spor:\n1. Viden, værktøjer og kompetencer til lokale aktører\nKommunen understøtter foreninger, frivillige grupper og lokalråd i selv at udvikle projekter og\nrejse ekstern finansiering gennem bl.a. adgang til fonde.dk, værktøjer, webinarer og konkret\n\nsparring. I 2025 og 2026 har der særligt været fokus på at skabe synlighed om brugen af\nfonde.dk som værktøj, herunder afholdes af workshops, webinarer og åbent skriveværksted.\nDerudover er der oprettet en temaside på Odder Kommunes hjemmeside, der løbende\nopdateres med vejledninger og overblik.\n2. Intern kompetenceopbygning og kvalificering af projekter\nInternt arbejdes der med at styrke fundraisingkompetencer og kvalificere kommunale projekter.\nI 2026 har indsatsen bl.a. omfattet uddannelse af tre medarbejdere i Fundraising Manager,\nfaglige oplæg og konkret sparring om finansieringsmuligheder. Formålet er både at øge\nkendskabet til ekstern finansiering og skabe synlighed og viden på tværs af organisationen.\n3. Puljemidler til fundraising\nI februar 2026 etablerede forvaltningen en pulje som økonomisk starthjælp til lokale projekter.\nHer kan lokale aktører søge op til 50.000 kr. i støtte til særligt projektmodning og\nstartprocesser, ligesom der ydes sparring på projekterne. Pr. november 2026 er der modtaget\nseks ansøgninger til puljen og indtil videre givet tilsagn om 130.000 kr. til tre projekter:\nJægerrådet Odder, Kyststien ved Saksild og Omegns Lokalråd samt Alrø Forsamlingshus.\nDerudover fortsætter dialogen med øvrige projekter og ansøgninger.\nI bilag 2 ses en samlet oversigt over aktiviteterne inden for de tre spor hos tovholderne i\nLedelse & Udvikling.\nI 2027 arbejder forvaltningen videre med de tre spor og er undersøgende på nye initiativer\nog behov fra fællesskaber og foreninger, lokalråd og internt i kommunens forvaltninger og\ninstitutioner.\nSamarbejdet med fonde.dk styrkes i 2027 med fokus på mulighederne for sparring på konkrete\nprojekter eller problemstillinger i workshops, webinarer og direkte rådgivning. Puljemidler til\nfundraising målrettet starthjælp til projekter fortsætter også i 2027.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt Kommunalbestyrelsen tager orienteringen til efterretning."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Taget til efterretning"
     }
    ],
    "bilag": []
@@ -9639,15 +9715,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 18,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Godkendelse af handleplan til udmøntning af erhvervsstrategien",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Kommunalbestyrelsen skal i denne sag godkende handleplanen for udmøntningen af Odder\nKommunes Erhvervsstrategi.\n\nBaggrund for sagen\nDen 29. april 2025 godkendte den tidligere Kommunalbestyrelse den opdaterede version af\nOdder Kommunes Erhvervsstrategi. I den forbindelse blev det også besluttet at der skulle\nudarbejdes en handlingsplan, til udmøntningen af erhvervsstrategien. Denne handlingsplan\nfremlægges således til godkendelse i denne sag.\n\nForvaltningens bemærkninger\nDen opdaterede erhvervsstrategi dækker perioden 2025-2030 og indeholder fire overordnede\nfokusråder:\n1. Gode rammevilkår\n2. Et arbejdsmarked i balance\n3. Iværksætteri som vækstskaber\n4. Netværk og samarbejder\nI forbindelse med udarbejdelsen af den opdaterede erhvervsstrategi har der været gennemført\nen række fokusgruppeinterviews med en bred repræsentation fra erhvervslivet på tværs af\nbrancher. Herudover har der været en drøftelse i Odder Kommunes koncernledelse. det kan\nogså nævnes at den gældende erhvervsstrategi bygger videre på den tidligere strategi, der\nbyggede på en omfattende inddragende proces med blandt andet spørgeskemaundersøgelse\nog en workshop med over 100 deltagere.\nUnder hvert af de fire fokusområder er der tre indsatsområder, der indeholder de overordnede\naspekter som skal realiseres. Disse indsatsområder skal implementeres gennem konkrete\nindsatser i den vedlagte handlingsplan for 2026-2027. For at sikre aktualitet evalueres og\nopdateres handleplanerne løbende. Handleplanen for 2026-2027 er den første i rækken.\nHerefter vil Udvalget for Økonomi og Erhverv i samarbejde med UdviklingOdder årligt evaluere\nindsatserne med første evaluering ultimo 2027 og efter behov justere og prioritere\nhandleplanerne. Handlingerne dækker bredt i type og fokus, herunder eksempelvis udvikling\nog fortsættelse af netværk, arealer til erhvervsudvikling, målrettet rådgivning blot for at nævne\nnogle eksempler fra handlingsplanen. UdviklingOdder spiller en central rolle i\nimplementeringen i et tæt samarbejde med relevante afdelinger i forvaltningen.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt Kommunalbestyrelsen godkender handleplanen for erhvervsstrategien."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Sagen udskydes til næste udvalgsmøde."
     }
    ],
    "bilag": []
@@ -9657,15 +9737,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 19,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Etablering af fælleskommunalt it-driftsselskab for de 19 kommuner i Region Midtjylland",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Kommunalbestyrelsen skal endeligt godkende at deltage som medstifter og -ejer af et\nfælleskommunalt aktieselskab sammen med de øvrige 18 kommuner i Region Midtjylland.\nVed beslutningen godkender Kommunalbestyrelsen som det væsentligste:\nat indskyde 7.030 kr. (bilag B) kr. for en ejerandel på 1,76 pct. Denne andel skal\noverføres efter den politiske godkendelse og er en forudsætning for selskabsstiftelsen.\nat selskabet har hjemsted i Silkeborg Kommune\nat selskabet i de første opstartsår ledes af en midlertidig, administrativ bestyrelse på 5\nmedlemmer, der selvstændigt ansætter en direktør til at forestå den daglige ledelse.\nat forhøje budgettet til transitionsorganisationen i 2027, således at Odder Kommunes\nbidrag øges fra det tidligere budget på 81.145 (bilag I) kr., til 177.502 kr., i 2027.\nMed stiftelsen af selskabet inden den 1. januar 2027 opfylder kommunerne første del af\nøkonomiaftalen. Den videre opfyldelse omfatter overtagelse af server- og netværksdriften med\nopstart i 2027. Det kræver senere politiske beslutninger om blandt andet yderligere\nkapitalindskud og eventuel overdragelse af medarbejdere og aktiver til selskabet. Disse forhold\nforelægges til særskilt politisk behandling, når den igangværende behovsafdækning er afsluttet\nog fremlæggelse forud for de kommunale budgetprocesser frem mod Budget 2028.\n\nBaggrund for sagen\n1. Hvorfor fremsendes indstillingen?\nNærværende sag udspringer af Aftale om kommunernes økonomi for 2026 (\"Økonomiaftalen\")\nog skal sikre mandat til etablering af et fælleskommunalt aktieselskab, som har til formål at øge\ncybersikkerhed og varetage fælles drift af server- og netværksinfrastruktur i Region\nMidtjylland.\nIfølge Økonomiaftalen skal kommunerne have etableret sig i nye it-serviceorganisationer inden\nden 1. januar 2027. I den forbindelse udestår en række beslutninger forud for endelig\netablering og stiftelse af et fælles midtjysk selskab.\nKommunerne i Region Midtjylland traf i begyndelsen af 2026 principbeslutning om at arbejde\nvidere med etableringen af et fælleskommunalt aktieselskab (A/S) samt etableringen af en\nfælles transitionsorganisation.\nSelskabets etablering forudsætter godkendelse i samtlige ejerkommuner, hvorfor sagen\nforelægges på et fælles grundlag i de 19 kommuner.\nDen fremtidige driftsøkonomi, serviceniveauer og eventuelle investeringsprogrammer\nbehandles ikke som led i selskabsstiftelsen, men vil blive behandlet under senere oplæg til\nbeslutning.\n\nBeslutningsgrundlaget er efter den frivillige udvalgsbehandling blevet justeret på baggrund af\npolitiske bemærkninger fra kommunerne og juridisk kvalitetssikring ved Advokathuset Poul\nSchmith.\nÆndringerne omfatter blandt andet bortfald af Gruppe A's vetoret på visse beslutninger, en\nsænkelse af flertalskravet på generalforsamlingen fra 3/4 til 2/3, justering af\nmindretalsbeskyttelsen i Gruppe C samt en mere fleksibel tidsplan for driftsovertagelsen, så\ndenne påbegyndes i 2027. Derudover er det forhøjede budget for transitionsorganisationen i\n2027 vedlagt.\n2. Hvilken værdi skabes for borgere og samfund?\nEtablering af selskabet skal bidrage til:\nøget cybersikkerhed\nmere robuste driftsmiljøer\nstørre faglige fællesskaber\nbedre muligheder for rekruttering og fastholdelse\nøget standardisering, effektiv drift og videndeling\nbedre forudsætninger for fremtidig udvikling og skalering af opgaver\nstabilt og sikkert digitalt fundament for de kommunale serviceydelser\n\nForvaltningens bemærkninger\n3. Hvad, hvem og hvordan?\nNedenfor gives en kort opsummering af de væsentlige forhold, der træffes beslutning om i\nforbindelse med selskabsstiftelsen. Der henvises til de vedlagte bilag for nærmere beskrivelser.\nSelskabets etablering\nDet foreslås, at de 19 kommuner etablerer et fælleskommunalt aktieselskab med ansvar for\nnetværks- og serverdrift.\nSelskabet ejes af kommunerne med en forholdsmæssig ejerandel opgjort efter antallet af\nborgere pr. 1. januar 2026 (bilag B og bilag G).\nEjerstyring og bestyrelse\nEjerkommunerne udøver deres direkte indflydelse gennem beslutninger på\ngeneralforsamlingen.\nTil at varetage den overordnede og strategiske ledelse etableres selskabet med en midlertidig,\nadministrativ transitionsbestyrelse bestående af fem medlemmer. Efter forventeligt 18\nmåneders virke iværksættes en evaluering af modellen som grundlag for etablering af en\npermanent bestyrelse.\n\nFor at sikre repræsentation på tværs af ejerkredsen er kommunerne opdelt i tre valggrupper\nbaseret på ejerandele. Gruppe A indstiller ét medlem, mens gruppe B og gruppe C hver\nindstiller to medlemmer.\nFormandsposten varetages af et medlem udpeget af Gruppe A i den midlertidige\ntransitionsbestyrelse. Næstformanden vælges på generalforsamlingen.\nDen kommende transitionsbestyrelse vil således bestå af:\nGruppe A: Eddie Dydensborg, Økonomidirektør, Aarhus Kommune\nGruppe B: Klaus Christiansen, Direktør for Beskæftigelse, Økonomi & Personale, Viborg\nKommune og Anders Hansen, Chef for økonomi og It, Horsens Kommune.\nGruppe C: Henrik Brix, It og digitaliseringschef, Favrskov Kommune og Thomas\nHyldgaard, It og digitaliseringschef, Lemvig Kommune\nBestyrelsen ansætter en direktør til at varetage den daglige ledelse.\nNærmere beskrivelse af ejerindflydelse, bestyrelsens sammensætning og ledelsesstruktur\nfremgår af bilag G.\nEjeraftalen og -strategien\nEjeraftalen fastlægger ejerkommunernes indbyrdes forhold i relation til selskabet og regulerer i\nvidere omfang end vedtægterne bestyrelsessammensætning, beslutningskompetencer og\nindflydelse, overgang af kapitalandele, udtræden m.m.\nBestyrelsen overlades vide rammer til at træffe beslutninger. Visse beslutninger, herunder\nvæsentlige beslutninger om økonomi (budget, optagelse af lån m.v.), serviceniveauer, mm.,\nløftes dog til generalforsamlingen, hvor ejerkommunerne vil kunne stemme med deres\nejerandel og derigennem udøve deres ejerbeføjelser.\nSelskabets hjemsted\nPå mødet mellem de midtjyske borgmestre den 23. oktober 2026 blev det besluttet at\nselskabets registrerede hjemsted er Silkeborg Kommune. Med forbehold for, at der skal indgås\nnærmere aftale om leje af lokationen, forventes adressen for selskabets hovedlokation at være\nPasteursvej 4A, 8600 Silkeborg.\nØkonomiske rammer\nSelskabet foreslås stiftet som en \"minimumsstiftelse\", hvor der alene indskydes den efter\nselskabsloven påkrævede selskabskapital på kr. 400.000.\nArbejdet med at kvalificere selskabets fremtidige økonomi, opgaver, betalingsmodel og øvrige\nøkonomiske forhold pågår fortsat. Yderligere forhold fremgår af sagens afsnit 4 (\"Hvilke\nressourcer kræves?\") samt bilag H.\nBemyndigelsen\nBemyndigelsen i indstillingens pkt. 5 skal udøves inden for de rammer, der følger af\nKommunalbestyrelsens beslutninger i nærværende sag, herunder de godkendte vedtægter,\nejeraftalen og ejerstrategien.\n\nBemyndigelsen omfatter endvidere alene dispositioner, som efter lovgivningen og selskabets\nstyringsdokumenter kan varetages administrativt. Beslutninger, der efter lovgivningen,\nvedtægterne, ejeraftalen eller senere beslutninger truffet af Kommunalbestyrelsen henhører\nunder Kommunalbestyrelsens egen kompetence, vil fortsat skulle forelægges politisk.\nOpgaveoverdragelse og etablering\nSelskabets etablering er første skridt i en længere implementeringsproces. Der vil efter\nselskabets stiftelse blive arbejdet videre med den konkrete planlægning af\nopgaveoverdragelse, organisering, bemanding og drift.\nØvrige forhold ved selskabsstiftelsen\nBestyrelsen skal efter selskabsloven fastsætte en forretningsorden og føre en ejerbog.\nUdkastene forelægges kommunalbestyrelserne til efterretning og kan tiltrædes af\nbestyrelsen ved konstitueringen.\nFor at gennemføre stiftelsen bemyndiges borgmesteren og kommunaldirektøren til den\npraktiske udmøntning, til at varetage kommunens interesser i forhold til selskabet,\nherunder på generalforsamlinger og til at rammesætte samarbejdet mellem\ntransitionsorganisationen og selskabets bestyrelse.\nEjerrollen forankres i Digitalisering og Indkøb, der i dag varetager drift af server- og\nnetværksinfrastruktur.\nDet forhøjede budget til organisationsetableringen i 2027 fremgår af afsnit 4.\n4. Hvilke ressourcer kræves?\nVedrørende selskabsstiftelsen\nDe økonomiske forhold vedrørende selskabsstiftelsen udgør den efter selskabsloven\npåkrævede selskabskapital på kr. 400.000.\nOdder Kommune skal indskyde 7.030 kr. for en ejerandel på 1,76 %. Denne andel skal\noverføres efter den politiske behandling og er en forudsætning for selskabsstiftelsen.\nEjerandelen opgøres på grundlag af kommunens forholdsmæssige andel af borgere i Region\nMidtjylland pr. 1. januar 2026 (bilag H).\nVedrørende det samlede projekt\nDe økonomiske forhold vedrørende det samlede projekt (etablering af IT-serviceorganisation)\nskelnes der mellem tre niveauer, der blev fremlagt i forbindelse med principbeslutningen\ntidligere på året. De tre niveauer er:\n1. Projektøkonomi\n2. Transitions- og etableringsøkonomi for organisationsetablering\n3. Driftsøkonomi (varig finansiering)\nDet forventes, at der vil være behov for at afsætte yderligere ressourcer i løbet af 2027 til\ngennemførelse af etablerings- og implementeringsaktiviteter, frem mod selskabets\n\nidriftsættelse og levering af ydelser til kommunerne. De nuværende kapaciteter og det konkrete\nbehov i en ny IT-serviceorganisation er dog ikke færdiganalyseret endnu.\nKommunalbestyrelsen vil blive forelagt en sag herom, når behovet er klarlagt. Sagen vil blive\nforelagt forud for de kommunale budgetprocesser for Budget 2028.\nDet reviderede budget for 2027 betyder, at budgettet i 2027 øges fra oprindeligt 4,6 mio. kr. til\n10,1 mio. kr. Projektet er en kompleks omstillingsproces, hvor de konkrete aktiviteter og\nressourcebehov løbende kvalificeres. Budgettet øges derfor til at dække behovet for frikøb af\nfagspecialister fra kommuner, samt direkte ansættelser i transitionsorganisationen med henblik\npå at understøtte overgangen til den nye organisation.\nUdgifter, der efter gældende regler kan henføres til anlægsudgifter, konteres som sådanne og\nbelaster derfor ikke kommunernes serviceramme. En eventuel låneadgang er alene en\nfinansieringsmulighed for sådanne anlægsudgifter og giver ikke adgang til en yderligere\nservice- eller anlægsramme.\nI 2027 udgør Odder Kommunes andel 177.502 kr. Et samlet overblik over kommunernes andel\nfor 2027 fremgår af bilag I.\ni Økonomiaftalen 2026 var Regeringen og KL enige om at løfte kommunernes\nanlægsinvesteringer ekstraordinært med 45 mio. kr. i 2026 og 50 mio. kr. årligt i 2027-2029 til\nimplementering af de nye it-serviceorganisationer. Midlerne indgår dermed i den samlede\nanlægsramme og er en del af de samlede prioriteringer på anlægsområdet.\nVed budgetlægningen for 2027 var budgettet til etableringen af den fælles it-driftsorganisation\nikke på plads og er ikke en del af den godkendte investeringsoversigt.\nDen nødvendige tillægsbevilling vil derfor indgå i økonomiopfølgningen i løbet af 2027.\n5. Hvordan følges der op?\nEfter rettidig godkendelse i de 19 byråd vil advokatfirmaet Poul Schmidt kunne gennemføre\nden formelle selskabsstiftelse inden udgangen af 2026."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": [
@@ -9812,15 +9896,19 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 20,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Godkendelse til at indgå leasingaftale på nye access points",
    "afsnit": [
     {
      "titel": "Resumé",
      "tekst": "Udvalget for Økonomi og Erhverv skal godkende, at Odder Kommune indgår leasingaftale på\nnye acces points.\n\nBaggrund for sagen\nOdder Kommune skal have skiftet 418 access points, for at sikre, at der fortsat er trådløst\nnetværk tilgængeligt på alle kommunale lokationer. De nuværende enheder kan ikke\nsikkerhedsopdateres fra efteråret 2027 og kan derfor ikke regnes for sikre enheder i Odder\nKommunes it infrastruktur.\n\nForvaltningens bemærkninger\nUdgifterne til udskiftning er indarbejdet i de vedtagne budgetter, både udgifterne til hardware\nog udgifter til teknikere, der skal udføre den konkrete udskiftning.\nEnhederne finansieres via leasing, og det beløb, der skal finansieres overstiger 1.500.000 kr.,\nhvorfor Udvalget for Økonomi og Erhverv skal godkende, at Odder Kommune indgår\nleasingaftalen. Beløbsgrænserne fremgår af \"Økonomisk politik\" og er gengivet i tabellen\nherunder.\nGrænser for godkendelse af leasing\nBeløb\n\nGodkender\n\nOp til 500.000 kr.\n\nForvaltningen\n\nBorgmesteren\n\nUdvalget for Økonomi og Erhverv\n\nLøbetid mere end 8 år\n\nUdvalget for Økonomi og Erhverv\n\nUdgifter til access points udgør 2.220.092 kr. Dette beløb finansieres via leasing. Den\nhalvårlige leasingydelse, ved leasing over 6 år (svarende til udstyrets forventede levetid) er\n192.122 kr., svarende til 396.244 kr. årligt.\nUdgifter til teknikere (ATEA) til fysisk udskiftning udgør 135.292 kr. Dette beløb kan ikke\nfinansieres via leasing.\nAccess points vil indgå i forbindelse med overdragelsen til det kommende fælleskommunale itdriftsselskab, It-midt A/S.\n\nSagens gang\nUdvalget for Økonomi og Erhverv den 8. december 2026\n\nForvaltningen indstiller\nAt Udvalget for Økonomi og Erhverv godkender, at Odder Kommune finansierer nye\naccess points via leasing, i alt 2.220.092 kr. fordelt over seks år."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Indstilles til godkendelse"
     }
    ],
    "bilag": []
@@ -9830,15 +9918,15 @@
    "kommune": "Odder",
    "udvalg": "Udvalget for Økonomi og Erhverv",
    "dato": "2026-12-08",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 22,
-   "kilde": "https://dagsordener.odder.dk/vis?id=4ca655a0-9b65-489c-8e74-105681dd7762",
-   "hentet": "2026-11-27T23:07:18.485Z",
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdbd514b-37ff-40f8-8754-d705783ca1ed",
+   "hentet": "2026-12-09T18:20:57.986Z",
    "titel": "Godkendelse af beslutningsprotokol",
    "afsnit": [
     {
-     "titel": "Sagsfremstilling",
-     "tekst": "Forvaltningen indstiller\nJf. Kommunestyrelseslovens §20, stk. 3 skal mødets beslutningsprotokol godkendes.\nHvert tilstedeværende udvalgsmedlem skal senest ved mødets afslutning godkende dette\npunkt digitalt."
+     "titel": "Beslutning",
+     "tekst": "Ingen fraværende\nMødet sluttede kl. 16.05\nGodkendt"
     }
    ],
    "bilag": []
@@ -9932,6 +10020,222 @@
     }
    ],
    "bilag": []
+  },
+  "odder-2026-12-14-oe-udvalget-for-tunoe-1": {
+   "id": "odder-2026-12-14-oe-udvalget-for-tunoe-1",
+   "kommune": "Odder",
+   "udvalg": "Ø-udvalget for Tunø",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.odder.dk/vis?id=4c36b594-702a-42a6-9d22-f22163d5d6a0",
+   "hentet": "2026-12-09T18:20:34.090Z",
+   "titel": "Godkendelse af forslag til dagsorden",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller\nAt forslag til dagsorden godkendes"
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-14-oe-udvalget-for-tunoe-4": {
+   "id": "odder-2026-12-14-oe-udvalget-for-tunoe-4",
+   "kommune": "Odder",
+   "udvalg": "Ø-udvalget for Tunø",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.odder.dk/vis?id=4c36b594-702a-42a6-9d22-f22163d5d6a0",
+   "hentet": "2026-12-09T18:20:34.090Z",
+   "titel": "Prøveboligordningen på Tunø - opfølgning på tidligere politiske beslutninger",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Ø-udvalget orienteres om status på prøveboligordningen og drøfter ordningens fremtid med\nudgangspunkt i tidligere politiske beslutninger.\n\nBaggrund for sagen\nKommunalbestyrelsen besluttede d. 1. september 2026, at man viderefører\nprøveboligordningen året ud og på decembermødet taget stilling til, om boligen skal udlejes på\nalmindelige vilkår afhængigt af markedssituationen.\nGrundet et akut pladsbehov til børnepasning besluttede Udvalget for Økonomi og Erhverv d.\n29. september 2026, at prøveboligen midlertidigt kan anvendes til pasning. Prøveboligen er\nsåledes reserveret til børnepasning indtil d. 1. april 2027.\n\nForvaltningens bemærkninger\nForvaltningen vil forud for mødet i Ø-udvalget få den seneste status på prøveboligen herunder planerne for perioden fra d. 1. april til d. 31. december 2027.\n\nSagens gang\nØ-udvalget for Tunø d. 14. december 2026\n\nForvaltningen indstiller\nAt Ø-udvalget tager orienteringen til efterretning.\nAt Ø-udvalget drøfter ordningens fremtid."
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-14-oe-udvalget-for-tunoe-6": {
+   "id": "odder-2026-12-14-oe-udvalget-for-tunoe-6",
+   "kommune": "Odder",
+   "udvalg": "Ø-udvalget for Tunø",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.odder.dk/vis?id=4c36b594-702a-42a6-9d22-f22163d5d6a0",
+   "hentet": "2026-12-09T18:20:34.090Z",
+   "titel": "Nyt fra Odder Kommune",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller\nAt orienteringen tages til efterretning"
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-14-oe-udvalget-for-tunoe-7": {
+   "id": "odder-2026-12-14-oe-udvalget-for-tunoe-7",
+   "kommune": "Odder",
+   "udvalg": "Ø-udvalget for Tunø",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.odder.dk/vis?id=4c36b594-702a-42a6-9d22-f22163d5d6a0",
+   "hentet": "2026-12-09T18:20:34.090Z",
+   "titel": "Nyt fra Tunø v. formanden for Beboerforeningen",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller\nAt orienteringen tages til efterretning"
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-14-oe-udvalget-for-tunoe-8": {
+   "id": "odder-2026-12-14-oe-udvalget-for-tunoe-8",
+   "kommune": "Odder",
+   "udvalg": "Ø-udvalget for Tunø",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.odder.dk/vis?id=4c36b594-702a-42a6-9d22-f22163d5d6a0",
+   "hentet": "2026-12-09T18:20:34.090Z",
+   "titel": "Ansøgning fra Tunhalla om tilskud",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "Ø-udvalget for Tunø skal tage stilling til en ansøgning fra Tunhalla, der søger om 5.000 kr.\n\nBaggrund for sagen\nTunhalla v. Dino Davolio har sendt vedhæftede ansøgning til Ø-udvalget for Tunø, hvor der\nsøges om 5.000 kr. til vikingemarkedet i 2027.\n\nForvaltningens bemærkninger\nDer er afsat 50.000 kr., der oprindeligt havde til formål at fremme af bosætning, turisme og\nforbedret færgebetjening af Tunø. Ø-udvalget for Tunø kan komme med anbefaling til\nforvaltningen om, hvordan de afsatte udviklingsmidler skal anvendes. Det vil være disse midler,\nder eventuelt skulle finansiere en imødekommelse af ansøgningen fra Tunhalla.\nØ-udvalget for Tunø gav 5000 kr. i støtte til Tunhalla i 2026.\n\nSagens gang\nØ-udvalget for Tunø d. 14. december 2026\n\nForvaltningen indstiller\nAt Ø-udvalget for Tunø tager stilling til ansøgningen fra Tunhalla"
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-14-oe-udvalget-for-tunoe-9": {
+   "id": "odder-2026-12-14-oe-udvalget-for-tunoe-9",
+   "kommune": "Odder",
+   "udvalg": "Ø-udvalget for Tunø",
+   "dato": "2026-12-14",
+   "type": "dagsorden",
+   "nr": 9,
+   "kilde": "https://dagsordener.odder.dk/vis?id=4c36b594-702a-42a6-9d22-f22163d5d6a0",
+   "hentet": "2026-12-09T18:20:34.090Z",
+   "titel": "Eventuelt",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller"
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-15-udvalget-for-oekonomi-og-erhverv-1": {
+   "id": "odder-2026-12-15-udvalget-for-oekonomi-og-erhverv-1",
+   "kommune": "Odder",
+   "udvalg": "Udvalget for Økonomi og Erhverv",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdfba648-6f78-4a19-82ad-59e47359555b",
+   "hentet": "2026-12-09T18:20:39.815Z",
+   "titel": "Godkendelse af forslag til dagsorden",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller\nAt forslag til dagsorden godkendes."
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-15-udvalget-for-oekonomi-og-erhverv-2": {
+   "id": "odder-2026-12-15-udvalget-for-oekonomi-og-erhverv-2",
+   "kommune": "Odder",
+   "udvalg": "Udvalget for Økonomi og Erhverv",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdfba648-6f78-4a19-82ad-59e47359555b",
+   "hentet": "2026-12-09T18:20:39.815Z",
+   "titel": "Børnepasning på Tunø - fysiske rammer",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "I denne sag skal Kommunalbestyrelsen træffe beslutning om en løsning for fysiske rammer for\npasning på Tunø.\n\nBaggrund for sagen\nDer er opstået et behov for børnepasning på Tunø af - på nuværende tidspunkt - et barn i\nvuggestuealderen. Yderligere to børn søgt om pasning med start den 1. november 2026 - et\nbarn under 3 år og et over 3 år Kommuner er ifølge dagtilbudsloven forpligtet til at tilbyde plads\ni et alderssvarende dagtilbud til alle børn fra 26 uger og frem til skolestart. Der er ikke særlige\nlovmæssige krav relateret til afgrænsede geografiske områder som eksempelvis en ø.\nUdvalget for Skole, Dagtilbud og Børneliv besluttede på deres møde den 2. juni 2026 en række\nprincipper for børnepasning. Det blev besluttet at børn under tre år skal passes på Tunø.\nSåfremt der allerede varetages pasning af børn under tre år og der er fysisk kapacitet kan børn\ni aldersgruppen 3-6 år passes sammen med de mindre børn i vuggestuealderen. På den\nbaggrund er der behov for fysiske rammer til pasning.\nPå mødet i Udvalget for Økonomi og Erhverv den 17. september blev det besluttet at den\nalmene prøvebolig på Tunø Hovedgade kan anvendes frem til 1. april 2024, som en midlertidig\nløsning. Der er behov for en løsning fra 15. marts 2027, da prøveboligen er lejet ud igen fra 1.\napril 2027. Boligen skal efter behov istandsættes og afleveres i samme stand som den blev\novertaget i.\n\nForvaltningens bemærkninger\nForvaltningen har undersøgt en lang række af mulige løsninger, herunder flytbare pavilloner i\nstil med skurvogne, Ølykkecenteret med mere. Det er sket gennem flere besøg på Tunø,\ndialog med Ø-udvalget kombineret med en løbende dialog om mulighedsrum, hvor såvel den\nden pædagogfaglige ledelse som byggesagkyndige i Odder Kommune har været involveret.\nDer gøres opmærksom på at der er en restriktiv fredning på Tunø, så mulighederne for nybyg\ner begrænsede.\nPå den baggrund er forvaltningen kommet frem til følgende forslag om at anvende Tunø skole.\nDet har ikke været muligt at identificere andre løsninger der vil kunne godkendes ud fra et\nbygningsmæssigt perspektiv uden at omkostningerne vil stige markant. Følgende mulighed er\nidentificeret, hvor såvel omkostningerne er begrænsede og det vil kunne opnå den nødvendige\nbygningsmæssige godkendelse.\nTunø Skole\nOdder Kommune ejer bygningen og der vil derfor ikke være udgifter til erhvervelse af en\n\nbygning. Såfremt denne løsning vælges vil den efter godkendelse kunne anvendes til pasning\nigen, såfremt der kommer en pause i behovet og behovet opstår påny. Da skolen vil være\nanført som godkendt til pasning i byggesagssystemet vil denne godkendelse gælde fremover.\nFor at opnå godkendelse af lokalet til daginstitution, vil det kræve ændringer og\nforbedringer. Der er blandt andet sikkerhedsmæssige krav i forhold til brand og krav om\nventilation, der vil medføre udgifter, før det kan godkendes. Herudover er der behov for at\nforbedre det fysiske læringsmiljø samt forbedre køkkenforholdene - begge dele i mindre\nomfang. Herudover bør opvarmningskilden optimeres for at nedbringe driftsudgifterne. Der er\nmarkante udgifter forbundet i dag med det eksisterende oliefyr.\nDer er tale om et lokale midt i skolebygningen der er påtænkt anvendelse til pasning. Årsagen\ntil at det er dette lokale der anbefales er nærheden til køkken og toiletfaciliteter. Der vil stadig\nvære en stor del af skolen, der vil kunne anvendes til eventuelle andre formål, uden for\ndaginstitutionens åbningstid.\nUdgifterne forbundet med de nødvendige opdateringer følger her:\nBrandinstallationer og flugtveje: 196.500 kr.\nMalerbehandling: 42.500 kr.\nRenovering/istandsættelse af køkken: 64.000 kr.\nElinstallationer: 24.000 kr.\nUdskiftning af oliefyr til luft/vand-varmepumpe: 252.500 kr.\nSamlet budget for etape 1: ca. 580.000 kr.\nHerudover kommer udgifter til udefaciliteter anslået til mellem 100-200.000 kr. Samlet vurderes\nder at være behov for et beløb på 750.000 kr.\nI budget 2026 var der afsat 2 mio. kr. i puljen til Pulje til at styrke kapaciteten på skole og\ndagtilbudsområdet med fokus på Saksild Skole og dagtilbud. Der blev kun anvendt ca. 340.000\nkr. af denne pulje til den planlagte forundersøgelse. På den baggrund foreslås det her at\nanvende denne pulje til opgaven på Tunø, som er beskrevet i denne sag.\nMedlemmer fra ø-Udvalget for Tunø har holdt et møde, hvor de drøftede forskellige\nmuligheder. De har foreslået at anvende den anden fløj af skolen. På grund af krav til flugtveje\nvurderes denne løsning ikke at være mulig inden for den beskrevne økonomiske ramme samt\nnødvendige tidshorisont for ibrugtagning.\nDer vil udover den bygningsmæssige godkendelse, skulle foretages et fagligt tilsyn, hvor\ndaginstitutionen skal godkendes. Det er forventningen, at det vil kunne godkendes med\nkendskab til kravene og de øvrige godkendte institutioner i Odder Kommune.\nDet er forvaltningens vurdering, at der ikke kan findes andre løsninger i nærheden af denne\nlave udgift.\nByggetiden forventes at være 13 uger fra igangsættelse. Den præcise ibrugstagningsdato vil\n\nafhænge af hvor hurtigt der kan findes håndværkere der kan påtage sig opgaven. Det er\ndesuden forvaltningens vurdering, at såfremt løsningen på skole ikke godkendes, vil Odder\nKommune ikke kunne finde en løsning for pasning på Tunø i nærheden af d. 15. marts. På den\nbaggrund vil pasning skulle foregå i Hou børnehus ind til der er fundet en løsning.\n\nSagens gang\nUdvalget for Skole, dagtilbud og Børneliv den 15. december 2026\nUdvalget fro Økonomi og Erhverv den 15. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt Kommunalbestyrelsen godkender at de nævnte områder på Tunø skole klargøres til\nbørnepasning\nAt Kommunalbestyrelsen godkender en anlægsbevilling på 750.000 kr.\nAt Kommunalbestyrelsen godkender at rådighedsbeløbet på 750.000 kr. finansieres af uforbrugte\nmidler i puljen at styrke kapaciteten på skole og dagtilbudsområdet"
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-15-udvalget-for-oekonomi-og-erhverv-3": {
+   "id": "odder-2026-12-15-udvalget-for-oekonomi-og-erhverv-3",
+   "kommune": "Odder",
+   "udvalg": "Udvalget for Økonomi og Erhverv",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.odder.dk/vis?id=fdfba648-6f78-4a19-82ad-59e47359555b",
+   "hentet": "2026-12-09T18:20:39.815Z",
+   "titel": "Godkendelse af beslutningsprotokol",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller\nJf. Kommunestyrelseslovens §20, stk. 3 skal mødets beslutningsprotokol godkendes.\nHvert tilstedeværende udvalgsmedlem skal senest ved mødets afslutning godkende dette\npunkt digitalt."
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-15-udvalget-for-skole-dagtilbud-og-boerneliv-1": {
+   "id": "odder-2026-12-15-udvalget-for-skole-dagtilbud-og-boerneliv-1",
+   "kommune": "Odder",
+   "udvalg": "Udvalget for Skole, Dagtilbud og Børneliv",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.odder.dk/vis?id=95017c5c-10ec-403f-b5b2-e51eb4ba3bf0",
+   "hentet": "2026-12-09T18:21:03.319Z",
+   "titel": "Godkendelse af forslag til dagsorden",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller\nAt forslag til dagsorden godkendes."
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-15-udvalget-for-skole-dagtilbud-og-boerneliv-2": {
+   "id": "odder-2026-12-15-udvalget-for-skole-dagtilbud-og-boerneliv-2",
+   "kommune": "Odder",
+   "udvalg": "Udvalget for Skole, Dagtilbud og Børneliv",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.odder.dk/vis?id=95017c5c-10ec-403f-b5b2-e51eb4ba3bf0",
+   "hentet": "2026-12-09T18:21:03.319Z",
+   "titel": "Børnepasning på Tunø - fysiske rammer",
+   "afsnit": [
+    {
+     "titel": "Resumé",
+     "tekst": "I denne sag skal Kommunalbestyrelsen træffe beslutning om en løsning for fysiske rammer for\npasning på Tunø.\n\nBaggrund for sagen\nDer er opstået et behov for børnepasning på Tunø af - på nuværende tidspunkt - et barn i\nvuggestuealderen. Yderligere to børn søgt om pasning med start den 1. november 2026 - et\nbarn under 3 år og et over 3 år Kommuner er ifølge dagtilbudsloven forpligtet til at tilbyde plads\ni et alderssvarende dagtilbud til alle børn fra 26 uger og frem til skolestart. Der er ikke særlige\nlovmæssige krav relateret til afgrænsede geografiske områder som eksempelvis en ø.\nUdvalget for Skole, Dagtilbud og Børneliv besluttede på deres møde den 2. juni 2026 en række\nprincipper for børnepasning. Det blev besluttet at børn under tre år skal passes på Tunø.\nSåfremt der allerede varetages pasning af børn under tre år og der er fysisk kapacitet kan børn\ni aldersgruppen 3-6 år passes sammen med de mindre børn i vuggestuealderen. På den\nbaggrund er der behov for fysiske rammer til pasning.\nPå mødet i Udvalget for Økonomi og Erhverv den 17. september blev det besluttet at den\nalmene prøvebolig på Tunø Hovedgade kan anvendes frem til 1. april 2024, som en midlertidig\nløsning. Der er behov for en løsning fra 15. marts 2027, da prøveboligen er lejet ud igen fra 1.\napril 2027. Boligen skal efter behov istandsættes og afleveres i samme stand som den blev\novertaget i.\n\nForvaltningens bemærkninger\nForvaltningen har undersøgt en lang række af mulige løsninger, herunder flytbare pavilloner i\nstil med skurvogne, Ølykkecenteret med mere. Det er sket gennem flere besøg på Tunø,\ndialog med Ø-udvalget kombineret med en løbende dialog om mulighedsrum, hvor såvel den\nden pædagogfaglige ledelse som byggesagkyndige i Odder Kommune har været involveret.\nDer gøres opmærksom på at der er en restriktiv fredning på Tunø, så mulighederne for nybyg\ner begrænsede.\nPå den baggrund er forvaltningen kommet frem til følgende forslag om at anvende Tunø skole.\nDet har ikke været muligt at identificere andre løsninger der vil kunne godkendes ud fra et\nbygningsmæssigt perspektiv uden at omkostningerne vil stige markant. Følgende mulighed er\nidentificeret, hvor såvel omkostningerne er begrænsede og det vil kunne opnå den nødvendige\nbygningsmæssige godkendelse.\nTunø Skole\nOdder Kommune ejer bygningen og der vil derfor ikke være udgifter til erhvervelse af en\n\nbygning. Såfremt denne løsning vælges vil den efter godkendelse kunne anvendes til pasning\nigen, såfremt der kommer en pause i behovet og behovet opstår påny. Da skolen vil være\nanført som godkendt til pasning i byggesagssystemet vil denne godkendelse gælde fremover.\nFor at opnå godkendelse af lokalet til daginstitution, vil det kræve ændringer og\nforbedringer. Der er blandt andet sikkerhedsmæssige krav i forhold til brand og krav om\nventilation, der vil medføre udgifter, før det kan godkendes. Herudover er der behov for at\nforbedre det fysiske læringsmiljø samt forbedre køkkenforholdene - begge dele i mindre\nomfang. Herudover bør opvarmningskilden optimeres for at nedbringe driftsudgifterne. Der er\nmarkante udgifter forbundet i dag med det eksisterende oliefyr.\nDer er tale om et lokale midt i skolebygningen der er påtænkt anvendelse til pasning. Årsagen\ntil at det er dette lokale der anbefales er nærheden til køkken og toiletfaciliteter. Der vil stadig\nvære en stor del af skolen, der vil kunne anvendes til eventuelle andre formål, uden for\ndaginstitutionens åbningstid.\nUdgifterne forbundet med de nødvendige opdateringer følger her:\nBrandinstallationer og flugtveje: 196.500 kr.\nMalerbehandling: 42.500 kr.\nRenovering/istandsættelse af køkken: 64.000 kr.\nElinstallationer: 24.000 kr.\nUdskiftning af oliefyr til luft/vand-varmepumpe: 252.500 kr.\nSamlet budget for etape 1: ca. 580.000 kr.\nHerudover kommer udgifter til udefaciliteter anslået til mellem 100-200.000 kr. Samlet vurderes\nder at være behov for et beløb på 750.000 kr.\nI budget 2026 var der afsat 2 mio. kr. i puljen til Pulje til at styrke kapaciteten på skole og\ndagtilbudsområdet med fokus på Saksild Skole og dagtilbud. Der blev kun anvendt ca. 340.000\nkr. af denne pulje til den planlagte forundersøgelse. På den baggrund foreslås det her at\nanvende denne pulje til opgaven på Tunø, som er beskrevet i denne sag.\nMedlemmer fra ø-Udvalget for Tunø har holdt et møde, hvor de drøftede forskellige\nmuligheder. De har foreslået at anvende den anden fløj af skolen. På grund af krav til flugtveje\nvurderes denne løsning ikke at være mulig inden for den beskrevne økonomiske ramme samt\nnødvendige tidshorisont for ibrugtagning.\nDer vil udover den bygningsmæssige godkendelse, skulle foretages et fagligt tilsyn, hvor\ndaginstitutionen skal godkendes. Det er forventningen, at det vil kunne godkendes med\nkendskab til kravene og de øvrige godkendte institutioner i Odder Kommune.\nDet er forvaltningens vurdering, at der ikke kan findes andre løsninger i nærheden af denne\nlave udgift.\nByggetiden forventes at være 13 uger fra igangsættelse. Den præcise ibrugstagningsdato vil\n\nafhænge af hvor hurtigt der kan findes håndværkere der kan påtage sig opgaven. Det er\ndesuden forvaltningens vurdering, at såfremt løsningen på skole ikke godkendes, vil Odder\nKommune ikke kunne finde en løsning for pasning på Tunø i nærheden af d. 15. marts. På den\nbaggrund vil pasning skulle foregå i Hou børnehus ind til der er fundet en løsning.\n\nSagens gang\nUdvalget for Skole, dagtilbud og Børneliv den 15. december 2026\nUdvalget fro Økonomi og Erhverv den 15. december 2026\nKommunalbestyrelsen den 15. december 2026\n\nForvaltningen indstiller\nAt Kommunalbestyrelsen godkender at de nævnte områder på Tunø skole klargøres til\nbørnepasning\nAt Kommunalbestyrelsen godkender en anlægsbevilling på 750.000 kr.\nAt Kommunalbestyrelsen godkender at rådighedsbeløbet på 750.000 kr. finansieres af uforbrugte\nmidler i puljen at styrke kapaciteten på skole og dagtilbudsområdet"
+    }
+   ],
+   "bilag": []
+  },
+  "odder-2026-12-15-udvalget-for-skole-dagtilbud-og-boerneliv-3": {
+   "id": "odder-2026-12-15-udvalget-for-skole-dagtilbud-og-boerneliv-3",
+   "kommune": "Odder",
+   "udvalg": "Udvalget for Skole, Dagtilbud og Børneliv",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.odder.dk/vis?id=95017c5c-10ec-403f-b5b2-e51eb4ba3bf0",
+   "hentet": "2026-12-09T18:21:03.319Z",
+   "titel": "Godkendelse af beslutningsprotokol",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "Forvaltningen indstiller\nJf. Kommunestyrelseslovens §20, stk. 3 skal mødets beslutningsprotokol godkendes.\nHvert tilstedeværende udvalgsmedlem skal senest ved mødets afslutning godkende\ndette punkt digitalt."
+    }
+   ],
+   "bilag": []
   }
  },
  "sitemaps": {
@@ -9940,7 +10244,7 @@
    "tjekket": "2026-11-24"
   },
   "https://dagsordener.odder.dk/Sitemap/ForCommittee?committeeId=b808d0ec-805c-4171-bcc1-207db0ebbbb6": {
-   "senest": "2026-11-27",
+   "senest": "2026-12-09",
    "tjekket": "2026-12-09"
   },
   "https://dagsordener.odder.dk/Sitemap/ForCommittee?committeeId=88792a96-805f-47b4-b812-dfaaf59b931d": {
@@ -9972,7 +10276,7 @@
    "tjekket": "2026-12-09"
   },
   "https://dagsordener.odder.dk/Sitemap/ForCommittee?committeeId=2f096c9f-34e1-47c8-a786-419e82c2c207": {
-   "senest": "2026-11-27",
+   "senest": "2026-12-09",
    "tjekket": "2026-12-09"
   },
   "https://dagsordener.odder.dk/Sitemap/ForCommittee?committeeId=2aa4286d-decb-456a-9b05-f8f49b9a9c0b": {
@@ -9988,7 +10292,7 @@
    "tjekket": "2026-12-09"
   },
   "https://dagsordener.odder.dk/Sitemap/ForCommittee?committeeId=01a84f9d-992c-4e1e-9da1-6cc4e873c4cd": {
-   "senest": "2026-11-26",
+   "senest": "2026-12-09",
    "tjekket": "2026-12-09"
   },
   "https://dagsordener.odder.dk/Sitemap/ForCommittee?committeeId=a68343c3-60bb-4088-8604-6ddb30b31f3d": {
@@ -10165,6 +10469,6 @@
   }
  },
  "parser": 3,
- "opdateret": "2026-12-09T01:07:26.634Z",
+ "opdateret": "2026-12-09T18:21:03.320Z",
  "kommune": "Odder"
 }
