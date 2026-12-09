@@ -105,6 +105,10 @@ export function berig(s) {
   // "Beslutningskompetence" (Halsnæs, Lyngby-Taarbæk) og "Tidligere beslutninger" (København) er ikke mødets beslutning.
   const besl = find(/^beslutning(?:er)?$/i) || find(/^(?!tidligere|principbeslutning|oversigt)(?!.*kompetence).*beslutning/i);
   let beslutning = besl ? besl.tekst.replace(/^[^\n]*beslutning[^\n]*den \d+\.? \w+ \d{4}\s*/i, "").trim() : "";
+  // Rester, der ikke er en del af beslutningen: Lollands tabel "Behandlingsplan" (By, Øke, Bskf, x … og forklaringen),
+  // der altid står efter beslutningen, og Aalborgs links "Læs sagsbeskrivelsen til punkt 9 (PDF)" og "Video til punkt 9"
+  beslutning = beslutning.replace(/\n*^Behandlingsplan[ \t]*$[\s\S]*/m, "")
+    .replace(/^[ \t]*(?:Læs sagsbeskrivelsen til punkt \d+ \(PDF\)|Video til punkt \d+)[ \t]*$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
   // Selve udfaldet: "Indstillingen blev godkendt med 37 stemmer mod 12" e.l.
   const UDFALD = "godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|udsat|oversendt|taget til efterretning|tilbagesendt|standset|trukket|drøftet";
   // (?<![a-zæøå]) sikrer, at "Ændringsforslaget blev forkastet" ikke læses som "Forslaget blev forkastet"
@@ -123,7 +127,9 @@ export function berig(s) {
   const udfaldTekst = m ? udenStemmer(m[0].trim()).replace(/^./, (c) => c.toUpperCase()) : "";
   // Uden et klart udfald: den sidste sætning, der siger, hvad der blev besluttet ("Godkendte indstillingen."). Den første
   // er tit et ændringsforslag eller et mindretal ("(Ø) kunne ikke godkende"), så dem springer vi over.
-  const sidsteUdfald = (t) => t.replace(/(?:\b[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/g, "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+/)
+  // En tom linje skiller også sætninger (Aalborgs "Takster …\n\nGodkendt" uden punktum), og en sætning slutter kun før
+  // et stort bogstav, så "evt." og "den 16. november" ikke skærer den over.
+  const sidsteUdfald = (t) => t.replace(/(?:\b[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/g, "").split(/\n\s*\n/).flatMap((p) => p.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-ZÆØÅ"”])/))
     .map((x) => udenStemmer(x).trim()).filter((x) => x.length < 260 && /\b(godkend|vedt[ao]g|anbefal|tiltr[åa]d|forkast|nedstem|oversend|taget til efterretning|besluttede)/i.test(x)
       && !/ændringsforslag|^\(|kunne ikke|stemte (imod|for)|undlod/i.test(x)).at(-1)?.replace(/^./, (c) => c.toUpperCase()) || "";
   // Partiernes stemmer står lige efter afgørelsen: "For: Ø, F og A\nImod: Å" eller "For stemte: …\nImod stemte: …"
@@ -147,6 +153,13 @@ export function berig(s) {
     ...s, titel, beslutning, udfald: udfaldTekst, stemmer, status, vaegt, score, rutine, dek,
     // Kort beslutning til mails og Min avis, når der ikke er et klart udfald (mest andre kommuner)
     kortBesl: status === "besluttet" && !udfaldTekst ? udenStemmer(sidsteUdfald(beslutning) || kortBeslutning(beslutning, 180)).replace(/^./, (c) => c.toUpperCase()) : "",
+    // Statuslinjen på sagssiden uden et klart udfald: beslutningen forkortet, men begynder den med ændringsforslag, den
+    // sidste sætning, der siger, hvad der blev besluttet. Før viste Lollands elkedel "Enhedslisten fremsatte følgende
+    // ændringsforslag …", og udfaldet ("Sagens oprindelige indstilling: Godkendt.") blev skåret væk efter 520 tegn.
+    statusTekst: status === "besluttet" && !udfaldTekst ? (() => {
+      const k = kortBeslutning(beslutning).replace(/^(?:[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/, "");
+      return /ændringsforslag/i.test(k.slice(0, 80)) && sidsteUdfald(beslutning) || k;
+    })() : "",
     // Stemmetallet hentes fra selve afgørelsen; tidligere afstemninger i referatet kan være om ændringsforslag
     tal: status === "besluttet" && /stemmer mod/i.test(udfaldTekst) ? stemmetal(beslutning.slice(m.index)) : null,
     emner: emnerFor(`${titel} ${dek}`), emnerTitel: emnerFor(titel),
@@ -390,7 +403,7 @@ export function kortFortalt(s) {
   if (s.punkter.length && !s.resume) r.push(["Forslaget", `<ul>${s.punkter.slice(0, 3).map((p) => `<li>${esc(saetninger(p, 240))}</li>`).join("")}</ul>${s.punkter.length > 3 ? `<p class="kf-mere">Og ${s.punkter.length - 3} punkter mere i indstillingen herunder.</p>` : ""}`]);
   r.push(["Hvem", `${esc(erKK(s) ? hvorNavn(s.udvalg) : `${s.udvalg}, ${kommunensNavn(s)}`)}${s.videre ? `<span class="kf-videre">Går videre til ${esc(s.videre)}</span>` : ""}`]);
   r.push(["Hvornår", `${stor(ugedag(s.dato))} ${datoTekst(s.dato)}`]);
-  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.resumeStatus || s.udfald || kortBeslutning(s.beslutning))}${s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, s.udfald || kortBeslutning(s.beslutning))}`
+  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.resumeStatus || s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}${s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}`
     : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Politikerne tager stilling til sagen på mødet.` : `<b class="status">Behandlet.</b> Politikerne har haft sagen på mødet, men kommunen har ikke lagt beslutningen ud endnu.`]);
   if (s.naeste) r.push(["Næste skridt", esc(s.naeste)]);
   return `<section class="kf" aria-labelledby="kf-h"><h2 id="kf-h">Kort fortalt</h2>${resumeBoks(s, esc)}<dl>${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${s.status === "besluttet" ? afstemning(s) : ""}</section>`;
