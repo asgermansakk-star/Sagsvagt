@@ -77,8 +77,12 @@ const renDek = (t, udvalg) => {
 
 // ---------- Udvælgelse ----------
 const STOEJ = /^(godkendelse af (dagsorden|referat)|referat og godkendelse|eventuelt|evt\.?$|meddelelser|orientering$|orientering fra|sager til orientering|kommende sager|næste møde|åben spørgetid|borgernes tid|aflæggerbordet|beslutning på fortrolige|fremlæggermappe|rokering i udvalg|borgerbesøg|spørgetid|underskrift)/i;
+// Mødeteknik hos de andre kommuner (underskriftsside, gensidig orientering, mødeplan, huskeliste …). Sammen med STOEJ, der
+// hos dem først rammer, når "Beslutningssag - " er skåret fra titlen ("Godkendelse af dagsorden"), er det rutine: siden
+// udgives stadig, men står ikke som nyhed på forsiderne eller i "Kort nyt".
+const MOEDETEKNIK = /gensidig orientering|beslutningsprotokol|underskriftss?ide|underskriftsark|mødeplan|mødekalender|godkendelse af dagsorden|bemærkninger til dagsorden|konferencer,? (møder|kurser)|^(digital(t)? underskrift|huskeliste|orienteringer$|orienteringssager$|åbne meddelelser|mundtlige meddelelser|meddelelser til|nyt fra|siden sidst|formandens orientering|aktuelle sager$|mødedatoer|dagsorden$|deltagelse i ekstraordinære aktiviteter|kursus- og konference|punkter til (kommende|næste))/;
 // Rutinesager publiceres, men kommer ikke på forsiden
-const RUTINE = /(forretningsorden|regnskab|økonomi efter budget|bydelspulje|puljeansøgning|status på bydelsplan|mødekalender)|^(henvendelser|henvendelse til|puljeansøgning|ansøgninger til|beslutning om (pulje)?ansøgning|anerkendelsespris|punkter til dagsorden|mødeplan|ændring af forretningsorden|forretningsorden|.*studietur|regnskab|anden regnskabsprognose|aflæggelse af|årsplan|udpegning af|valg af|godkendelse af referat|tredje sag om bevillings|teknisk tilpasning)/i;
+const RUTINE = new RegExp([/(forretningsorden|regnskab|økonomi efter budget|bydelspulje|puljeansøgning|status på bydelsplan|mødekalender)|^(henvendelser|henvendelse til|puljeansøgning|ansøgninger til|beslutning om (pulje)?ansøgning|anerkendelsespris|punkter til dagsorden|mødeplan|ændring af forretningsorden|forretningsorden|.*studietur|regnskab|anden regnskabsprognose|aflæggelse af|årsplan|udpegning af|valg af|godkendelse af referat|tredje sag om bevillings|teknisk tilpasning)/.source, MOEDETEKNIK.source, STOEJ.source].join("|"), "i");
 const renTitel = (t) => t.replace(/^§\s*12\s*[-–]\s*/, "").replace(/^[A-ZÆØÅ]-sag:\s*/, "").replace(/^[A-ZÆØÅ]\.\s+/, "")
   // Andre kommuners udvalgsvej foran titlen ("PBU/ØU/KB - Beslutning om …", "B-sag - …") er intern; den skæres fra
   .replace(/^[A-ZÆØÅ]{1,6}(?:\/[A-ZÆØÅ]{1,6})+\s*[-–]\s*/, "").replace(/^[A-ZÆØÅ]-sag\s*[-–]\s*/, "").replace(/^Beslutning om\s+/i, "")
