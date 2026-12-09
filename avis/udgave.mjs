@@ -87,11 +87,21 @@ export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug, veje =
         fuld = { q: v, i: {}, n: r.n }; r.i.forEach(function (i) { fuld.i[i] = true; }); vis();
       }).catch(function () {});
   }
-  var t0, t1; q.addEventListener("input", function () { clearTimeout(t0); clearTimeout(t1); t0 = setTimeout(vis, 120); t1 = setTimeout(hentFuld, 300); });
+  // Sagerne (op til 3,5 MB JSON) hentes først, når man går i gang: første tastetryk, et tryk i feltet eller på et emne,
+  // eller når adressen har en søgning med (teknisk gennemgang 9/12-2026, fund 5). Feltet får fokus, når siden åbner,
+  // så fokus alene sætter ikke hentningen i gang. Imens står "Henter sagerne …" og skelettet (se vis).
+  var hentes = false;
+  function hent() {
+    if (hentes || data) return; hentes = true;
+    fetch(${JSON.stringify(data)}).then(function (r) { return r.json(); }).then(function (d) { data = d; if (fuld.n && fuld.n !== d.sager.length) fuld = { q: "", i: null }; vis(); })
+      .catch(function () { hentes = false; antal.textContent = "Søgningen kunne ikke hentes lige nu."; ud.innerHTML = ""; });
+  }
+  q.addEventListener("keydown", hent); q.addEventListener("pointerdown", hent);
+  var t0, t1; q.addEventListener("input", function () { hent(); clearTimeout(t0); clearTimeout(t1); t0 = setTimeout(vis, 120); t1 = setTimeout(hentFuld, 300); });
   function vaelgEmne(b) { document.querySelectorAll("#emnefilter button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
     var r = b.parentNode.parentNode; r.scrollLeft = b.parentNode.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; }
   document.getElementById("emnefilter").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-emne]"); if (!b) return; emne = b.getAttribute("data-emne"); vaelgEmne(b); vis();
+    var b = e.target.closest("button[data-emne]"); if (!b) return; emne = b.getAttribute("data-emne"); vaelgEmne(b); hent(); vis();
   });
   // Skift kommune, og tag søgeordet og emnet med
   var kv = document.getElementById("kommune-valg");
@@ -102,8 +112,7 @@ export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug, veje =
   var u = new URLSearchParams(location.search);
   if (u.get("q")) q.value = u.get("q");
   if (u.get("emne")) { var eb = document.querySelector('#emnefilter button[data-emne="' + u.get("emne").replace(/[^a-z0-9-]/g, "") + '"]'); if (eb) { emne = eb.getAttribute("data-emne"); vaelgEmne(eb); } }
-  fetch(${JSON.stringify(data)}).then(function (r) { return r.json(); }).then(function (d) { data = d; if (fuld.n && fuld.n !== d.sager.length) fuld = { q: "", i: null }; vis(); })
-    .catch(function () { antal.textContent = "Søgningen kunne ikke hentes lige nu."; });
+  if (q.value.trim() || emne) { hent(); vis(); }
   hentFuld();
   q.focus();
 })();
