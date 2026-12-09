@@ -81,6 +81,8 @@
   };
   var token = new URLSearchParams(location.search).get("token") || "";
   // Fjern nøglen fra adresselinjen, så den ikke havner i historikken eller deles ved en fejl
+  // Valgte man Plus eller Pro før tilmeldingen, følger valget med til Min avis (api/bekraeft.php)
+  var efter = /^#pakke=(plus|pro)$/.test(location.hash) ? location.hash : "";
   if (token) history.replaceState(null, "", location.pathname);
 
   function visGlemt(tekst) {
@@ -116,7 +118,7 @@
     if (k !== $("#k2").value) { b.textContent = "De to adgangskoder er ikke ens."; return; }
     var knap = this.querySelector("button"); knap.disabled = true; b.className = "besked"; b.textContent = "Gemmer …";
     api("adgang.php", { token: token, handling: "saet", adgangskode: k })
-      .then(function () { b.className = "besked ok"; b.textContent = "Din adgangskode er gemt. Du sendes videre til Min avis …"; setTimeout(function () { location.href = "./"; }, 900); })
+      .then(function () { b.className = "besked ok"; b.textContent = "Din adgangskode er gemt. Du sendes videre til Min avis …"; setTimeout(function () { location.href = "./" + efter; }, 900); })
       .catch(function (err) { b.className = "besked fejl"; b.textContent = err.message; knap.disabled = false; });
   });
   $("#glemt").addEventListener("submit", function (e) {

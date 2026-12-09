@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Adgangskoden blev slettet (se øverst): inden for samme døgn går man direkte til siden, hvor man vælger sin egen og bliver
     // logget ind. Linket dér virker i en time og kun én gang. Et ældre link bruger "Glemt adgangskode", som sender et nyt.
     if ($nulstillet && time() - $udstedt <= 24 * 3600) {
-        header('Location: ../min/adgang.html?token=' . lav_token((int)$t['abonnent_id'], 'opret', 1), true, 303);
+        header('Location: ../min/adgang.html?token=' . lav_token((int)$t['abonnent_id'], 'opret', 1) . substr($min, strlen('../min/')), true, 303);
         exit;
     }
     vis_side('Tak, du er skrevet op', ($mandag ? 'Du får Sagsvagts mail hver mandag kl. 7 med de sager, der handler om dine emner.' : 'Din e-mail er bekræftet. Du får ikke mandagsmailen.')

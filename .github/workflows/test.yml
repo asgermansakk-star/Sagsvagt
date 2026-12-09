@@ -47,6 +47,12 @@ jobs:
             /.github/workflows/test.yml
             /.github/scripts/
             /.htaccess
+            /assets/emner/
+            /assets/smaa/
+            /assets/tragt.js
+            /assets/mandagsmail.js
+            /assets/profil.js
+            /min/index.html
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:

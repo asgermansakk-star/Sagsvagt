@@ -18,6 +18,9 @@ let php;
 const kaldPhp = (kode) => execFileSync("php", ["-r", kode], { cwd: join(SITE, "api") }).toString();
 const sql = (s) => JSON.parse(kaldPhp(`$p = new PDO('sqlite:' . getcwd() . '/../db.sqlite'); echo json_encode($p->query(${JSON.stringify(s)})->fetchAll(PDO::FETCH_ASSOC));`));
 const post = (sti, data = {}) => fetch(API + sti, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data) });
+// Linket bruges i den browser, der skrev sig op; ellers skal adgangskoden vælges igen (api/bekraeft.php, sikkerhed M2)
+const cookie = (r) => r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+const bekraeft = (email, c = "") => fetch(link(email), { method: "POST", redirect: "manual", headers: { cookie: c } });
 const besoeg = (data, ua = "Mozilla/5.0 (Macintosh)") => fetch(API + "besoeg.php", { method: "POST", headers: { "User-Agent": ua, "Content-Type": "text/plain" }, body: JSON.stringify(data) });
 const tragt = () => sql("SELECT side, h, v, kilde, antal FROM tragt ORDER BY side, h, v, kilde");
 const besoegI = () => sql("SELECT COALESCE(SUM(antal), 0) AS n FROM besoeg")[0].n;
@@ -88,16 +91,17 @@ test("gaden fra stedsiden bliver søgeord i profilen, og valget af Pro følger m
   // Også en ældre tilmelding uden ord i profilen får gaden som søgeord i mailen
   const p = kaldPhp(`require '_mandagsmail_lav.php'; echo json_encode(mm_profil(['kommuner' => 'Lyngby-Taarbæk', 'emner' => 'Trafik og cykler, Fuglevadsvej', 'profil' => '{"navn":"Mette"}'], ['trafik' => ['navn' => 'Trafik og cykler']], ['lyngby-taarbaek']), JSON_UNESCAPED_UNICODE);`);
   assert.deepEqual(JSON.parse(p).ord, ["Fuglevadsvej"]); assert.deepEqual(JSON.parse(p).emner, ["trafik"]);
-  // Bekræftelsen logger ind og åbner Min avis med Pro valgt
-  const b = await fetch(link(m), { method: "POST", redirect: "manual" });
+  // Bekræftelsen i samme browser logger ind og åbner Min avis med Pro valgt
+  const b = await bekraeft(m, cookie(r));
   assert.equal(b.status, 303);
   assert.equal(b.headers.get("location"), "../min/#pakke=pro");
 });
 
 test("bekræftelsen uden et pakkevalg åbner bare Min avis", async () => {
   const m = "uden@example.test";
-  assert.equal((await post("tilmeld.php", { email: m, fornavn: "Test", efternavn: "Testesen", kommuner: "København", kilde: "pakke=pro-falsk", adgangskode: "en-lang-testkode-123" })).status, 200);
-  const b = await fetch(link(m), { method: "POST", redirect: "manual" });
+  const r = await post("tilmeld.php", { email: m, fornavn: "Test", efternavn: "Testesen", kommuner: "København", kilde: "pakke=pro-falsk", adgangskode: "en-lang-testkode-123" });
+  assert.equal(r.status, 200);
+  const b = await bekraeft(m, cookie(r));
   assert.equal(b.status, 303); assert.equal(b.headers.get("location"), "../min/");
 });
 
@@ -114,4 +118,13 @@ test("oversigtens tragt: trinene i rækkefølge, pr. kildegruppe og pr. variant,
   assert.doesNotMatch(JSON.stringify(o), /@example/);
   assert.equal(kaldPhp(`require '_tragt.php'; echo implode(',', array_map('tragt_gruppe', ['min-avis|pakke=pro|v=b', 'www.google.com', 'kommune-aarhus', 'ven-1a2b', 'mm', '', 'l.facebook.com']));`),
     "min-avis,google,kommune,ven,mail,direkte,facebook");
+});
+
+// Efter oversigten, så den ikke tæller denne tilmelding med
+test("Pro-valget følger med, også når linket bruges i en anden browser og adgangskoden skal vælges igen", async () => {
+  const m = "andenbrowser@example.test";
+  assert.equal((await post("tilmeld.php", { email: m, fornavn: "Test", efternavn: "Testesen", kommuner: "København", kilde: "priser-pro|pakke=pro", adgangskode: "en-lang-testkode-123" })).status, 200);
+  const b = await bekraeft(m);
+  assert.equal(b.status, 303);
+  assert.match(b.headers.get("location"), /^\.\.\/min\/adgang\.html\?token=[0-9a-f]{64}#pakke=pro$/);
 });
