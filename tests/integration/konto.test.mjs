@@ -148,3 +148,55 @@ test("et link, der er over et døgn gammelt, bekræfter og sletter koden, men lo
   assert.equal((await post("glemt.php", { email: m })).status, 200);
   assert.ok(mails(m).some((x) => /Vælg din adgangskode/.test(x) && /adgang\.html\?token=[a-f0-9]{64}/.test(x)), "link til at vælge adgangskode");
 });
+
+// ---------- Brugeren sletter selv sin konto (M4) ----------
+// Alle tabeller, hvor kontoens id kan stå, laves med serverens egne funktioner, og der lægges en række i hver
+const tabeller = () => kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_mandagsmail.php'; require '_push.php'; require '_spoergeskema.php'; require '_betaling.php';
+  mm_tabeller(db()); push_db(); spoerg_tabeller(db()); betal_tabeller(db());`);
+// Antal rækker pr. tabel med kontoens id (én forespørgsel)
+const spor = (id) => sql(["abonnenter", "tokens", "samtykker", "mandagsmail_koe", "mandagsmail_sendt", "push_abonnementer", "spoergeskema_sendt", "spoergeskema_svar", "feedback", "betal_aftaler", "betal_traek"]
+  .map((t) => `SELECT '${t}' t, COUNT(*) n FROM ${t} WHERE ${t === "abonnenter" ? "id" : "abonnent_id"} = ${id}`).join(" UNION ALL ")).reduce((o, r) => ({ ...o, [r.t]: +r.n }), {});
+const ingen = (s) => Object.fromEntries(Object.keys(s).map((t) => [t, 0]));
+async function kontoMedSpor(email) {
+  const c = cookie(await tilmeld(email));
+  const b = await bekraeft(email, c);
+  assert.equal(b.status, 303);
+  const id = sql(`SELECT id FROM abonnenter WHERE email = '${email}'`)[0].id;
+  tabeller();
+  koer(`INSERT INTO mandagsmail_koe (abonnent_id, uge, emne, html, tekst, send_efter) VALUES (${id}, '2026-W50', 'Hej Test', '<p>Hej Test</p>', 'Hej Test', '2026-12-14T06:00:00Z')`);
+  koer(`INSERT INTO mandagsmail_sendt (abonnent_id, uge, sendt) VALUES (${id}, '2026-W49', '2026-12-07T06:00:00Z')`);
+  koer(`INSERT INTO push_abonnementer (abonnent_id, endpoint_hash, endpoint, p256dh, auth, oprettet) VALUES (${id}, '${String(id).padStart(64, "0")}', 'https://fcm.googleapis.com/x', 'p', 'a', '2026-12-01T00:00:00Z')`);
+  koer(`INSERT INTO spoergeskema_sendt (abonnent_id, runde, tid) VALUES (${id}, 'r1', '2026-12-01T00:00:00Z')`);
+  koer(`INSERT INTO spoergeskema_svar (abonnent_id, runde, svar, oprettet, opdateret) VALUES (${id}, 'r1', '{}', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z')`);
+  koer(`INSERT INTO feedback (abonnent_id, email, tekst, oprettet) VALUES (${id}, '${email}', 'God avis', '2026-12-01T00:00:00Z')`);
+  koer(`INSERT INTO betal_traek (aftale_id, abonnent_id, beloeb, periode_fra, oprettet) VALUES (0, ${id}, 4900, '2026-12-01', '2026-12-01T00:00:00Z')`);
+  return { id, c: cookie(b) };
+}
+
+test("sletter man selv sin konto, er der intet tilbage om en i nogen tabel, heller ikke mandagsmailens kø og log", async () => {
+  const { id, c } = await kontoMedSpor("slet-selv@example.test");
+  const foer = spor(id);
+  for (const t of Object.keys(foer)) if (t !== "betal_aftaler") assert.ok(foer[t] > 0, t);
+  assert.equal((await post("slet-konto.php", { adgangskode: "forkert-kode-123" }, c)).status, 401);
+  const r = await post("slet-konto.php", { adgangskode: KODE }, c);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { ok: true, medlem: false, besked: "Din konto er slettet." });
+  assert.deepEqual(spor(id), ingen(foer));
+  // Feedback og svar beholdes, men uden person
+  assert.equal(sql("SELECT COUNT(*) n FROM feedback WHERE tekst = 'God avis' AND email = '' AND abonnent_id IS NULL")[0].n, 1);
+  assert.equal(sql("SELECT COUNT(*) n FROM spoergeskema_svar WHERE runde = 'r1' AND abonnent_id IS NULL")[0].n, 1);
+  assert.equal(await mig(c), 401, "logget ud");
+});
+
+test("er man også medlem af Sæt Dagsordenen, slettes kun Sagsvagt-delen, som når redaktionen sletter", async () => {
+  const { id, c } = await kontoMedSpor("medlem@example.test");
+  koer(`UPDATE abonnenter SET medlem = '2026-01-01T00:00:00Z', navn = 'Mette Medlem', alder = 30, rolle = 'borger', kilde = 'facebook', mail_afmeldt = '2026-12-01T00:00:00Z' WHERE id = ${id}`);
+  const r = await post("slet-konto.php", { adgangskode: KODE }, c);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).medlem, true);
+  const [a] = sql(`SELECT status, profil, emner, rolle, kilde, mail_afmeldt, samtykke, medlem, navn, alder, kommuner FROM abonnenter WHERE id = ${id}`);
+  assert.deepEqual(a, { status: "medlem", profil: null, emner: "", rolle: "", kilde: "", mail_afmeldt: null, samtykke: null, medlem: "2026-01-01T00:00:00Z", navn: "Mette Medlem", alder: 30, kommuner: "København" });
+  assert.deepEqual(spor(id), { ...ingen(spor(id)), abonnenter: 1 });
+  assert.equal(await mig(c), 401);
+  assert.equal((await post("login.php", { email: "medlem@example.test", adgangskode: KODE })).status, 401, "medlemmer kan ikke logge ind på Sagsvagt");
+});
