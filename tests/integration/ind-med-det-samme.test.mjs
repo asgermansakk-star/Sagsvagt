@@ -18,12 +18,18 @@ const kaldPhp = (kode) => execFileSync("php", ["-r", kode], { cwd: join(SITE, "a
 const sql = (s) => JSON.parse(kaldPhp(`$p = new PDO('sqlite:' . getcwd() . '/../db.sqlite'); echo json_encode($p->query(${JSON.stringify(s)})->fetchAll(PDO::FETCH_ASSOC));`));
 const post = (sti, data = {}, cookie = "") => fetch(API + sti, { method: "POST", redirect: "manual", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api", cookie }, body: JSON.stringify(data) });
 const KODE = "prøve-kode-" + PORT;
-const tilmeld = (email, mere) => post("tilmeld.php", { email, fornavn: "Test", efternavn: "Testesen", kommuner: "København", adgangskode: KODE, ...mere });
+// Hver adresse skrives op i sin egen "browser", og linket i mailen bruges i den samme (ellers skal man vælge adgangskoden igen, api/bekraeft.php)
+const browser = {};
+const tilmeld = async (email, mere) => {
+  const r = await post("tilmeld.php", { email, fornavn: "Test", efternavn: "Testesen", kommuner: "København", adgangskode: KODE, ...mere });
+  browser[email] = r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  return r;
+};
 // Mailen til adressen (ikke den, redaktionen får om den): teksten og linket
 const mail = (email) => readdirSync(join(SITE, "mails")).map((f) => readFileSync(join(SITE, "mails", f), "utf8")).filter((m) => m.startsWith(`To: ${email}\r\n`))
   .map((m) => Buffer.from(m.split(/Content-Transfer-Encoding: base64\r?\n\r?\n/)[1].split("--")[0], "base64").toString()).at(-1);
 const link = (email) => mail(email).match(/http\S+bekraeft\.php\?t=[^\s"<]+/)[0];
-const bekraeft = (email) => fetch(link(email), { method: "POST", redirect: "manual" });
+const bekraeft = (email) => fetch(link(email), { method: "POST", redirect: "manual", headers: { cookie: browser[email] ?? "" } });
 const kan = (hvad, email) => sql(`SELECT COUNT(*) n FROM abonnenter WHERE email = '${email}' AND ${hvad}`)[0].n;
 const regel = (fil, navn) => readFileSync(join(ROD, "api", fil), "utf8").match(new RegExp(`const ${navn} = "([^"]+)"`))[1];
 const MANDAG = regel("_mandagsmail.php", "MM_KAN"), ANDRE = regel("_bootstrap.php", "ANDRE_KAN");
@@ -73,8 +79,10 @@ test("knappen sender bekræftelsen igen, højst tre gange i timen, og kun til de
   assert.equal(alleMails(m), foer + 3);
   assert.equal((await post("send-bekraeftelse.php", {}, c)).status, 429);
   // Den nyeste mail har et link, der virker; det gamle er brugt op
-  assert.equal((await bekraeft(m)).status, 303);
-  const jeg = await mig(c);
+  const b = await bekraeft(m);
+  assert.equal(b.status, 303);
+  assert.equal(b.headers.get("location"), "../min/");
+  const jeg = await mig(cookie(b)); // log_ind skifter sessionens id, som browseren gemmer
   assert.equal(jeg.bekraeftet, true); assert.equal(jeg.bekraeft_senest, null);
   assert.equal(kan(MANDAG, m), 1);
 });
@@ -97,7 +105,9 @@ test("skriver nogen sig op med en adresse, der findes, bliver de ikke logget ind
   const m = "ny@example.test";
   const r = await post("tilmeld.php", { email: m, fornavn: "Fremmed", efternavn: "X", kommuner: "København", adgangskode: "en-helt-anden-kode-1" });
   assert.equal(r.status, 200);
-  assert.equal((await r.json()).inde, undefined);
+  const j = await r.json();
+  assert.equal(j.inde, true, "samme svar som for en ny adresse, så svaret ikke afslører, at adressen findes");
+  assert.deepEqual(Object.keys(j), ["ok", "bekraeft", "inde", "senest"]);
   assert.equal(await mig(cookie(r)), 401);
   assert.equal((await post("login.php", { email: m, adgangskode: "en-helt-anden-kode-1" })).status, 401, "den nye kode virker ikke");
 });

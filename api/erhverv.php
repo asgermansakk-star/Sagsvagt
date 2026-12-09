@@ -11,7 +11,7 @@ require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_erhverv.php';
 
 $d = kraev_post();
-begraens('erhverv:' . ip(), 120, 600);
+begraens('erhverv:' . ip_noegle(), 120, 600);
 $db = db(); er_tabeller($db);
 $kunde = er_kunde($db, (string)($d['k'] ?? ''));
 if (!$kunde) {

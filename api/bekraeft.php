@@ -13,6 +13,17 @@ if (!$t || $t['type'] !== 'bekraeft') {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $db = db();
     $db->prepare('UPDATE tokens SET brugt = ? WHERE id = ?')->execute([nu(), $t['id']]);
+    // Adgangskoden fra tilmeldingen er valgt af en, der ikke havde vist, at e-mailen er deres. Nogen kan have skrevet en anden op
+    // med deres egen adgangskode og vente på, at ejeren bekræfter (sikkerhedsgennemgangen 9/12-2026, M2). Derfor beholdes koden
+    // kun, når linket bruges i den browser, der blev logget ind ved tilmeldingen. Ellers slettes den, alle sessioner på kontoen
+    // logges ud (kode_aftryk), og den, der bekræfter, vælger selv en adgangskode (se nederst). Status 'tilmeldt' uden kode
+    // er det samme som en bekræftet tilmelding uden konto, så "Glemt adgangskode" virker også bagefter.
+    $q = $db->prepare('SELECT status, adgangskode, bekraeftet, bekraeft_senest FROM abonnenter WHERE id = ?'); $q->execute([$t['abonnent_id']]);
+    $foer = $q->fetch();
+    $fremmedKode = $foer && $foer['adgangskode'] !== null && $foer['bekraeftet'] === null && ($foer['bekraeft_senest'] !== null || $foer['status'] === 'tilmeldt');
+    $inde = $fremmedKode ? bruger() : null;
+    $nulstillet = $fremmedKode && !($inde && (int)$inde['id'] === (int)$t['abonnent_id']);
+    if ($nulstillet) $db->prepare("UPDATE abonnenter SET adgangskode = NULL, status = 'tilmeldt' WHERE id = ? AND status IN ('aktiv', 'tilmeldt')")->execute([$t['abonnent_id']]);
     // Var det en konto, der blev logget ind ved tilmeldingen og endnu ikke var bekræftet? (se api/tilmeld.php)
     $q = $db->prepare("SELECT id FROM abonnenter WHERE id = ? AND status = 'aktiv' AND bekraeftet IS NULL AND bekraeft_senest IS NOT NULL AND adgangskode IS NOT NULL");
     $q->execute([$t['abonnent_id']]);
@@ -39,10 +50,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ../min/', true, 303);
         exit;
     }
+    // Adgangskoden blev slettet (se øverst): inden for samme døgn går man direkte til siden, hvor man vælger sin egen og bliver
+    // logget ind. Linket dér virker i en time og kun én gang. Et ældre link bruger "Glemt adgangskode", som sender et nyt.
+    if ($nulstillet && time() - $udstedt <= 24 * 3600) {
+        header('Location: ../min/adgang.html?token=' . lav_token((int)$t['abonnent_id'], 'opret', 1), true, 303);
+        exit;
+    }
     vis_side('Tak, du er skrevet op', ($mandag ? 'Du får Sagsvagts mail hver mandag kl. 7 med de sager, der handler om dine emner.' : 'Din e-mail er bekræftet. Du får ikke mandagsmailen.')
-        . ($konto ? '' : ' Er din kommune ikke åben endnu, giver vi besked, når den er klar.')
+        . ($nulstillet ? "\n\nVælg en adgangskode, før du logger ind på Min avis." : ($konto ? '' : ' Er din kommune ikke åben endnu, giver vi besked, når den er klar.'))
         . ($mandag ? "\n\nKan du ikke finde mailen mandag, så kig i mappen med uønsket mail, og markér den som \"Ikke uønsket\"." : ''),
-        $konto ? '<p><a href="../min/" style="color:#28377A;font-weight:600;">Log ind på Min avis</a></p>' : '');
+        $nulstillet ? '<p><a href="../min/adgang.html" style="color:#28377A;font-weight:600;">Vælg adgangskode</a></p>'
+        : ($konto ? '<p><a href="../min/" style="color:#28377A;font-weight:600;">Log ind på Min avis</a></p>' : ''));
 }
 $q = db()->prepare('SELECT samtykke FROM abonnenter WHERE id = ?'); $q->execute([$t['abonnent_id']]);
 $samtykke = $q->fetchColumn();

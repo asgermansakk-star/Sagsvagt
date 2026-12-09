@@ -16,6 +16,21 @@ function svar(int $kode, array $data = []): never {
     exit;
 }
 function fejl(int $kode, string $besked): never { svar($kode, ['fejl' => $besked]); }
+// Sender svaret nu og lukker forbindelsen, så arbejdet bagefter (fx en mail over SMTP) ikke kan måles på svartiden. Kan PHP
+// ikke lukke forbindelsen før tid (fastcgi_finish_request og litespeed_finish_request findes ikke, fx php -S i testene),
+// sendes intet, og der svares false; så skal kalderen selv svare til sidst som før.
+function svar_foerst(array $data): bool {
+    $luk = function_exists('fastcgi_finish_request') ? 'fastcgi_finish_request' : (function_exists('litespeed_finish_request') ? 'litespeed_finish_request' : null);
+    if (!$luk) return false;
+    http_response_code(200);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    ignore_user_abort(true);
+    $luk();
+    return true;
+}
 function nu(): string { return gmdate('Y-m-d\TH:i:s\Z'); }
 
 // ---------- Sikkerhed ----------
@@ -45,6 +60,14 @@ function ren_email(mixed $e): string {
     return (strlen($e) <= 254 && filter_var($e, FILTER_VALIDATE_EMAIL)) ? $e : '';
 }
 function ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '?'; }
+// Hvem et loft pr. IP-adresse gælder (begraens): en IPv6-bruger har et helt /64-net og kan skifte adresse frit inden for det,
+// så kun de første 64 bit tæller (som api/_loft.php). IPv4 tæller som hele adressen.
+function ip_noegle(): string {
+    $b = @inet_pton(ip());
+    if ($b === false || strlen($b) !== 16) return ip();
+    if (substr($b, 0, 12) === str_repeat("\0", 10) . "\xff\xff") return inet_ntop(substr($b, 12)); // IPv4 skrevet som IPv6 (::ffff:1.2.3.4)
+    return inet_ntop(substr($b, 0, 8) . str_repeat("\0", 8)) . '/64';
+}
 
 // ---------- Database ----------
 // Lokalt bruges SQLite, hos Simply MySQL. Tabellerne oprettes automatisk første gang.
@@ -105,6 +128,12 @@ function db(): PDO {
     $pdo->exec("CREATE TABLE IF NOT EXISTS tokens (
         id $id, abonnent_id INT NOT NULL, type VARCHAR(10) NOT NULL, hash CHAR(64) NOT NULL UNIQUE, udloeber VARCHAR(25) NOT NULL, brugt VARCHAR(25) NULL)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS forsoeg (noegle VARCHAR(200) NOT NULL, tid INT NOT NULL)");
+    // Indeks til optællingen i begraens(), så tabellen ikke skal læses helt ved hvert kald (fx under et angreb). Laves én gang;
+    // indstillingen husker det, så det ikke prøves igen. MySQL: kun de første 150 tegn af nøglen, så det passer i alle udgaver.
+    if (!$pdo->query("SELECT 1 FROM indstillinger WHERE noegle = 'db:forsoeg-indeks'")->fetchColumn()) {
+        try { $pdo->exec('CREATE INDEX forsoeg_noegle ON forsoeg (' . ($d['driver'] === 'sqlite' ? 'noegle' : 'noegle(150)') . ', tid)'); } catch (PDOException $e) {} // findes allerede
+        try { $pdo->exec("INSERT INTO indstillinger (noegle, vaerdi) VALUES ('db:forsoeg-indeks', '1')"); } catch (PDOException $e) {} // to samtidige
+    }
     // Fælder (honeypot): hvem der har udfyldt det usynlige felt eller besøgt en fælde-adresse. Slettes efter to døgn.
     $pdo->exec("CREATE TABLE IF NOT EXISTS faelder (id $id, ip VARCHAR(45) NOT NULL, hvad VARCHAR(200) NOT NULL, agent VARCHAR(255) NOT NULL DEFAULT '', tid INT NOT NULL)");
     // Feedback fra testpersonerne i Min avis. Sletter en bruger sin konto, beholdes teksten uden e-mail.
@@ -184,7 +213,12 @@ function bruger(): ?array {
     if ($b && !hash_equals(kode_aftryk($b['adgangskode']), (string)($_SESSION['aftryk'] ?? ''))) { $_SESSION = []; return null; }
     return $b;
 }
-function er_admin(?array $b): bool { global $K; return $b && in_array($b['email'], $K['admins'], true); }
+// Redaktionen: adressen står i admins i _konfig.php, og kontoen er bekræftet via et link i en mail og har en adgangskode.
+// Kun e-mailen er ikke nok: så kunne enhver, der skriver sig op med en ny redaktionsadresse, blive admin uden at eje den.
+function er_admin(?array $b): bool {
+    global $K;
+    return $b && !empty($b['bekraeftet']) && !empty($b['adgangskode']) && in_array($b['email'], array_map('ren_email', $K['admins']), true);
+}
 function kraev_admin(): array { $b = bruger(); if (!er_admin($b)) fejl(403, 'Kun for redaktionen'); return $b; }
 
 // ---------- Tokens til links i mails ----------

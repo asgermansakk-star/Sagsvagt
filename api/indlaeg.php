@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
 $d = kraev_post();
-begraens('indlaeg:' . ip(), 5, 3600);
+begraens('indlaeg:' . ip_noegle(), 5, 3600);
 $felt = fn(string $n, int $max) => trim(mb_substr(str_replace("\r", '', (string)($d[$n] ?? '')), 0, $max));
 $overskrift = $felt('overskrift', 200); $tekst = $felt('tekst', 2000); $navn = $felt('navn', 100);
 $titel = $felt('titel', 120); $by = $felt('by', 80); $email = ren_email($d['email'] ?? '');

@@ -230,11 +230,21 @@ test("fortsaet med faktureringsoplysninger: gemmes, valideres og kan hentes af h
 test("salgssiden: kun for redaktionen, mail sendes fra serveren, sms laves til Beskeder, og formularen kan åbnes fra linket", async () => {
   const saelg = (data, cookie = "") => fetch(URL_ + "api/admin/saelg.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api", cookie }, body: JSON.stringify(data) });
   assert.equal((await saelg({ handling: "start" })).status, 403);
-  // Redaktøren (a@example.test er admin i _konfig.php) opretter en konto og er logget ind med det samme
-  const t = await fetch(URL_ + "api/tilmeld.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
-    body: JSON.stringify({ email: "a@example.test", fornavn: "Asger", efternavn: "Test", kommuner: "Vejle", adgangskode: "salg-kode-" + PORT, samtykke: true }) });
+  const api = (sti, data) => fetch(URL_ + "api/" + sti, { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data) });
+  const tilA = () => (existsSync(join(SITE, "mails")) ? readdirSync(join(SITE, "mails")).sort() : []).map((f) => readFileSync(join(SITE, "mails", f), "utf8"))
+    .filter((m) => m.startsWith("To: a@example.test\r\n")).map((m) => Buffer.from(m.split(/Content-Transfer-Encoding: base64\r?\n\r?\n/)[1].split("--")[0], "base64").toString());
+  // Redaktørens adresse (a@example.test er admin i _konfig.php) giver ikke admin ved en tilmelding: ingen konto, før mailen er bekræftet
+  const t = await api("tilmeld.php", { email: "a@example.test", fornavn: "Asger", efternavn: "Test", kommuner: "Vejle", adgangskode: "salg-kode-" + PORT, samtykke: true });
   assert.equal(t.status, 200);
-  const c = t.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ");
+  assert.equal((await saelg({ handling: "start" }, t.headers.getSetCookie().map((x) => x.split(";")[0]).join("; "))).status, 403, "tilmeldingen giver ikke admin");
+  assert.equal((await api("login.php", { email: "a@example.test", adgangskode: "salg-kode-" + PORT })).status, 401, "koden fra tilmeldingen er ikke gemt");
+  // Redaktøren bekræfter adressen via invitationen i sin egen indbakke og vælger adgangskoden der
+  assert.equal((await api("admin/start.php", {})).status, 200);
+  const token = tilA().map((m) => m.match(/adgang\.html\?token=([a-f0-9]{64})/)?.[1]).filter(Boolean).at(-1);
+  assert.ok(token, "invitationen er sendt til redaktionens adresse");
+  const sat = await api("adgang.php", { token, handling: "saet", adgangskode: "salg-kode-" + PORT });
+  assert.equal(sat.status, 200);
+  const c = sat.headers.getSetCookie().map((x) => x.split(";")[0]).join("; ");
   const s = await (await saelg({ handling: "start" }, c)).json();
   assert.deepEqual(s.kommuner.map((k) => k.slug), ["vejle", "kolding"]);
   assert.deepEqual(Object.keys(s.produkter), ["signaler", "energi"]);

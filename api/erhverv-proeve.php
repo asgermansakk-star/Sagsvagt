@@ -8,7 +8,7 @@ require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_erhverv.php';
 
 $d = kraev_post();
-begraens('erhverv-proeve:' . ip(), 5, 3600);
+begraens('erhverv-proeve:' . ip_noegle(), 5, 3600);
 $email = ren_email($d['email'] ?? '');
 $firma = trim(mb_substr((string)($d['firma'] ?? ''), 0, 120));
 $navn = trim(mb_substr((string)($d['navn'] ?? ''), 0, 100));

@@ -13,7 +13,7 @@ if (($_SERVER['HTTP_X_SAGSVAGT'] ?? '') !== 'api') fejl(403, 'Ikke tilladt');
 $origin = rtrim($_SERVER['HTTP_ORIGIN'] ?? '', '/');
 if ($origin !== '' && !in_array($origin, tilladte_origins(), true)) fejl(403, 'Ikke tilladt');
 tjek_faelder($_POST);
-begraens('foto:' . ip(), 6, 3600);
+begraens('foto:' . ip_noegle(), 6, 3600);
 
 $navn = mb_substr(trim((string)($_POST['navn'] ?? '')), 0, 80);
 $email = ren_email($_POST['email'] ?? '');

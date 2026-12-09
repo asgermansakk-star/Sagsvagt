@@ -127,7 +127,7 @@ test("søgning, priser og besøg gemmer ingen IP-adresse", () => {
 test("redaktionens første invitation lukker, når en i redaktionen har en konto", async () => {
   assert.equal((await post("admin/start.php")).status, 200);
   assert.ok(readdirSync(join(SITE, "mails")).length >= 2);
-  kaldPhp(`$p = new PDO('sqlite:' . getcwd() . '/../db.sqlite'); $p->exec("UPDATE abonnenter SET status = 'aktiv', adgangskode = 'x' WHERE email = 'a@example.test'");`);
+  kaldPhp(`$p = new PDO('sqlite:' . getcwd() . '/../db.sqlite'); $p->exec("UPDATE abonnenter SET status = 'aktiv', adgangskode = 'x', bekraeftet = '2026-01-01T00:00:00Z' WHERE email = 'a@example.test'");`);
   const foer = readdirSync(join(SITE, "mails")).length;
   assert.equal((await post("admin/start.php")).status, 403);
   assert.equal(readdirSync(join(SITE, "mails")).length, foer, "ingen mail, når siden er lukket");

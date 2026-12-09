@@ -8,9 +8,11 @@ require __DIR__ . '/_bootstrap.php';
 
 $d = kraev_post();
 $email = ren_email($d['email'] ?? '');
-begraens('glemt-ip:' . ip(), 10, 3600);
+begraens('glemt-ip:' . ip_noegle(), 10, 3600);
+if ($email !== '') begraens('glemt:' . $email, 3, 3600);
+// Svaret sendes, før adressen slås op og mailen sendes, så svartiden ikke afslører, om adressen findes (svar_foerst)
+$svaret = svar_foerst(['ok' => true]);
 if ($email !== '') {
-    begraens('glemt:' . $email, 3, 3600);
     $q = db()->prepare("SELECT id, status, bekraeftet, bekraeft_senest FROM abonnenter WHERE email = ? AND (status = 'aktiv'
         OR (mail_afmeldt IS NULL AND (status = 'inviteret' OR (status = 'tilmeldt' AND bekraeftet IS NOT NULL))))"); $q->execute([$email]);
     $a = $q->fetch();
@@ -30,4 +32,4 @@ if ($email !== '') {
         @send_mail($email, 'Vælg din adgangskode til Sagsvagt', $html, $tekst);
     }
 }
-svar(200, ['ok' => true]);
+if (!$svaret) svar(200, ['ok' => true]);

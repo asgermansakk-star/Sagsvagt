@@ -7,12 +7,12 @@
 // så ingen kan komme ind på en andens konto ved at skrive sig op med den.
 // Tilmelder samme e-mail sig igen, før den er bekræftet, gælder de nye valg. En bekræftet tilmelding ændres aldrig herfra
 // (ellers kunne enhver, der kender en e-mail, ændre en andens valg); man får i stedet en mail om, hvordan man retter dem.
-// Svaret er det samme i alle tilfælde, bortset fra at en ny konto bliver logget ind.
+// Svaret er det samme i alle tilfælde, bortset fra at kun en ny konto faktisk bliver logget ind.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
 $d = kraev_post();
-begraens('tilmeld:' . ip(), 20, 3600);
+begraens('tilmeld:' . ip_noegle(), 20, 3600);
 // Det usynlige felt "_honey" udfyldes kun af robotter: svar "ok", men gem intet og send ingen mails
 if (trim((string)($d['_honey'] ?? '')) !== '') svar(200, ['ok' => true]);
 $email = ren_email($d['email'] ?? '');
@@ -48,6 +48,9 @@ $fandtes = $q->fetch();
 // en eksisterende tilmelding eller konto får aldrig en ny adgangskode herfra (så ingen kan overtage en andens); den bruger "Glemt adgangskode".
 $kode = $kunMail ? '' : (string)($d['adgangskode'] ?? '');
 $konto = false;
+// Redaktionens adresser (admins i _konfig.php) får aldrig en konto herfra, og en, der findes, ændres ikke (er_admin kræver, at
+// den er bekræftet). Den bekræfter via mailen og vælger adgangskode via invitationen (api/admin/start.php) eller "Glemt adgangskode".
+$erAdmin = in_array($email, array_map('ren_email', $K['admins']), true);
 $aabne = array_column(json_decode((string)@file_get_contents(__DIR__ . '/../kommune/aabne.json'), true) ?: [], 'navn');
 $iAaben = (bool)array_intersect(array_map('trim', explode(',', $kommuner)), $aabne);
 if ($kode === '' && $iAaben && !$kunMail) svar(400, ['fejl' => 'Vælg en adgangskode på mindst 10 tegn, så du kan logge ind på Min avis.', 'kraever_kode' => true]);
@@ -56,12 +59,13 @@ if ($kode !== '') {
     if (mb_strlen($kode) > 200) fejl(400, 'Adgangskoden er for lang.');
     if (mb_strtolower($kode) === $email) fejl(400, 'Adgangskoden må ikke være din e-mail.');
     if (!$iAaben) fejl(400, 'Du kan vælge en adgangskode, når en af dine kommuner er åben.');
-    $konto = !$fandtes;
+    $konto = !$fandtes && !$erAdmin;
 }
 // Ny på Sagsvagt: ingen række, eller en række, der indtil nu kun var foreningsmedlem
 $ny = !$fandtes || $fandtes['status'] === 'medlem';
 // En bekræftet, aktiv tilmelding røres ikke
 $laast = $fandtes && $fandtes['bekraeftet'] !== null && $fandtes['mail_afmeldt'] === null && !in_array($fandtes['status'], ['afmeldt', 'medlem'], true);
+if ($fandtes && $erAdmin) $laast = true;
 if ($laast) {
     // Intet ændres
 } elseif ($fandtes && $kunMail) {
@@ -104,7 +108,12 @@ if ($raekke['bekraeftet'] === null) {
         'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi $email er skrevet op til Sagsvagt.");
     @send_mail($email, 'Du er allerede skrevet op til Sagsvagt', $html, $tekst);
 }
-// En ny konto logges ind nu; inde: siden sender den videre til avisen
-if ($konto) { log_ind((int)$raekke['id']); svar(200, ['ok' => true, 'bekraeft' => true, 'inde' => true, 'senest' => $raekke['bekraeft_senest']]); }
+// En ny konto logges ind nu; inde: siden sender den videre til avisen. Svaret er det samme, når der er valgt en adgangskode til
+// en adresse, der findes (eller er redaktionens), så det ikke afslører, hvem der er skrevet op: så logges man bare ikke ind,
+// og Min avis viser login. Sessionens id skiftes og adgangskoden hashes i begge tilfælde, så svaret og tiden ligner hinanden.
+if ($kode !== '') {
+    if ($konto) log_ind((int)$raekke['id']); else { password_hash($kode, PASSWORD_DEFAULT); start_session(); session_regenerate_id(true); }
+    svar(200, ['ok' => true, 'bekraeft' => true, 'inde' => true, 'senest' => $konto ? $raekke['bekraeft_senest'] : bekraeft_frist()]);
+}
 // bekraeft: der er sendt en mail; svaret er det samme, uanset hvad der stod i databasen i forvejen
 svar(200, ['ok' => true, 'bekraeft' => true]);
