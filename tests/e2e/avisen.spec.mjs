@@ -369,3 +369,33 @@ test("Hub: overblik med et kort pr. område, og hver tilmeldt har ét næste skr
   await expect(page.locator("details.hub-mere[open]")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 });
+
+// Tilmeldingsrejsen (9/12-2026): kilden (?fra=) og valget af Plus eller Pro følger med fra sagen og Min avis' login helt
+// til tilmeldingen, og "åbner i" står kun ved en kommune, der ikke er åben.
+test("boksen på en sag sender kilden og kommunen med til Min avis, og login sender dem videre til tilmeldingen (uden login)", async ({ page }) => {
+  await page.goto("/index.html");
+  const sag = await page.locator('main a.nyt[href^="sag/"]').first().getAttribute("href");
+  await page.goto("/" + sag);
+  const boks = page.locator(".paa-mail a").first();
+  await expect(boks).toHaveAttribute("href", /^\.\.\/min\/\?fra=sag&kommune=[^#]+#mandagsmail$/);
+  await page.goto("/min/?fra=sag&kommune=Aarhus#pakke=pro");
+  const op = page.locator("#login a", { hasText: "Skriv dig op" });
+  await expect(op).toHaveAttribute("href", "../vagt.html?fra=sag&kommune=Aarhus&pakke=pro#tilmeld");
+  await op.click();
+  await expect(page).toHaveURL(/\/vagt\.html\?fra=sag&kommune=Aarhus&pakke=pro#tilmeld$/);
+  await expect(page.locator("#kilde")).toHaveValue("sag|pakke=pro");
+  await expect(page.locator("#kommuner")).toHaveValue("Aarhus");
+  // Uden ?fra= er kilden Min avis
+  await page.goto("/min/");
+  await expect(page.locator("#login a", { hasText: "Skriv dig op" })).toHaveAttribute("href", "../vagt.html?fra=min-avis#tilmeld");
+});
+
+for (const [kommune, lukket] of [["Lyngby-Taarbæk", false], ["København", false], ["Billund", true]]) test(`tilmeldingen fra ${kommune} siger ${lukket ? "" : "ikke "}"åbner i" (uden login)`, async ({ page }) => {
+  await page.goto(`/vagt.html?fra=kommune-x&kommune=${encodeURIComponent(kommune)}#tilmeld`);
+  await expect(page.locator("#kommuner")).toHaveValue(kommune);
+  const h = page.locator("#tilmeld-h");
+  if (lukket) await expect(h).toHaveText(`Få besked, når Sagsvagt åbner i ${kommune}`);
+  else { await page.waitForLoadState("networkidle"); await expect(h).not.toContainText("åbner i"); }
+  // Tragten (assets/tragt.js) er indlæst, men tæller ikke på testserveren (127.0.0.1)
+  expect(await page.evaluate(() => window.svTragt?.tael("tilmeld-vist"))).toBe(false);
+});
