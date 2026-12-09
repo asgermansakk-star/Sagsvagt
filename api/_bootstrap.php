@@ -184,7 +184,12 @@ function bruger(): ?array {
     if ($b && !hash_equals(kode_aftryk($b['adgangskode']), (string)($_SESSION['aftryk'] ?? ''))) { $_SESSION = []; return null; }
     return $b;
 }
-function er_admin(?array $b): bool { global $K; return $b && in_array($b['email'], $K['admins'], true); }
+// Redaktionen: adressen står i admins i _konfig.php, og kontoen er bekræftet via et link i en mail og har en adgangskode.
+// Kun e-mailen er ikke nok: så kunne enhver, der skriver sig op med en ny redaktionsadresse, blive admin uden at eje den.
+function er_admin(?array $b): bool {
+    global $K;
+    return $b && !empty($b['bekraeftet']) && !empty($b['adgangskode']) && in_array($b['email'], array_map('ren_email', $K['admins']), true);
+}
 function kraev_admin(): array { $b = bruger(); if (!er_admin($b)) fejl(403, 'Kun for redaktionen'); return $b; }
 
 // ---------- Tokens til links i mails ----------
