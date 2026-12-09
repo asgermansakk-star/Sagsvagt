@@ -18,14 +18,19 @@ fordi appen bruger Play-appsignering; men læg en kopi et sikkert sted.
 
 ## Byg appen
 
-Kræver Java 17 og Androids byggeværktøjer (Bubblewrap kan selv hente dem første gang).
+Bygget første gang 9/12-2026 på Mac'en med Java 17 (`brew install openjdk@17`) og Androids kommandolinjeværktøjer
+(`brew install --cask android-commandlinetools`, build-tools 36.1.0 og platform 36). `~/.bubblewrap/config.json` peger på
+`/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk` og `/opt/homebrew/share/android-commandlinetools` (med et link
+`tools` → `cmdline-tools/latest`, som Bubblewrap leder efter). Adgangskoden hentes fra Nøglering:
 
 ```bash
-cd ~/Skrivebord-pc/Claude\ Code/Sagsvagt/android
+cd ~/Skrivebord-pc/Claude\ Code/Sagsvagt/android/byg
 cp <repo>/android/twa-manifest.json .
 npx @bubblewrap/cli update --skipVersionUpgrade
-npx @bubblewrap/cli build
+export BUBBLEWRAP_KEYSTORE_PASSWORD="$(security find-generic-password -s Sagsvagt-android-upload -w)"
+export BUBBLEWRAP_KEY_PASSWORD="$BUBBLEWRAP_KEYSTORE_PASSWORD"
+npx @bubblewrap/cli build --skipPwaValidation
 ```
 
 Det giver `app-release-bundle.aab` (til Google Play) og `app-release-signed.apk` (til at prøve på en telefon).
-Hæv `appVersionCode` med 1 for hver ny udgave, der lægges op.
+Hæv `appVersionCode` med 1 og ret `appVersion` for hver ny udgave, der lægges op.

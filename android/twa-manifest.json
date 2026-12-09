@@ -18,7 +18,7 @@
   "maskableIconUrl": "https://sagsvagt.dk/maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": { "path": "../sagsvagt-upload.p12", "alias": "upload" },
-  "appVersionName": "1.0.0",
+  "appVersion": "1.0.0",
   "appVersionCode": 1,
   "shortcuts": [
     { "name": "Mine sager", "shortName": "Mine sager", "url": "/min/#sager", "chosenIconUrl": "https://sagsvagt.dk/icon-192.png" },
@@ -34,6 +34,6 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://sagsvagt.dk/",
-  "minSdkVersion": 21,
+  "minSdkVersion": 24,
   "fingerprints": []
 }
