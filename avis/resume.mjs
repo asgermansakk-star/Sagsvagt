@@ -25,5 +25,5 @@ export function medResume(s, resumeer) {
 
 export function resumeBoks(s, esc) {
   if (!s.resume) return "";
-  return `<div class="resume">${s.resume.map((p) => `<p>${esc(p)}</p>`).join("")}<p class="resume-note">Skrevet i almindeligt sprog af Sagsvagt med hjælp fra AI ud fra kommunens egen tekst.</p></div>`;
+  return `<div class="resume">${s.resume.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
 }

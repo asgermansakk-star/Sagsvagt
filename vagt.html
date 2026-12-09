@@ -199,6 +199,14 @@ try{if(localStorage.getItem("sv-inde")&&!location.search&&!location.hash){var k=
     .trinvis .felt, .trinvis .flueben { transition: none; }
     .trinvis.klar .send, .trinvis .aktiv.bad { animation: none; }
   }
+  /* Tallene under Find (avis/forside.mjs, forsideTal; Asger 9/12-2026): robotten skriver dem i del/forside-tal.html ved hvert byg */
+  .tillid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1.15fr); max-width: 520px; margin: 4px 0 0; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .tillid div { padding-top: 14px; }
+  .tillid div + div { padding-left: 16px; border-left: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+  .tillid b { display: block; font: 700 2.25rem/1 var(--rund, system-ui); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .tillid span { display: block; margin-top: 6px; font: 500 .875rem/1.3 var(--rund, system-ui); opacity: .8; }
+  @media (max-width: 640px) { .tillid { margin-top: -6px; } .tillid b { font-size: 1.625rem; } .tillid div + div { padding-left: 12px; } }
+  @media (max-width: 359px) { .tillid b { font-size: 1.375rem; } .tillid span { font-size: .8125rem; } }
 </style>
 <!--#include virtual="/del/vagt-stil-efter.html" -->
 <script>try{if(!/^(localhost|127[.])/.test(location.hostname)&&navigator.doNotTrack!=="1"){var f=new URLSearchParams(location.search).get("fra"),r=document.referrer&&new URL(document.referrer).hostname;fetch("/api/besoeg.php",{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:location.pathname,k:(f||(r&&r!==location.hostname?r:"")).slice(0,60)})}).catch(function(){})}}catch(e){}</script>
@@ -249,8 +257,9 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
 })();
 </script>
   <div class="wrap hero-gitter"><div class="venstre"><h1 id="hero-h">Hvad besluttede politikerne om din gade?</h1>
-    <div class="handlinger"><a class="knap" href="#tilmeld">Skriv dig op</a><a class="knap linje" href="eksempel.html">Se et eksempel</a></div>
-    <form class="find" id="find-kommune" role="search" novalidate><label for="fk">Find din kommune</label><div><input id="fk" type="text" list="kommune-liste" autocomplete="off" placeholder="Skriv din kommune, fx Aarhus"><button class="knap" type="submit">Find</button></div><p class="fk-fejl" id="fk-fejl" role="status"></p></form></div>
+    <div class="handlinger"><a class="knap" href="#tilmeld">Skriv dig op, det er gratis</a><a class="knap linje" href="eksempel.html">Se et eksempel</a></div>
+    <form class="find" id="find-kommune" role="search" novalidate><label for="fk">Find din kommune</label><div><input id="fk" type="text" list="kommune-liste" autocomplete="off" placeholder="Skriv din kommune, fx Aarhus"><button class="knap" type="submit">Find</button></div><p class="fk-fejl" id="fk-fejl" role="status"></p></form>
+    <!--#include virtual="/del/forside-tal.html" --></div>
     <figure class="collage">
       <!--#include virtual="/del/forside-collage.html" -->
     </figure></div></section>

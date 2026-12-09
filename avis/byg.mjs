@@ -14,7 +14,7 @@ import { hoeringsMaerke, laesLaeserfotos, laeserfotoFigur, fotoSideIndhold, bygL
 import { spoergeskemaIndhold } from "./spoergeskema.mjs";
 import { findSteder, stedLinks, bygSteder, delRad, DEL_SCRIPT } from "./steder.mjs";
 import { bygBokse } from "./boks.mjs";
-import { forsideDele } from "./forside.mjs";
+import { forsideDele, forsideTal } from "./forside.mjs";
 import { nyForside, glasMenu } from "./nyforside.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
@@ -429,7 +429,11 @@ export function kortFortalt(s) {
   r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.resumeStatus || s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}${s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}`
     : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Politikerne tager stilling til sagen på mødet.` : `<b class="status">Behandlet.</b> Politikerne har haft sagen på mødet, men kommunen har ikke lagt beslutningen ud endnu.`]);
   if (s.naeste) r.push(["Næste skridt", esc(s.naeste)]);
-  return `<section class="kf" aria-labelledby="kf-h"><h2 id="kf-h">Kort fortalt</h2>${resumeBoks(s, esc)}<dl>${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${s.status === "besluttet" ? afstemning(s) : ""}</section>`;
+  // Mærket og kilden (Asger 9/12-2026, efter citymeetings.nyc): "AI-resumé" ved overskriften, når teksten er skrevet med AI,
+  // og nederst én linje med det præcise punkt hos kommunen. Uden resumé er teksten kommunens egen, og så står kun kilden.
+  const maerke = s.resume ? `<span class="ai-maerke">AI-resumé</span>` : "";
+  const kilde = s.kilde ? `<p class="ai-kilde">${s.resume ? "Skrevet i almindeligt sprog af Sagsvagt med hjælp fra AI ud fra" : "Fra"} kommunens ${s.type === "referat" ? "referat" : "dagsorden"}. <a href="${esc(s.kilde)}" rel="nofollow">Punkt ${esc(String(s.nr))} hos kommunen <span aria-hidden="true">↗</span></a></p>` : "";
+  return `<section class="kf" aria-labelledby="kf-h"><h2 id="kf-h">Kort fortalt${maerke}</h2>${resumeBoks(s, esc)}<dl>${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${s.status === "besluttet" ? afstemning(s) : ""}${kilde}</section>`;
 }
 
 // Beslutningen i kort form, når der ikke er et klart udfald ("Indstillingen blev godkendt …"). Lokaludvalg skriver ofte
@@ -500,6 +504,20 @@ const sagGitter = (liste, rod, billede) => liste.length ? `<section class="gitte
 // man slår den til. Er man ikke logget ind, beder Min avis om login først.
 // fra og kommune følger med (min/?fra=sag&kommune=…), så "Skriv dig op" på Min avis' login sender videre til tilmeldingen
 // med kilden og kommunen, og tilmeldingen gemmer, hvor læseren kom fra (abonnenter.kilde).
+// "Følg" øverst på sagen (Asger 9/12-2026): den, der kommer fra Google, får en vej videre i første skærm. Pillen folder ud til
+// et felt med kun e-mail og fluebenet, som på login-væggen (api/tilmeld.php, kun: "mail"). Stedet bliver søgeord i profilen,
+// så mailen følger vejen (mm_ord_fra_tekst). Uden sted følger man kommunen. Kun for den, der ikke er logget ind (html.ude);
+// assets/konto.js sender formularen.
+const KLOKKE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
+const foelgKnap = (sted, kommune) => {
+  const hvad = sted || kommune, id = "foelg-email";
+  return `<div class="foelg"><button class="foelg-knap" type="button" aria-expanded="false" aria-controls="foelg-form">${KLOKKE}Følg ${esc(hvad)}</button>`
+    + `<form class="foelg-form" id="foelg-form" data-kommune="${esc(kommune)}" data-sted="${esc(sted || "")}" hidden novalidate>`
+    + `<label class="foelg-h" for="${id}">Få besked, når ${esc(hvad)} er på dagsordenen</label>`
+    + `<div class="foelg-rad"><input id="${id}" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Din e-mail" required><button type="submit">Følg</button></div>`
+    + `<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">`
+    + `<label class="foelg-ja"><input type="checkbox" name="samtykke"><span>${SAMTYKKE}</span></label><p class="foelg-svar" role="status" aria-live="polite"></p></form></div>`;
+};
 const vagtBoks = (rod, fra = "", kommune = "") => {
   const q = [fra && `fra=${encodeURIComponent(fra)}`, kommune && `kommune=${encodeURIComponent(kommune)}`].filter(Boolean).join("&amp;");
   return `<aside class="paa-mail">
@@ -705,6 +723,7 @@ async function main() {
   // Papirforsiden på sagsvagt.dk (vagt.html): Dagens sag, collagen og seks nye sager (avis/forside.mjs). Skrives i del/ af bygFaelles.
   const jsonFil = (sti) => readFile(join(ROD, sti), "utf8").then(JSON.parse).catch(() => ({}));
   forsidePapir = forsideDele({ sager, gitter, top, idag: IDAG, hoeringer: (await jsonFil("assets/naerhed.json")).hoeringer, valg: await jsonFil("avis/forside.json"), H });
+  forsidePapir.tal = forsideTal({ sager: alleSager, kommuner: (await jsonFil("kommune/aabne.json")).length || new Set(alleSager.map((s) => s.kommune || "København")).size, idag: IDAG });
 
   // Sagssider
   const prUdvalg = new Map();
@@ -729,6 +748,7 @@ async function main() {
         ${kicker(s, "../")}
         <h1 class="hl">${esc(s.titel)}</h1>
         ${emneLinks(s, "../")}
+        <!--foelg-->
         ${topBillede(s, "../")}
         ${flereBilleder(s, "../")}
         ${s.resume ? "" : forenkletBoks(s, FORENKLET, esc)}
@@ -752,10 +772,11 @@ async function main() {
       </div>
     </article>`;
     // Samme artikel som fragment, så Min avis kan vise hele sagen (sag/ og min/ ligger begge ét niveau nede)
-    await writeFile(join(ROD, "assets", "sager", s.url.slice(4)), artikel.replace("<!--del-->", ""));
+    await writeFile(join(ROD, "assets", "sager", s.url.slice(4)), artikel.replace("<!--del-->", "").replace("<!--foelg-->", ""));
+    const sted = stedKort.get(s.id)?.sted || (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || [])[0] || "";
     const indhold = `<div class="wrap">
   <div class="article">
-    ${artikel.replace("<!--del-->", delRad(SITE_URL + s.url, s.titel))}
+    ${artikel.replace("<!--del-->", delRad(SITE_URL + s.url, s.titel)).replace("<!--foelg-->", foelgKnap(sted, erKK(s) ? "København" : s.kommune))}
     <aside class="side">
       ${vagtBoks("../", "sag", erKK(s) ? "København" : s.kommune)}
       ${relateret.length ? `<h2 class="rubrik">Mere fra ${esc(erLokaludvalg(s.udvalg) ? bydel(s.udvalg) : s.udvalg)}</h2>${relateret.map((x) => `<article class="mini">${kicker(x, "../", false)}<h3 class="hl"><a href="../${x.url}">${esc(x.titel)}</a></h3></article>`).join("")}` : ""}

@@ -104,6 +104,33 @@
   .k-valg input:focus-visible + span { outline: 2px solid var(--indigo); outline-offset: 2px; }
   .k-valg input:disabled + span { opacity: .45; cursor: default; }
   @media (pointer: coarse) { .k-valg span { min-height: 44px; } }
+  /* Plus og Pro blandt 96 kommuner (Asger 9/12-2026): søgefelt og de valgte som mørke chips øverst, der bliver stående, mens man
+     ruller; de valgte står ikke også i listen. Under en bestilling står tælleren og Bestil i en bjælke nederst (pvTegn). */
+  .pv-top { position: sticky; top: 0; z-index: 5; margin: 0 -6px 12px; padding: 10px 6px 12px; background: var(--a-flade, #FCFBF8); }
+  .pv-soeg { position: relative; display: block; margin: 0; }
+  .pv-soeg svg { position: absolute; left: 13px; top: 50%; width: 20px; height: 20px; margin-top: -10px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+  .panel .pv-soeg input { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 14px 0 42px; border: 0; border-radius: 8px; background: var(--kalk); font: 500 15px var(--sans); color: var(--nat); }
+  .pv-valgte { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .pv-valgte:empty { display: none; }
+  .pv-valgte button { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px 0 14px; border: 0; border-radius: 8px; background: var(--nat); color: var(--kalk); font: 600 .8125rem/1 var(--sans); cursor: pointer; }
+  .pv-valgte button span { font-size: 16px; line-height: 1; opacity: .65; }
+  .pv-valgte button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+  @media (pointer: coarse) { .pv-valgte button { min-height: 44px; } }
+  .pv-top ~ .k-valg label:has(input:checked), .k-valg label.pv-skjult { display: none; }
+  .pv-tael { margin: 10px 0 0; font: 600 .875rem/1.3 var(--sans); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pv-tom { margin: 4px 0 10px; color: var(--muted); font: 500 .9375rem/1.4 var(--sans); }
+  /* Bjælken forankres fra toppen i en flade på hele skærmens højde som glasmenuen (assets/glasbund.css): iOS 26 regner bunden
+     forkert, efter tastaturet har været åbent, og her åbner søgefeltet det. Fladen lader klik gå igennem. */
+  .k-pakker .pv-bund { position: fixed; z-index: 35; left: 12px; right: 12px; top: 0; height: 100vh; height: 100dvh; box-sizing: border-box; max-width: 560px; margin-inline: auto; padding-bottom: 24px; display: flex; align-items: flex-end; pointer-events: none; }
+  .k-pakker .pv-bund.pv-ude { display: none; }
+  .pv-bar { flex: 1; display: flex; align-items: center; gap: 12px; padding: 7px 7px 7px 22px; border-radius: 999px; background: var(--nat); color: var(--kalk); box-shadow: 0 14px 34px rgba(14,15,20,.3); pointer-events: auto; }
+  .pv-bar p { margin: 0; font: 600 1rem/1.25 var(--sans); white-space: nowrap; }
+  .pv-bar b { font-variant-numeric: tabular-nums; }
+  .k-pakker .pv-bar .btn { flex: 0 1 auto; margin-left: auto; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--kalk); color: var(--nat); font: 700 1rem/1.15 var(--sans); text-align: center; }
+  .k-pakker .pv-bar .btn:hover { background: #F6F2EA; }
+  @media (max-width: 999px) { .pv-top { top: calc(84px + env(safe-area-inset-top)); } .k-pakker .pv-bund { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); } }
+  @media (max-width: 720px) { .pv-top { top: calc(64px + env(safe-area-inset-top)); } }
+  @media (max-width: 420px) { .pv-bar p { font-size: .9375rem; } .k-pakker .pv-bar .btn { padding: 0 18px; font-size: .9375rem; } }
   .k-pakker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
   .k-pakker .pk { min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--nat); border-radius: 8px; background: var(--kalk); color: var(--nat); font: 500 .875rem/1.3 var(--sans); cursor: pointer; text-align: left; }
   .k-pakker .pk:hover { background: var(--nat); color: var(--kalk); }
@@ -2191,12 +2218,37 @@
   let VAELGER = null; // den pakke, man er ved at bestille, ellers null
   const SKRIV_TIL_OS = '<a href="mailto:mansa@sagsvagt.dk?subject=Skift%20kommune">skriv til os</a>';
   // Højst maks kommuner: de øvrige felter lukkes, når grænsen er nået
+  // Søgningen, chipsene og tælleren over kommunerne (fyldPakke laver .pv-top); kaldes ved hver ændring
+  let PV_MAKS = 1, pvSes = true;
+  function pvTegn() {
+    const top = $(".pv-top"), boks = $("#p-kommuner");
+    if (!top) return;
+    const valgte = [...boks.querySelectorAll("input:checked")], q = top.querySelector("input").value.trim().toLocaleLowerCase("da");
+    top.querySelector(".pv-valgte").innerHTML = valgte.map((i) => `<button type="button" data-fjern="${esc(i.value)}" aria-label="Fjern ${esc(i.nextElementSibling.textContent)}">${esc(i.nextElementSibling.textContent)}<span aria-hidden="true">×</span></button>`).join("");
+    let n = 0;
+    boks.querySelectorAll("label").forEach((l) => { const vis = !q || l.textContent.toLocaleLowerCase("da").includes(q); l.classList.toggle("pv-skjult", !vis); n += vis; });
+    top.querySelector(".pv-tom").hidden = !q || n > 0;
+    const tal = `${valgte.length} af ${PV_MAKS}`;
+    if (top.querySelector(".pv-tael")) top.querySelector(".pv-tael").textContent = `${tal} valgt`;
+    const nb = $(".pv-n"); if (nb) nb.textContent = tal;
+    $(".pv-bund")?.classList.toggle("pv-ude", !pvSes);
+  }
+  document.addEventListener("input", (e) => { if (e.target.closest(".pv-soeg")) pvTegn(); });
+  // Bjælken står kun, mens kommunerne er på skærmen, så den ikke ligger over felterne længere nede
+  new IntersectionObserver(([e]) => { pvSes = e.isIntersecting; $(".pv-bund")?.classList.toggle("pv-ude", !pvSes); }).observe($("#pakke-felt"));
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-fjern]"); if (!t) return;
+    const i = $("#p-kommuner").querySelector(`input[value="${CSS.escape(t.dataset.fjern)}"]`);
+    if (!i) return;
+    i.checked = false; i.dispatchEvent(new Event("change", { bubbles: true }));
+    ($(".pv-valgte button") || $(".pv-soeg input")).focus();
+  });
   const graense = (boks, maks) => { const n = boks.querySelectorAll("input:checked").length; boks.querySelectorAll("input").forEach((i) => (i.disabled = !i.checked && n >= maks)); };
   function fyldPakke() {
     // kort: bestillingen betales med kort eller MobilePay hos QuickPay (api/_betaling.php) i stedet for faktura
     const pk = server?.pakke || "gratis", liste = server?.pakker?.liste || {}, aaben = !!server?.pakker?.aaben, betaler = pk !== "gratis", kort = !!server?.pakker?.kort;
     const valg = VAELGER || (betaler ? pk : null), maks = liste[valg]?.kommuner || 1;
-    $("#p-kommune-titel").textContent = betaler ? `Dine kommuner (${liste[pk]?.navn || ""})` : "Din kommune";
+    $("#p-kommune-titel").textContent = VAELGER ? "Vælg dine kommuner" : betaler ? `Dine kommuner (${liste[pk]?.navn || ""})` : "Din kommune";
     $("#p-kommune").textContent = VALGTE.map(navnPaa).join(", ");
     $("#p-kommune").hidden = !!valg;
     const boks = $("#p-kommuner"); boks.hidden = !valg;
@@ -2205,11 +2257,15 @@
       boks.innerHTML = AABNE.map((k) => `<label><input type="checkbox" value="${esc(k.slug)}"${valgte.includes(k.slug) ? " checked" : ""}><span>${esc(k.navn)}</span></label>`).join("");
       graense(boks, maks);
     }
+    PV_MAKS = maks;
+    $(".pv-top")?.remove();
+    if (valg) boks.insertAdjacentHTML("beforebegin", `<div class="pv-top"><label class="pv-soeg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Søg efter kommune" aria-label="Søg efter kommune" autocomplete="off"></label><div class="pv-valgte" aria-label="Valgte kommuner"></div>${VAELGER ? "" : `<p class="pv-tael" aria-live="polite"></p>`}<p class="pv-tom" hidden>Ingen kommune hedder det.</p></div>`);
     const pakker = $("#p-pakker");
     pakker.innerHTML = VAELGER
-      ? `${kort ? "" : `<input id="p-faktura" maxlength="200" autocomplete="organization" placeholder="Navn eller firma på fakturaen (valgfrit)" aria-label="Navn eller firma på fakturaen">`}<button type="button" class="btn moerk" data-bestil="${VAELGER}">${kort ? "Gå til betaling:" : "Bestil"} ${esc(liste[VAELGER].navn)} til ${liste[VAELGER].pris} kr. pr. måned</button><button type="button" class="link-knap" data-fortryd-pakke>Fortryd</button>`
+      ? `${kort ? "" : `<input id="p-faktura" maxlength="200" autocomplete="organization" placeholder="Navn eller firma på fakturaen (valgfrit)" aria-label="Navn eller firma på fakturaen">`}<div class="pv-bund"><div class="pv-bar"><p><b class="pv-n"></b> valgt</p><button type="button" class="btn moerk" data-bestil="${VAELGER}" aria-label="${kort ? "Gå til betaling for" : "Bestil"} ${esc(liste[VAELGER].navn)} til ${liste[VAELGER].pris} kr. pr. måned">${kort ? "Betal" : "Bestil"} ${esc(liste[VAELGER].navn)} · ${liste[VAELGER].pris} kr./md.</button></div></div><button type="button" class="link-knap" data-fortryd-pakke>Fortryd</button>`
       : !betaler && aaben ? ["plus", "pro"].filter((id) => liste[id]).map((id) => `<button type="button" class="pk" data-pakke="${id}"><b>${esc(liste[id].navn)}</b> · ${liste[id].pris} kr. pr. måned · op til ${liste[id].kommuner} kommuner</button>`).join("") : "";
     pakker.hidden = !pakker.innerHTML;
+    pvTegn();
     const fortryd = server?.fortryd_til;
     const skiftBetaling = server?.betaling && kort ? ` <button type="button" class="link-knap" data-skift-betaling>Skift betaling</button>${server.betaling.fejl ? " Den seneste betaling blev afvist." : ""}` : "";
     $("#p-kommune-hint").innerHTML = betaler ? `${esc(liste[pk].navn)} giver op til ${liste[pk].kommuner} kommuner.${fortryd ? ` Du kan fortryde til og med ${dato(fortryd, { day: "numeric", month: "long" })} og betaler så ingenting.` : ""} <button type="button" class="link-knap" data-opsig>${fortryd ? "Fortryd" : "Opsig"} ${esc(liste[pk].navn)}</button>${skiftBetaling}`
@@ -2236,16 +2292,17 @@
   $("#p-kommuner").addEventListener("change", (e) => {
     const pk = server?.pakke || "gratis", liste = server?.pakker?.liste || {}, boks = e.currentTarget;
     graense(boks, liste[VAELGER || pk]?.kommuner || 1);
+    pvTegn();
     const slugs = [...boks.querySelectorAll("input:checked")].map((i) => i.value);
     if (VAELGER) return; // bestillingen gemmes først med knappen
-    if (!slugs.length) { e.target.checked = true; graense(boks, liste[pk]?.kommuner || 1); $("#p-pakke-svar").textContent = "Vælg mindst én kommune."; return; }
+    if (!slugs.length) { e.target.checked = true; graense(boks, liste[pk]?.kommuner || 1); pvTegn(); $("#p-pakke-svar").textContent = "Vælg mindst én kommune."; return; }
     gemPakke(pk, slugs);
   });
   $("#panel").addEventListener("click", (e) => {
     const t = e.target.closest("[data-pakke],[data-bestil],[data-fortryd-pakke],[data-opsig],[data-skift-betaling]");
     if (!t) return;
     if (t.hasAttribute("data-skift-betaling")) { gemPakke(server.pakke, VALGTE.slice(0, server.pakker?.liste?.[server.pakke]?.kommuner || 1), "", true); return; }
-    if (t.dataset.pakke) { VAELGER = t.dataset.pakke; fyldPakke(); $("#p-kommuner input")?.focus(); }
+    if (t.dataset.pakke) { VAELGER = t.dataset.pakke; fyldPakke(); (matchMedia("(pointer: fine)").matches ? $(".pv-soeg input") : $("#p-kommuner input:not(:checked)"))?.focus(); } // tastaturet springer ikke op på telefonen
     else if (t.hasAttribute("data-fortryd-pakke")) { VAELGER = null; fyldPakke(); }
     else if (t.dataset.bestil) {
       window.svTragt?.tael("bestil-klik"); // tragten: et anonymt tal pr. dag (assets/tragt.js)

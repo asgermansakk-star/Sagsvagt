@@ -61,6 +61,35 @@
         .catch(() => { knap.disabled = false; sig("Det gik ikke. Prøv igen om lidt.", true); });
     });
   }
+  // "Følg" øverst på sagen (avis/byg.mjs, foelgKnap): pillen folder ud til e-mail og flueben. Stedet sendes som emne og bliver
+  // søgeord i profilen (api/tilmeld.php), kommunen er sagens. Samme regler og svar som formularen på login-væggen.
+  const foelg = document.querySelector(".foelg");
+  if (foelg) {
+    const knap = foelg.querySelector(".foelg-knap"), form = foelg.querySelector(".foelg-form");
+    knap.addEventListener("click", () => {
+      knap.setAttribute("aria-expanded", "true"); foelg.classList.add("aaben"); form.hidden = false; form.email.focus();
+      window.svTragt?.tael?.("tilmeld-start");
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const svar = form.querySelector(".foelg-svar"), send = form.querySelector("button"), mail = form.email;
+      const sig = (tekst, fejl) => { svar.textContent = tekst; svar.classList.toggle("fejl", !!fejl); };
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim()) || !mail.checkValidity()) { sig("Skriv en gyldig e-mailadresse.", true); mail.focus(); return; }
+      if (!form.samtykke.checked) { sig("Sæt flueben, så vi må sende dig mails.", true); form.samtykke.focus(); return; }
+      send.disabled = true; sig("Sender …");
+      fetch("/api/tilmeld.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
+        body: JSON.stringify({ email: mail.value.trim(), kommuner: form.dataset.kommune || "", emner: form.dataset.sted || "", kilde: "sag " + location.pathname, kun: "mail", samtykke: true, _honey: form._honey.value }) })
+        .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok, j })))
+        .then(({ ok, j }) => {
+          send.disabled = false;
+          if (!ok) { sig(j.fejl || "Det gik ikke. Prøv igen om lidt.", true); return; }
+          window.svTragt?.tael?.("tilmeld-ok");
+          form.replaceChildren(Object.assign(document.createElement("p"), { className: "foelg-svar", textContent: "Tjek din mail, og tryk på linket. Så får du besked fra næste mandag." }));
+          form.firstChild.setAttribute("role", "status");
+        })
+        .catch(() => { send.disabled = false; sig("Det gik ikke. Prøv igen om lidt.", true); });
+    });
+  }
   // Min avis spørger selv serveren og sætter flaget; linjen om bekræftelsen vises også der
   if (!hent("sv-inde")) { if (lukket) visLoginLag(); return; }
 
