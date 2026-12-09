@@ -76,6 +76,13 @@ function mm_klip(?string $t, int $n): string {
 }
 function mm_hvor(string $u): string { return preg_match('/Lokaludvalg$/u', $u) ? preg_replace('/\s*Lokaludvalg$/u', '', $u) . ' Lokaludvalg' : $u; }
 function mm_lower(string $s): string { return mb_strtolower($s, 'UTF-8'); }
+// En beslutningslinje uden indhold: kun et navn og et udsagnsord ("Teknik- og Miljøudvalget beslutter.", "Økonomiudvalget
+// anbefaler."), som referatet har som overskrift over en tom beslutning, eller næsten ingen bogstaver (":", "1.").
+function mm_tom_beslutning(string $t): bool {
+    $t = trim($t);
+    return preg_match_all('/\p{L}/u', $t) < 3
+        || (bool)preg_match('/^[\p{L}\s,\-–]{0,80}\s(?:beslutter|anbefaler|indstiller|godkender|tiltræder|vedtager|drøfter|orienteres)\s*[.:]?$/iu', $t);
+}
 // Links fra mailen til sagsvagt.dk får ?fra=mm, så besøgstælleren (api/besoeg.php) kan se, at klikket kom fra mandagsmailen.
 // Mailprogrammer sender ikke, hvor man kom fra, så uden den tælles klikket som "direkte". Forsiden (sagsvagt.dk/) får den
 // ikke: med ?… bliver en logget ind læser på den åbne forside i stedet for at komme til sin avis (vagt.html).
@@ -162,18 +169,35 @@ function mm_vaelg_sager(array $data, array $profil, string $idag): array {
     };
     $mine = [];
     foreach ($data['sager'] as $s) { if (!empty($s['r'])) continue; $v = $vurder($s); if ($v['hits'] > 0) $mine[] = $v; }
-    $sketI = fn(int $dage) => array_values(array_filter($mine, fn($s) => $s['st'] !== 'kommer' && mm_alder($idag, $s['dato']) >= 0 && mm_alder($idag, $s['dato']) <= $dage));
-    $dage = 7; $sket = $sketI($dage);
-    if (count($sket) < 3) { $dage = 14; $sket = $sketI($dage); }
-    usort($sket, fn($a, $b) => $b['score'] <=> $a['score']);
+    // Samme sag i flere møder (fx et udvalg, der anbefaler, og Økonomiudvalget, der behandler den bagefter) har samme
+    // overskrift i samme kommune: den står kun én gang i mailen. Kommer den på igen, står den under det, der kommer, for så
+    // er den ikke færdigbehandlet.
+    $noegle = fn(array $s) => ($s['ks'] ?? '') . '|' . mm_lower(preg_replace('/\s+/u', ' ', trim((string)($s['t'] ?? ''))));
+    $unik = function (array $l) use ($noegle): array {
+        $set = []; $ud = [];
+        foreach ($l as $s) { $k = $noegle($s); if (isset($set[$k])) continue; $set[$k] = true; $ud[] = $s; }
+        return $ud;
+    };
     $orient = fn($s) => preg_match('/^(?:[A-Z]-sag\s*-\s*)?orientering/iu', $s['t']) ? 1 : 0;
     $kommer = array_values(array_filter($mine, fn($s) => $s['st'] === 'kommer' && -mm_alder($idag, $s['dato']) >= 0 && -mm_alder($idag, $s['dato']) <= 14));
     usort($kommer, fn($a, $b) => ($orient($a) - $orient($b)) ?: (strcmp($a['dato'], $b['dato']) ?: $b['score'] <=> $a['score']));
-    $brugt = array_column(array_merge(array_slice($sket, 0, MM_VIS), array_slice($kommer, 0, MM_VIS)), 'id');
+    $kommer = $unik($kommer);
+    $paaVej = array_flip(array_map($noegle, $kommer));
+    // Kun det, der er besluttet, står under "Besluttet" (før kom "behandlet" med, fx sager uden beslutning)
+    $sketI = function (int $dage) use ($mine, $idag, $paaVej, $noegle, $unik): array {
+        $l = array_values(array_filter($mine, fn($s) => $s['st'] === 'besluttet' && !isset($paaVej[$noegle($s)]) && mm_alder($idag, $s['dato']) >= 0 && mm_alder($idag, $s['dato']) <= $dage));
+        usort($l, fn($a, $b) => $b['score'] <=> $a['score']);
+        return $unik($l);
+    };
+    $dage = 7; $sket = $sketI($dage);
+    if (count($sket) < 3) { $dage = 14; $sket = $sketI($dage); }
+    $vist = array_merge(array_slice($sket, 0, MM_VIS), array_slice($kommer, 0, MM_VIS));
+    $brugt = array_column($vist, 'id');
+    $set = array_flip(array_map($noegle, $vist));
     $bydel = [];
     if (!empty($profil['bydel'])) {
         foreach ($data['sager'] as $s) {
-            if (($s['u'] ?? '') === $profil['bydel'] && empty($s['r']) && !preg_match(MM_RUTINE, (string)($s['t'] ?? '')) && !in_array($s['id'], $brugt, true) && abs(mm_alder($idag, $s['dato'])) <= 14) $bydel[] = $vurder($s);
+            if (($s['u'] ?? '') === $profil['bydel'] && empty($s['r']) && !preg_match(MM_RUTINE, (string)($s['t'] ?? '')) && !in_array($s['id'], $brugt, true) && !isset($set[$noegle($s)]) && abs(mm_alder($idag, $s['dato'])) <= 14) { $set[$noegle($s)] = true; $bydel[] = $vurder($s); }
             if (count($bydel) === 2) break;
         }
     }
@@ -369,10 +393,19 @@ function mm_nat_haar(bool $lys): string {
     $f = $lys ? MM_C['rule'] : MM_N['haar'];
     return "<tr><td style=\"padding:0 24px;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td height=\"1\" bgcolor=\"{$f}\" style=\"background:{$f};font-size:0;line-height:0;\">&nbsp;</td></tr></table></td></tr>\n";
 }
-// "Og N sager mere" som knap med streg (8 px hjørner)
-function mm_nat_flere(bool $lys, int $n): string {
-    $f = $lys ? MM_C['nat'] : MM_C['kalkLys']; $S = MM_SANS;
-    return "<tr><td style=\"padding:4px 24px 28px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"border:1px solid {$f};border-radius:8px;\"><a href=\"" . mm_fra(MM_SITE . 'min/#sager') . "\" style=\"display:inline-block;padding:14px 20px;font:700 15px/1 {$S};color:{$f};text-decoration:none;\">Og {$n} " . ($n === 1 ? 'sag' : 'sager') . " mere om dine emner ›</a></td></tr></table></td></tr>\n";
+// "Og N sager mere": linket skal kunne åbnes uden login. Har man skrevet sig op med kun sin e-mail, har man ingen adgangskode,
+// og min/#sager er bag login. Én sag mere: selve sagen. Flere: emnesiden for den første af dem i dens kommune (emne/ i
+// København, ellers kommune/<slug>/emne/), som også er åben. Uden emne eller kommune: den første sag.
+function mm_flere_link(array $rest, callable $linkTil): string {
+    $s = $rest[0];
+    $e = (string)(($s['mE'] ?? [])[0] ?? ($s['e'] ?? [])[0] ?? '');
+    if (count($rest) === 1 || $e === '' || empty($s['ks'])) return $linkTil($s);
+    return mm_fra(MM_SITE . ($s['ks'] === 'koebenhavn' ? '' : "kommune/{$s['ks']}/") . "emne/{$e}.html");
+}
+// "Og N sager mere" som knap med streg (8 px hjørner). $rest: sagerne, der ikke er plads til
+function mm_nat_flere(bool $lys, array $rest, callable $linkTil): string {
+    $f = $lys ? MM_C['nat'] : MM_C['kalkLys']; $S = MM_SANS; $n = count($rest);
+    return "<tr><td style=\"padding:4px 24px 28px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"border:1px solid {$f};border-radius:8px;\"><a href=\"" . mm_esc(mm_flere_link($rest, $linkTil)) . "\" style=\"display:inline-block;padding:14px 20px;font:700 15px/1 {$S};color:{$f};text-decoration:none;\">Og {$n} " . ($n === 1 ? 'sag' : 'sager') . " mere om dine emner ›</a></td></tr></table></td></tr>\n";
 }
 // Bunden på Nat: logosymbolet og den samme tekst centreret
 function mm_nat_bund(string $modtager, string $afmeld = ''): string {
@@ -421,6 +454,13 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
           . "  <p style=\"margin:6px 0 0;font:12px/1.4 {$S};color:{$P['mu']};\"><b style=\"color:{$P['tx']};\">{$t['for']}</b> for · <b style=\"color:{$P['tx']};\">{$t['imod']}</b> imod" . (!empty($t['undlod']) ? " · <b style=\"color:{$P['tx']};\">{$t['undlod']}</b> undlod" : '') . '</p>';
     };
 
+    // Beslutningen, som den står i mailen: udfaldet, ellers kommunens beslutningstekst. Tom, når der ikke står andet end
+    // udvalget og et udsagnsord (mm_tom_beslutning), så mailen aldrig skriver "Beslutning: Teknik- og Miljøudvalget beslutter."
+    $beslutning = function (array $s): string {
+        $ud = (string)($s['ud'] ?? ''); $kb = (string)($s['kb'] ?? '');
+        if ($s['st'] !== 'besluttet' || mm_tom_beslutning($ud !== '' ? $ud : $kb)) return '';
+        return $ud !== '' ? $ud : mm_klip($kb, 220);
+    };
     // Status og sted over overskriften
     $status = fn(array $s, bool $lang, array $P) => $s['st'] === 'besluttet' ? "<span style=\"color:{$P['besl']};font-weight:700;\">Besluttet " . mm_kort($s['dato']) . '</span>'
         : ($s['st'] === 'kommer' ? "<span style=\"color:{$P['kom']};font-weight:700;\">" . mm_esc(mm_stor(mm_dato($s['dato'], true))) . '</span>'
@@ -437,10 +477,10 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
           . '</td></tr>';
     };
     // Den store sag: emnetegningen øverst i blokken, derefter status, overskrift og beslutningen (eller resuméet, hvis der ikke er en)
-    $sag = function (array $s, array $P) use ($S, $linkTil, $hvorSag, $stemmer, $afst, $status, $mere): string {
-        $ud = $s['ud'] ?? ''; $kb = $s['kb'] ?? '';
-        $besl = $s['st'] === 'besluttet' && ($ud || $kb)
-            ? "<p style=\"margin:12px 0 0;font:15px/1.5 {$S};color:{$P['tx']};\"><b style=\"color:{$P['besl']};\">Beslutning:</b> " . mm_esc($ud ?: mm_klip($kb, 220)) . ($ud ? $stemmer($s) : '') . '</p>' : '';
+    $sag = function (array $s, array $P) use ($S, $linkTil, $hvorSag, $stemmer, $afst, $status, $mere, $beslutning): string {
+        $ud = $s['ud'] ?? ''; $bt = $beslutning($s);
+        $besl = $bt !== ''
+            ? "<p style=\"margin:12px 0 0;font:15px/1.5 {$S};color:{$P['tx']};\"><b style=\"color:{$P['besl']};\">Beslutning:</b> " . mm_esc($bt) . ($ud ? $stemmer($s) : '') . '</p>' : '';
         return "<tr><td style=\"padding:20px 24px 22px;\">\n"
           . '  <a href="' . mm_esc($linkTil($s)) . '" style="text-decoration:none;"><img src="' . mm_billede($s) . "\" width=\"552\" height=\"310\" alt=\"\" style=\"display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:14px 4px;\"></a>\n"
           . "  <p style=\"margin:18px 0 6px;font:600 12px/1.45 {$S};color:{$P['mu']};\">" . $status($s, true, $P) . ' · ' . mm_esc($hvorSag($s)) . "</p>\n"
@@ -450,12 +490,12 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
           . '</td></tr>';
     };
     // fuld: den første sag vises stort (bydelen vises kun kort); en lige hårstreg mellem sagerne; "flere" som knap nederst
-    $sektion = function (bool $lys, string $titel, array $liste, int $flere, bool $fuld = true, string $top = '', string $label = '', string $ikon = '') use ($sag, $kortSag): string {
+    $sektion = function (bool $lys, string $titel, array $liste, array $rest, bool $fuld = true, string $top = '', string $label = '', string $ikon = '') use ($sag, $kortSag, $linkTil): string {
         if (!$liste) return '';
         $P = $lys ? MM_LYS : MM_MRK;
         $h = $top;
         foreach (array_values($liste) as $i => $s) $h .= ($i > 0 ? mm_nat_haar($lys) : '') . (($i === 0 && $fuld) ? $sag($s, $P) : $kortSag($s, $P));
-        if ($flere) $h .= mm_nat_flere($lys, $flere);
+        if ($rest) $h .= mm_nat_flere($lys, $rest, $linkTil);
         return mm_nat_blok($lys, $titel, '', $h, $label, $ikon);
     };
 
@@ -493,18 +533,18 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     if ($kort === '') foreach ($data['sager'] as $s) if (!empty($s['ks'])) { $kort = (string)$s['ks']; break; }
     $html = mm_nat_top($emne, $preheader, $uge, $idag, $kort) . mm_nat_hoved('God morgen' . ($navn !== '' ? ', ' . $navn : '') . '.', $ugensTal !== '' ? '' : $titel, $under)
       . ($lancer ? mm_lancering_blok($kort) : '')
-      . $sektion(true, $v['dage'] === 7 ? 'Besluttet i ugen der gik' : 'Besluttet de seneste to uger', $v['besluttet'], $v['flereBesluttet'], true, '', '', MM_MAIL . 'besluttet.png')
-      . $sektion(false, 'Det skal de tage stilling til', $v['kommer'], $v['flereKommer'], true, $kalender, 'De næste to uger')
-      . $sektion(false, 'Fra ' . $bydelNavn, $v['bydel'], 0, false, '', '', MM_MAIL . 'bydel-moerk.png')
+      . $sektion(true, $v['dage'] === 7 ? 'Besluttet i ugen der gik' : 'Besluttet de seneste to uger', $v['besluttet'], array_slice($v['alleSket'], MM_VIS), true, '', '', MM_MAIL . 'besluttet.png')
+      . $sektion(false, 'Det skal de tage stilling til', $v['kommer'], array_slice($v['alleKommer'], MM_VIS), true, $kalender, 'De næste to uger')
+      . $sektion(false, 'Fra ' . $bydelNavn, $v['bydel'], [], false, '', '', MM_MAIL . 'bydel-moerk.png')
       . ($lancer ? mm_feedback_boks() : ($spoerg !== '' ? mm_spoerg_boks($spoerg) : ''))
       . mm_nat_bund($modtager, $afmeld);
 
     // Ren tekst til mailprogrammer, der ikke viser HTML
-    $linje = function (array $s) use ($hvorSag, $linkTil): string {
-        $ud = $s['ud'] ?? ''; $kb = $s['kb'] ?? '';
+    $linje = function (array $s) use ($hvorSag, $linkTil, $beslutning): string {
+        $ud = $s['ud'] ?? ''; $bt = $beslutning($s);
         return '- ' . $s['t'] . "\n  " . ($s['st'] === 'besluttet' ? 'Besluttet ' . mm_kort($s['dato']) : ($s['st'] === 'kommer' ? 'På dagsordenen ' . mm_kort($s['dato']) : 'Behandlet ' . mm_kort($s['dato'])))
           . ', ' . $hvorSag($s)
-          . ($s['st'] === 'besluttet' && ($ud || $kb) ? "\n  " . ($ud ?: mm_klip($kb, 220)) . ($ud && !empty($s['tal']) ? " {$s['tal']['for']} for, {$s['tal']['imod']} imod." : '') : '')
+          . ($bt !== '' ? "\n  " . $bt . ($ud && !empty($s['tal']) ? " {$s['tal']['for']} for, {$s['tal']['imod']} imod." : '') : '')
           . "\n  " . $linkTil($s);
     };
     $del = fn(string $t, array $l) => $l ? "\n\n" . mb_strtoupper($t) . "\n\n" . implode("\n\n", array_map($linje, $l)) : '';
