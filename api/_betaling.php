@@ -98,6 +98,12 @@ function plus_maaned(string $d, ?string $anker = null): string {
     $n = (new DateTimeImmutable($d))->modify('first day of next month');
     return $n->format('Y-m-') . sprintf('%02d', min((int)(new DateTimeImmutable($anker ?? $d))->format('j'), (int)$n->format('t')));
 }
+// Første betalingsdag efter $dag, regnet i hele måneder fra bestillingsdagen
+function betal_naeste_betalingsdag(string $pakkeFra, string $dag): string {
+    $d = $pakkeFra;
+    while ($d <= $dag) $d = plus_maaned($d, $pakkeFra);
+    return $d;
+}
 // Første dag, hvor der må trækkes: dagen efter fortrydelsesfristen
 function betal_foerste_traek(string $pakkeFra): string { return date('Y-m-d', strtotime(pakke_fortryd_til($pakkeFra) . ' +1 day')); }
 
@@ -152,11 +158,17 @@ function betal_aftale_svar(PDO $db, array $s): string {
     $db->prepare("UPDATE betal_aftaler SET status = 'aktiv', aktiv_fra = ?, metode = ?, test = ? WHERE id = ?")->execute([nu(), $metode, empty($s['test_mode']) ? 0 : 1, $a['id']]);
     $gamle = $db->prepare("SELECT * FROM betal_aftaler WHERE abonnent_id = ? AND status = 'aktiv' AND id <> ?"); $gamle->execute([$b['id'], $a['id']]);
     $betaltTil = null;
-    foreach ($gamle->fetchAll() as $g) {
+    $gamle = $gamle->fetchAll();
+    foreach ($gamle as $g) {
         // Skift betaling (nyt kort) eller skift mellem Plus og Pro: det, der er betalt, følger med, så måneden ikke trækkes igen
         if (pakke_af($b) !== 'gratis' && $g['betalt_til'] && $g['betalt_til'] > (string)$betaltTil) $betaltTil = $g['betalt_til'];
         betal_opsig_aftale($db, $g);
     }
+    // Fra faktura til kort: de måneder, der er faktureret, må ikke trækkes igen. Er fortrydelsesfristen udløbet, dækker
+    // fakturaen til næste betalingsdag efter i dag, og kortet tager over derfra. Løber fristen, er der intet faktureret endnu,
+    // så kortet betaler fra bestillingsdagen som en ny bestilling (fundet af Testpipeline 9/12-2026).
+    if (!$gamle && pakke_af($b) !== 'gratis' && !empty($b['pakke_fra']) && !pakke_kan_fortryde($b))
+        $betaltTil = betal_naeste_betalingsdag($b['pakke_fra'], i_dag());
     if ($betaltTil) $db->prepare('UPDATE betal_aftaler SET betalt_til = ? WHERE id = ?')->execute([$betaltTil, $a['id']]);
     $nu = pakke_af($b); $ny = $a['pakke'];
     $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ?, kommuner = ? WHERE id = ?')
@@ -280,11 +292,12 @@ function betal_maaske_traek(bool $tving = false): array {
             $periode = $a['betalt_til'] ?: $a['pakke_fra'];
             if ($periode > $idag || betal_foerste_traek($a['pakke_fra']) > $idag) continue; // ikke forfaldent, eller fortrydelsesfristen løber
             // Også træk på en tidligere aftale tæller (et skift, mens et træk afventer svar), så perioden ikke trækkes to gange
-            $sidst = $db->prepare('SELECT status, oprettet FROM betal_traek WHERE abonnent_id = ? AND periode_fra = ? ORDER BY id DESC LIMIT 1');
+            $sidst = $db->prepare('SELECT status, oprettet, aftale_id FROM betal_traek WHERE abonnent_id = ? AND periode_fra = ? ORDER BY id DESC LIMIT 1');
             $sidst->execute([$a['abonnent_id'], $periode]);
             $s = $sidst->fetch();
             if ($s && $s['status'] === 'afventer') { $ud['afventer']++; continue; }
-            if ($s && $s['status'] === 'afvist' && substr($s['oprettet'], 0, 10) > date('Y-m-d', strtotime("$idag -" . BETAL_PAUSE_DAGE . ' days'))) continue;
+            // Pausen efter et afvist træk gælder kun samme aftale; en ny aftale (nyt kort eller skift) prøver med det samme
+            if ($s && $s['status'] === 'afvist' && (int)$s['aftale_id'] === (int)$a['id'] && substr($s['oprettet'], 0, 10) > date('Y-m-d', strtotime("$idag -" . BETAL_PAUSE_DAGE . ' days'))) continue;
             try { betal_traek_en($db, $a, $periode); $ud['trukket']++; } catch (Throwable $e) { $ud['fejl'][] = "Aftale {$a['id']}: " . $e->getMessage(); }
         }
     } finally { indst_slip('laas:betaling'); }

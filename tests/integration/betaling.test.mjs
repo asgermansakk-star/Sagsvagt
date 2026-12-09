@@ -374,3 +374,57 @@ test("skift med faktura beholder også bestillingsdagen", async () => {
     assert.doesNotMatch(proMail, /fortrydelsesret/);
   } finally { koer("UPDATE indstillinger SET vaerdi = '1' WHERE noegle = 'betaling:kort'"); }
 });
+
+test("fra faktura til kort: de fakturerede måneder trækkes ikke igen (fund C, Testpipeline 9/12)", async () => {
+  const fakturaPlus = async (m, dageSiden) => {
+    koer("UPDATE indstillinger SET vaerdi = '0' WHERE noegle = 'betaling:kort'");
+    const c = await laeser(m);
+    await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+    koer(`UPDATE abonnenter SET pakke_fra = '${dag(-dageSiden)}' WHERE email = '${m}'`);
+    koer("UPDATE indstillinger SET vaerdi = '1' WHERE noegle = 'betaling:kort'");
+    return c;
+  };
+  // Faktura-Plus i to måneder, så Pro med kort: kortet tager over fra næste betalingsdag efter i dag
+  const m = "faktura-kort@example.test";
+  const c = await fakturaPlus(m, 61);
+  assert.ok((await (await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn"] }, c)).json()).betal_url);
+  await godkend(m);
+  assert.equal(abonnent(m).pakke_fra, dag(-61));
+  const til = aftale(m).betalt_til;
+  assert.ok(til > dag(0) && til <= dag(31), `betalt_til ${til} er næste betalingsdag`);
+  const foer = kald.length;
+  assert.equal((await traek()).trukket, 0, "intet træk for måneder, der er faktureret");
+  assert.equal(kald.filter((k, i) => i >= foer && /recurring/.test(k.sti)).length, 0);
+  // Samme for Skift betaling med samme pakke (faktura-Plus til kort-Plus)
+  const m2 = "faktura-kort2@example.test";
+  const c2 = await fakturaPlus(m2, 45);
+  assert.ok((await (await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"], nyt_kort: true }, c2)).json()).betal_url);
+  await godkend(m2);
+  assert.ok(aftale(m2).betalt_til > dag(0));
+  assert.equal((await traek()).trukket, 0);
+  // Løber fristen endnu, er intet faktureret: kortet betaler fra bestillingsdagen, når fristen er udløbet
+  const m3 = "faktura-kort3@example.test";
+  const c3 = await fakturaPlus(m3, 3);
+  await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn"] }, c3);
+  await godkend(m3);
+  assert.equal(aftale(m3).betalt_til, null);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-15)}' WHERE email = '${m3}'`);
+  assert.equal((await traek()).trukket, 1);
+  assert.equal(sidsteTraek(m3).periode_fra, dag(-15));
+});
+
+test("et afvist træk på den gamle aftale får ikke den nye aftale til at vente", async () => {
+  const m = "afvist-skift@example.test";
+  const c = await laeser(m);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+  await godkend(m);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-15)}' WHERE email = '${m}'`);
+  assert.equal((await traek()).trukket, 1);
+  const t = sidsteTraek(m);
+  await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn"] }, c);
+  await godkend(m);
+  const s = await svarFraQp("Payment", { id: +t.qp_id, order_id: t.ordre, accepted: false, state: "rejected", operations: [op("authorize", "40000")] });
+  assert.equal((await s.json()).udfald, "afvist");
+  assert.equal((await traek()).trukket, 1, "den nye aftale trækker med det samme");
+  assert.equal(kald.at(-1).krop.amount, 9900);
+});
