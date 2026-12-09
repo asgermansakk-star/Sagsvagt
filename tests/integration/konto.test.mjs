@@ -241,3 +241,91 @@ test("tabellen forsoeg har et indeks på nøgle og tid, og det laves kun én gan
   const plan = sql("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM forsoeg WHERE noegle = 'x' AND tid > 0").map((r) => r.detail).join(" ");
   assert.match(plan, /USING (COVERING )?INDEX forsoeg_noegle/);
 });
+
+// ---------- Endepunkter, der ikke havde test: adgang, logud, profil og afmeld ----------
+async function bekraeftetKonto(email) {
+  const c = cookie(await tilmeld(email));
+  const b = await bekraeft(email, c);
+  assert.equal(b.status, 303);
+  return cookie(b);
+}
+
+test("adgang.php: kun links til ny eller valgt adgangskode virker, én gang, og andre links holder op med at virke", async () => {
+  const m = "adgang@example.test";
+  await tilmeld(m);
+  // Bekræftelseslinket (14 dage, kan ligge i andres mailfiltre) må ikke sætte en adgangskode
+  const bekraeftToken = link(m).match(/t=([a-f0-9]{64})/)[1];
+  assert.equal((await post("adgang.php", { token: bekraeftToken, handling: "tjek" })).status, 410);
+  assert.equal((await post("adgang.php", { token: bekraeftToken, handling: "saet", adgangskode: "noget-helt-nyt-123" })).status, 410);
+  assert.equal((await post("adgang.php", { token: "abc", handling: "tjek" })).status, 410);
+  assert.equal((await post("adgang.php", { handling: "tjek" })).status, 410);
+  assert.equal((await fetch(API + "adgang.php", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 403, "kræver headeren");
+  await bekraeft(m, ""); // anden browser: koden slettes, og der laves et opret-link (som i M2-testen)
+  const id = sql(`SELECT id FROM abonnenter WHERE email = '${m}'`)[0].id;
+  const nyt = () => kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; echo lav_token(${id}, 'nulstil', 1);`);
+  const token = nyt();
+  assert.deepEqual(await (await post("adgang.php", { token, handling: "tjek" })).json(), { email: m, type: "nulstil" });
+  for (const [kode, fejl] of [["kort", /mindst 10 tegn/], [m, /må ikke være din e-mail/], ["x".repeat(201), /for lang/]]) {
+    const r = await post("adgang.php", { token, handling: "saet", adgangskode: kode });
+    assert.equal(r.status, 400); assert.match((await r.json()).fejl, fejl);
+  }
+  const ekstra = kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; echo lav_token(${id}, 'opret', 1);`); // et andet ubrugt link
+  const r = await post("adgang.php", { token, handling: "saet", adgangskode: "adgang-kode-" + PORT });
+  assert.equal(r.status, 200);
+  assert.equal((await mig(cookie(r))).email, m);
+  assert.equal(raekke(m).status, "aktiv");
+  assert.equal((await post("adgang.php", { token, handling: "saet", adgangskode: "igen-igen-" + PORT })).status, 410, "kun én gang");
+  assert.equal((await post("adgang.php", { token: ekstra, handling: "tjek" })).status, 410, "andre ubrugte links virker ikke længere");
+  assert.equal((await post("login.php", { email: m, adgangskode: "adgang-kode-" + PORT })).status, 200);
+});
+
+test("logud.php: kun POST med headeren, og bagefter er sessionen væk", async () => {
+  const c = await bekraeftetKonto("logud@example.test");
+  assert.equal((await mig(c)).email, "logud@example.test");
+  assert.equal((await fetch(API + "logud.php", { headers: { cookie: c } })).status, 405);
+  assert.equal((await fetch(API + "logud.php", { method: "POST", headers: { "Content-Type": "application/json", cookie: c }, body: "{}" })).status, 403);
+  assert.equal((await mig(c)).email, "logud@example.test", "stadig logget ind efter afviste forsøg");
+  const r = await post("logud.php", {}, c);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.getSetCookie().join(";"), /sagsvagt=;|sagsvagt=deleted/);
+  assert.equal(await mig(c), 401);
+});
+
+test("profil.php: kræver login, gemmer profilen renset og kun adresser i Danmark", async () => {
+  assert.equal((await post("profil.php", { navn: "X" })).status, 401);
+  const c = await bekraeftetKonto("profil@example.test");
+  const r = await post("profil.php", { navn: "  Pia Profil  ", emner: ["skole", "", 7, "x".repeat(30)], ord: ["havn"], bydel: "Vesterbro", gemte: ["sag-1"], ikon: "<b>hus</b>!",
+    adresse: { tekst: "Vesterbrogade 1, 1620 København V", lat: 55.6731, lon: 12.5641, radius: 999 }, kommuner: "Aarhus" }, c);
+  assert.equal(r.status, 200);
+  const p = (await mig(c)).profil;
+  assert.equal(p.navn, "Pia Profil");
+  assert.deepEqual(p.emner, ["skole", "7", "x".repeat(20)]);
+  assert.equal(p.ikon, "bhusb");
+  assert.deepEqual(p.adresse, { tekst: "Vesterbrogade 1, 1620 København V", lat: 55.6731, lon: 12.5641, bydel: null, radius: 1000 });
+  assert.equal(raekke("profil@example.test").status, "aktiv");
+  assert.equal(sql("SELECT kommuner FROM abonnenter WHERE email = 'profil@example.test'")[0].kommuner, "København", "kommunerne ændres ikke herfra");
+  assert.equal((await post("profil.php", { adresse: { tekst: "Berlin", lat: 52.52, lon: 13.4 } }, c)).status, 200);
+  assert.equal((await mig(c)).profil.adresse, null);
+});
+
+test("afmeld.php: kræver det signerede link, GET ændrer intet, POST afmelder mails, men kontoen findes stadig", async () => {
+  const m = "afmeld@example.test";
+  const c = await bekraeftetKonto(m);
+  const id = sql(`SELECT id FROM abonnenter WHERE email = '${m}'`)[0].id;
+  const url = kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; echo afmeld_link(${id});`);
+  assert.equal((await fetch(url.replace(/t=[a-f0-9]+/, "t=" + "0".repeat(32)), { method: "POST" })).status, 400);
+  assert.equal((await fetch(url.replace(`id=${id}`, `id=${id + 1}`), { method: "POST" })).status, 400, "signaturen gælder kun ét id");
+  const side = await (await fetch(url)).text();
+  assert.match(side, /Ja, afmeld mig/);
+  assert.equal(sql(`SELECT mail_afmeldt FROM abonnenter WHERE id = ${id}`)[0].mail_afmeldt, null, "GET afmelder ikke");
+  tabeller();
+  koer(`INSERT INTO mandagsmail_koe (abonnent_id, uge, emne, html, tekst, send_efter) VALUES (${id}, '2026-W51', 'x', 'x', 'x', '2026-12-21T06:00:00Z')`);
+  const r = await fetch(url, { method: "POST" });
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /Din konto findes stadig/);
+  const [a] = sql(`SELECT status, samtykke, mail_afmeldt FROM abonnenter WHERE id = ${id}`);
+  assert.equal(a.status, "aktiv"); assert.equal(a.samtykke, "nej"); assert.ok(a.mail_afmeldt);
+  assert.equal(sql(`SELECT COUNT(*) n FROM mandagsmail_koe WHERE abonnent_id = ${id}`)[0].n, 0, "ugens planlagte mail fjernes");
+  assert.equal((await mig(c)).email, m, "stadig logget ind");
+  assert.match(await (await fetch(url, { method: "POST" })).text(), /Du er afmeldt/);
+});
