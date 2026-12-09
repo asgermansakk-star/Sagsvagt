@@ -99,3 +99,20 @@ test("kun én robot ad gangen, og en upload stoppes aldrig midt i", () => {
   const job = yml.slice(yml.indexOf("\n  opdater:"), yml.indexOf("\n    steps:"));
   assert.match(job, /\n {4}concurrency:\n {6}group: opdater-avisen\n {6}cancel-in-progress: false\n/);
 });
+
+test("alle hentetrin fortsætter ved fejl, og en opsummering til sidst viser, hvad der fejlede", async () => {
+  const { KILDER, ANDRE } = await import("../../.github/scripts/hentestatus.mjs");
+  for (const k of KILDER) {
+    const t = upload(k.id);
+    assert.match(t.tekst, /continue-on-error: true/, k.id);
+    // Loggen gemmes til opsummeringen, og trinnet fejler stadig, når scriptet fejler (pipefail)
+    assert.match(t.tekst, /set -o pipefail/, k.id);
+    assert.match(t.tekst, new RegExp(`2>&1 \\| tee "\\$RUNNER_TEMP/hent/${k.id}\\.log"`), k.id);
+  }
+  for (const id of Object.keys(ANDRE)) assert.match(upload(id).tekst, /continue-on-error: true/, id);
+  const sidst = alle.at(-1);
+  assert.equal(sidst.navn, "Opsummering af hentningen");
+  assert.match(sidst.tekst, /run: node \.github\/scripts\/hentestatus\.mjs/);
+  assert.match(sidst.tekst, /STEPS: \$\{\{ toJSON\(steps\) \}\}/);
+  assert.match(sidst.tekst, /!cancelled\(\)/);
+});

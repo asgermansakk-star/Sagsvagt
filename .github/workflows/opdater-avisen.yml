@@ -73,9 +73,16 @@ jobs:
 
       # Ved push bygger vi bare det, der er i repoet; robotten kører kun på tidsplan/manuelt,
       # eller når commit-beskeden indeholder [hent]
+      # Alle hentetrin har continue-on-error, så én kilde ikke stopper de andre, og et id, så "Opsummering af
+      # hentningen" til sidst kan vise, hvad der fejlede. Kildernes log gemmes i $RUNNER_TEMP/hent/ til opsummeringen.
       - name: Hent nye sager fra kk.dk
+        id: kk
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
-        run: node avis/hent-kk.mjs
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-kk.mjs 2>&1 | tee "$RUNNER_TEMP/hent/kk.log"
         env:
           SIDER: "2"
 
@@ -88,6 +95,7 @@ jobs:
       # Find FirstAgenda-portalen for kommuner, vi ikke har endnu (tjekkes højst én gang om ugen pr. kommune),
       # og åbn de næste BATCH kommuner. Første hentning og første upload af en kommune er tung, derfor i bidder.
       - name: Find og åbn nye kommuner
+        id: nyekommuner
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/find-kommuner.mjs && node avis/aabn-kommuner.mjs
@@ -97,20 +105,26 @@ jobs:
       # Natkort til toppen af mandagsmailen, forsiden og Min avis for kommuner, der lige er åbnet.
       # avis/natkort.mjs laver kun de kort, der mangler, og stopper aldrig robotten.
       - name: Natkort til nye kommuner
+        id: natkort
         continue-on-error: true
         run: node avis/natkort.mjs
 
       # Kort over hele kommunen med kommunegrænsen til toppen af mandagsmailen. Laver kun de kort, der mangler.
       - name: Kommunekort til nye kommuner
+        id: kommunekort
         continue-on-error: true
         run: node avis/kommunekort.mjs
 
       # Kommunerne hentes ti ad gangen (hver server får stadig kun én forespørgsel ad gangen).
       # DAGE: hvor langt tilbage en ny kommune hentes første gang.
       - name: Hent nye sager fra andre kommuner (FirstAgenda)
+        id: firstagenda
         if: steps.parser.outcome == 'success' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]'))
         continue-on-error: true
-        run: node avis/hent-firstagenda.mjs
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-firstagenda.mjs 2>&1 | tee "$RUNNER_TEMP/hent/firstagenda.log"
         env:
           SAMTIDIG: "10"
           DAGE: "120"
@@ -118,22 +132,31 @@ jobs:
       # Kommuner med Åben Dagsorden (Glostrup og Syddjurs) læses som HTML fra portalen, ikke som PDF,
       # så de hentes også, når PDF-parseren fejler.
       - name: Hent nye sager fra andre kommuner (Åben Dagsorden)
+        id: aabendagsorden
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
-        run: node avis/hent-aabendagsorden.mjs
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-aabendagsorden.mjs 2>&1 | tee "$RUNNER_TEMP/hent/aabendagsorden.log"
         env:
           DAGE: "120"
 
       # Kommuner med dagsordenerne på egen hjemmeside (avis/hent-kommunesider.mjs: Frederikssund, Hedensted, Aalborg,
       # Ringkøbing-Skjern og Norddjurs). Norddjurs' punkter er PDF'er, så pdftotext skal være installeret (trinnet ovenfor).
       - name: Hent nye sager fra andre kommuner (egne hjemmesider)
+        id: kommunesider
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
-        run: node avis/hent-kommunesider.mjs
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-kommunesider.mjs 2>&1 | tee "$RUNNER_TEMP/hent/kommunesider.log"
         env:
           DAGE: "120"
 
       - name: Kvalitet pr. kommune
+        id: kvalitet
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/kvalitet.mjs
@@ -141,6 +164,7 @@ jobs:
       # "Hvad betyder det for dig?" og "For og imod" til de vigtigste nye sager (avis/perspektiv.mjs) med Claude Sonnet 5.5.
       # Asgers ja 27/10. Loftet er 10 sager pr. kørsel, ca. 0,10 dollar (variablen PERSPEKTIV_MAKS styrer det).
       - name: Skriv For og imod med AI
+        id: perspektiv
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/perspektiv.mjs
@@ -153,6 +177,7 @@ jobs:
       # 9. klasse kan forstå dem. Asgers ja 3/12-2026. Hvert resumé tjekkes for tal, der ikke står i sagen, og fagord, og
       # rettes én gang. Gemmes i avis/resume.json og vises på sagssiderne. Ca. 0,13 cent pr. sag; loftet er 0,50 dollar pr. kørsel.
       - name: Resuméer i almindeligt sprog
+        id: resume
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/resume-lav.mjs
@@ -164,6 +189,7 @@ jobs:
       # "Det skrev medierne" (avis/medier.mjs): lokale mediers RSS matches med sagerne, og kun overskrift, medie, dato og link
       # gemmes i data/medier.json. Feedene har kun det seneste døgn, så den kører hver gang. Fejler et feed, bygges avisen som før.
       - name: Find mediernes artikler om sagerne
+        id: medier
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/medier.mjs
@@ -173,6 +199,7 @@ jobs:
       # overskrift og link). Steder slås op i OpenStreetMap, højst 150 nye pr. kørsel, og huskes i data/naerhed/geokode.json.
       # Skriver assets/naerhed.json. Fejler en kilde, bruges den forrige.
       - name: Nær dig (radaren i Min avis)
+        id: naerhed
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/naerhed.mjs
@@ -775,3 +802,12 @@ jobs:
         run: |
           echo "::error::avis/linktjek.mjs fandt døde interne links (se trinnet Linktjek). Avisen er opdateret og uploadet alligevel."
           exit 1
+
+      # Hentetrinnene har continue-on-error, så kørslen er grøn, selv om en hentning fejler. Her samles det i kørslens
+      # Summary med en advarsel pr. kørsel; fejler en hel kilde (fx alle FirstAgenda-kommuner), står det øverst og som
+      # fejl-annotering (.github/scripts/hentestatus.mjs). !cancelled(): også når byggeriet eller uploaden fejlede.
+      - name: Opsummering af hentningen
+        if: ${{ !cancelled() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')) }}
+        run: node .github/scripts/hentestatus.mjs
+        env:
+          STEPS: ${{ toJSON(steps) }}
