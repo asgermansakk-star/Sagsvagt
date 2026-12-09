@@ -105,7 +105,9 @@ test("skriver nogen sig op med en adresse, der findes, bliver de ikke logget ind
   const m = "ny@example.test";
   const r = await post("tilmeld.php", { email: m, fornavn: "Fremmed", efternavn: "X", kommuner: "København", adgangskode: "en-helt-anden-kode-1" });
   assert.equal(r.status, 200);
-  assert.equal((await r.json()).inde, undefined);
+  const j = await r.json();
+  assert.equal(j.inde, true, "samme svar som for en ny adresse, så svaret ikke afslører, at adressen findes");
+  assert.deepEqual(Object.keys(j), ["ok", "bekraeft", "inde", "senest"]);
   assert.equal(await mig(cookie(r)), 401);
   assert.equal((await post("login.php", { email: m, adgangskode: "en-helt-anden-kode-1" })).status, 401, "den nye kode virker ikke");
 });

@@ -16,6 +16,21 @@ function svar(int $kode, array $data = []): never {
     exit;
 }
 function fejl(int $kode, string $besked): never { svar($kode, ['fejl' => $besked]); }
+// Sender svaret nu og lukker forbindelsen, så arbejdet bagefter (fx en mail over SMTP) ikke kan måles på svartiden. Kan PHP
+// ikke lukke forbindelsen før tid (fastcgi_finish_request og litespeed_finish_request findes ikke, fx php -S i testene),
+// sendes intet, og der svares false; så skal kalderen selv svare til sidst som før.
+function svar_foerst(array $data): bool {
+    $luk = function_exists('fastcgi_finish_request') ? 'fastcgi_finish_request' : (function_exists('litespeed_finish_request') ? 'litespeed_finish_request' : null);
+    if (!$luk) return false;
+    http_response_code(200);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+    ignore_user_abort(true);
+    $luk();
+    return true;
+}
 function nu(): string { return gmdate('Y-m-d\TH:i:s\Z'); }
 
 // ---------- Sikkerhed ----------

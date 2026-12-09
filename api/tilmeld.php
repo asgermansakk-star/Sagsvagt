@@ -7,7 +7,7 @@
 // så ingen kan komme ind på en andens konto ved at skrive sig op med den.
 // Tilmelder samme e-mail sig igen, før den er bekræftet, gælder de nye valg. En bekræftet tilmelding ændres aldrig herfra
 // (ellers kunne enhver, der kender en e-mail, ændre en andens valg); man får i stedet en mail om, hvordan man retter dem.
-// Svaret er det samme i alle tilfælde, bortset fra at en ny konto bliver logget ind.
+// Svaret er det samme i alle tilfælde, bortset fra at kun en ny konto faktisk bliver logget ind.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
@@ -108,7 +108,12 @@ if ($raekke['bekraeftet'] === null) {
         'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi $email er skrevet op til Sagsvagt.");
     @send_mail($email, 'Du er allerede skrevet op til Sagsvagt', $html, $tekst);
 }
-// En ny konto logges ind nu; inde: siden sender den videre til avisen
-if ($konto) { log_ind((int)$raekke['id']); svar(200, ['ok' => true, 'bekraeft' => true, 'inde' => true, 'senest' => $raekke['bekraeft_senest']]); }
+// En ny konto logges ind nu; inde: siden sender den videre til avisen. Svaret er det samme, når der er valgt en adgangskode til
+// en adresse, der findes (eller er redaktionens), så det ikke afslører, hvem der er skrevet op: så logges man bare ikke ind,
+// og Min avis viser login. Sessionens id skiftes og adgangskoden hashes i begge tilfælde, så svaret og tiden ligner hinanden.
+if ($kode !== '') {
+    if ($konto) log_ind((int)$raekke['id']); else { password_hash($kode, PASSWORD_DEFAULT); start_session(); session_regenerate_id(true); }
+    svar(200, ['ok' => true, 'bekraeft' => true, 'inde' => true, 'senest' => $konto ? $raekke['bekraeft_senest'] : bekraeft_frist()]);
+}
 // bekraeft: der er sendt en mail; svaret er det samme, uanset hvad der stod i databasen i forvejen
 svar(200, ['ok' => true, 'bekraeft' => true]);

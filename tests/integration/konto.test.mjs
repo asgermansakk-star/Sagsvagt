@@ -47,6 +47,7 @@ test("en tilmelding med en redaktionsadresse giver hverken konto, login eller ad
   for (const email of ["a@example.test", "b@example.test"]) {
     const r = await tilmeld(email);
     assert.equal(r.status, 200);
+    assert.deepEqual(Object.keys(await r.json()), ["ok", "bekraeft", "inde", "senest"], "samme svar som for en ny adresse");
     const c = cookie(r);
     assert.equal(await mig(c), 401, `${email}: ikke logget ind`);
     assert.equal((await post("admin/abonnenter.php", {}, c)).status, 403);
@@ -199,4 +200,20 @@ test("er man også medlem af Sæt Dagsordenen, slettes kun Sagsvagt-delen, som n
   assert.deepEqual(spor(id), { ...ingen(spor(id)), abonnenter: 1 });
   assert.equal(await mig(c), 401);
   assert.equal((await post("login.php", { email: "medlem@example.test", adgangskode: KODE })).status, 401, "medlemmer kan ikke logge ind på Sagsvagt");
+});
+
+// ---------- Glemt adgangskode afslører ikke, om adressen findes (L2) ----------
+test("glemt adgangskode: samme svar, og hos Simply (FastCGI) sendes svaret, før adressen slås op og mailen sendes", async () => {
+  for (const email of ["samme@example.test", "findes-ikke@example.test", "ikke-en-mail"]) {
+    const r = await post("glemt.php", { email });
+    assert.equal(r.status, 200, email); assert.deepEqual(await r.json(), { ok: true });
+  }
+  // Med fastcgi_finish_request lukkes svaret først, og arbejdet fortsætter bagefter
+  const ud = kaldPhp(`function fastcgi_finish_request(): bool { echo '|lukket|'; return true; } $_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php';
+    $r = svar_foerst(['ok' => true]); echo 'bagefter:' . var_export($r, true);`);
+  assert.equal(ud, '{"ok":true}|lukket|bagefter:true');
+  // Uden (php -S her) sendes intet før tid, og glemt.php svarer til sidst som før
+  assert.equal(kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; var_export(svar_foerst(['ok' => true]));`), "false");
+  const kilde = readFileSync(join(ROD, "api", "glemt.php"), "utf8");
+  assert.ok(kilde.indexOf("svar_foerst(") < kilde.indexOf("SELECT id, status"), "svaret sendes, før adressen slås op");
 });
