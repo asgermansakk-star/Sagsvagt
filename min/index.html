@@ -1335,8 +1335,11 @@
   // sv-inde: browseren er logget ind, så avisen (assets/konto.js) ikke sender en til login. til: siden, man kom fra.
   try { server ? localStorage.setItem("sv-inde", "1") : localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {}
   document.documentElement.classList.toggle("ude", !server); // glaspanelet kun, når man er logget ind
-  const til = new URLSearchParams(location.search).get("til");
-  if (server && til && /^\/(?![\/\\])/.test(til)) { location.replace(til); return; }
+  // til må kun være en sti på vores egen side. new URL læser adressen som browseren (tabulator og linjeskift fjernes, \ bliver /),
+  // så fx "/<tab>/ond.dk" ikke slipper igennem som "//ond.dk" (tests/unit/til.test.mjs)
+  const egenSti = (til, origin) => { try { const u = new URL(til, origin); return /^\/(?![\/\\])/.test(til) && u.origin === origin && !/^\/[\/\\]/.test(u.pathname) ? u.pathname + u.search + u.hash : null; } catch { return null; } };
+  const til = egenSti(new URLSearchParams(location.search).get("til") || "", location.origin);
+  if (server && til) { location.replace(til); return; }
   if (!server) { $("#indlaes").hidden = true; $("#lukket").hidden = false; rigtigLogin(); return; }
   const bruger = { email: server.email }, q = new URLSearchParams(location.search);
   $("#logud").title = `Logget ind som ${server.email}`;
