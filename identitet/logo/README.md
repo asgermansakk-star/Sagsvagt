@@ -40,8 +40,15 @@ Se `brugsguide.png` for farvevarianter, frizone, minimumsstørrelser, palet og k
 ## Skrift
 Montserrat, SemiBold i logoet og Bold/Regular i tekst. Den er gratis under SIL Open Font License. Ordmærket er tegnet som konturer.
 
-## App-ikon (8/12-2026)
-App-ikonet og favicon bruger udgaven "Mødet": mærket i Kalk midt på en diagonal overgang fra rød (#D2323C) nederst til venstre til blå (#3448B0) øverst til højre, blandet i oklab med lidt ekstra farve i midten. `byg_ikon_moedet.mjs` bygger dem på Mac'en (`node identitet/logo/byg_ikon_moedet.mjs` fra `site/`, kræver Playwright) og kopierer dem til roden af `site/`. Kør den efter `byg_pakke.py` og `byg_ikon_nat.py`, ellers kommer et af de gamle ikoner tilbage. Ret `VERSION` i `sw.js`, når ikonerne skiftes, så installerede apps henter dem.
+## App-ikon (9/12-2026)
+App-ikonet og favicon bruger udgaven "Mødet" i to udgaver, begge bygget af `byg_ikon_moedet.mjs` på Mac'en (`node identitet/logo/byg_ikon_moedet.mjs` fra `site/`, kræver Playwright):
+
+- **Standard:** mærket i Kalk midt på en diagonal overgang fra rød (#D2323C) nederst til venstre til blå (#3448B0) øverst til højre, blandet i oklab med lidt ekstra farve i midten. Bruges alle steder som udgangspunkt.
+- **Mørk:** overgangen sidder i selve mærket (lidt lysere: #DC3A44 til #4C62D8), og baggrunden er Nat. Bruges kun, når mørk tilstand er slået til.
+
+Mærket fylder 58 % af flisens højde (50 % på Android, 70 % i favicon). `favicon.svg` rummer begge og skifter selv med `prefers-color-scheme` i Chrome, Edge og Firefox. Hjemmeskærmen på iPhone og Android kan ikke skifte: iOS bruger ét fast `apple-touch-icon` og ignorerer `media`, og manifestet har ingen mørk udgave, så de viser standard. De mørke PNG'er (`*-moerk.png`) ligger kun i `web/`.
+
+Scriptet kopierer ikonerne til roden af `site/`. Kør det efter `byg_pakke.py` og `byg_ikon_nat.py`, ellers kommer et af de gamle ikoner tilbage. Ret `VERSION` i `sw.js`, når ikonerne skiftes, så installerede apps henter dem.
 
 Den sorte udgave fra reklamefilmen (mærket i Kalk på flad Nat, 27/10) bygges stadig af `byg_ikon_nat.py`. Den gamle gradient-udgave ligger uden for repoet i `Sagsvagt/identitet/logo-backup-foer-sort/`.
 
