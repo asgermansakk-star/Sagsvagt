@@ -101,7 +101,9 @@ export function berig(s) {
   const titel = renTitel(s.titel);
   const find = (re) => s.afsnit.find((a) => re.test(a.titel));
   const resume = find(/^Resumé$/) || find(/^Problemstilling/) || find(/^Indstilling/) || s.afsnit[0];
-  const besl = find(/beslutning/i);
+  // Afsnittet, der hedder "Beslutning" (Aarhus: "BESLUTNINGER"), går forud for afsnit, der bare har ordet i titlen.
+  // "Beslutningskompetence" (Halsnæs, Lyngby-Taarbæk) og "Tidligere beslutninger" (København) er ikke mødets beslutning.
+  const besl = find(/^beslutning(?:er)?$/i) || find(/^(?!tidligere|principbeslutning|oversigt)(?!.*kompetence).*beslutning/i);
   let beslutning = besl ? besl.tekst.replace(/^[^\n]*beslutning[^\n]*den \d+\.? \w+ \d{4}\s*/i, "").trim() : "";
   // Selve udfaldet: "Indstillingen blev godkendt med 37 stemmer mod 12" e.l.
   const UDFALD = "godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|udsat|oversendt|taget til efterretning|tilbagesendt|standset|trukket|drøftet";
