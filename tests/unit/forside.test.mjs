@@ -57,6 +57,24 @@ test("collagen viser den åbne høring og forsvinder, når fristen er gået", ()
   assert.match(forsideDele({ sager: [kommer], gitter: [], top: null, idag: imorgen, hoeringer, valg, H }).collage, /blivhoert\.kk\.dk\/hearing\/330/);
 });
 
+test("billedet øverst står aldrig to dage i træk, heller ikke når møder holdes eller høringen lukker", () => {
+  const kortSag = (id, dato, mere = {}) => sag(id, { status: "kommer", dato, billede: `assets/stedkort/${id}.jpg`, ...mere });
+  const sager = [kortSag("m1", "2026-12-03"), kortSag("m2", "2026-12-05"), kortSag("m3", "2026-12-08"), kortSag("m4", "2026-12-12"), kortSag("m5", "2026-12-20"), kortSag("m6", "2026-12-24")];
+  // To besluttede sager med kort, så der altid er mindst to billeder at vælge mellem (med kun ét kan det ikke undgås)
+  const gitter = [sag("g1", { billede: "assets/plankort/g1.jpg" }), sag("g2", { billede: "assets/stedkort/g2.jpg" })];
+  const hoeringer = [{ id: "330", frist: "2026-12-10", aaben: true, url: "https://blivhoert.kk.dk/hearing/330" }];
+  const valgH = { collager: [{ ...valg.collager[0], sag: "m3" }] };
+  for (const v of [{}, valgH]) {
+    let forrige = null;
+    for (let n = 0; n < 30; n++) {
+      const dag = new Date(Date.parse("2026-12-01T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+      const src = forsideDele({ sager, gitter, top: sag("t"), idag: dag, hoeringer, valg: v, H }).collage.match(/src="([^"]+)"/)[1];
+      assert.notEqual(src, forrige, `${dag}: ${src}`);
+      forrige = src;
+    }
+  }
+});
+
 test("uden opslag vises sagens eget billede, og teksten er escapet (ingen server-direktiver)", () => {
   const farlig = sag("z", { titel: '<!--#exec cmd="ls" --><b>', status: "kommer", dato: "2026-11-24" });
   const { sager } = forsideDele({ sager: [farlig], gitter: [], top: null, idag, valg: {}, H });

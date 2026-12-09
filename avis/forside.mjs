@@ -51,17 +51,28 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   const leder = dagensSag({ sager, top, idag, valg });
   if (!leder) return { collage: "", sager: "" };
   const findSag = (id) => sager.find((s) => s.id === id);
-  const aaben = (id) => hoeringer.find((h) => String(h.id) === String(id) && h.aaben !== false && h.frist && h.frist >= idag);
+  const aaben = (id, paa = idag) => hoeringer.find((h) => String(h.id) === String(id) && h.aaben !== false && h.frist && h.frist >= paa);
   const maerkat = (link, tekst) => `<div class="maerkat"><img src="/assets/nyt/maerkat.webp" alt="" width="660" height="341"><a href="${esc(link)}">${esc(tekst)}</a></div>`;
 
   // Collagen øverst skifter hver dag. Er der håndvalgte billeder (åbne høringer i avis/forside.json), står de hver anden dag
-  // på skift, og de andre dage en ny sag med kort. Ellers skiftes der mellem de første sager med kort.
-  const haandvalgt = (valg.collager || []).map((c) => ({ ...c, h: aaben(c.hoering) })).filter((c) => c.h);
-  const andre = unikke([...sager.filter((s) => s.status === "kommer" && s.dato >= idag && !s.rutine), ...gitter].filter((s) => s.id !== leder.id));
-  const medKort = andre.filter((x) => KORT.test(billedeSti(x))).slice(0, 4);
-  const autoListe = medKort.length ? medKort : [andre[0] || leder];
-  const nr = dagNr(idag);
-  const valgt = haandvalgt.length && nr % 2 === 0 ? haandvalgt[Math.floor(nr / 2) % haandvalgt.length] : null;
+  // på skift, og de andre dage en sag med kort. Ellers skiftes der mellem de første sager med kort. Listen af sager ændrer
+  // sig, når et møde er holdt, så valget regnes frem fra to uger tilbage som Dagens sag: er dagens billede det samme som
+  // dagen før, tages det næste (Testpipeline 9/12-2026).
+  const haandFor = (paa) => (valg.collager || []).map((c) => ({ ...c, h: aaben(c.hoering, paa) })).filter((c) => c.h);
+  const autoFor = (paa) => {
+    const l = paa === idag ? leder : dagensSag({ sager, top, idag: paa, valg });
+    const andre = unikke([...sager.filter((s) => s.status === "kommer" && s.dato >= paa && !s.rutine), ...gitter].filter((s) => s.id !== l?.id));
+    const medKort = andre.filter((x) => KORT.test(billedeSti(x))).slice(0, 4);
+    return medKort.length ? medKort : [andre[0] || l].filter(Boolean);
+  };
+  let valgt = null, auto = null, forrige = null;
+  for (let n = -14; n <= 0; n++) {
+    const paa = plusDage(idag, n), nr = dagNr(paa), haand = haandFor(paa);
+    if (haand.length && nr % 2 === 0) { valgt = haand[Math.floor(nr / 2) % haand.length]; auto = null; forrige = valgt.billede; continue; }
+    const liste = autoFor(paa), start = (haand.length ? Math.floor(nr / 2) : nr) % (liste.length || 1);
+    const i = [...liste.keys()].map((k) => (start + k) % liste.length).find((k) => billedeSti(liste[k]) !== forrige) ?? start;
+    valgt = null; auto = liste[i] || null; forrige = auto ? billedeSti(auto) : null;
+  }
   let collage;
   if (valgt) {
     const s = findSag(valgt.sag);
@@ -72,7 +83,7 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
       ${maerkat(s ? href(s) : valgt.h.url, `Høring til ${dag(valgt.h.frist)}`)}
       <figcaption>${esc(valgt.tekst)}</figcaption>`;
   } else {
-    const s = haandvalgt.length ? autoListe[Math.floor(nr / 2) % autoListe.length] : hverDag(autoListe, idag), sti = billedeSti(s);
+    const s = auto || leder, sti = billedeSti(s);
     collage = `<img class="foto riv-foto${KORT.test(sti) ? " riv-kort" : ""}" src="/${esc(sti)}" width="1000" height="656" alt="" fetchpriority="high">
       ${maerkat(href(s), s.status === "kommer" ? `Beslutning ${dag(s.dato)}` : `Besluttet ${dag(s.dato)}`)}
       <figcaption>${esc(s.titel)}${KORT.test(sti) ? " · Kort: © OpenStreetMap-bidragydere" : ""}</figcaption>`;
