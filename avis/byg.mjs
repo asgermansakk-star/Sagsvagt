@@ -83,6 +83,19 @@ const renTitel = (t) => t.replace(/^§\s*12\s*[-–]\s*/, "").replace(/^[A-ZÆØ
   // Andre kommuners udvalgsvej foran titlen ("PBU/ØU/KB - Beslutning om …", "B-sag - …") er intern; den skæres fra
   .replace(/^[A-ZÆØÅ]{1,6}(?:\/[A-ZÆØÅ]{1,6})+\s*[-–]\s*/, "").replace(/^[A-ZÆØÅ]-sag\s*[-–]\s*/, "").replace(/^Beslutning om\s+/i, "")
   .replace(/^Beslutning(:| vedr\.?)\s+/i, "").replace(/\s+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
+// Sagstypen foran titlen ("Beslutningssag - …", "Orientering: …", "Temadrøftelse - …") og bagved ("(Orienteringssag)") og
+// udvalgets forkortelse ("KB - Spørgetid", "TMB – …") er kommunens interne mærker. En forkortelse skæres kun fra, når
+// kommunen bruger den foran mindst tre titler (KODER, fyldes i main()), så "DI - undersøgelse af …" og "DTU - …" beholder
+// navnet. Det sker i berig() og ikke i kommuneTitel(), så "Beslutningssag - Godkendelse af dagsorden" stadig udgives.
+const KODE = /^([A-ZÆØÅ]{2,5})\s+[-–]\s+/;
+const KODER = new Map();
+export const udenPraefiks = (t, koder = new Set()) => {
+  const k = t.match(KODE)?.[1];
+  const u = (k && koder.has(k) ? t.slice(t.match(KODE)[0].length) : t)
+    .replace(/^(?:Beslutningssag|Orienteringssag|Drøftelsessag|Temasag|Beslutning|Orientering|Drøftelse|Temadrøftelse|Godkendelse|Tema)\s*(?:[-–]|:)\s+(?=\S{3})/i, "")
+    .replace(/\s*\((?:Beslutnings|Orienterings|Drøftelses)sag\)\s*$/i, "").trim();
+  return u.length > 2 ? u.replace(/^./, (c) => c.toUpperCase()) : t;
+};
 const erLokaludvalg = (u) => /Lokaludvalg$/.test(u);
 const bydel = (u) => u.replace(/\s*Lokaludvalg$/, "").replace(/^Christianshavns$/, "Christianshavn");
 const VAEGT = { "Borgerrepræsentationen": 3, "Økonomiudvalget": 3, "Rådet for Visuel Kunst": 0 };
@@ -98,7 +111,7 @@ function udenUnderskrift(t) {
 
 export function berig(s) {
   s.afsnit = s.afsnit.map((a) => (/beslutning/i.test(a.titel) ? a : { ...a, tekst: udenUnderskrift(a.tekst) }));
-  const titel = renTitel(s.titel);
+  const titel = renTitel(udenPraefiks(s.titel, KODER.get(s.kommune)));
   const find = (re) => s.afsnit.find((a) => re.test(a.titel));
   const resume = find(/^Resumé$/) || find(/^Problemstilling/) || find(/^Indstilling/) || s.afsnit[0];
   // Afsnittet, der hedder "Beslutning" (Aarhus: "BESLUTNINGER"), går forud for afsnit, der bare har ordet i titlen.
@@ -581,6 +594,12 @@ async function main() {
     // Nogle kommuner nummererer alle punkter i titlen ("4. Beslutning - …", Hvidovre og Høje-Taastrup). Kun når
     // næsten alle titler i kommunen har nummer, skæres det fra; ellers ville "2. behandling af budget" miste sit tal.
     const nummereret = f !== "kk.json" && sg.filter((s) => /^\d+\.\s/.test(s.titel)).length > 0.8 * sg.length;
+    // Udvalgenes forkortelser foran titlen ("KB - …"), som kommunen bruger mindst tre gange (se udenPraefiks)
+    if (f !== "kk.json" && sg.length) {
+      const n = {};
+      for (const s of sg) { const k = s.titel.replace(/^\d+\.\s+/, "").match(KODE)?.[1]; if (k) n[k] = (n[k] || 0) + 1; }
+      KODER.set(sg[0].kommune, new Set(Object.keys(n).filter((k) => n[k] >= 3)));
+    }
     alle.push(...(f === "kk.json" ? sg : sg.map((s) => ({ ...s, titel: kommuneTitel(s.titel, nummereret, (s.afsnit || []).map((a) => a.tekst).join("\n")), afsnit: (s.afsnit || []).map((a) => ({ ...a, tekst: udenFordeling(a.tekst) })) }))));
   }
   const red = await laesRedaktion();
