@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { EMNER } from "./beriget.mjs";
 import { emneId } from "./emnebilleder.mjs";
-import { dagensSag, hverDag } from "./forside.mjs";
+import { dagensSag, hverDag, statusOrd } from "./forside.mjs";
 import { natPlankort } from "./plankort.mjs";
 
 const ORDEN = ["trafik", "klima", "bolig", "byggeri", "skole", "unge", "aeldre", "social", "budget", "kultur", "erhverv", "affald"];
@@ -142,7 +142,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
     if (r) return r;
     const u = (s.udfald || "").replace(/\.$/, "").trim();
     if (s.status !== "kommer" && /^(godkendt|vedtaget|afvist|anbefalet|udsat|forkastet|tiltrådt)$/i.test(u)) return u;
-    return emne(s)?.navn || (s.status === "kommer" ? "På dagsordenen" : "Besluttet");
+    return emne(s)?.navn || statusOrd(s);
   };
   // Berlingskes kolon-rubrik: anden halvdel i farve
   const rubrik = (t) => { const i = t.indexOf(": "); return i > 8 && i < t.length - 8 ? `${esc(t.slice(0, i + 1))} <em>${esc(t.slice(i + 2))}</em>` : esc(t); };
@@ -204,7 +204,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
         <div class="pad">
           <p class="kick ${dagens.status === "kommer" ? "vin" : "indigo"}">${esc(raabFor(dagens))}</p>
           <h3>${rubrik(dagens.titel)}</h3>
-          <p class="meta">${dagens.status === "kommer" ? "På dagsordenen" : "Besluttet"} ${esc(naar(dagens))} · ${esc(hvorNavn(dagens.udvalg))}</p>
+          <p class="meta">${statusOrd(dagens)} ${esc(naar(dagens))} · ${esc(hvorNavn(dagens.udvalg))}</p>
         </div>
       </a>` : "";
   const ring = (n) => { const o = (226.2 * Math.min(n, 7) / 7).toFixed(1); return `<div class="ring" aria-label="${n === 0 ? "Mødet er i dag" : `${n} ${n === 1 ? "dag" : "dage"} til mødet`}">
