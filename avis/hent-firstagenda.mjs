@@ -13,14 +13,22 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { hentSvar } from "./moedekilder.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const UA = "SagsvagtBot/0.1 (+https://sagsvagt.dk/om.html)";
 const PAUSE_MS = Number(process.env.PAUSE_MS || 1500);
 const DAGE = Number(process.env.DAGE || 75);
 const PDFTOTEXT = process.env.PDFTOTEXT || "pdftotext";
-// Hæves, når parseren lærer nye PDF-formater; så hentes møder, der før gav nul punkter, igen én gang
+// Parserens version. Møder, der er læst med en ældre version, læses igen (højst GENLAES_MAKS pr. kommune pr. kørsel,
+// tomme møder og de nyeste først). PARSER hæves kun, når en rettelse kan gælde alle kommuner, for så skal op mod 8.900
+// PDF'er hentes igen. Gælder rettelsen kun nogle kommuner, hæves deres tal i PARSER_KOMMUNE i stedet.
 const PARSER = 3;
+// 4 (december 2026): Aarhus' "BESLUTNINGER", Allerøds "Punkttype", Skives og Vardes "1. (Offentlig)/(Åben)",
+// Vordingborgs afkortede titler og Esbjergs og Fanøs punkter uden titel i teksten
+const PARSER_KOMMUNE = { aarhus: 4, alleroed: 4, skive: 4, varde: 4, vordingborg: 4, esbjerg: 4, fanoe: 4 };
+export const parserFor = (kommune) => Math.max(PARSER, PARSER_KOMMUNE[kommune] || 0);
+const GENLAES_MAKS = Number(process.env.GENLAES_MAKS ?? 40);
 // Under så mange tegn i PDF'en regnes et møde uden punkter for "ikke fyldt ud endnu" og prøves igen i en uge
 const TOM_TEGN = 4000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,19 +36,17 @@ const slug = (s) => s.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").re
 
 // ---------- Hentning med anonym cookie ----------
 // FirstAgenda sender første besøg via /Home/AnonymousAuthentication, som sætter en anonym cookie (ikke et login).
-export function klient(base) {
+// Tidsgrænse og genforsøg ved netværksfejl, 429 og serverfejl: se hentSvar i moedekilder.mjs.
+export function klient(base, { pauseMs = PAUSE_MS, ...valg } = {}) {
   const cookies = new Map();
-  async function hent(sti, { binaer = false, forsoeg = 0 } = {}) {
+  async function hent(sti, { binaer = false } = {}) {
     let url = new URL(sti, base).href;
     for (let hop = 0; hop < 8; hop++) {
-      await sleep(PAUSE_MS);
-      const res = await fetch(url, { redirect: "manual", headers: { "User-Agent": UA, "Accept-Language": "da", Cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join("; ") } });
+      await sleep(pauseMs);
+      const res = await hentSvar(url, { redirect: "manual", headers: { "User-Agent": UA, "Accept-Language": "da", Cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join("; ") } }, valg);
       for (const c of res.headers.getSetCookie?.() || []) { const [kv] = c.split(";"); const i = kv.indexOf("="); cookies.set(kv.slice(0, i).trim(), kv.slice(i + 1)); }
       if (res.status >= 300 && res.status < 400 && res.headers.get("location")) { url = new URL(res.headers.get("location"), url).href; continue; }
-      if (!res.ok) {
-        if (res.status >= 500 && forsoeg < 2) { await sleep(5000); return hent(sti, { binaer, forsoeg: forsoeg + 1 }); }
-        throw new Error(`${res.status} ${url}`);
-      }
+      if (!res.ok) throw new Error(`${res.status} ${url}`);
       return binaer ? Buffer.from(await res.arrayBuffer()) : res.text();
     }
     throw new Error(`For mange omdirigeringer: ${url}`);
@@ -68,8 +74,59 @@ const datoTekst = (iso) => `${+iso.slice(8)}. ${MDR[+iso.slice(5, 7) - 1]} ${iso
 const tabellinje = (l) => { const b = (l.match(/[a-zæøåA-ZÆØÅ]/g) || []).length; return l.trim().length > 0 && b / l.trim().length < 0.35; };
 const renTekst = (t) => t.split("\n").filter((l) => !tabellinje(l)).join("\n").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 
+// Et udvalgs navn, når det står uden "i" foran (Esbjerg og Fanø): "Børn & Skoleudvalget", "Byrådet", "Kommunalbestyrelsen"
+const ORGAN = "(?=[A-ZÆØÅ])[^\\n]{0,80}?(?:udvalg(?:et)?|[Bb]yråd(?:et)?|[Kk]ommunalbestyrelsen|[Mm]agistraten)";
 // "Beslutning i <udvalg> den 30. september 2026" på en linje for sig (Vordingborg)
 const SKREVET = new RegExp(`(?<=^|\\n)[ \\t]*Beslutning(?:er)? i ([^\\n]+?) den (\\d{1,2})\\. (${MDR.join("|")}) (\\d{4})(?=[ \\t]*(?:\\n|$))`, "g");
+
+// Deler mødets tekst i punkter ved sidetællerne nederst på hver side. Hvert punkt har sin egen tæller ("1/3", "2/3",
+// "3/3"), så et punkt slutter, hvor tælleren når sit sidste tal. Bruges kun, når punkternes titler ikke står i teksten
+// (Esbjerg og Fanø). Delene får titlerne fra indholdsfortegnelsen i rækkefølge, men kun når alt passer:
+// - tællerne går 1, 2, …, n og forfra, uden huller (ellers er en "1/2" måske en brøk i en tabel),
+// - der er lige så mange dele som titler, eller som åbne titler (lukkede punkter har ikke altid en side),
+// - en side, der begynder med "Punkt 14: Lukket: …", hører til et lukket punkt,
+// - intet punkt har flere sider end afstanden til næste titels sidetal i indholdsfortegnelsen (færre kan det have, for
+//   nogle sider har ingen sidetæller).
+// Passer noget ikke, gives en tom liste, og mødet gemmes uden punkter som før.
+const LUKKET_SIDE = /^(?:Punkt|Sak)[ \t]+\d+:[ \t]*Lukket\b/i;
+export function delVedSidetaeller(t, fra, titler) {
+  let dele = [];
+  // Sidefoden står normalt på en linje for sig, men pdftotext hænger den nogle gange på sidste linje i teksten
+  // ("… kan rumme op til1/4"). En fod på en linje for sig skal passe; en, der hænger på en linje, bruges kun, når den
+  // passer (ellers er det en brøk i teksten, fx "ca. 1/2").
+  const fod = /(\n[ \t]*)?(?<![\d/])(\d{1,3})\/(\d{1,3})[ \t]*(?=\n|$)/g;
+  fod.lastIndex = fra;
+  let start = fra, naeste = 1, ialt = 0;
+  for (let x; (x = fod.exec(t)); ) {
+    const side = +x[2], af = +x[3];
+    const passer = side === naeste && side <= af && (side === 1 || af === ialt);
+    if (!passer) { if (x[1] != null) return []; continue; }
+    ialt = af;
+    if (side === af) { dele.push({ start, slut: fod.lastIndex, sider: af }); start = fod.lastIndex; naeste = 1; } else naeste++;
+  }
+  // Tekst efter sidste sidefod (mere end en kort rest) betyder, at vi ikke har forstået sidetællerne
+  if (!dele.length || naeste !== 1 || (t.slice(start).match(/[A-Za-zÆØÅæøå]/g) || []).length > 200) return [];
+  // Et lukket punkts side har nogle gange ingen sidetæller og hænger så sammen med næste punkt (Fanø). Den deles ved
+  // næste punkts første overskrift
+  dele = dele.flatMap((d) => {
+    const tekst = t.slice(d.start, d.slut);
+    if (!LUKKET_SIDE.test(tekst.trim())) return [d];
+    const o = /\n(?:Resum[eé]|Indstilling|Sagsfremstilling)[ \t]*\n/.exec(tekst);
+    return o ? [{ start: d.start, slut: d.start + o.index, sider: 1, lukket: true }, { start: d.start + o.index, slut: d.slut, sider: d.sider }] : [{ ...d, lukket: true }];
+  });
+  const lukket = (x) => /^Lukket\b/i.test(x.titel);
+  const valgte = dele.length === titler.length ? titler : dele.length === titler.filter((x) => !lukket(x)).length ? titler.filter((x) => !lukket(x)) : null;
+  if (!valgte || valgte.some((x, j) => dele[j].lukket && !lukket(x))) return [];
+  // Sidetallene i indholdsfortegnelsen: et punkt fylder fra sin egen side til næste titel med et højere sidetal
+  if (titler.every((x) => x.side > 0)) {
+    for (let j = 0; j < valgte.length - 1; j++) {
+      const efter = titler.find((x) => x.side > valgte[j].side);
+      if (!efter || dele[j].sider > efter.side - valgte[j].side) return [];
+    }
+  }
+  return valgte.map((x, j) => ({ titel: x.titel, nr: titler.indexOf(x) + 1, idx: dele[j].start, start: dele[j].start, slut: dele[j].slut }))
+    .filter((x) => !lukket(x));
+}
 
 export function parsePdf(tekst, kendteUdvalg = new Map()) {
   // Gentofte skriver "Beslutninger: Økonomiudvalget den 19. oktober 2026" og tidligere behandlinger som
@@ -82,7 +139,18 @@ export function parsePdf(tekst, kendteUdvalg = new Map()) {
     .replace(new RegExp(`Beslutninger:\\s*(.+?) den (\\d{1,2})\\. (${MDR.join("|")}) (\\d{4})`, "g"), (_, u, d, m, y) => `BESLUTNING I ${u} DEN ${to(d)}-${to(MDR.indexOf(m) + 1)}-${y}`)
     .replace(/(?:Tidligere beslutninger:\s*)?Udvalg:\s*(.+?)\s+Dato:\s*(\d{2}-\d{2}-\d{4})/g, "BESLUTNING I $1 DEN $2")
     .replace(/(?<=^|\n)(?:Aktuel b|B)eslutning på ([^\n]+?) (\d{2}-\d{2}-\d{4})(?=[ \t]*\n)/g, "BESLUTNING I $1 DEN $2")
-    .replace(SKREVET, (_, u, d, m, y) => `BESLUTNING I ${u} DEN ${to(d)}-${to(MDR.indexOf(m) + 1)}-${y}`);
+    .replace(SKREVET, (_, u, d, m, y) => `BESLUTNING I ${u} DEN ${to(d)}-${to(MDR.indexOf(m) + 1)}-${y}`)
+    // Allerød har feltet "Punkttype" med værdien på linjen under ("Punkttype\nBeslutning"). Værdien må ikke læses som
+    // overskriften "Beslutning", så den sættes på samme linje som feltnavnet
+    .replace(/(?<=^|\n)(Punkttype)[ \t]*\n[ \t]*(Beslutning|Orientering|Drøftelse|Godkendelse)\.?[ \t]*(?=\n)/g, "$1: $2")
+    // Esbjerg skriver "Beslutning Byrådet 23.11.2026" og tidligere udvalgs beslutninger som "Beslutning Børn &
+    // Skoleudvalget 24.11.2026 Punkt 7"; Fanø har tidligere behandlinger under "Beslutningshistorik" som
+    // "Teknikudvalget 2026-2029, 26.10.2026, Punkt 6". Også de omskrives til "BESLUTNING I … DEN dd-mm-åååå"
+    .replace(new RegExp(`(?<=^|\\n)Beslutning[ \\t]*\\n?[ \\t]*(${ORGAN}) (\\d{2})\\.(\\d{2})\\.(\\d{4})(?:,? Punkt \\d+)?(?=[ \\t]*\\n)`, "g"), "BESLUTNING I $1 DEN $2-$3-$4")
+    .replace(new RegExp(`(?<=^|\\n)(${ORGAN})(?: \\d{4}-\\d{4})?, (\\d{2})\\.(\\d{2})\\.(\\d{4}), Punkt \\d+(?=[ \\t]*\\n)`, "g"), "BESLUTNING I $1 DEN $2-$3-$4")
+    // Skive skriver udvalget med versaler og klokkeslæt under "Beslutning" og "Tidligere beslutninger":
+    // "BYRÅDET DEN 24-11-2026 17:00"
+    .replace(/(?<=^|\n)(?!BESLUTNING)([A-ZÆØÅ][A-ZÆØÅ ,&-]{2,80}) DEN (\d{2}-\d{2}-\d{4})(?: \d{2}[:.]\d{2})?(?=[ \t]*\n)/g, "BESLUTNING I $1 DEN $2");
   // Datoen kan mangle en bindestreg ("2210-2026", "17-092026"), så de er valgfrie
   // Lange udvalgsnavne brydes over to linjer ("DAGSORDEN Kultur-, Fritids- &\nFolkesundhedsudvalget d. 26-10-2026")
   const hoved = t.match(/^\s*(DAGSORDEN|REFERAT)\s+([^\n]+?(?:\n[^\n]+?)?)\s+d\.\s*(\d{2})-?(\d{2})-?(\d{4})/m);
@@ -123,20 +191,44 @@ export function parsePdf(tekst, kendteUdvalg = new Map()) {
     }
     if (!tal.length) slut = efterTitel;
     titler.forEach((x, j) => { x.side = tal[j] ?? (tal.at(-1) || 0) + j; });
+    // Vordingborg, Esbjerg, Skive m.fl. skærer lange titler af uden prikker ("… rådighedsbeløb til parkering Vordin"), så
+    // løkken ovenfor klistrer dem sammen med den næste titel. Er der præcis ét sidetal pr. linje i titelkolonnen, er hver
+    // linje sin egen titel, og en linje uden prikker er en afkortet titel. Ellers (titler brudt over flere linjer) som før.
+    const raa = [], talKolonne = [];
+    let pos2 = mIndhold.index + mIndhold[0].length, slut2 = pos2;
+    for (const linje of linjer) {
+      pos2 += linje.length + 1;
+      const l = linje.trim();
+      if (!l) continue;
+      if (/^\d{1,3}$/.test(l)) { if (!raa.length) break; talKolonne.push(+l); slut2 = pos2; continue; }
+      if (talKolonne.length || raa.length > 300) break;
+      raa.push(l);
+    }
+    const stigende = talKolonne.every((x, j) => !j || x >= talKolonne[j - 1]);
+    if (raa.length > titler.length && talKolonne.length === raa.length && stigende) {
+      titler.splice(0, titler.length, ...raa.map((l, j) => {
+        const p = l.match(/^(.*?)\s*\.{4,}\s*$/);
+        return p ? { titel: p[1], side: talKolonne[j] } : { titel: l.replace(/\.+$/, ""), side: talKolonne[j], afkortet: true };
+      }));
+      slut = slut2;
+    }
   }
   // lastIndex nulstilles, når exec fejler, så slutningen gemmes undervejs. Markøren sættes på linjeskiftet før første
   // punkt, så punktsøgningen ikke rammer selve indholdsfortegnelsen (Gentoftes afkortede første titel gjorde det)
   let markoer = Math.max(0, t.lastIndexOf("\n", slut - 1));
+  const broedtekst = markoer;
 
   // Find hvert punkt i rækkefølge; lange titler kan være brudt over flere linjer i selve teksten.
   // Nogle kommuner skriver titlen med versaler og løbenummer foran ("188.ORIENTERINGSSAG: …")
   // En afkortet titel er kun begyndelsen af overskriften; så bruger vi hele linjen fra teksten som titel.
   // Et punktum sidst i titlen forsvinder i indholdsfortegnelsens prikker ("lejekontrakt......" for "lejekontrakt."),
   // og i teksten mister pdftotext nogle gange bindestregen mellem årstal ("20272029").
+  const NUMMER = "\\d+\\.[ \\t]*(?:[\\(\\[](?:Åben|Lukket|Offentlig)[\\)\\]][ \\t]*)?|\\d+[ \\t]+[\\(\\[](?:Åben|Lukket|Offentlig)[\\)\\]][ \\t]*|Punkt[ \\t]+\\d+:[ \\t]*";
   const findTitel = (titel, fra, afkortet = false) => {
     const ord = titel.split(/\s+/).map(reEsc).join("\\s+").replace(/(\d)-(?=\d)/g, "$1-?");
-    // Gentofte nummererer punkterne "1 (Åben) Titel" og har nogle gange "Sags ID: …" på samme linje som titlen
-    const re = new RegExp(`(^|\\n)(?:\\d+\\.[ \\t]*|\\d+[ \\t]+[\\(\\[](?:Åben|Lukket)[\\)\\]][ \\t]*|Punkt[ \\t]+\\d+:[ \\t]*)?(${ord}${afkortet ? "[^\\n]*?" : ""})\\.?[ \\t]*(?:\\n|(?=Sags ID:))`, "gi");
+    // Gentofte nummererer punkterne "1 (Åben) Titel", Varde "1. (Åben) Titel" og Skive "1. (Offentlig) Titel".
+    // Gentofte har nogle gange "Sags ID: …" på samme linje som titlen
+    const re = new RegExp(`(^|\\n)(?:${NUMMER})?(${ord}${afkortet ? "[^\\n]*?" : ""})\\.?[ \\t]*(?:\\n|(?=Sags ID:))`, "gi");
     re.lastIndex = fra;
     const f = re.exec(t);
     return f && { titel: afkortet ? f[2].trim() : titel, idx: f.index, start: f.index + f[0].length };
@@ -165,16 +257,29 @@ export function parsePdf(tekst, kendteUdvalg = new Map()) {
     else { nr++; if (!/^Lukket\b/i.test(titel)) fund.push({ mangler: true, titel }); }
     side = s;
   }
+  // Esbjerg og Fanø har ingen titler i selve teksten (punktet begynder direkte med "Resumé" eller "Beslutning"). Blev
+  // under halvdelen af de åbne titler fundet, prøver vi at dele teksten ved punkternes egne sidetællere ("1/3" … "3/3").
+  const aabne = titler.filter((x) => !/^Lukket\b/i.test(x.titel)).length;
+  if (aabne && fund.filter((f) => !f.mangler).length < aabne / 2) {
+    const delt = delVedSidetaeller(t, broedtekst, titler);
+    if (delt.length) fund.splice(0, fund.length, ...delt);
+  }
 
   // Afsnitsoverskrifter: kommunerne bruger forskellige navne, med versaler midt i teksten ("RESUME Økonomi- og …")
   // eller som en linje for sig ("Sagsfremstilling"). Beslutninger: "BESLUTNING I <UDVALG> DEN|den dd-mm-åååå".
+  // Aarhus skriver beslutningen under "BESLUTNINGER" og indstillingen under "BESLUTNINGSPUNKTER". De lange navne står
+  // først, så "TIDLIGERE BESLUTNINGER" ikke læses som "BESLUTNINGER"
   const OVERSKRIFTER = ["SAMMENHÆNG TIL POLITISKE STRATEGIER", "PERSONALEMÆSSIGE KONSEKVENSER", "ØKONOMISKE KONSEKVENSER", "BESKRIVELSE AF SAGEN",
-    "BESLUTNINGSKOMPETENCE", "TIDLIGERE BESLUTNING", "SAGSFREMSTILLING", "STRATEGISK RAMME", "SAGSBESKRIVELSE", "PROBLEMSTILLING", "BORGERPERSPEKTIV",
+    "TIDLIGERE BESLUTNINGER", "BESLUTNINGSPUNKTER", "BESLUTNINGSKOMPETENCE", "TIDLIGERE BESLUTNING", "BESLUTNINGER", "SAGSFREMSTILLING", "STRATEGISK RAMME", "SAGSBESKRIVELSE", "PROBLEMSTILLING", "BORGERPERSPEKTIV",
     "SAGENS FORLØB", "KOMMUNIKATION", "VIDERE PROCES", "SAGSRESUMÉ", "SAGSRESUME", "INDSTILLING", "LOVGRUNDLAG", "LØSNINGER", "BESLUTNING", "VURDERING",
     "HISTORIK", "SAGSGANG", "LØSNING", "ØKONOMI", "RESUMÉ", "RESUME", "BILAG"];
-  const LINJE = ["Sagsfremstilling", "Sagsbeskrivelse", "Baggrund", "Sagsresumé", "Problemstilling", "Videre proces", "Indstilling", "Beslutning", "Vurdering", "Økonomi", "Resumé", "Resume", "Bilag"];
+  // Allerød: "Tema" er sagens resumé, og "Kompetence" siger, hvem der beslutter
+  // Esbjerg og Fanø: "Beslutningshistorik" og Skive og Varde: "Tidligere beslutninger" er tidligere behandlinger (de får
+  // ikke ordet beslutning i navnet, så avisen ikke forveksler dem med mødets egen). Skive og Frederiksberg: "Anledning"
+  const LINJE = ["Sagsfremstilling", "Sagsbeskrivelse", "Baggrund", "Sagsresumé", "Problemstilling", "Videre proces", "Indstilling", "Beslutning", "Kompetence", "Vurdering", "Økonomi", "Resumé", "Resume", "Bilag", "Tema",
+    "Beslutningshistorik", "Tidligere beslutninger", "Anledning", "Forventet sagsgang"];
   const MARK = new RegExp(`((?:BESLUTNING(?:ER)?|(?<=^|\\n)Beslutning(?:er)?)(?: [Ii])? (.+?) (?:DEN|[Dd]en) (\\d{2})-?(\\d{2})-?(\\d{4})|(?<![A-ZÆØÅa-zæøå])(${OVERSKRIFTER.join("|")})(?![A-ZÆØÅa-zæøå])|(?<=^|\\n)(${LINJE.join("|")})(?=[ \\t]*\\n|\\s+[A-ZÆØÅ][a-zæøå]))`, "g");
-  const NAVN = { RESUME: "Resumé", "RESUMÉ": "Resumé", SAGSRESUME: "Resumé", "SAGSRESUMÉ": "Resumé", Resume: "Resumé", "Sagsresumé": "Resumé",
+  const NAVN = { BESLUTNINGER: "Beslutning", BESLUTNINGSPUNKTER: "Indstilling", Tema: "Resumé", Anledning: "Resumé", Beslutningshistorik: "Tidligere behandling", "Tidligere beslutninger": "Tidligere behandling", RESUME: "Resumé", "RESUMÉ": "Resumé", SAGSRESUME: "Resumé", "SAGSRESUMÉ": "Resumé", Resume: "Resumé", "Sagsresumé": "Resumé",
     SAGSFREMSTILLING: "Sagsfremstilling", SAGSBESKRIVELSE: "Sagsfremstilling", "BESKRIVELSE AF SAGEN": "Sagsfremstilling", Sagsbeskrivelse: "Sagsfremstilling" };
   const afsnitNavn = (h) => NAVN[h] || h.charAt(0).toUpperCase() + h.slice(1).toLowerCase();
   const punkter = [];
@@ -183,10 +288,10 @@ export function parsePdf(tekst, kendteUdvalg = new Map()) {
     // Mangler næste punkts overskrift (stavet lidt anderledes i teksten), leder vi efter dens første ord på en linje for
     // sig. Er det manglende punkt lukket, har det ingen tekst, så vi stopper ved det næste punkt, vi fandt. Er det åbent,
     // står dets tekst et sted imellem, og så springes punktet over i stedet for at få det næste punkts tekst med.
-    let slutIdx = fund[i + 1]?.idx ?? t.length;
-    if (fund[i + 1]?.mangler) {
+    let slutIdx = p.slut ?? fund[i + 1]?.idx ?? t.length;
+    if (p.slut == null && fund[i + 1]?.mangler) {
       const ord = fund[i + 1].titel.replace(/\.+$/, "").split(/\s+/).slice(0, 4).map(reEsc).join("\\s+");
-      const r = new RegExp(`\\n(?:\\d+\\.\\s*|Punkt\\s+\\d+:\\s*)?${ord}`, "i"), f = r.exec(t.slice(p.start));
+      const r = new RegExp(`\\n(?:${NUMMER})?${ord}`, "i"), f = r.exec(t.slice(p.start));
       const naeste = fund.slice(i + 1).find((x) => !x.mangler);
       if (f) slutIdx = p.start + f.index;
       else if (naeste && /^Lukket\b/i.test(fund[i + 1].titel)) slutIdx = naeste.idx;
@@ -273,10 +378,10 @@ export function udskilSkrevneBeslutninger(s) {
 }
 
 // ---------- Én kommune ----------
-async function hentKommune(k) {
-  const DATA = join(ROD, "data", `${k.slug}.json`);
+// rod, hent og tilTekst kan skiftes ud i testene (tests/unit/hent-firstagenda.test.mjs), så de kører uden net og pdftotext
+export async function hentKommune(k, { rod = ROD, hent = klient(k.base), tilTekst = pdfTilTekst } = {}) {
+  const DATA = join(rod, "data", `${k.slug}.json`);
   const gemt = await readFile(DATA, "utf8").then(JSON.parse).catch(() => ({ dokumenter: {}, sager: {} }));
-  const hent = klient(k.base);
   const fra = new Date(Date.now() - DAGE * 864e5).toISOString().slice(0, 10);
 
   // Sitemap: et indeks med ét sitemap pr. udvalg; hvert møde står som /vis?id=<id> med lastmod (udgivelsesdato)
@@ -305,17 +410,25 @@ async function hentKommune(k) {
   // fyldt ud, uden at lastmod ændrer sig bagefter. Dem prøver vi igen i en uge fra første tomme hentning.
   // Møder hentet før tomFra fandtes, prøves kun igen, hvis selve mødet er højst en uge gammelt.
   // Kun en kort PDF (under TOM_TEGN tegn) tyder på en dagsorden, der ikke er fyldt ud endnu. En lang PDF med nul punkter
-  // er en parserfejl; den hentes først igen, når PARSER hæves, ellers koster den en PDF pr. møde ved hver kørsel.
+  // er en parserfejl; den hentes først igen, når parseren hæves, ellers koster den en PDF pr. møde ved hver kørsel.
   const enUge = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const P = parserFor(k.slug);
   const nye = [...dok].filter(([id, lastmod]) => {
     const d = gemt.dokumenter[id];
-    // Hele kommunen hentes igen én gang, når parseren er hævet siden kommunens sidste fulde hentning
-    if ((gemt.parser || 1) < PARSER) return true;
     return d?.lastmod !== lastmod
-      || (d.punkter === 0 && (d.tegn == null || d.tegn < TOM_TEGN) && (d.tomFra || ((d.dato || "") >= enUge ? idag : "")) >= enUge)
-      || (d.punkter === 0 && (d.parser || 1) < PARSER); // tomme møder prøves igen, når parseren er forbedret
+      || (d.punkter === 0 && (d.tegn == null || d.tegn < TOM_TEGN) && (d.tomFra || ((d.dato || "") >= enUge ? idag : "")) >= enUge);
   });
-  console.log(`${k.kommune}: ${udvalgSitemaps.length} udvalg, ${dok.size} møder siden ${fra}, ${nye.length} nye eller ændrede`);
+  // Møder læst med en ældre parser end kommunens læses igen, så rettelsen også når sager, der allerede er udgivet.
+  // Højst GENLAES_MAKS pr. kørsel, så hverken kommunens server eller kørslen belastes; resten tages de næste gange.
+  // Tomme møder først (dem mangler vi helt), derefter de nyeste.
+  const gammelParser = (d) => d && (d.parser ?? gemt.parser ?? 1) < P;
+  const iNye = new Set(nye.map(([id]) => id));
+  const foraeldede = [...dok].filter(([id]) => !iNye.has(id) && gammelParser(gemt.dokumenter[id]));
+  const genlaes = foraeldede
+    .sort(([a], [b]) => (gemt.dokumenter[a].punkter === 0 ? 0 : 1) - (gemt.dokumenter[b].punkter === 0 ? 0 : 1) || (gemt.dokumenter[b].dato || "").localeCompare(gemt.dokumenter[a].dato || ""))
+    .slice(0, GENLAES_MAKS);
+  console.log(`${k.kommune}: ${udvalgSitemaps.length} udvalg, ${dok.size} møder siden ${fra}, ${nye.length} nye eller ændrede` +
+    (foraeldede.length ? `, ${genlaes.length} af ${foraeldede.length} læses igen med parser ${P}` : ""));
 
   const kendte = new Map(Object.values(gemt.dokumenter).filter((d) => d.udvalg).map((d) => [norm(d.udvalg), d.udvalg]));
   let antal = 0;
@@ -325,22 +438,32 @@ async function hentKommune(k) {
   const gemFejl = async (id, tekst, grund) => {
     if (!tekst || fejlGemt >= 5) return;
     fejlGemt++;
-    const dir = join(ROD, "data", "fejl", k.slug);
+    const dir = join(rod, "data", "fejl", k.slug);
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, `${id}.txt`), `# ${grund}\n# ${k.base}/vis?id=${id}\n\n${tekst.slice(0, 80000)}`);
   };
-  for (const [id, lastmod] of nye) {
+  for (const [id, lastmod] of [...nye, ...genlaes]) {
     let tekst = "";
     try {
       const pdf = await hent(`/pdf/GetDagsorden/${id}`, { binaer: true });
-      tekst = await pdfTilTekst(pdf);
+      tekst = await tilTekst(pdf);
       const m = parsePdf(tekst, kendte);
       if (!m.punkter.length) await gemFejl(id, tekst, "0 punkter");
-      else await rm(join(ROD, "data", "fejl", k.slug, `${id}.txt`), { force: true });
+      else await rm(join(rod, "data", "fejl", k.slug, `${id}.txt`), { force: true });
+      const kilde = `${k.base}/vis?id=${id}`;
+      const gamle = Object.keys(gemt.sager).filter((sid) => gemt.sager[sid].kilde === kilde);
       // tomFra: hvornår mødet første gang gav nul punkter, så vi kun prøver igen i en uge
+      const tom = { tomFra: gemt.dokumenter[id]?.tomFra || idag, tegn: tekst.length };
+      // Giver mødet nu nul punkter, men har det sager på siden fra en tidligere hentning, beholdes de: en PDF, der
+      // midlertidigt er tom eller har fået en ny form, må ikke slette sager, der allerede er udgivet (og delt)
+      if (!m.punkter.length && gamle.length) {
+        console.warn(`::warning::${k.kommune}: ${m.dato} ${m.udvalg} (${m.type}) gav 0 punkter; de ${gamle.length} gamle sager beholdes (${kilde})`);
+        gemt.dokumenter[id] = { lastmod, type: m.type, udvalg: m.udvalg, dato: m.dato, punkter: 0, beholdt: gamle.length, parser: P, ...tom };
+        continue;
+      }
       // Mødets gamle punkter fjernes først, så et punkt, der har skiftet nummer eller er sprunget over, ikke bliver hængende
-      for (const [sid, s] of Object.entries(gemt.sager)) if (s.kilde === `${k.base}/vis?id=${id}`) delete gemt.sager[sid];
-      gemt.dokumenter[id] = { lastmod, type: m.type, udvalg: m.udvalg, dato: m.dato, punkter: m.punkter.length, parser: PARSER, ...(m.punkter.length ? {} : { tomFra: gemt.dokumenter[id]?.tomFra || idag, tegn: tekst.length }) };
+      for (const sid of gamle) delete gemt.sager[sid];
+      gemt.dokumenter[id] = { lastmod, type: m.type, udvalg: m.udvalg, dato: m.dato, punkter: m.punkter.length, parser: P, ...(m.punkter.length ? {} : tom) };
       for (const p of m.punkter) {
         const sid = `${k.slug}-${m.dato}-${slug(m.udvalg)}-${p.nr}`;
         // Et referat erstatter dagsordenen for samme punkt, men aldrig omvendt
@@ -357,7 +480,7 @@ async function hentKommune(k) {
       await gemFejl(id, tekst, e.message);
       // PDF'en blev hentet, men kunne ikke læses: husk mødet som tomt, så det ikke hentes igen ved hver kørsel.
       // (Fejlede selve hentningen, er tekst tom, og mødet prøves igen næste gang.)
-      if (tekst) gemt.dokumenter[id] = { lastmod, punkter: 0, parser: PARSER, tomFra: gemt.dokumenter[id]?.tomFra || idag, tegn: tekst.length, fejl: e.message.slice(0, 100) };
+      if (tekst) gemt.dokumenter[id] = { ...(gemt.dokumenter[id]?.type ? { type: gemt.dokumenter[id].type, udvalg: gemt.dokumenter[id].udvalg, dato: gemt.dokumenter[id].dato } : {}), lastmod, punkter: 0, parser: P, tomFra: gemt.dokumenter[id]?.tomFra || idag, tegn: tekst.length, fejl: e.message.slice(0, 100) };
     }
   }
   // Nogle kommuner bruger et "møde" med en pladsholderdato som beholder (Albertslunds budgetspørgsmål, udgivet 11/9,
@@ -376,10 +499,13 @@ async function hentKommune(k) {
     const b = a.titel.match(/^Behandling i (.+?) (\d+\. \S+ \d{4})$/);
     if (b && kendte.has(norm(b[1]))) a.titel = `Behandling i ${kendte.get(norm(b[1]))} ${b[2]}`;
   }
-  gemt.parser = PARSER;
+  // gemt.parser er den version, alle kommunens møder i vinduet er læst med
+  const mangler = [...dok].filter(([id]) => gammelParser(gemt.dokumenter[id])).length;
+  if (mangler) console.log(`${k.kommune}: ${mangler} møder mangler stadig at blive læst med parser ${P}`);
+  else gemt.parser = P;
   gemt.opdateret = new Date().toISOString();
   gemt.kommune = k.kommune;
-  await mkdir(join(ROD, "data"), { recursive: true });
+  await mkdir(join(rod, "data"), { recursive: true });
   await writeFile(DATA, JSON.stringify(gemt, null, 1));
   console.log(`${k.kommune}: ${antal} punkter gemt, ${Object.keys(gemt.sager).length} i alt`);
 }
