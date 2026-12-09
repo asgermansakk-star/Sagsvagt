@@ -4,6 +4,7 @@
 import * as cheerio from "cheerio";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { hentSvar, harBeslutning } from "./moedekilder.mjs";
 
 const BASE = "https://www.kk.dk";
 const LISTE = `${BASE}/dagsordener-og-referater`;
@@ -11,12 +12,18 @@ const DATA = join(import.meta.dirname, "..", "data", "kk.json");
 const SIDER = Number(process.env.SIDER || 2);        // hvor mange oversigtssider tilbage
 const PAUSE_MS = Number(process.env.PAUSE_MS || 800);
 const UA = "SagsvagtBot/0.1 (+https://sagsvagt.dk/om.html)";
+// Læserens version. Referater uden beslutning, der er læst med en ældre version, hentes igen én gang (se GENHENT)
+const LAESER = 2;
+// Højst så mange referater uden beslutning hentes igen pr. kørsel (ca. 2 minutter med pausen), så kk.dk ikke belastes;
+// resten tages de næste gange. Et referat, der stadig mangler beslutningen, prøves igen hver anden dag i 60 dage.
+const GENHENT = Number(process.env.KK_GENHENT ?? 150);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Tidsgrænse og genforsøg ved netværksfejl, 429 og serverfejl: se hentSvar i moedekilder.mjs
 async function hent(url) {
   await sleep(PAUSE_MS);
-  const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "da" } });
+  const res = await hentSvar(url, { headers: { "User-Agent": UA, "Accept-Language": "da" } });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return cheerio.load(await res.text());
 }
@@ -33,11 +40,49 @@ function parseMoedeUrl(href) {
   return { udvalg: m[1], dato: `${m[4]}-${m[3]}-${m[2]}`, type: m[5], url: BASE + href };
 }
 
-// Deler et punkts tekst op i afsnit efter overskrifterne (Indstilling, Problemstilling ...)
-function afsnit($, root) {
+// Deler et punkts tekst op i afsnit efter overskrifterne (Indstilling, Problemstilling ...). kk.dk lægger hvert afsnit i
+// sit eget element (.paragraph--type--agenda-element-case) med overskriften i en <h2> og teksten i <p>, <li> eller som ren
+// tekst direkte i elementet, fx "<strong>…beslutning i mødet den …</strong><br><br>Indstillingen blev godkendt." Ren
+// tekst og <br> tages derfor med, ikke kun <p> og <li> (indtil december 2026 forsvandt beslutningen i ca. 730 sager).
+export function afsnit($, root) {
   const ud = [];
   let cur = { titel: "Resumé", tekst: [] };
-  root.find("h2, h3, p, li").each((_, el) => {
+  let linje = "";
+  // Sagens underskrift ("Søren Hansen / Nicolai Petersen") står som ren tekst i sit eget element; den er ikke sagens tekst
+  const underskrift = (t) => /^[A-ZÆØÅ][^\n/]{2,60}(?: \/ [A-ZÆØÅ][^\n/]{2,60})+$/.test(t);
+  const skyl = () => { const t = ren(linje); if (t && !underskrift(t)) cur.tekst.push(t); linje = ""; };
+  const BLOK = /^(p|div|ul|ol|table|thead|tbody|tfoot|tr|td|th|section|article|blockquote|figure|h1|h4|h5|h6|dl|dt|dd)$/;
+  const gaa = (el) => {
+    for (const n of $(el).contents().toArray()) {
+      if (n.type === "text") { linje += n.data.replace(/\s+/g, " "); continue; }
+      if (n.type !== "tag") continue;
+      const tag = n.tagName.toLowerCase();
+      if (tag === "script" || tag === "style") continue;
+      if (tag === "br") { linje += "\n"; continue; }
+      if (tag === "h2" || tag === "h3") {
+        const t = ren($(n).text());
+        if (!t || /^bilag$/i.test(t)) continue;
+        skyl();
+        if (cur.tekst.length) ud.push(cur);
+        cur = { titel: t, tekst: [] };
+        continue;
+      }
+      if (tag === "li") { skyl(); linje = `• ${$(n).text().replace(/\s+/g, " ")}`; skyl(); continue; }
+      if (BLOK.test(tag)) { skyl(); gaa(n); skyl(); continue; }
+      gaa(n); // <strong>, <span>, <a> osv. hører til linjen
+    }
+  };
+  root.each((_, el) => { gaa(el); skyl(); });
+  if (cur.tekst.length) ud.push(cur);
+  // Fjern gentagne overskrifter i starten af teksten ("Indstilling Klima-...")
+  return ud.map((a) => ({ titel: a.titel, tekst: a.tekst.join("\n\n").replace(new RegExp("^" + a.titel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*"), "") }));
+}
+
+// Sider uden kk.dk's afsnitselementer: kun overskrifter, <p> og <li> i <main> (så menuer og sidefod ikke kommer med)
+function afsnitFraMain($, main) {
+  const ud = [];
+  let cur = { titel: "Resumé", tekst: [] };
+  main.find("h2, h3, p, li").each((_, el) => {
     const tag = el.tagName.toLowerCase();
     const t = ren($(el).text());
     if (!t) return;
@@ -50,7 +95,6 @@ function afsnit($, root) {
     }
   });
   if (cur.tekst.length) ud.push(cur);
-  // Fjern gentagne overskrifter i starten af teksten ("Indstilling Klima-...")
   return ud.map((a) => ({ titel: a.titel, tekst: a.tekst.join("\n\n").replace(new RegExp("^" + a.titel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*"), "") }));
 }
 
@@ -59,11 +103,10 @@ function webadresse(href) {
   try { const u = new URL(href, BASE); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
 }
 
-async function hentPunkt(url) {
-  const $ = await hent(url);
+export function laesPunkt($) {
   const titel = ren($("h1.page-title").text());
   const root = $(".paragraph--type--agenda-element-case").parent();
-  const dele = afsnit($, root.length ? root : $("main"));
+  const dele = root.length ? afsnit($, root) : afsnitFraMain($, $("main"));
   const bilag = $(".file-link").map((_, e) => {
     // På kk.dk ligger linket inden i .file-link (.file-link-text a), ikke uden om
     let a = $(e).is("a") ? $(e) : $(e).closest("a");
@@ -73,15 +116,32 @@ async function hentPunkt(url) {
   return { titel, afsnit: dele, bilag };
 }
 
+async function hentPunkt(url) {
+  return laesPunkt(await hent(url));
+}
+
+// Referater, der skal hentes igen, fordi beslutningen mangler: én gang, hvis de er læst med en ældre læser, og ellers
+// hver anden dag i 60 dage efter mødet (kk.dk lægger nogle gange beslutningen ud senere). Nyeste først, højst maks.
+export function skalGenhentes(sager, idag, maks = GENHENT) {
+  const dag = (n) => new Date(Date.parse(idag) - n * 864e5).toISOString().slice(0, 10);
+  return Object.values(sager)
+    .filter((s) => s.type === "referat" && !harBeslutning(s)
+      && ((s.laeser || 1) < LAESER || (s.dato >= dag(60) && (s.beslutningTjekket || "") <= dag(2))))
+    .sort((a, b) => b.dato.localeCompare(a.dato) || a.id.localeCompare(b.id))
+    .slice(0, maks);
+}
+
 async function main() {
   await mkdir(join(import.meta.dirname, "..", "data"), { recursive: true });
   const gammel = JSON.parse(await readFile(DATA, "utf8").catch(() => '{"sager":{}}'));
   const sager = gammel.sager;
 
-  // 1. Find møder på oversigtssiderne
+  // 1. Find møder på oversigtssiderne. Fejler en side (efter genforsøg), bruger vi dem, vi har; fejler den første, er
+  // der intet at hente
   const moeder = new Map();
   for (let side = 0; side < SIDER; side++) {
-    const $ = await hent(`${LISTE}?page=${side}`);
+    let $;
+    try { $ = await hent(`${LISTE}?page=${side}`); } catch (e) { if (!side) throw e; console.warn(`Oversigtsside ${side} sprunget over: ${e.message}`); break; }
     $('a[href^="/dagsordener-og-referater/"]').each((_, a) => {
       const m = parseMoedeUrl($(a).attr("href"));
       if (!m || erTestudvalg(m.udvalg)) return;
@@ -109,7 +169,7 @@ async function main() {
         if (!p.titel || /^lukket/i.test(p.titel)) continue;
         sager[id] = {
           id, kommune: "København", udvalg: m.udvalg, dato: m.dato, type: m.type, nr,
-          kilde: BASE + href, hentet: new Date().toISOString(), ...p,
+          kilde: BASE + href, hentet: new Date().toISOString(), laeser: LAESER, ...p,
         };
         findes ? opdateret++ : nye++;
         console.log(`${findes ? "Opdateret" : "Ny"}: ${m.udvalg} ${m.dato} pkt. ${nr}: ${p.titel}`);
@@ -119,6 +179,21 @@ async function main() {
 
   // Testudvalg ud af data, hvis de er kommet ind før
   for (const [id, s] of Object.entries(sager)) if (erTestudvalg(s.udvalg)) delete sager[id];
+
+  // Referater uden beslutning hentes igen (se skalGenhentes). Teksten skiftes kun ud, hvis den nye hentning har indhold.
+  // Resuméer skrevet uden beslutningen ("Referatet viser ikke …") skrives om af resume-lav.mjs, når den er kommet.
+  const idag = new Date().toISOString().slice(0, 10);
+  const genhent = skalGenhentes(sager, idag);
+  let fundet = 0;
+  for (const s of genhent) {
+    try {
+      const p = await hentPunkt(s.kilde);
+      if (p.afsnit.length) { s.afsnit = p.afsnit; if (p.bilag.length) s.bilag = p.bilag; }
+      s.laeser = LAESER;
+      if (harBeslutning(s)) { fundet++; delete s.beslutningTjekket; } else s.beslutningTjekket = idag;
+    } catch (e) { console.warn("Genhentning:", e.message); }
+  }
+  if (genhent.length) console.log(`Referater uden beslutning hentet igen: ${genhent.length}, beslutningen fundet i ${fundet}`);
 
   // Bilag, der blev gemt uden link (fejl i hentningen indtil 18/11-2026), hentes igen, nyeste først
   const uden = Object.values(sager)
@@ -137,4 +212,5 @@ async function main() {
   console.log(`Færdig: ${nye} nye, ${opdateret} opdaterede, ${Object.keys(sager).length} i alt`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Køres som script (ikke når funktionerne importeres i en test)
+if (process.argv[1]?.endsWith("hent-kk.mjs")) main().catch((e) => { console.error(e); process.exit(1); });

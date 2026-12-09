@@ -1,7 +1,7 @@
 // Robotten, der skriver resuméer i almindeligt sprog (Asger 3/12-2026: "Ja byg det", efter prøven med Haiku i to runder).
 // Skriver et resumé til hver sag fra København fra RESUME_FRA (standard 1/11-2026), som ikke allerede har et resumé af
-// samme type (dagsorden/referat). Bliver en dagsorden til et referat, skrives resuméet om. Resuméer, der allerede er der,
-// også de fem, der blev skrevet i hånden 2/12, bliver stående.
+// samme type (dagsorden/referat). Bliver en dagsorden til et referat, eller kommer beslutningen i et referat, der manglede
+// den, skrives resuméet om. Resuméer, der allerede er der, også de fem, der blev skrevet i hånden 2/12, bliver stående.
 //
 // Hvert resumé tjekkes (tal, der ikke står i sagen, fagord, længde), og modellen får én chance for at rette det
 // (avis/resume-ai.mjs). Resultatet gemmes løbende i avis/resume.json, så en afbrudt kørsel ikke spilder noget.
@@ -14,6 +14,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { klient, opsaetningsfejl } from "./claude.mjs";
 import { RUTINE, skrivMedTjek, falskKlient } from "./resume-ai.mjs";
+import { resumeForaeldet } from "./resume.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const FIL = join(ROD, "avis", "resume.json");
@@ -32,7 +33,8 @@ async function main() {
   const data = JSON.parse(await readFile(FIL, "utf8"));
   const sager = Object.values(JSON.parse(await readFile(join(ROD, "data", "kk.json"), "utf8")).sager);
   const mangler = sager
-    .filter((s) => s.dato >= FRA && !RUTINE.test(s.titel) && s.afsnit?.length && data.sager[s.id]?.type !== s.type)
+    // Også resuméer skrevet, før referatets beslutning kom (resume.mjs: resumeForaeldet). Samme beløbsgrænse som før.
+    .filter((s) => s.dato >= FRA && !RUTINE.test(s.titel) && s.afsnit?.length && resumeForaeldet(data.sager[s.id], s))
     .sort((a, b) => b.dato.localeCompare(a.dato) || a.id.localeCompare(b.id)) // nyeste først
     .slice(0, MAKS);
   console.log(`${mangler.length} sager mangler et resumé (fra ${FRA}).`);

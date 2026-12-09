@@ -4,14 +4,22 @@
 // stadig foldet sammen under "Læs hele sagen", og kommunens titel står i kildelinjen.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { harBeslutning } from "./moedekilder.mjs";
 
 export async function laesResume() {
   try { return JSON.parse(await readFile(join(import.meta.dirname, "resume.json"), "utf8")).sager || {}; } catch { return {}; }
 }
 
+// Et resumé er forældet, når sagen har skiftet type (dagsorden → referat), eller når det blev skrevet ud fra et referat
+// uden beslutning ("Referatet viser ikke, hvad der blev besluttet.") og beslutningen er kommet siden (hent-kk.mjs henter
+// referater uden beslutning igen). Så vises kommunens egen tekst, til resume-lav.mjs har skrevet resuméet om.
+export function resumeForaeldet(r, s) {
+  return !r || r.type !== s.type || (s.type === "referat" && /^Referatet viser ikke/i.test(r.status || "") && harBeslutning(s));
+}
+
 export function medResume(s, resumeer) {
   const r = resumeer[s.id];
-  if (!r || r.type !== s.type || !Array.isArray(r.resume) || !r.resume.length) return s;
+  if (resumeForaeldet(r, s) || !Array.isArray(r.resume) || !r.resume.length) return s;
   return { ...s, resume: r.resume, ...(r.status ? { resumeStatus: r.status } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: r.overskrift.trim() } : {}) };
 }
 
