@@ -64,8 +64,10 @@ async function laeser(email) {
   const r = await post("tilmeld.php", { email, fornavn: "Test", efternavn: "Testesen", kommuner: "København", adgangskode: "prøve-kode-" + PORT, samtykke: true });
   assert.equal(r.status, 200);
   const link = mail(email).match(/http\S+bekraeft\.php\?t=[^\s"<]+/)[0];
-  assert.equal((await fetch(link, { method: "POST", redirect: "manual" })).status, 303);
-  return cookie(r);
+  // Linket bruges i samme browser som tilmeldingen, så adgangskoden bliver (api/bekraeft.php)
+  const b = await fetch(link, { method: "POST", redirect: "manual", headers: { cookie: cookie(r) } });
+  assert.equal(b.status, 303);
+  return cookie(b); // log_ind skifter sessionens id, som browseren gemmer
 }
 // QuickPays svar til api/betal-svar.php, signeret med den private nøgle
 const svarFraQp = (type, t, noegle = PRIVAT) => {
