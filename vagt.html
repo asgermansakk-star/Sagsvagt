@@ -416,12 +416,14 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
   $("#kommuner").addEventListener("change", (e) => { e.target.value = kommuneDele(e.target.value).map((t) => rigtigKommune(t) || t).join(", "); });
   // Fra en kommuneside (kommune/aarhus.html): udfyld kommunen, og sig, at det er den, de skriver sig op til
   const kommuneFra = (new URLSearchParams(location.search).get("kommune") || "").slice(0, 60);
-  if (kommuneFra) {
-    $("#kommuner").value = kommuneFra;
-    if (kommuneFra !== "København") {
-      $("#tilmeld-h").textContent = `Få besked, når Sagsvagt åbner i ${kommuneFra}`;
-    }
-  }
+  if (kommuneFra) $("#kommuner").value = kommuneFra;
+  // "åbner i" kun, når kommunen ikke er åben (kommune/aabne.json, hentes herunder). En åben kommune får samme overskrift som
+  // København; før stod der "når Sagsvagt åbner i Lyngby-Taarbæk", selv om kommunen var åben. Kan listen ikke hentes, står
+  // overskriften som den er, så vi aldrig siger, at en åben kommune er lukket.
+  const visOverskrift = (aabne) => {
+    const k = kommuneFra && (rigtigKommune(kommuneFra) || kommuneFra);
+    if (k && !aabne.has(k)) $("#tilmeld-h").textContent = `Få besked, når Sagsvagt åbner i ${k}`;
+  };
   // Tilmeldingssiden: åbnes af alle links til #tilmeld (også fra avisens sider) og lukkes med krydset, Esc eller tilbage-knappen
   const side = $("#tilmeld");
   const aabn = (fokus, straks = false) => {
@@ -469,7 +471,7 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
   const kontoFelt = $("#kontoFelt"), kontoNote = $("#kontoNote");
   let aabne = new Set();
   fetch("kommune/aabne.json").then((r) => r.json()).then((l) => {
-    aabne = new Set(l.map((k) => k.navn)); visKonto();
+    aabne = new Set(l.map((k) => k.navn)); visKonto(); visOverskrift(aabne);
     $$(".n-aabne").forEach((el) => (el.textContent = l.length));
     $("#fremdrift")?.style.setProperty("--andel", `${Math.round((100 * l.length) / 98)}%`);
   }).catch(() => {});
