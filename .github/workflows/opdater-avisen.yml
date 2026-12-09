@@ -169,6 +169,33 @@ jobs:
         env:
           GEOKODE_MAKS: "150"
 
+      # De hentede data (data/, avis/*.json, assets/naerhed.json, nye natkort) gemmes i repoet, før avisen bygges.
+      # Går byggeriet ned (som 18/11-2026), er dagens hentning ikke tabt, og næste kørsel bygger på den.
+      # !cancelled(): gem også, når et trin uden continue-on-error er fejlet efter en hentning.
+      # Fejler gemningen (fx push-kollision), bygges og uploades avisen alligevel, og "Gem ændringer i repoet" nedenfor
+      # prøver igen med begge commits. En mislykket rebase rulles tilbage, så byggeriet ikke kører på halvflettede filer.
+      - name: Gem hentede data i repoet
+        id: gemdata
+        if: ${{ !cancelled() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')) }}
+        continue-on-error: true
+        run: |
+          git config user.name "Sagsvagt-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Ingen nye data at gemme."
+          else
+            git commit -m "Opdater avisen $(date -u +%Y-%m-%d) (data)"
+            # Samme fremgangsmåde som "Gem ændringer i repoet": robottens commit lægges ovenpå, og ved konflikt i
+            # data-filer vinder robottens nyeste hentning.
+            if ! git pull --rebase -X theirs; then
+              git rebase --abort || true
+              echo "::warning::De hentede data kunne ikke lægges oven på main. De gemmes sammen med avisen til sidst."
+              exit 1
+            fi
+            git push
+          fi
+
       # Luftfoto af lokalplanernes område (avis/grafik.mjs) kræver en gratis nøgle fra dataforsyningen.dk.
       # Uden hemmeligheden DATAFORSYNINGEN_TOKEN springes de over.
       - name: Byg avisen
@@ -215,15 +242,19 @@ jobs:
         continue-on-error: true
         run: node avis/tipliste.mjs --indeks
 
+      # Den byggede avis (og de hentede data, hvis de ikke blev gemt ovenfor)
       - name: Gem ændringer i repoet
         run: |
           git config user.name "Sagsvagt-robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then
+          if ! git diff --cached --quiet; then
+            git commit -m "Opdater avisen $(date -u +%Y-%m-%d)"
+          fi
+          # Også data-commit'en fra "Gem hentede data i repoet" skal op, hvis den ikke kom op dér
+          if [ "$(git rev-list --count @{u}..HEAD)" = 0 ]; then
             echo "Ingen ændringer at gemme."
           else
-            git commit -m "Opdater avisen $(date -u +%Y-%m-%d)"
             # Nogen kan have pushet til main, mens robotten hentede (kørslen tager timer). Læg robottens commit
             # ovenpå; ved konflikt i data-filer vinder robottens nyeste hentning.
             git pull --rebase -X theirs
