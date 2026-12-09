@@ -916,6 +916,7 @@
 <div class="riv" id="riv" aria-hidden="true"><div class="riv-h riv-hel"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div><div class="riv-del riv-v"><div class="riv-h"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div><div class="riv-del riv-h2"><div class="riv-h"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div></div>
 <script src="../assets/riv.js" defer></script>
 <script src="../assets/konto.js" defer></script>
+<script src="../assets/tragt.js" defer></script>
 <script src="../assets/lyd.js"></script>
 <!--#include virtual="/del/glasmenu.html" -->
 <header class="masthead min-hoved">
@@ -1350,13 +1351,21 @@
   // Login med e-mail og adgangskode (adgangskoden oprettes via linket i invitationen)
   function rigtigLogin() {
     const f = $(".login");
+    // Skriv dig op: direkte til tilmeldingen (#tilmeld) med kilden og kommunen, man kom med (fx min/?fra=sag&kommune=…
+    // fra boksen på en sag), så api/tilmeld.php gemmer, hvor tilmeldingen kom fra. Uden ?fra= er kilden min-avis.
+    // En valgt pakke (min/#pakke=pro fra priser.html) følger med som ?pakke=, så valget ikke glemmes for en ny læser.
+    const ind = new URLSearchParams(location.search), pakke = (location.hash.match(/^#pakke=(plus|pro)$/) || [])[1];
+    const op = new URLSearchParams({ fra: (ind.get("fra") || "min-avis").slice(0, 60) });
+    if (ind.get("kommune")) op.set("kommune", ind.get("kommune").slice(0, 60));
+    if (pakke) op.set("pakke", pakke);
+    const skrivOp = `../vagt.html?${op.toString().replace(/&/g, "&amp;")}#tilmeld`;
     f.innerHTML = `<h2>Log ind</h2>
       <label for="login-mail">Din e-mail</label><input id="login-mail" type="email" autocomplete="email" placeholder="navn@eksempel.dk">
       <div class="label-raekke"><label for="login-kode">Adgangskode</label><a href="adgang.html" data-glemt>Glemt adgangskode?</a></div>
       <div class="kode-felt"><input id="login-kode" type="password" autocomplete="current-password"><button type="button" class="vis-kode" data-vis-kode aria-pressed="false" aria-label="Vis adgangskode">Vis</button></div>
       <button type="submit">Log ind</button>
       <small id="login-note" role="status" aria-live="polite">Har du ingen adgangskode endnu? <a href="adgang.html" data-glemt style="color:inherit">Få et link på mail</a></small>
-      <p class="login-ny">Ny på Sagsvagt? <a href="../vagt.html?fra=min-avis">Skriv dig op</a></p>`;
+      <p class="login-ny">Ny på Sagsvagt? <a href="${skrivOp}">Skriv dig op</a></p>`;
     f.onsubmit = (e) => {
       e.preventDefault();
       const note = $("#login-note"), knap = f.querySelector("button");
@@ -2239,6 +2248,7 @@
     if (t.dataset.pakke) { VAELGER = t.dataset.pakke; fyldPakke(); $("#p-kommuner input")?.focus(); }
     else if (t.hasAttribute("data-fortryd-pakke")) { VAELGER = null; fyldPakke(); }
     else if (t.dataset.bestil) {
+      window.svTragt?.tael("bestil-klik"); // tragten: et anonymt tal pr. dag (assets/tragt.js)
       const slugs = [...$("#p-kommuner").querySelectorAll("input:checked")].map((i) => i.value);
       if (!slugs.length) { $("#p-pakke-svar").textContent = "Vælg mindst én kommune."; return; }
       gemPakke(t.dataset.bestil, slugs, $("#p-faktura")?.value.trim() || "");

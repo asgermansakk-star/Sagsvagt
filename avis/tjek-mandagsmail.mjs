@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
-import { lavMandagsmail, lavVentemail } from "../assets/mandagsmail.js";
+import { lavMandagsmail, lavVentemail, fraMm } from "../assets/mandagsmail.js";
 import { profilFor } from "../assets/profil.js";
 
 const ROD = join(import.meta.dirname, "..");
@@ -67,7 +67,7 @@ async function jsMail(a, uge) {
   const data = await Promise.all(pr.kommuner.map(async (s) => { const x = await hent(s); return { ...x, sager: x.sager.map((y) => ({ et: [], v: 0, r: 0, ...y, ks: s, kn: navnPaa[s] })) }; }));
   const fund = {};
   for (const s of pr.kommuner) for (const [o, ids] of Object.entries(await fundFor(s, pr.ord, (await hent(s)).sager))) fund[o] = { ...fund[o], ...ids };
-  const m = lavMandagsmail({ data: { emner: data[0].emner, sager: data.flatMap((x) => x.sager), fund }, profil: udenEmner ? { ...pr, emner: Object.keys(EMNER) } : pr, idag: uge, modtager: a.email, afmeld: AFMELD, linkTil: (s) => SITE + s.url });
+  const m = lavMandagsmail({ data: { emner: data[0].emner, sager: data.flatMap((x) => x.sager), fund }, profil: udenEmner ? { ...pr, emner: Object.keys(EMNER) } : pr, idag: uge, modtager: a.email, afmeld: AFMELD, linkTil: (s) => fraMm(SITE + s.url) });
   return udenEmner ? { ...m, emne: m.emne.replace(/ om dine emner$/, " i din kommune") } : m;
 }
 

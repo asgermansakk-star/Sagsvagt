@@ -54,6 +54,12 @@ const alder = (idag, iso) => (dag(idag) - dag(iso)) / 864e5;
 const ugenr = (iso) => { const t = dag(iso); const d = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - d + 3); const f = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((t - f) / 864e5 - 3 + ((f.getUTCDay() + 6) % 7)) / 7); };
 const klip = (t = "", n) => (t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + " …" : t);
 const hvor = (u) => (/Lokaludvalg$/.test(u) ? u.replace(/\s*Lokaludvalg$/, "") + " Lokaludvalg" : u);
+// Links fra mailen til sagsvagt.dk får ?fra=mm, så besøgstælleren (api/besoeg.php) kan se, at klikket kom fra mandagsmailen
+// (som mm_fra i api/_mandagsmail_lav.php). Forsiden får den ikke: med ?… bliver en logget ind læser på den åbne forside.
+// En beslutningslinje uden indhold: kun et navn og et udsagnsord ("Teknik- og Miljøudvalget beslutter.", "Økonomiudvalget
+// anbefaler."), eller næsten ingen bogstaver (":", "1."). Som mm_tom_beslutning i api/_mandagsmail_lav.php.
+export const tomBeslutning = (t) => { t = t.trim(); return (t.match(/\p{L}/gu) || []).length < 3 || /^[\p{L}\s,\-–]{0,80}\s(?:beslutter|anbefaler|indstiller|godkender|tiltræder|vedtager|drøfter|orienteres)\s*[.:]?$/iu.test(t); };
+export const fraMm = (url) => { const [sti, ...anker] = url.split("#"); return `${sti}${sti.includes("?") ? "&" : "?"}fra=mm${anker.length ? `#${anker.join("#")}` : ""}`; };
 
 // ---------- Udvælgelse ----------
 // Tre sager pr. sektion: den vigtigste fuldt ud, de næste to kort (kun overskriften). Resten ligger i Min avis.
@@ -71,18 +77,26 @@ export function vaelgSager({ data, profil, idag }) {
     return { ...s, mE, mO, hits, score: s.v * 6 + hits * 4 + iTitel * 8 - Math.max(0, alder(idag, s.dato)) * 0.35 - s.r * 25 };
   };
   const mine = data.sager.filter((s) => !s.r).map(vurder).filter((s) => s.hits > 0);
-  // Ugen der gik: de sidste 7 dage. Er der næsten intet, kigger vi 14 dage tilbage.
-  let dage = 7;
-  let sket = mine.filter((s) => s.st !== "kommer" && alder(idag, s.dato) >= 0 && alder(idag, s.dato) <= dage);
-  if (sket.length < 3) { dage = 14; sket = mine.filter((s) => s.st !== "kommer" && alder(idag, s.dato) >= 0 && alder(idag, s.dato) <= dage); }
-  sket.sort((a, b) => b.score - a.score);
+  // Samme sag i flere møder (fx et udvalg, der anbefaler, og Økonomiudvalget, der behandler den bagefter) har samme
+  // overskrift i samme kommune: den står kun én gang i mailen. Kommer den på igen, står den under det, der kommer, for så
+  // er den ikke færdigbehandlet.
+  const noegle = (s) => `${s.ks ?? ""}|${(s.t || "").trim().replace(/\s+/g, " ").toLowerCase()}`;
+  const unik = (l) => { const set = new Set(); return l.filter((s) => { const k = noegle(s); if (set.has(k)) return false; set.add(k); return true; }); };
   // Det, politikerne skal tage stilling til, før orienteringer ("Orientering om …", "B-sag - Orientering …"), derefter efter dato
   const orient = (s) => (/^(?:[A-Z]-sag\s*-\s*)?orientering/i.test(s.t) ? 1 : 0);
-  const kommer = mine.filter((s) => s.st === "kommer" && -alder(idag, s.dato) >= 0 && -alder(idag, s.dato) <= 14)
-    .sort((a, b) => orient(a) - orient(b) || a.dato.localeCompare(b.dato) || b.score - a.score);
-  const brugt = new Set([...sket.slice(0, VIS), ...kommer.slice(0, VIS)].map((s) => s.id));
+  const kommer = unik(mine.filter((s) => s.st === "kommer" && -alder(idag, s.dato) >= 0 && -alder(idag, s.dato) <= 14)
+    .sort((a, b) => orient(a) - orient(b) || a.dato.localeCompare(b.dato) || b.score - a.score));
+  const paaVej = new Set(kommer.map(noegle));
+  // Ugen der gik: de sidste 7 dage. Er der næsten intet, kigger vi 14 dage tilbage.
+  // Kun det, der er besluttet, står under "Besluttet" (før kom "behandlet" med, fx sager uden beslutning)
+  const sketI = (dage) => unik(mine.filter((s) => s.st === "besluttet" && !paaVej.has(noegle(s)) && alder(idag, s.dato) >= 0 && alder(idag, s.dato) <= dage).sort((a, b) => b.score - a.score));
+  let dage = 7;
+  let sket = sketI(dage);
+  if (sket.length < 3) { dage = 14; sket = sketI(dage); }
+  const vist = [...sket.slice(0, VIS), ...kommer.slice(0, VIS)];
+  const brugt = new Set(vist.map((s) => s.id)), set = new Set(vist.map(noegle));
   const bydel = profil.bydel
-    ? data.sager.filter((s) => s.u === profil.bydel && !s.r && !RUTINE.test(s.t) && !brugt.has(s.id) && Math.abs(alder(idag, s.dato)) <= 14).map(vurder).slice(0, 2)
+    ? data.sager.filter((s) => s.u === profil.bydel && !s.r && !RUTINE.test(s.t) && !brugt.has(s.id) && !set.has(noegle(s)) && Math.abs(alder(idag, s.dato)) <= 14 && set.add(noegle(s))).map(vurder).slice(0, 2)
     : [];
   return { besluttet: sket.slice(0, VIS), flereBesluttet: Math.max(0, sket.length - VIS), alleSket: sket, kommer: kommer.slice(0, VIS), flereKommer: Math.max(0, kommer.length - VIS), alleKommer: kommer, bydel, dage, emner, ord: profil.ord || [] };
 }
@@ -196,8 +210,15 @@ ${indhold}</table>
 // Lige hårstreg mellem to sager i en blok
 const natHaar = (lys) => `<tr><td style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="${lys ? C.rule : N.haar}" style="background:${lys ? C.rule : N.haar};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
 `;
-// "Og N sager mere" som knap med streg (8 px hjørner)
-const natFlere = (lys, n) => `<tr><td style="padding:4px 24px 28px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid ${lys ? C.nat : C.kalkLys};border-radius:8px;"><a href="${SITE}min/#sager" style="display:inline-block;padding:14px 20px;font:700 15px/1 ${SANS};color:${lys ? C.nat : C.kalkLys};text-decoration:none;">Og ${n} ${n === 1 ? "sag" : "sager"} mere om dine emner ›</a></td></tr></table></td></tr>
+// "Og N sager mere": linket skal kunne åbnes uden login (som mm_flere_link i api/_mandagsmail_lav.php). Én sag mere: selve
+// sagen. Flere: emnesiden for den første af dem i dens kommune, som også er åben. Uden emne eller kommune: den første sag.
+const flereLink = (rest, linkTil) => {
+  const s = rest[0], e = s.mE?.[0] ?? s.e?.[0] ?? "";
+  if (rest.length === 1 || !e || !s.ks) return linkTil(s);
+  return fraMm(`${SITE}${s.ks === "koebenhavn" ? "" : `kommune/${s.ks}/`}emne/${e}.html`);
+};
+// "Og N sager mere" som knap med streg (8 px hjørner). rest: sagerne, der ikke er plads til
+const natFlere = (lys, rest, linkTil, n = rest.length) => `<tr><td style="padding:4px 24px 28px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid ${lys ? C.nat : C.kalkLys};border-radius:8px;"><a href="${esc(flereLink(rest, linkTil))}" style="display:inline-block;padding:14px 20px;font:700 15px/1 ${SANS};color:${lys ? C.nat : C.kalkLys};text-decoration:none;">Og ${n} ${n === 1 ? "sag" : "sager"} mere om dine emner ›</a></td></tr></table></td></tr>
 `;
 // Bunden på Nat: logosymbolet og den samme tekst centreret
 const natBund = (modtager, afmeld = "") => `<tr><td align="center" style="padding:34px 32px 30px;font:12px/1.6 ${SANS};color:${N.mu};">
@@ -205,7 +226,7 @@ const natBund = (modtager, afmeld = "") => `<tr><td align="center" style="paddin
   Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>
   Sendt til ${modtager ? esc(modtager) : "dig"}, fordi du er skrevet op til Sagsvagt.
   <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->
-  <br><a href="mailto:${REDAKTION}?subject=${encodeURIComponent("Ret mine emner")}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Ret dine emner</a><a href="${afmeld ? esc(afmeld) : `mailto:${REDAKTION}?subject=${encodeURIComponent("Afmeld Sagsvagt")}`}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Afmeld</a><a href="${SITE}privatliv.html" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Privatliv</a>
+  <br><a href="mailto:${REDAKTION}?subject=${encodeURIComponent("Ret mine emner")}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Ret dine emner</a><a href="${afmeld ? esc(afmeld) : `mailto:${REDAKTION}?subject=${encodeURIComponent("Afmeld Sagsvagt")}`}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Afmeld</a><a href="${fraMm(`${SITE}privatliv.html`)}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Privatliv</a>
 </td></tr>
 </table>
 </td></tr></table>
@@ -237,6 +258,9 @@ export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, 
   <p style="margin:6px 0 0;font:12px/1.4 ${SANS};color:${P.mu};"><b style="color:${P.tx};">${t.for}</b> for · <b style="color:${P.tx};">${t.imod}</b> imod${t.undlod ? ` · <b style="color:${P.tx};">${t.undlod}</b> undlod` : ""}</p>`;
   };
 
+  // Beslutningen, som den står i mailen: udfaldet, ellers kommunens beslutningstekst. Tom, når der ikke står andet end
+  // udvalget og et udsagnsord (tomBeslutning), så mailen aldrig skriver "Beslutning: Teknik- og Miljøudvalget beslutter."
+  const beslutning = (s) => (s.st !== "besluttet" || tomBeslutning(s.ud || s.kb || "") ? "" : s.ud || klip(s.kb, 220));
   // Status og sted over overskriften
   const status = (s, lang, P) => s.st === "besluttet" ? `<span style="color:${P.besl};font-weight:700;">Besluttet ${kort(s.dato)}</span>`
     : s.st === "kommer" ? `<span style="color:${P.kom};font-weight:700;">${esc(stor(dato(s.dato, { weekday: "long", day: "numeric", month: "long" })))}</span>`
@@ -252,8 +276,9 @@ export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, 
 </td></tr>`;
   // Den store sag: emnetegningen øverst i blokken, derefter status, overskrift og beslutningen (eller resuméet, hvis der ikke er en)
   const sag = (s, P) => {
-    const besl = s.st === "besluttet" && (s.ud || s.kb)
-      ? `<p style="margin:12px 0 0;font:15px/1.5 ${SANS};color:${P.tx};"><b style="color:${P.besl};">Beslutning:</b> ${esc(s.ud || klip(s.kb, 220))}${s.ud ? stemmer(s) : ""}</p>` : "";
+    const bt = beslutning(s);
+    const besl = bt
+      ? `<p style="margin:12px 0 0;font:15px/1.5 ${SANS};color:${P.tx};"><b style="color:${P.besl};">Beslutning:</b> ${esc(bt)}${s.ud ? stemmer(s) : ""}</p>` : "";
     return `<tr><td style="padding:20px 24px 22px;">
   <a href="${esc(linkTil(s))}" style="text-decoration:none;"><img src="${billede(s)}" width="552" height="310" alt="" style="display:block;width:100%;max-width:552px;height:auto;border:0;border-radius:14px 4px;"></a>
   <p style="margin:18px 0 6px;font:600 12px/1.45 ${SANS};color:${P.mu};">${status(s, true, P)} · ${esc(hvorSag(s))}</p>
@@ -263,11 +288,11 @@ export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, 
 </td></tr>`;
   };
   // fuld: den første sag vises stort (bydelen vises kun kort); en lige hårstreg mellem sagerne; "flere" som knap nederst
-  const sektion = (lys, titel, liste, flere, fuld = true, top = "", label = "", ikon = "") => {
+  const sektion = (lys, titel, liste, rest, fuld = true, top = "", label = "", ikon = "") => {
     if (!liste.length) return "";
     const P = lys ? LYS : MRK;
     return natBlok(lys, titel, "",
-      top + liste.map((s, i) => (i > 0 ? natHaar(lys) : "") + (i === 0 && fuld ? sag(s, P) : kortSag(s, P))).join("") + (flere ? natFlere(lys, flere) : ""), label, ikon);
+      top + liste.map((s, i) => (i > 0 ? natHaar(lys) : "") + (i === 0 && fuld ? sag(s, P) : kortSag(s, P))).join("") + (rest.length ? natFlere(lys, rest, linkTil) : ""), label, ikon);
   };
 
   const liste = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} og ${l.at(-1)}` : l[0] || "");
@@ -300,13 +325,13 @@ ${natHaar(false)}` : "";
   // Kommunen i toppen: den første, modtageren følger
   const kommuneKort = (profil.kommuner || [])[0] || (data.sager.find((s) => s.ks) || {}).ks || "";
   const html = natTop({ emne, preheader, uge, idag, kort: kommuneKort }) + natHoved(`God morgen${navn ? `, ${navn}` : ""}.`, ugensTal ? "" : titel, under)
-    + sektion(true, v.dage === 7 ? "Besluttet i ugen der gik" : "Besluttet de seneste to uger", v.besluttet, v.flereBesluttet, true, "", "", `${MAIL}besluttet.png`)
-    + sektion(false, "Det skal de tage stilling til", v.kommer, v.flereKommer, true, kalender, "De næste to uger")
-    + sektion(false, `Fra ${hvor(profil.bydel || "")}`, v.bydel, 0, false, "", "", `${MAIL}bydel-moerk.png`)
+    + sektion(true, v.dage === 7 ? "Besluttet i ugen der gik" : "Besluttet de seneste to uger", v.besluttet, v.alleSket.slice(VIS), true, "", "", `${MAIL}besluttet.png`)
+    + sektion(false, "Det skal de tage stilling til", v.kommer, v.alleKommer.slice(VIS), true, kalender, "De næste to uger")
+    + sektion(false, `Fra ${hvor(profil.bydel || "")}`, v.bydel, [], false, "", "", `${MAIL}bydel-moerk.png`)
     + natBund(modtager, afmeld);
 
   // Ren tekst til mailprogrammer, der ikke viser HTML
-  const linje = (s) => `- ${s.t}\n  ${s.st === "besluttet" ? `Besluttet ${kort(s.dato)}` : s.st === "kommer" ? `På dagsordenen ${kort(s.dato)}` : `Behandlet ${kort(s.dato)}`}, ${hvorSag(s)}${s.st === "besluttet" && (s.ud || s.kb) ? `\n  ${s.ud || klip(s.kb, 220)}${s.ud && s.tal ? ` ${s.tal.for} for, ${s.tal.imod} imod.` : ""}` : ""}\n  ${linkTil(s)}`;
+  const linje = (s) => `- ${s.t}\n  ${s.st === "besluttet" ? `Besluttet ${kort(s.dato)}` : s.st === "kommer" ? `På dagsordenen ${kort(s.dato)}` : `Behandlet ${kort(s.dato)}`}, ${hvorSag(s)}${beslutning(s) ? `\n  ${beslutning(s)}${s.ud && s.tal ? ` ${s.tal.for} for, ${s.tal.imod} imod.` : ""}` : ""}\n  ${linkTil(s)}`;
   const del = (t, l) => (l.length ? `\n\n${t.toUpperCase()}\n\n${l.map(linje).join("\n\n")}` : "");
   const tekst = `Sagsvagt, uge ${uge}\n\nGod morgen${navn ? `, ${navn}` : ""}.${ingen ? " Der er ingen nye sager om dine emner i denne uge." : ""}`
     + del("Besluttet", v.besluttet) + del("På dagsordenen de næste to uger", v.kommer) + del(`Fra ${hvor(profil.bydel || "")}`, v.bydel)
@@ -332,7 +357,7 @@ export function lavVentemail({ kommuner = [], aabne = [], idag, navn = "", modta
   const fremdrift = aabne.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 0;">
   <tr><td style="padding:0 0 8px;font:700 12px/1.4 ${SANS};color:${C.nat};"><span style="font:300 34px/1.1 ${SANS};color:${C.vin};">${aabne.length}</span> af ${IALT} kommuner er åbne</td></tr>
   <tr><td style="font-size:0;line-height:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:5px;overflow:hidden;"><tr><td width="${pct}%" height="10" bgcolor="${C.vin}" style="background:${C.vin};font-size:0;line-height:0;">&nbsp;</td><td height="10" bgcolor="${C.rule}" style="background:${C.rule};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
-  <tr><td style="padding:8px 0 0;font:12px/1.5 ${SANS};color:${C.muted};"><a href="${SITE}kommune/" style="display:inline-block;padding:12px 0;color:${C.indigo};font-weight:600;">Se de åbne kommuner</a></td></tr>
+  <tr><td style="padding:8px 0 0;font:12px/1.5 ${SANS};color:${C.muted};"><a href="${fraMm(`${SITE}kommune/`)}" style="display:inline-block;padding:12px 0;color:${C.indigo};font-weight:600;">Se de åbne kommuner</a></td></tr>
 </table>` : "";
   const titel = hvem ? `Sagsvagt er på vej til ${hvem}` : "Hvilken kommune vil du følge?";
   const html = natTop({ emne, preheader, uge, idag }) + natHoved(`God morgen${navn ? `, ${navn}` : ""}.`, titel) + `<tr><td style="padding:16px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.kalkLys}" style="background:${C.kalkLys};border-radius:22px 6px;"><tr><td style="padding:16px 24px 28px;">
@@ -346,7 +371,7 @@ export function lavVentemail({ kommuner = [], aabne = [], idag, navn = "", modta
   const tekst = `Sagsvagt, uge ${uge}\n\nGod morgen${navn ? `, ${navn}` : ""}.\n\n`
     + (hvem ? `Sagsvagt er endnu ikke åben i ${hvem}. Vi åbner kommune for kommune, der hvor flest skriver sig op, og du får besked, så snart ${hvem} er med.\n\nDel Sagsvagt med en nabo: ${del}`
       : "Du har ikke skrevet, hvilken kommune du vil følge. Svar på denne mail med navnet på din kommune, så sætter vi den i køen.")
-    + (aabne.length ? `\n\nLige nu følger vi byrådene i ${aabne.length} af ${IALT} kommuner: ${SITE}kommune/` : "")
+    + (aabne.length ? `\n\nLige nu følger vi byrådene i ${aabne.length} af ${IALT} kommuner: ${fraMm(`${SITE}kommune/`)}` : "")
     + tekstBund(afmeld, false);
   return { emne, preheader, html: nat(html), tekst, antal: { besluttet: 0, kommer: 0, bydel: 0 }, vente: true };
 }

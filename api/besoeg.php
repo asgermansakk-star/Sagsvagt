@@ -2,15 +2,23 @@
 // Anonym besøgstæller: lægger 1 til (dato, side, kilde). Gemmer ingen IP-adresse, ingen cookies og intet om den besøgende,
 // så den kræver ikke samtykke. Kaldes af et lille script på hver offentlig side (fetch med keepalive, text/plain).
 // Robotter (søgemaskiner, forhåndsvisninger) tælles ikke.
+// Tragten (api/_tragt.php): med h (en hændelse fra en fast liste, fx at tilmeldingen blev åbnet) og v (variant a eller b i et
+// A/B-forsøg) tælles hændelsen i stedet for et besøg, pr. dag, sidetype, hændelse, variant og kilde. Et almindeligt besøg på
+// en sag eller fra mandagsmailen (?fra=mm) tælles også som hændelse. Det er stadig kun optællinger uden noget om den besøgende.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_loft.php';
+require __DIR__ . '/_tragt.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
 $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
 if ($ua === '' || preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|curl|wget|python|node-fetch/i', $ua)) { http_response_code(204); exit; }
 $d = json_decode((string)file_get_contents('php://input', false, null, 0, 600), true);
 if (!is_array($d)) { http_response_code(400); exit; }
+// Hændelse og variant: kun de faste værdier. En ukendt hændelse tælles slet ikke; en ukendt variant bliver '' (intet forsøg).
+$h = $d['h'] ?? '';
+if (!is_string($h) || ($h !== '' && !tragt_klient_ok($h))) { http_response_code(204); exit; }
+$v = tragt_variant(is_string($d['v'] ?? null) ? $d['v'] : '');
 // Kun stier på vores egen side, uden query og fragment
 $sti = (string)($d['s'] ?? '/');
 $sti = '/' . ltrim(preg_replace('/[?#].*$/', '', $sti), '/');
@@ -28,19 +36,28 @@ $kilde = $kilde === '' ? 'direkte' : mb_substr(preg_replace('/^www\./', '', $kil
 // ikke må indgå i besøgstallene (privatliv.html)
 if (!loft_ok('besoeg', 600, 60)) { http_response_code(204); exit; }
 $db = db();
-$db->exec('CREATE TABLE IF NOT EXISTS besoeg (dato VARCHAR(10) NOT NULL, sti VARCHAR(200) NOT NULL, kilde VARCHAR(60) NOT NULL, antal INT NOT NULL DEFAULT 0, PRIMARY KEY (dato, sti, kilde))');
 $dato = (new DateTime('now', new DateTimeZone('Europe/Copenhagen')))->format('Y-m-d');
-// Højst 40 forskellige kilder pr. dag; resten samles i "andet"
-if ($kilde !== 'direkte') {
-    $q = $db->prepare('SELECT COUNT(DISTINCT kilde) FROM besoeg WHERE dato = ? AND kilde <> ?'); $q->execute([$dato, $kilde]);
-    $kendt = $db->prepare('SELECT 1 FROM besoeg WHERE dato = ? AND kilde = ? LIMIT 1'); $kendt->execute([$dato, $kilde]);
-    if (!$kendt->fetchColumn() && (int)$q->fetchColumn() >= 40) $kilde = 'andet';
-}
-$up = $db->prepare('UPDATE besoeg SET antal = antal + 1 WHERE dato = ? AND sti = ? AND kilde = ?');
-$up->execute([$dato, $sti, $kilde]);
-if ($up->rowCount() === 0) {
-    try { $db->prepare('INSERT INTO besoeg (dato, sti, kilde, antal) VALUES (?, ?, ?, 1)')->execute([$dato, $sti, $kilde]); }
-    catch (PDOException $e) { $up->execute([$dato, $sti, $kilde]); } // to samtidige første besøg
+$side = tragt_sidetype($sti);
+if ($h !== '') {
+    // En hændelse er ikke et besøg: kun tragten tælles
+    tragt_tael($db, $dato, $side, $h, $v, $kilde);
+} else {
+    // Hændelserne i besøget (sagsside set, klik fra mandagsmailen) findes ud fra kilden, før den evt. bliver til "andet"
+    $afledte = tragt_afledte($sti, $kilde); $tragtKilde = $kilde;
+    $db->exec('CREATE TABLE IF NOT EXISTS besoeg (dato VARCHAR(10) NOT NULL, sti VARCHAR(200) NOT NULL, kilde VARCHAR(60) NOT NULL, antal INT NOT NULL DEFAULT 0, PRIMARY KEY (dato, sti, kilde))');
+    // Højst 40 forskellige kilder pr. dag; resten samles i "andet"
+    if ($kilde !== 'direkte') {
+        $q = $db->prepare('SELECT COUNT(DISTINCT kilde) FROM besoeg WHERE dato = ? AND kilde <> ?'); $q->execute([$dato, $kilde]);
+        $kendt = $db->prepare('SELECT 1 FROM besoeg WHERE dato = ? AND kilde = ? LIMIT 1'); $kendt->execute([$dato, $kilde]);
+        if (!$kendt->fetchColumn() && (int)$q->fetchColumn() >= 40) $kilde = 'andet';
+    }
+    $up = $db->prepare('UPDATE besoeg SET antal = antal + 1 WHERE dato = ? AND sti = ? AND kilde = ?');
+    $up->execute([$dato, $sti, $kilde]);
+    if ($up->rowCount() === 0) {
+        try { $db->prepare('INSERT INTO besoeg (dato, sti, kilde, antal) VALUES (?, ?, ?, 1)')->execute([$dato, $sti, $kilde]); }
+        catch (PDOException $e) { $up->execute([$dato, $sti, $kilde]); } // to samtidige første besøg
+    }
+    foreach ($afledte as $a) tragt_tael($db, $dato, $side, $a, $v, $tragtKilde);
 }
 http_response_code(204);
 // Opgaverne efter svaret: push-beskeder (api/_push.php) og mandagsmailen (api/_mandagsmail.php: søndag fra kl. 18 lægges ugens

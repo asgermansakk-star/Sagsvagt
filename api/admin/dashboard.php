@@ -55,4 +55,12 @@ try {
     $besoeg = $b;
 } catch (PDOException $e) {}
 
-svar(200, ['antal' => $antal, 'ialt' => array_sum($antal), 'konti' => $konti, 'kontiPrDag' => $kontiPrDag, 'prDag' => $prDag, 'seneste' => $seneste, 'prKommune' => $prKommune, 'besoeg' => $besoeg]);
+// Tragten (api/_tragt.php): besøg → sagssider → tilmelding vist, påbegyndt og sendt → oprettet → bekræftet → Bestil → Plus/Pro,
+// for de sidste 7 og 30 dage, i alt og pr. kildegruppe (sag, sted, mail, google …) og pr. variant i et A/B-forsøg. Kun summer.
+$tragt = null;
+try {
+    require_once __DIR__ . '/../_tragt.php';
+    $tragt = ['d7' => tragt_oversigt($db, 7, $uden, $admins), 'd30' => tragt_oversigt($db, 30, $uden, $admins)];
+} catch (PDOException $e) {}
+
+svar(200, ['antal' => $antal, 'ialt' => array_sum($antal), 'konti' => $konti, 'kontiPrDag' => $kontiPrDag, 'prDag' => $prDag, 'seneste' => $seneste, 'prKommune' => $prKommune, 'besoeg' => $besoeg, 'tragt' => $tragt]);
