@@ -96,7 +96,7 @@ function udenUnderskrift(t) {
   return dele.join("\n\n").trim();
 }
 
-function berig(s) {
+export function berig(s) {
   s.afsnit = s.afsnit.map((a) => (/beslutning/i.test(a.titel) ? a : { ...a, tekst: udenUnderskrift(a.tekst) }));
   const titel = renTitel(s.titel);
   const find = (re) => s.afsnit.find((a) => re.test(a.titel));
@@ -383,7 +383,7 @@ function afstemning(s) {
 }
 
 // Kort fortalt: forslaget, hvem der beslutter, hvornår, status og næste skridt, øverst på sagen
-function kortFortalt(s) {
+export function kortFortalt(s) {
   const r = [];
   if (s.punkter.length && !s.resume) r.push(["Forslaget", `<ul>${s.punkter.slice(0, 3).map((p) => `<li>${esc(saetninger(p, 240))}</li>`).join("")}</ul>${s.punkter.length > 3 ? `<p class="kf-mere">Og ${s.punkter.length - 3} punkter mere i indstillingen herunder.</p>` : ""}`]);
   r.push(["Hvem", `${esc(erKK(s) ? hvorNavn(s.udvalg) : `${s.udvalg}, ${kommunensNavn(s)}`)}${s.videre ? `<span class="kf-videre">Går videre til ${esc(s.videre)}</span>` : ""}`]);
@@ -545,7 +545,7 @@ function udenVersaler(t, tekst = "") {
   return u.replace(/^./, (c) => c.toUpperCase());
 }
 
-const kommuneTitel = (t, nummereret, tekst) => {
+export const kommuneTitel = (t, nummereret, tekst) => {
   let u = udenVersaler(nummereret ? t.replace(/^\d+\.\s+/, "") : t, tekst);
   u = u.replace(/^[A-ZÆØÅ]\s+[-–]\s+/, "").replace(/^(?:Beslutningssag|Orienteringssag|Drøftelsessag|Temasag)\s*:\s*/i, "").replace(/^Beslutning\s*[-–;:]\s+/, "")
     .replace(/\s*\((?:Beslutning|Orientering|Drøftelse|Godkendelse|Indstilling)\)\s*$/i, "")
@@ -900,4 +900,5 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   console.log(`Byggede forside, ${sager.length} sager, ${udvalg.length} udvalg, ${lokal.length} bydele, ${Object.keys(EMNER).length} emner, ${antalBokse} bokse`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Unittestene (tests/unit/sagsside.test.mjs m.fl.) importerer berig() og de andre hjælpere uden at bygge hele avisen
+if (!process.env.BYG_SOM_MODUL) main().catch((e) => { console.error(e); process.exit(1); });
