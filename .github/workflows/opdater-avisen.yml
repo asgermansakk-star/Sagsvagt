@@ -232,11 +232,12 @@ jobs:
 
       # Kun de offentlige filer kommer på webhotellet (plan/ er interne noter og bliver hjemme; testene ligeså). .htaccess skal med (forside og
       # midlertidig lukning af avisen styres dér), og api/.htaccess lukker for api/_*-filerne; alle andre dotfiler bliver hjemme.
+      # .well-known/assetlinks.json skal med: den beviser over for Android, at Google Play-appen (android/) hører til sagsvagt.dk.
       - name: Saml de offentlige filer
         run: |
           rsync -a --delete \
-            --include '/.htaccess' --include '/api/.htaccess' \
-            --exclude '.*' --exclude '_deploy' --exclude 'node_modules' \
+            --include '/.htaccess' --include '/api/.htaccess' --include '/.well-known/' --include '/.well-known/assetlinks.json' \
+            --exclude '.*' --exclude '_deploy' --exclude 'node_modules' --exclude '/android' \
             --exclude 'avis' --exclude 'data' --exclude 'plan' --exclude '/identitet' --exclude 'package*.json' --exclude 'README.md' \
             --exclude '/tests' --exclude '/test-resultater' --exclude '/playwright.config.mjs' --exclude '/lighthouserc.cjs' \
             ./ _deploy/

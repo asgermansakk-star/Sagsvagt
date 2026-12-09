@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dk.sagsvagt.app",
+      "sha256_cert_fingerprints": [
+        "19:18:3A:D4:13:18:D8:CC:3E:5B:AB:D4:5D:C3:8F:C2:ED:46:B6:86:59:38:4F:32:60:83:E6:9F:EE:8A:9A:2F"
+      ]
+    }
+  }
+]
