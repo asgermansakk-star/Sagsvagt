@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { EMNER } from "./beriget.mjs";
 import { emneId } from "./emnebilleder.mjs";
-import { dagensSag } from "./forside.mjs";
+import { dagensSag, hverDag } from "./forside.mjs";
 import { natPlankort } from "./plankort.mjs";
 
 const ORDEN = ["trafik", "klima", "bolig", "byggeri", "skole", "unge", "aeldre", "social", "budget", "kultur", "erhverv", "affald"];
@@ -160,10 +160,14 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
     }
     return ud;
   };
-  // Besluttet: de vigtigste fra de sidste tre uger, derefter ældre
+  // Besluttet: de vigtigste fra de sidste tre uger, derefter ældre. Den store nyhed skiftes hver dag mellem de tre
+  // vigtigste (Asger 9/12-2026: noget nyt hver dag), og den nyeste besluttede sag kommer altid med på listen.
   const graense = plus(idag, -21);
   const besluttetOrden = [...nyheder].sort((a, b) => (b.dato >= graense) - (a.dato >= graense) || (b.score || 0) - (a.score || 0));
-  const [stor, ...liste] = tag(besluttetOrden, 4);
+  const ledige = besluttetOrden.filter((s) => !brugt.has(s.id) && !brugteTitler.has(tt(s)));
+  const forrest = [...new Map(ledige.map((s) => [tt(s), s])).values()].slice(0, 3);
+  const nyest = [...ledige].sort((a, b) => b.dato.localeCompare(a.dato) || (b.score || 0) - (a.score || 0))[0];
+  const [stor, ...liste] = tag([hverDag(forrest, idag), nyest, ...besluttetOrden].filter(Boolean), 4);
   const [tekstNyhed] = tag(besluttetOrden, 1);
   // De næste dage på dagsordenen: op til fire mødedage, tre sager hver
   const slut = plus(idag, 8);

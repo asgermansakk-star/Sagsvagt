@@ -12,14 +12,38 @@ const DAGE = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "l�
 const ugedag = (iso) => DAGE[new Date(`${iso}T12:00:00Z`).getUTCDay()];
 const KORT = /assets\/(plankort|stedkort)\//;
 const ANTAL = 6;
+// Forsiden skifter hver dag (Asger 9/12-2026: "noget nyt hver dag som minimum"). Før stod Dagens sag, til mødet var holdt
+// (Marmormolen 30/11–8/12), og det håndvalgte billede øverst, så længe høringen var åben (Jernbanebyen i tre uger).
+const ROTATION = 5; // Dagens sag skiftes mellem de fem vigtigste kommende sager
+const NYE = 2; // så mange af de seks sager er de nyeste, uanset vægt
 
-// Dagens sag: en kommende sag, der har et opslag, ellers den vigtigste kommende, ellers avisens tophistorie
-export function dagensSag({ sager, top, idag, valg }) {
-  const kommer = sager.filter((s) => s.status === "kommer" && s.dato >= idag && !s.rutine);
-  const medOpslag = kommer.find((s) => (valg.opslag || []).some((o) => o.sag === s.id));
-  return medOpslag || [...kommer].sort((a, b) => (b.vaegt || 0) - (a.vaegt || 0) || (b.score || 0) - (a.score || 0) || a.dato.localeCompare(b.dato))[0] || top || sager[0];
+export const dagNr = (iso) => Math.floor(Date.parse(`${iso}T12:00:00Z`) / 864e5);
+const plusDage = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+
+// Dagens element af en fast liste: listen gennemløbes én om dagen, så to dage i træk aldrig giver det samme (med mindst to)
+export const hverDag = (liste, idag) => (liste.length ? liste[dagNr(idag) % liste.length] : null);
+
+// De kommende sager, Dagens sag vælges blandt: sager med opslag først, derefter de vigtigste
+function kandidater(sager, dag, valg) {
+  const kommer = sager.filter((s) => s.status === "kommer" && s.dato >= dag && !s.rutine);
+  const harOpslag = (s) => (valg.opslag || []).some((o) => o.sag === s.id);
+  const orden = (a, b) => harOpslag(b) - harOpslag(a) || (b.vaegt || 0) - (a.vaegt || 0) || (b.score || 0) - (a.score || 0) || a.dato.localeCompare(b.dato) || a.id.localeCompare(b.id);
+  return [...kommer].sort(orden).slice(0, ROTATION);
 }
 
+// Dagens sag: en ny hver dag blandt de vigtigste kommende sager (dem med opslag først), ellers avisens tophistorie
+// Kandidaterne ændrer sig, når et møde er holdt, så valget regnes frem fra to uger tilbage: hver dag tages listens sag for
+// dagen, og er det den samme som dagen før, den næste. Så står den samme sag aldrig to dage i træk.
+export function dagensSag({ sager, top, idag, valg = {} }) {
+  let valgt = null;
+  for (let n = -14; n <= 0; n++) {
+    const dag = plusDage(idag, n), liste = kandidater(sager, dag, valg), i = dagNr(dag) % (liste.length || 1);
+    valgt = !liste.length ? null : liste.length > 1 && liste[i].id === valgt?.id ? liste[(i + 1) % liste.length] : liste[i];
+  }
+  return valgt || top || sager[0];
+}
+
+const unikke = (liste) => [...new Map(liste.map((s) => [s.id, s])).values()];
 const hvornaar = (s) => s.status === "kommer" ? `Til beslutning ${ugedag(s.dato)} ${dag(s.dato)}` : `Besluttet ${dag(s.dato)}`;
 
 export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {}, H }) {
@@ -30,8 +54,14 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   const aaben = (id) => hoeringer.find((h) => String(h.id) === String(id) && h.aaben !== false && h.frist && h.frist >= idag);
   const maerkat = (link, tekst) => `<div class="maerkat"><img src="/assets/nyt/maerkat.webp" alt="" width="660" height="341"><a href="${esc(link)}">${esc(tekst)}</a></div>`;
 
-  // Collagen øverst
-  const valgt = (valg.collager || []).map((c) => ({ ...c, h: aaben(c.hoering) })).find((c) => c.h);
+  // Collagen øverst skifter hver dag. Er der håndvalgte billeder (åbne høringer i avis/forside.json), står de hver anden dag
+  // på skift, og de andre dage en ny sag med kort. Ellers skiftes der mellem de første sager med kort.
+  const haandvalgt = (valg.collager || []).map((c) => ({ ...c, h: aaben(c.hoering) })).filter((c) => c.h);
+  const andre = unikke([...sager.filter((s) => s.status === "kommer" && s.dato >= idag && !s.rutine), ...gitter].filter((s) => s.id !== leder.id));
+  const medKort = andre.filter((x) => KORT.test(billedeSti(x))).slice(0, 4);
+  const autoListe = medKort.length ? medKort : [andre[0] || leder];
+  const nr = dagNr(idag);
+  const valgt = haandvalgt.length && nr % 2 === 0 ? haandvalgt[Math.floor(nr / 2) % haandvalgt.length] : null;
   let collage;
   if (valgt) {
     const s = findSag(valgt.sag);
@@ -42,8 +72,7 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
       ${maerkat(s ? href(s) : valgt.h.url, `Høring til ${dag(valgt.h.frist)}`)}
       <figcaption>${esc(valgt.tekst)}</figcaption>`;
   } else {
-    const andre = [...sager.filter((s) => s.status === "kommer" && s.dato >= idag && !s.rutine), ...gitter].filter((s) => s.id !== leder.id);
-    const s = andre.find((x) => KORT.test(billedeSti(x))) || andre[0] || leder, sti = billedeSti(s);
+    const s = haandvalgt.length ? autoListe[Math.floor(nr / 2) % autoListe.length] : hverDag(autoListe, idag), sti = billedeSti(s);
     collage = `<img class="foto riv-foto${KORT.test(sti) ? " riv-kort" : ""}" src="/${esc(sti)}" width="1000" height="656" alt="" fetchpriority="high">
       ${maerkat(href(s), s.status === "kommer" ? `Beslutning ${dag(s.dato)}` : `Besluttet ${dag(s.dato)}`)}
       <figcaption>${esc(s.titel)}${KORT.test(sti) ? " · Kort: © OpenStreetMap-bidragydere" : ""}</figcaption>`;
@@ -55,9 +84,13 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
     ? `<div class="strimmel-ydre"><div class="strimmel" tabindex="0" role="region" aria-label="Sagen i ${opslag.billeder.length} billeder"><div>${opslag.billeder.map((b, i) => `<img src="/${esc(b)}" width="640" height="800" alt="${esc(opslag.alt?.[i] || "")}"${i > 1 ? ' loading="lazy"' : ""} decoding="async">`).join("")}</div></div></div>`
     : `<a class="dagens-billede" href="${href(leder)}" tabindex="-1" aria-hidden="true"><img class="riv-foto${KORT.test(billedeSti(leder)) ? " riv-kort" : ""}" src="/${esc(billedeSti(leder))}" width="1000" height="656" alt="" loading="lazy" decoding="async"></a>`;
 
-  // Seks af de vigtigste nye sager (de sidste 14 dage, ellers ældre), nyeste øverst: højst to fra samme udvalg og én fra et lokaludvalg
+  // Seks sager, nyeste øverst: først de to nyeste (så der altid er noget nyt), derefter de vigtigste fra de sidste 14 dage,
+  // ellers ældre. Højst to fra samme udvalg og én fra et lokaludvalg.
   const graense = new Date(Date.parse(`${idag}T12:00:00Z`) - 14 * 864e5).toISOString().slice(0, 10), kort = [];
-  for (const s of [top, ...gitter].filter(Boolean).sort((a, b) => (b.dato >= graense) - (a.dato >= graense) || (b.score || 0) - (a.score || 0))) {
+  const mulige = [top, ...gitter].filter((s) => s && s.id !== leder.id);
+  const nyeste = [...mulige].sort((a, b) => b.dato.localeCompare(a.dato) || (b.score || 0) - (a.score || 0)).slice(0, NYE);
+  const vigtigste = [...mulige].sort((a, b) => (b.dato >= graense) - (a.dato >= graense) || (b.score || 0) - (a.score || 0));
+  for (const s of [...nyeste, ...vigtigste]) {
     if (kort.length >= ANTAL) break;
     if (kort.includes(s) || s.id === leder.id || s.titel.toLowerCase() === leder.titel.toLowerCase()) continue;
     if (kort.filter((x) => x.udvalg === s.udvalg).length >= (H.erLokaludvalg(s.udvalg) ? 1 : 2)) continue;
