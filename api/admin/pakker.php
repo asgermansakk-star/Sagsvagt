@@ -31,7 +31,8 @@ if ($handling === 'saet') {
         $foerste = trim((string)(preg_split('/,|\/|\s+og\s+/iu', (string)$q->fetchColumn())[0] ?? ''));
         $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, kommuner = ? WHERE id = ?')->execute([$foerste, $id]);
     } else {
-        $db->prepare('UPDATE abonnenter SET pakke_fra = CASE WHEN pakke = ? THEN pakke_fra ELSE ? END, pakke = ? WHERE id = ?')->execute([$pakke, gmdate('Y-m-d'), $pakke, $id]);
+        // Som når læseren selv skifter: fra Gratis er det en ny bestilling (dansk dato), mellem Plus og Pro bliver pakke_fra stående
+        $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ? WHERE id = ?')->execute([i_dag(), $pakke, $id]);
     }
 }
 $betalende = $db->query("SELECT id, email, pakke, pakke_fra, faktura_til, kommuner FROM abonnenter WHERE pakke IS NOT NULL AND status <> 'afmeldt' ORDER BY pakke_fra")->fetchAll();
