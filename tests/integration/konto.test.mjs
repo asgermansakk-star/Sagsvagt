@@ -217,3 +217,19 @@ test("glemt adgangskode: samme svar, og hos Simply (FastCGI) sendes svaret, før
   const kilde = readFileSync(join(ROD, "api", "glemt.php"), "utf8");
   assert.ok(kilde.indexOf("svar_foerst(") < kilde.indexOf("SELECT id, status"), "svaret sendes, før adressen slås op");
 });
+
+// ---------- Loft pr. IP-adresse (L8) ----------
+test("loftet pr. IP tæller et helt IPv6 /64-net som én adresse, IPv4 som før", () => {
+  const ud = JSON.parse(kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php';
+    $n = []; foreach (['192.0.2.7', '::ffff:192.0.2.7', '2001:db8:1:2:aaaa::1', '2001:DB8:1:2:ffff:ffff:ffff:ffff', '2001:db8:1:3::1', 'ukendt'] as $a) { $_SERVER['REMOTE_ADDR'] = $a; $n[] = ip_noegle(); }
+    $t = []; foreach (['2001:db8:9:9::1', '2001:db8:9:9::2', '2001:db8:9:9::3'] as $a) { $_SERVER['REMOTE_ADDR'] = $a; $t[] = for_mange('proeve:' . ip_noegle(), 2, 60); noter_forsoeg('proeve:' . ip_noegle()); }
+    $_SERVER['REMOTE_ADDR'] = '2001:db8:9:a::1'; $t[] = for_mange('proeve:' . ip_noegle(), 2, 60);
+    echo json_encode([$n, $t]);`));
+  assert.deepEqual(ud[0], ["192.0.2.7", "192.0.2.7", "2001:db8:1:2::/64", "2001:db8:1:2::/64", "2001:db8:1:3::/64", "ukendt"]);
+  assert.deepEqual(ud[1], [false, false, true, false], "tredje adresse i samme /64 er over loftet, et andet /64 er ikke");
+  // Alle lofter pr. IP bruger ip_noegle; kun fælderne (api/_faelde.php) tæller stadig den fulde adresse
+  for (const f of readdirSync(join(ROD, "api")).filter((f) => f.endsWith(".php")).map((f) => join("api", f)).concat(readdirSync(join(ROD, "api", "admin")).map((f) => join("api", "admin", f)))) {
+    const k = readFileSync(join(ROD, f), "utf8");
+    assert.doesNotMatch(k, /(begraens|for_mange|noter_forsoeg)\('(?!faelde)[^']*'[^;]*\bip\(\)/, f);
+  }
+});

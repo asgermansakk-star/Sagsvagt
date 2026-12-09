@@ -12,7 +12,7 @@ declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
 $d = kraev_post();
-begraens('tilmeld:' . ip(), 20, 3600);
+begraens('tilmeld:' . ip_noegle(), 20, 3600);
 // Det usynlige felt "_honey" udfyldes kun af robotter: svar "ok", men gem intet og send ingen mails
 if (trim((string)($d['_honey'] ?? '')) !== '') svar(200, ['ok' => true]);
 $email = ren_email($d['email'] ?? '');

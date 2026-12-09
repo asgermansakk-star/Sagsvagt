@@ -60,6 +60,14 @@ function ren_email(mixed $e): string {
     return (strlen($e) <= 254 && filter_var($e, FILTER_VALIDATE_EMAIL)) ? $e : '';
 }
 function ip(): string { return $_SERVER['REMOTE_ADDR'] ?? '?'; }
+// Hvem et loft pr. IP-adresse gælder (begraens): en IPv6-bruger har et helt /64-net og kan skifte adresse frit inden for det,
+// så kun de første 64 bit tæller (som api/_loft.php). IPv4 tæller som hele adressen.
+function ip_noegle(): string {
+    $b = @inet_pton(ip());
+    if ($b === false || strlen($b) !== 16) return ip();
+    if (substr($b, 0, 12) === str_repeat("\0", 10) . "\xff\xff") return inet_ntop(substr($b, 12)); // IPv4 skrevet som IPv6 (::ffff:1.2.3.4)
+    return inet_ntop(substr($b, 0, 8) . str_repeat("\0", 8)) . '/64';
+}
 
 // ---------- Database ----------
 // Lokalt bruges SQLite, hos Simply MySQL. Tabellerne oprettes automatisk første gang.

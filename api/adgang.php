@@ -5,7 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
 $d = kraev_post();
-begraens('adgang:' . ip(), 30, 900);
+begraens('adgang:' . ip_noegle(), 30, 900);
 $t = find_token((string)($d['token'] ?? ''));
 if ($t && !in_array($t['type'], ['opret', 'nulstil'], true)) $t = null;
 if (!$t) fejl(410, 'Linket er udløbet eller allerede brugt. Bed om et nyt under "Glemt adgangskode".');

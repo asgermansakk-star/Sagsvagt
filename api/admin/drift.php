@@ -6,7 +6,7 @@ require __DIR__ . '/../_bootstrap.php';
 
 const NOEGLE_SHA256 = 'b7668301e894baa4c11c32f9d43bd80e662a76b221e0daab6875f113cd3649cc';
 if (!hash_equals(NOEGLE_SHA256, hash('sha256', (string)($_SERVER['HTTP_X_DASHBOARD_KEY'] ?? '')))) {
-    begraens('drift:' . ip(), 20, 3600);
+    begraens('drift:' . ip_noegle(), 20, 3600);
     fejl(403, 'Ikke tilladt');
 }
 

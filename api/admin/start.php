@@ -6,7 +6,7 @@ declare(strict_types=1);
 require __DIR__ . '/../_bootstrap.php';
 
 kraev_post();
-begraens('admin-start:' . ip(), 3, 3600);
+begraens('admin-start:' . ip_noegle(), 3, 3600);
 begraens('admin-start', 6, 86400);
 $db = db();
 // Kun en bekræftet konto lukker siden (som er_admin); en ubekræftet med adgangskode får en ny invitation i redaktionens indbakke
