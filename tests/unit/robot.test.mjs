@@ -83,3 +83,19 @@ test("forsiderne er i deres egen bid og ikke i de øvrige filer", () => {
   // Tjek uploaden kender den nye bid
   assert.match(alle[nr("Tjek uploaden")].tekst, /steps\.upload9b\.outcome/);
 });
+
+test("flere planlagte kørsler, så mindst én lander om morgenen", () => {
+  const tider = [...yml.matchAll(/^ {4}- cron: "(\d+) (\d+) \* \* \*"$/gm)].map(([, m, t]) => ({ m: +m, t: +t }));
+  assert.ok(tider.length >= 5, "mindst fem tider");
+  // Kørsler før 07 UTC (08 dansk vintertid), selvom GitHub ofte er timer forsinket
+  assert.ok(tider.filter((x) => x.t < 7).length >= 3);
+  // De fleste på skæve minutter (fuld time og kvart over er travle hos GitHub)
+  assert.ok(tider.filter((x) => x.m % 15 !== 0).length >= 3);
+});
+
+test("kun én robot ad gangen, og en upload stoppes aldrig midt i", () => {
+  // Køen sidder på jobbet "opdater"; intet sted må stoppe en kørsel, der er i gang
+  assert.doesNotMatch(yml, /cancel-in-progress: true/);
+  const job = yml.slice(yml.indexOf("\n  opdater:"), yml.indexOf("\n    steps:"));
+  assert.match(job, /\n {4}concurrency:\n {6}group: opdater-avisen\n {6}cancel-in-progress: false\n/);
+});
