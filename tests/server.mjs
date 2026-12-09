@@ -1,6 +1,9 @@
 // Lille webserver til E2E- og performancetestene. Serverer repoet, som Simply gør: vagt.html er forsiden,
 // server-side includes (<!--#include virtual="/del/…" -->) sættes ind i .html, 404.html ved ukendte adresser, og
 // tekstfiler komprimeres med brotli. PHP køres ikke her; api/ testes i tests/integration/.
+// Komprimerede filer (ikke .html, der får includes) huskes, så en stor fil som assets/sager.json (3,5 MB) ikke pakkes
+// igen ved hver forespørgsel. Pakningen er synkron, så imens venter alle andre svar; det gjorde de første
+// Lighthouse-målinger langsommere end de sidste (se tests/lighthouse-server.mjs).
 // Kør: node tests/server.mjs   (PORT=4400 som standard). Med LOKAL_LOGIN=1 (npm run lokal) kan redaktionen logge ind.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -21,6 +24,23 @@ const TYPER = {
 const TEKST = /^(text\/|application\/(json|xml|manifest)|image\/svg)/;
 
 const findes = (sti) => stat(sti).then((s) => s, () => null);
+const PAKKET = new Map(), MAKS_PAKKET = 500;
+function pak(krop, kodning) {
+  if (kodning === "br") return brotliCompressSync(krop, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
+  return gzipSync(krop);
+}
+// Pakker kroppen, eller henter den pakkede udgave frem igen, hvis filen ikke er ændret siden
+async function pakket(fil, krop, kodning, html) {
+  if (html) return pak(krop, kodning);
+  const s = await findes(fil), noegle = `${fil}|${s?.mtimeMs}|${s?.size}|${kodning}`;
+  let p = PAKKET.get(noegle);
+  if (!p) {
+    p = pak(krop, kodning);
+    if (PAKKET.size >= MAKS_PAKKET) PAKKET.delete(PAKKET.keys().next().value);
+    PAKKET.set(noegle, p);
+  }
+  return p;
+}
 async function find(sti) {
   const s = await findes(sti);
   if (s?.isFile()) return sti;
@@ -34,7 +54,7 @@ async function medIncludes(html) {
   return html.replace(SSI, () => dele[i++]);
 }
 
-createServer(async (req, res) => {
+export const server = createServer(async (req, res) => {
   try {
     const sti = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
     if (await lokalLogin(req, res, sti)) return; // kun med LOKAL_LOGIN=1, se tests/lokal-login.mjs
@@ -47,12 +67,14 @@ createServer(async (req, res) => {
     const hoved = { "Content-Type": type, "Cache-Control": "no-cache" };
     const kan = String(req.headers["accept-encoding"] || "");
     if (TEKST.test(type) && krop.length > 1024) {
-      if (/\bbr\b/.test(kan)) { krop = brotliCompressSync(krop, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }); hoved["Content-Encoding"] = "br"; }
-      else if (/\bgzip\b/.test(kan)) { krop = gzipSync(krop); hoved["Content-Encoding"] = "gzip"; }
+      const kodning = /\bbr\b/.test(kan) ? "br" : /\bgzip\b/.test(kan) ? "gzip" : null;
+      if (kodning) { krop = await pakket(fil, krop, kodning, type.startsWith("text/html")); hoved["Content-Encoding"] = kodning; }
     }
     res.writeHead(kode, { ...hoved, "Content-Length": krop.length });
     res.end(req.method === "HEAD" ? undefined : krop);
   } catch (e) {
     res.writeHead(500, { "Content-Type": "text/plain" }).end(String(e));
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`Testserver: http://127.0.0.1:${PORT}/`));
+});
+// Opfyldes, når serveren lytter (tests/lighthouse-server.mjs venter på den)
+export const klar = new Promise((ok) => server.listen(PORT, "127.0.0.1", () => { console.log(`Testserver: http://127.0.0.1:${PORT}/`); ok(); }));

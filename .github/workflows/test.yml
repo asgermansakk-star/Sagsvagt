@@ -27,6 +27,7 @@ jobs:
       # Kun koden; de byggede sider og data er ikke nødvendige her. Forsidens test (tests/unit/forside.test.mjs) ser efter,
       # at billederne fra avis/forside.json ligger i assets/nyt/, og at vagt.html henter delene. Android-testen
       # (tests/unit/android.test.mjs) læser twa-manifest, assetlinks, site.webmanifest og robottens workflow.
+      # Læser en unittest en ny fil, skal den på listen her. tests/unit/sparse.test.mjs fejler lokalt, hvis den mangler.
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -42,6 +43,7 @@ jobs:
             /.well-known/
             /site.webmanifest
             /.github/workflows/opdater-avisen.yml
+            /.github/workflows/test.yml
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:

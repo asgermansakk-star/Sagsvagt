@@ -13,6 +13,9 @@ const luft = sager.find((s) => /plankort\//.test(s.b || "") && existsSync(join(_
 // "opvarmning" (forsiden med ?opvarmning) måles først og kun for at varme testmaskinen op: den allerførste måling i en kørsel
 // er langsom (TBT 1.095–1.535 ms 2/12 og 3/12-2026), og ingen grænser gælder for den (se assertMatrix).
 const sider = ["?opvarmning", "", "index.html", sag, ...(luft && luft !== sag ? [luft] : []), "kommune/aarhus.html", "soeg.html"];
+// Testserveren henter alle siderne og deres filer én gang, før den melder klar (tests/lighthouse-server.mjs), så ingen
+// måling rammer en kold server. Den får listen herfra.
+process.env.LH_SIDER = JSON.stringify(sider);
 
 // Lokalt bruges Playwrights Chromium; i GitHub Actions den Chrome, der følger med maskinen
 let chromePath = process.env.CHROME_PATH;
@@ -34,8 +37,10 @@ const grænser = (cls) => ({
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: `node tests/server.mjs`,
-      startServerReadyPattern: "Testserver",
+      startServerCommand: `node tests/lighthouse-server.mjs`,
+      startServerReadyPattern: "Testserveren er varm",
+      // Opvarmningen tager få sekunder; standarden er 10 s
+      startServerReadyTimeout: 120000,
       url: sider.map((s) => `http://127.0.0.1:${PORT}/${s}`),
       numberOfRuns: 3,
       chromePath,
