@@ -13,6 +13,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/montserrat.css">
+<!-- Toppens natkort er sidens største element (LCP). Det står som baggrund i assets/erhverv-apple.css, så browseren finder det først
+     sent; her hentes det med det samme: WebP-udsnittet på telefonen, det store billede på computeren (samme grænse som i CSS'en). -->
+<link rel="preload" href="assets/erhverv/vejle-1200.webp" as="image" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+<link rel="preload" href="assets/natkort/vejle.jpg" as="image" media="(min-width: 761px)" fetchpriority="high">
 <!-- Salgssiden for Sagsvagt Erhverv (HANDLEPLAN-SAGSVAGT.md: produktstigen og segmenterne). Samme stil som forsiden (vagt.html):
      mørkt papir i toppen, avisens kickers og streger, knapper let afrundede. Rapporterne bygges af avis/signaler.mjs. -->
 <style>

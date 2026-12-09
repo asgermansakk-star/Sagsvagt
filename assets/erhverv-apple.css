@@ -141,3 +141,24 @@ footer .wrap { padding-top: 28px; padding-bottom: 30px; }
   .produkt { padding: 20px; }
   .tilmeld-side { background-attachment: scroll; }
 }
+
+/* Telefonen henter lette WebP-udgaver af baggrundene (teknisk gennemgang 9/12-2026, fund 3; 1 MB → ca. 420 KB).
+   vejle-1200 og koebenhavn-1200 er udsnit på 1200×1100 af natkortene på 2400×1100 i fuld opløsning, skåret ud, så de står
+   præcis som før, når kassen er højere end bred (cover skalerer så efter højden): udsnittet starter ved position × 1200 px,
+   dvs. x = 720 for vejle (60 %) og x = 360 for koebenhavn (30 %). Grænserne nedenfor holder kasserne godt under 1200/1100 i
+   bredden. kort-trekant-1200 er hele kortet skaleret ned. Laves igen, hvis natkortene skifter:
+     cwebp -q 78 -crop 720 0 1200 1100 assets/natkort/vejle.jpg -o assets/erhverv/vejle-1200.webp
+     cwebp -q 78 -crop 360 0 1200 1100 assets/natkort/koebenhavn.jpg -o assets/erhverv/koebenhavn-1200.webp
+     cwebp -q 78 -resize 1200 0 assets/erhverv/kort-trekant.jpg -o assets/erhverv/kort-trekant-1200.webp */
+@media (max-width: 760px) {
+  .top { background-image: var(--natkort), url(erhverv/vejle-1200.webp); }
+}
+@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
+  .tilmeld-side { background-image: var(--natkort), url(erhverv/vejle-1200.webp); }
+}
+@media (max-width: 600px) {
+  .u-lag::before { background-image: url(erhverv/kort-trekant-1200.webp); }
+}
+@media (max-width: 430px) {
+  .pilot { background-image: var(--natkort), url(erhverv/koebenhavn-1200.webp); }
+}
