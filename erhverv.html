@@ -13,6 +13,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/montserrat.css">
+<!-- Toppens natkort er sidens største element (LCP). Det står som baggrund i assets/erhverv-apple.css, så browseren finder det først
+     sent; her hentes det med det samme: WebP-udsnittet på telefonen, det store billede på computeren (samme grænse som i CSS'en). -->
+<link rel="preload" href="assets/erhverv/vejle-1200.webp" as="image" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
+<link rel="preload" href="assets/natkort/vejle.jpg" as="image" media="(min-width: 761px)" fetchpriority="high">
 <!-- Salgssiden for Sagsvagt Erhverv (HANDLEPLAN-SAGSVAGT.md: produktstigen og segmenterne). Samme stil som forsiden (vagt.html):
      mørkt papir i toppen, avisens kickers og streger, knapper let afrundede. Rapporterne bygges af avis/signaler.mjs. -->
 <style>
@@ -335,13 +339,15 @@
         <div class="tal"><div><b class="n-aabne">96</b><span>kommuner læst hver dag</span></div><!-- Kilde: avis/kvalitet.json 5/12-2026, 51.528 dagsordenspunkter i 95 kommuner (rundet ned, så tallet holder) --><div><b>50.000+</b><span>dagsordens&shy;punkter</span></div><div><b>Mandag</b><span>ny rapport hver uge</span></div></div>
       </div>
       <!-- Udsnittet er kundens overblik (erhverv/overblik.html) i lille format og et link til eksemplet. Tal, sager og nåle
-           kommer fra erhverv/overblik-eksempel.json (avis/signaler.mjs --eksempel), som overblikket selv bruger. -->
-      <a class="udsnit" id="udsnit" href="erhverv/overblik.html" aria-label="Se eksemplet: kundens overblik med rigtige sager">
+           kommer fra erhverv/overblik-eksempel.json (avis/signaler.mjs --eksempel), som overblikket selv bruger.
+           Linkets navn er den synlige tekst ("Ugen i jeres kommuner … Åbn eksemplet"), så stemmestyring kan ramme det (WCAG 2.5.3);
+           eksemplets tal og sager er pynt og skjult for skærmlæsere. -->
+      <a class="udsnit" id="udsnit" href="erhverv/overblik.html">
         <div class="u-kort" aria-hidden="true"><div class="u-lag" id="u-lag"></div><span class="u-eks">Eksempel</span><span class="u-kom" id="u-kom"></span></div>
         <div class="u-krop">
           <p class="u-h">Ugen i jeres kommuner</p>
-          <div class="u-tal"><div><span>Nye sager</span><b id="u-nye"></b><small>7 dage</small></div><div><span>På møder</span><b id="u-moeder"></b><small>14 dage</small></div></div>
-          <ul class="u-feed" id="u-feed"></ul>
+          <div class="u-tal" aria-hidden="true"><div><span>Nye sager</span><b id="u-nye"></b><small>7 dage</small></div><div><span>På møder</span><b id="u-moeder"></b><small>14 dage</small></div></div>
+          <ul class="u-feed" id="u-feed" aria-hidden="true"></ul>
           <span class="u-aabn">Åbn eksemplet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </a>

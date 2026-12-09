@@ -8,6 +8,7 @@ import { bygDelebilleder } from "./delebilleder.mjs";
 import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
+import { bygSmaa, smaaAttr } from "./smaabilleder.mjs";
 import { stemmeGrafik, stemmeMini } from "./stemmegrafik.mjs";
 import { hoeringsMaerke, laesLaeserfotos, laeserfotoFigur, fotoSideIndhold, bygLuftfotos, luftfotoFigur } from "./grafik.mjs";
 import { spoergeskemaIndhold } from "./spoergeskema.mjs";
@@ -22,6 +23,7 @@ import { laesForenklet, forenkletBoks } from "./forenklet.mjs";
 import { laesResume, medResume, resumeBoks } from "./resume.mjs";
 import { laesPerspektiv, perspektivBokse } from "./perspektiv.mjs";
 import { skrivSitemap } from "./sitemap.mjs";
+import { sagTitler, sagDatoer, skalNoindex } from "./seo.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
 
 const ROD = join(import.meta.dirname, "..");
@@ -326,6 +328,8 @@ const loginLag = (sti, kommune = "København") => `<div class="login-lag" id="lo
   + `<div class="ll-rad"><input id="ll-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Din e-mail" required><button type="submit">Send</button></div>`
   + `<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">`
   + `<label class="ll-ja"><input type="checkbox" name="samtykke"><span>${SAMTYKKE}</span></label><p class="ll-svar" role="status" aria-live="polite"></p></form></div></div>\n`;
+// Standard-delebilledet: 1200×630 JPEG på 32 KB. Den gamle PNG (1920×1080, 652 KB) var for tung til WhatsApp (teknisk gennemgang, fund 8).
+const OG_BILLEDE = "assets/og-billede.jpg";
 function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "website", ogBillede = "", kommune = null, noindex = false, login = false, jsonld = null }) {
   const canonical = SITE_URL + sti;
   const udgave = kommune?.navn || "";
@@ -344,9 +348,9 @@ function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "web
 <meta property="og:title" content="${esc(titel)}">
 <meta property="og:description" content="${esc(beskrivelse)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE_URL}${ogBillede || "assets/og-billede.png"}">
-<meta property="og:image:width" content="${ogBillede ? 1200 : 1920}">
-<meta property="og:image:height" content="${ogBillede ? 630 : 1080}">
+<meta property="og:image" content="${SITE_URL}${ogBillede || OG_BILLEDE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="da_DK">
 <link rel="icon" href="${rod}favicon.ico" sizes="48x48">
@@ -357,7 +361,7 @@ function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "web
 <link rel="stylesheet" href="${rod}assets/fonts/montserrat.css">
 <link rel="stylesheet" href="${rod}assets/avis.css">
 <link rel="stylesheet" href="${rod}assets/grafik.css">
-<script>try{if(!/^(localhost|127[.])/.test(location.hostname)&&navigator.doNotTrack!=="1"){var f=new URLSearchParams(location.search).get("fra"),r=document.referrer&&new URL(document.referrer).hostname;fetch("/api/besoeg.php",{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:location.pathname,k:(f||(r&&r!==location.hostname?r:"")).slice(0,60)})})}}catch(e){}</script>
+<script>try{if(!/^(localhost|127[.])/.test(location.hostname)&&navigator.doNotTrack!=="1"){var f=new URLSearchParams(location.search).get("fra"),r=document.referrer&&new URL(document.referrer).hostname;fetch("/api/besoeg.php",{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:location.pathname,k:(f||(r&&r!==location.hostname?r:"")).slice(0,60)})}).catch(function(){})}}catch(e){}</script>
 <link rel="alternate" type="application/rss+xml" title="Sagsvagt: København" href="${SITE_URL}feed/alle.xml">${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 </head>
 <body${faelles && aktiv ? ` data-aktiv="${esc(aktiv)}"` : ""}>
@@ -644,7 +648,9 @@ async function main() {
   // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)
   const topBillede = (s, rod) => (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`);
   const flereBilleder = (s, rod) => luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) + laeserfotoFigur(s, laeserfotos, rod, esc);
-  const lilleBillede = (s, rod) => `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" src="${rod}${billedeSti(s)}" alt="" loading="lazy"></a>`;
+  // Listernes miniaturer bruger små udgaver af billedet (avis/smaabilleder.mjs); width/height holder pladsen, til billedet er hentet
+  const smaa = await bygSmaa(ROD, sager.map(billedeSti));
+  const lilleBillede = (s, rod) => `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" ${smaaAttr(billedeSti(s), rod, smaa)} width="128" height="72" alt="" loading="lazy"></a>`;
   for (const dir of ["sag", "udvalg", "bydel", "emne"]) { await rm(join(ROD, dir), { recursive: true, force: true }); await mkdir(join(ROD, dir), { recursive: true }); }
 
   // Forside
@@ -704,10 +710,15 @@ async function main() {
   // "Mere fra …" under sagen: samme udvalg i samme kommune
   const prKommuneUdvalg = new Map();
   for (const s of alleSager) { const k = `${s.kommune}|${s.udvalg}`; if (!prKommuneUdvalg.has(k)) prKommuneUdvalg.set(k, []); prKommuneUdvalg.get(k).push(s); }
+  const seo = sagTitler(alleSager, kommunensNavn); // titel og beskrivelse med kommune, dato og udvalg, så ingen to sagssider er ens (avis/seo.mjs)
   for (const s of alleSager) {
     const krop = s.afsnit.filter((a) => a.titel !== "Resumé" && !/beslutning/i.test(a.titel));
     const relateret = prKommuneUdvalg.get(`${s.kommune}|${s.udvalg}`).filter((x) => x !== s).slice(0, 5);
-    const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: s.titel.slice(0, 110), datePublished: s.dato, inLanguage: "da", isBasedOn: s.kilde, publisher: { "@type": "Organization", name: "Sagsvagt" } };
+    // Article til søgemaskinerne: billede, Sagsvagt som forfatter og udgiver, og datoer, der aldrig ligger i fremtiden (avis/seo.mjs)
+    const sagsvagt = { "@type": "Organization", "@id": "https://sagsvagt.dk/#organisation", name: "Sagsvagt", url: SITE_URL };
+    const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: s.titel.slice(0, 110), ...sagDatoer(s, IDAG), inLanguage: "da", isBasedOn: s.kilde,
+      mainEntityOfPage: SITE_URL + s.url, image: SITE_URL + (delebilleder.get(s.id) || OG_BILLEDE), author: sagsvagt,
+      publisher: { ...sagsvagt, logo: { "@type": "ImageObject", url: `${SITE_URL}icon-512.png`, width: 512, height: 512 } } };
     const artikel = `<article>
       <header>
         ${kicker(s, "../")}
@@ -748,8 +759,9 @@ async function main() {
 </div>
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>${DEL_SCRIPT}${AABN_SCRIPT}`;
     await writeFile(join(ROD, s.url), side({
-      titel: `${s.titel} – Sagsvagt`, beskrivelse: s.dek || `${s.udvalg}, ${datoTekst(s.dato)}`,
+      titel: seo.get(s).titel, beskrivelse: seo.get(s).beskrivelse,
       sti: s.url, rod: "../", indhold, ogType: "article", ogBillede: delebilleder.get(s.id), kommune: erKK(s) ? null : KOMMUNE[s.kommune],
+      noindex: skalNoindex(s), // rutinesager, orienteringspunkter og politikerhåndbogen: tynde sider, som ikke skal i Google
     }));
   }
 
@@ -812,7 +824,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kor
     indhold: `<div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
   ${moedeListe({ kommende: kommendeMoeder, seneste: senesteMoeder, idag: IDAG, esc, kalender: "kalender/alle.ics",
-    href: (s) => s.url, billede: (s) => billedeSti(s),
+    href: (s) => s.url, billede: (s) => billedeSti(s), billedeAttr: (s) => smaaAttr(billedeSti(s), "", smaa),
     tag: (s) => s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : "",
     navn: (m) => prUdvalg.has(m.udvalg) ? `<a href="${udvalgUrl(m.udvalg)}">${esc(hvorNavn(m.udvalg))}</a>` : esc(hvorNavn(m.udvalg)),
     mere: (m) => prUdvalg.has(m.udvalg) ? `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(hvorNavn(m.udvalg))}</a>` : "",
@@ -838,7 +850,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kor
 
   // 404: vises af serveren for ukendte adresser (ErrorDocument i .htaccess). Links fra roden, fordi siden kan vises på enhver sti.
   await writeFile(join(ROD, "404.html"), side({
-    titel: "Siden findes ikke – Sagsvagt", beskrivelse: "Siden findes ikke på Sagsvagt.", sti: "404.html", rod: "/",
+    titel: "Siden findes ikke – Sagsvagt", beskrivelse: "Siden findes ikke på Sagsvagt.", sti: "404.html", rod: "/", noindex: true,
     indhold: `<div class="wrap"><div class="listing prose" style="padding:48px 0 64px">
   <p class="kicker"><span class="status">Fejl 404</span></p>
   <h1 style="font-family:var(--sans)">Siden findes ikke</h1>
@@ -933,7 +945,7 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   console.log(`${stedUrls.length - 1} stedsider`);
   const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", "erhverv.html", "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider];
   // sitemap.xml er et indeks over flere filer, fordi der højst må stå 50.000 adresser i hver (avis/sitemap.mjs)
-  const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.map((s) => s.url) }, IDAG);
+  const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.filter((s) => !skalNoindex(s)).map((s) => s.url) }, IDAG);
   console.log(`Sitemap: ${sitemaps.map(([n, l]) => `${n} (${l.length})`).join(", ")}`);
   await bygFaelles();
   await writeFile(join(ROD, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /del/\nSitemap: ${SITE_URL}sitemap.xml\n`);
