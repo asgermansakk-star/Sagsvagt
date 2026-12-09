@@ -92,7 +92,7 @@ a.avis:hover h3{text-decoration:underline;text-decoration-thickness:1.5px;text-u
 a.kort:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--kant),0 18px 40px -16px rgba(var(--skygge),.28)}
 a.kort:active{transform:scale(.99)}
 .pad{padding:18px 20px 20px}
-.mrk{display:flex;align-items:center;gap:8px;font:600 11.5px var(--rund);letter-spacing:.09em;text-transform:uppercase;color:var(--graa);margin-bottom:10px}
+.mrk{display:flex;align-items:center;gap:8px;font:600 12.5px var(--rund);letter-spacing:.09em;text-transform:uppercase;color:var(--graa);margin-bottom:10px}
 .mrk i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--svag))}
 .mrk .pil{margin-left:auto;width:16px;height:16px;color:var(--svag)}
 .vin{--c:var(--vin)} .indigo{--c:var(--indigo)}
@@ -117,7 +117,7 @@ a.kort:active{transform:scale(.99)}
 .ring .spor{stroke:color-mix(in srgb,var(--tekst) 8%,transparent)}
 .ring .fyld{stroke:var(--vin);stroke-linecap:round}
 .ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 28px/1 var(--rund)}
-.ring b small{display:block;font:600 11px var(--rund);color:var(--graa);margin-top:3px}
+.ring b small{display:block;font:600 12px var(--rund);color:var(--graa);margin-top:3px}
 /* "I dag" er et ord, ikke et tal, og skal kunne stå inden i ringen */
 .ring b:not(:has(small)){font-size:19px;letter-spacing:-.01em}
 .nedtael .titel{font-size:18px}
@@ -132,7 +132,7 @@ a.kort:hover .foto img{transform:scale(1.04)}
 .liste a{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--kant)}
 .liste b{display:block;margin-top:3px;font:700 19px/1.18 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
 .liste a:hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
-.liste .kick{font-size:11.5px}
+.liste .kick{font-size:12.5px}
 .liste .meta{margin-top:5px;font-size:12.5px}
 /* Emnetegningerne er 16:9 og går helt ud til kanten: miniaturen har samme format, så intet skæres af (fix/billeder) */
 .liste .tb{width:96px;aspect-ratio:16/9;margin-top:4px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--kant)}
@@ -210,7 +210,7 @@ footer{max-width:calc(1240px + var(--gm-ekstra,0px));margin:0 auto;padding:8px 2
 .dag-h span{font:500 13px var(--rund);color:var(--graa)}
 .nyt{display:block;padding:14px 0;border-bottom:1px solid var(--kant)}
 .nyt:last-child{border-bottom:0}
-.nyt .kick{font-size:11.5px}
+.nyt .kick{font-size:12.5px}
 .nyt b{display:block;margin-top:4px;font:700 19px/1.2 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
 .nyt:hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 .nyt .meta{display:flex;align-items:center;margin-top:7px;font:500 12.5px var(--rund);color:var(--graa)}
@@ -225,9 +225,9 @@ footer{max-width:calc(1240px + var(--gm-ekstra,0px));margin:0 auto;padding:8px 2
 .kortbillede{position:relative;background:#0E0F14!important}
 .kortbillede>img{height:100%;object-fit:cover!important}
 .plan-maerke{position:absolute;left:14px;top:14px;max-width:calc(100% - 28px);padding:9px 14px 10px;border-radius:14px;background:rgba(14,15,20,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#EEE8DE;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.plan-maerke small{display:block;font:800 10.5px var(--rund);letter-spacing:.08em;text-transform:uppercase;color:#DCA9A5}
+.plan-maerke small{display:block;font:800 12px var(--rund);letter-spacing:.08em;text-transform:uppercase;color:#DCA9A5}
 .plan-maerke b{display:block;margin-top:2px;font:700 15.5px/1.2 var(--rund);letter-spacing:-.01em}
-.kilde-kort{position:absolute;right:12px;bottom:9px;font:500 10.5px var(--rund);color:rgba(238,232,222,.6)}
+.kilde-kort{position:absolute;right:12px;bottom:9px;font:500 12px var(--rund);color:rgba(238,232,222,.6)}
 
 .hoved-side .nat-top{padding:46px 40px 50px}
 .avis .pad:first-child{padding-top:0}
@@ -242,7 +242,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--vin);outline-offset
 .vis-flere{display:block;margin:18px auto 0;height:44px;padding:0 22px;border-radius:999px;background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);font:600 14.5px var(--rund);color:var(--tekst)}
 .vis-flere:hover{background:var(--flade-2)}
 .din-kommune{margin:4px 2px 14px;font:600 14px var(--rund)}.din-kommune a{color:var(--vin)}
-footer a{text-decoration:underline;text-underline-offset:3px}
+footer a{display:inline-block;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+/* Links, der står alene, skal kunne rammes med en finger: mindst 24 px høje (WCAG 2.5.8). Polstringen ud over linjen flytter ikke layoutet (9/12-2026) */
+.sek-h a{padding-block:12px;margin-block:-12px}
 @media (max-width:640px){.hoved-side .nat-top{padding:26px 20px 28px}.dagens h3{font-size:27px}}
 .nyt[hidden]{display:none}
 @media (min-width:1000px){.nat-top{background-image:url(natkort/koebenhavn.jpg)}}
