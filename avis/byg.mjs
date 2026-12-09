@@ -162,7 +162,9 @@ export function berig(s) {
     : VAEGT[s.udvalg] ?? (/musikudvalg|Rådet for|kunst|legat/i.test(s.udvalg) ? 0 : erLokaludvalg(s.udvalg) ? 1 : 2);
   const alder = Math.max(0, (d(IDAG) - d(s.dato)) / 864e5);
   const rutine = RUTINE.test(titel);
-  const score = vaegt * 10 + Math.min(laengde / 800, 8) + (beslutning ? 3 : 0) - alder * 0.6 - (rutine ? 25 : 0);
+  // Vægten (byrådet 3, udvalg 2, lokaludvalg og råd 1) halveres på ca. fem dage, så en ny udvalgssag slår en byrådssag
+  // efter 2-3 dage og ikke først efter 17 (Asger 9/12-2026: noget nyt hver dag). Byrådet vejer stadig mest de første dage.
+  const score = vaegt * 10 * Math.exp(-alder / 7) + Math.min(laengde / 800, 8) + (beslutning ? 3 : 0) - alder * 0.6 - (rutine ? 25 : 0);
   const dek = resume ? saetninger(renDek(resume.tekst.replace(/^Indstilling[^\n]*\n*/i, "").trim(), s.udvalg), 300) : "";
   const indst = find(/^Indstilling/)?.tekst || "";
   const videre = find(/^Videre proces/i);
