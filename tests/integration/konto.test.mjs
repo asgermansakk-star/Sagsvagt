@@ -233,3 +233,11 @@ test("loftet pr. IP tæller et helt IPv6 /64-net som én adresse, IPv4 som før"
     assert.doesNotMatch(k, /(begraens|for_mange|noter_forsoeg)\('(?!faelde)[^']*'[^;]*\bip\(\)/, f);
   }
 });
+
+test("tabellen forsoeg har et indeks på nøgle og tid, og det laves kun én gang", () => {
+  const ix = sql("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'forsoeg'");
+  assert.equal(ix.length, 1); assert.match(ix[0].sql, /\(noegle, tid\)/);
+  assert.equal(sql("SELECT vaerdi FROM indstillinger WHERE noegle = 'db:forsoeg-indeks'")[0].vaerdi, "1");
+  const plan = sql("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM forsoeg WHERE noegle = 'x' AND tid > 0").map((r) => r.detail).join(" ");
+  assert.match(plan, /USING (COVERING )?INDEX forsoeg_noegle/);
+});

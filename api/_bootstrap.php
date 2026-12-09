@@ -128,6 +128,12 @@ function db(): PDO {
     $pdo->exec("CREATE TABLE IF NOT EXISTS tokens (
         id $id, abonnent_id INT NOT NULL, type VARCHAR(10) NOT NULL, hash CHAR(64) NOT NULL UNIQUE, udloeber VARCHAR(25) NOT NULL, brugt VARCHAR(25) NULL)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS forsoeg (noegle VARCHAR(200) NOT NULL, tid INT NOT NULL)");
+    // Indeks til optællingen i begraens(), så tabellen ikke skal læses helt ved hvert kald (fx under et angreb). Laves én gang;
+    // indstillingen husker det, så det ikke prøves igen. MySQL: kun de første 150 tegn af nøglen, så det passer i alle udgaver.
+    if (!$pdo->query("SELECT 1 FROM indstillinger WHERE noegle = 'db:forsoeg-indeks'")->fetchColumn()) {
+        try { $pdo->exec('CREATE INDEX forsoeg_noegle ON forsoeg (' . ($d['driver'] === 'sqlite' ? 'noegle' : 'noegle(150)') . ', tid)'); } catch (PDOException $e) {} // findes allerede
+        try { $pdo->exec("INSERT INTO indstillinger (noegle, vaerdi) VALUES ('db:forsoeg-indeks', '1')"); } catch (PDOException $e) {} // to samtidige
+    }
     // Fælder (honeypot): hvem der har udfyldt det usynlige felt eller besøgt en fælde-adresse. Slettes efter to døgn.
     $pdo->exec("CREATE TABLE IF NOT EXISTS faelder (id $id, ip VARCHAR(45) NOT NULL, hvad VARCHAR(200) NOT NULL, agent VARCHAR(255) NOT NULL DEFAULT '', tid INT NOT NULL)");
     // Feedback fra testpersonerne i Min avis. Sletter en bruger sin konto, beholdes teksten uden e-mail.
