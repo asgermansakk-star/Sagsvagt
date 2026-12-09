@@ -26,7 +26,7 @@
   /* Tre prisklasser side om side; én kolonne på telefonen */
   .priser { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 28px 0 8px; }
   .prisk { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-radius: var(--r-kort); background: var(--kalk-lys); }
-  .prisk.fremhaev { background: var(--nat); color: var(--kalk); }
+  .prisk.fremhaev { background: var(--nat); color: var(--kalk); padding: 24px 22px; } /* samme indrykning som de andre kort (avis.css har en rest fra collage-designet) */
   .prisk h2 { margin: 0; font: 700 1.25rem/1.2 var(--sans); }
   .prisk .beloeb { margin: 0; font: 800 2.25rem/1 var(--sans); }
   .prisk .beloeb small { font: 600 .875rem/1.3 var(--sans); opacity: .75; }
@@ -40,8 +40,9 @@
   }
   /* Spørgsmål og svar: en enkel liste, der folder ud */
   .faq { margin: 44px 0 8px; }
-  .faq h2 { margin: 0 0 8px; font: 700 var(--t3, 1.5rem)/1.2 var(--sans); }
+  .faq h2 { margin: 0 0 14px; font: 700 1.625rem/1.15 var(--sans); letter-spacing: -.01em; }
   .faq details { border-bottom: 1px solid var(--rule); }
+  .faq details:first-of-type { border-top: 1px solid var(--rule); }
   .faq summary { list-style: none; position: relative; display: flex; align-items: center; min-height: 56px; padding: 12px 36px 12px 0; font: 600 1.0625rem/1.35 var(--sans); cursor: pointer; }
   .faq summary::-webkit-details-marker { display: none; }
   .faq summary::after { content: ""; position: absolute; right: 8px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
