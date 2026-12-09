@@ -372,7 +372,10 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
     try { const r = document.referrer && new URL(document.referrer).hostname; if (r && r !== location.hostname) return r; } catch {}
     return "direkte";
   })();
-  $("#kilde").value = kilde;
+  // Plus eller Pro valgt før tilmeldingen (vagt.html?pakke=pro fra Min avis' login): valget står i kilden ("min-avis|pakke=pro"),
+  // så api/bekraeft.php kan sende til min/#pakke=pro, og en ny konto går direkte dertil. Intet gemmes i browseren.
+  const pakke = ((new URLSearchParams(location.search).get("pakke") || "").match(/^(plus|pro)$/) || [""])[0];
+  $("#kilde").value = kilde + (pakke ? `|pakke=${pakke}` : "");
   // Fra en sag i avisen: udfyld emnet eller bydelen, læseren kom fra
   const emneFra = new URLSearchParams(location.search).get("emne");
   if (emneFra && !$("#emner").value) $("#emner").value = emneFra.slice(0, 80);
@@ -611,7 +614,7 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
       if ((egen.headers.get("content-type") || "").includes("application/json")) {
         const out = await egen.json().catch(() => ({}));
         // inde: en ny konto er logget ind med det samme (Asger 2/12-2026) og går direkte til avisen; linjen øverst minder om bekræftelsen
-        if (egen.ok && out.inde) { try { localStorage.setItem("sv-inde", "1"); sessionStorage.removeItem("sv-konto"); } catch {} location.href = "min/?ny=1"; return; }
+        if (egen.ok && out.inde) { try { localStorage.setItem("sv-inde", "1"); sessionStorage.removeItem("sv-konto"); } catch {} location.href = `min/?ny=1${pakke ? `#pakke=${pakke}` : ""}`; return; }
         if (egen.ok) { faerdig(out.bekraeft, !!kode, data.samtykke); btn.disabled = false; btn.classList.remove("busy"); return; }
         // Serveren kræver en adgangskode, selvom siden ikke kunne hente listen over åbne kommuner: vis feltet
         if (out.kraever_kode) { kontoFelt.hidden = false; form.adgangskode.focus(); }
