@@ -19,14 +19,15 @@ const PUNKTER = 4;
  * @param {Function} o.esc
  * @param {Function} o.href   sag → link til sagen
  * @param {Function} o.billede sag → billedets sti
+ * @param {Function} [o.billedeAttr] sag → src, srcset og sizes til billedet (små udgaver, avis/smaabilleder.mjs); ellers src fra billede
  * @param {Function} o.tag    sag → emnemærkets html eller ""
  * @param {Function} o.navn   møde → udvalgets navn som html (gerne et link)
  * @param {Function} o.mere   møde → "Se alle sager fra …"-link eller ""
  * @param {string} [o.kalender] link til kalenderfilen med alle møder
  */
 // veje: [[href, navn]] til resten af Møder-fanen (udvalg, politikerne, høringer), som piller øverst (Asger 7/12-2026, én menu)
-export function moedeListe({ kommende, seneste, idag, esc, href, billede, tag, navn, mere, kalender, veje = [] }) {
-  const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img src="${billede(s)}" alt="" loading="lazy" width="96" height="54"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
+export function moedeListe({ kommende, seneste, idag, esc, href, billede, billedeAttr, tag, navn, mere, kalender, veje = [] }) {
+  const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img ${billedeAttr ? billedeAttr(s) : `src="${billede(s)}"`} alt="" loading="lazy" width="96" height="54"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
   const moede = (m, h = 4) => {
     const vis = m.sager.filter((s) => !s.rutine).slice(0, PUNKTER), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
     const nBesl = m.sager.filter((s) => s.status === "besluttet").length;
