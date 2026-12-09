@@ -44,7 +44,10 @@ export function dagensSag({ sager, top, idag, valg = {} }) {
 }
 
 const unikke = (liste) => [...new Map(liste.map((s) => [s.id, s])).values()];
-const hvornaar = (s) => s.status === "kommer" ? `Til beslutning ${ugedag(s.dato)} ${dag(s.dato)}` : `Besluttet ${dag(s.dato)}`;
+// Sagens status med ét ord. "Besluttet" kun, når referatet har en beslutning; et holdt møde uden beslutning er "Behandlet"
+// (Københavns forside skrev 9/12-2026 "Besluttet" over "Økonomiudvalget skal godkende 119,9 mio. kr. …").
+export const statusOrd = (s) => (s.status === "besluttet" ? "Besluttet" : s.status === "kommer" ? "På dagsordenen" : "Behandlet");
+const hvornaar = (s) => s.status === "kommer" ? `Til beslutning ${ugedag(s.dato)} ${dag(s.dato)}` : `${statusOrd(s)} ${dag(s.dato)}`;
 
 export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {}, H }) {
   const { esc, hvorNavn, billedeSti } = H, href = (s) => `/${s.url}`;
@@ -85,7 +88,7 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   } else {
     const s = auto || leder, sti = billedeSti(s);
     collage = `<img class="foto riv-foto${KORT.test(sti) ? " riv-kort" : ""}" src="/${esc(sti)}" width="1000" height="656" alt="" fetchpriority="high">
-      ${maerkat(href(s), s.status === "kommer" ? `Beslutning ${dag(s.dato)}` : `Besluttet ${dag(s.dato)}`)}
+      ${maerkat(href(s), s.status === "kommer" ? `Beslutning ${dag(s.dato)}` : `${statusOrd(s)} ${dag(s.dato)}`)}
       <figcaption>${esc(s.titel)}${KORT.test(sti) ? " · Kort: © OpenStreetMap-bidragydere" : ""}</figcaption>`;
   }
 

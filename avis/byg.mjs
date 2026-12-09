@@ -77,12 +77,29 @@ const renDek = (t, udvalg) => {
 
 // ---------- Udvælgelse ----------
 const STOEJ = /^(godkendelse af (dagsorden|referat)|referat og godkendelse|eventuelt|evt\.?$|meddelelser|orientering$|orientering fra|sager til orientering|kommende sager|næste møde|åben spørgetid|borgernes tid|aflæggerbordet|beslutning på fortrolige|fremlæggermappe|rokering i udvalg|borgerbesøg|spørgetid|underskrift)/i;
+// Mødeteknik hos de andre kommuner (underskriftsside, gensidig orientering, mødeplan, huskeliste …). Sammen med STOEJ, der
+// hos dem først rammer, når "Beslutningssag - " er skåret fra titlen ("Godkendelse af dagsorden"), er det rutine: siden
+// udgives stadig, men står ikke som nyhed på forsiderne eller i "Kort nyt".
+const MOEDETEKNIK = /gensidig orientering|beslutningsprotokol|underskriftss?ide|underskriftsark|mødeplan|mødekalender|godkendelse af dagsorden|bemærkninger til dagsorden|konferencer,? (møder|kurser)|^(digital(t)? underskrift|huskeliste|orienteringer$|orienteringssager$|åbne meddelelser|mundtlige meddelelser|meddelelser til|nyt fra|siden sidst|formandens orientering|aktuelle sager$|mødedatoer|dagsorden$|deltagelse i ekstraordinære aktiviteter|kursus- og konference|punkter til (kommende|næste))/;
 // Rutinesager publiceres, men kommer ikke på forsiden
-const RUTINE = /(forretningsorden|regnskab|økonomi efter budget|bydelspulje|puljeansøgning|status på bydelsplan|mødekalender)|^(henvendelser|henvendelse til|puljeansøgning|ansøgninger til|beslutning om (pulje)?ansøgning|anerkendelsespris|punkter til dagsorden|mødeplan|ændring af forretningsorden|forretningsorden|.*studietur|regnskab|anden regnskabsprognose|aflæggelse af|årsplan|udpegning af|valg af|godkendelse af referat|tredje sag om bevillings|teknisk tilpasning)/i;
+const RUTINE = new RegExp([/(forretningsorden|regnskab|økonomi efter budget|bydelspulje|puljeansøgning|status på bydelsplan|mødekalender)|^(henvendelser|henvendelse til|puljeansøgning|ansøgninger til|beslutning om (pulje)?ansøgning|anerkendelsespris|punkter til dagsorden|mødeplan|ændring af forretningsorden|forretningsorden|.*studietur|regnskab|anden regnskabsprognose|aflæggelse af|årsplan|udpegning af|valg af|godkendelse af referat|tredje sag om bevillings|teknisk tilpasning)/.source, MOEDETEKNIK.source, STOEJ.source].join("|"), "i");
 const renTitel = (t) => t.replace(/^§\s*12\s*[-–]\s*/, "").replace(/^[A-ZÆØÅ]-sag:\s*/, "").replace(/^[A-ZÆØÅ]\.\s+/, "")
   // Andre kommuners udvalgsvej foran titlen ("PBU/ØU/KB - Beslutning om …", "B-sag - …") er intern; den skæres fra
   .replace(/^[A-ZÆØÅ]{1,6}(?:\/[A-ZÆØÅ]{1,6})+\s*[-–]\s*/, "").replace(/^[A-ZÆØÅ]-sag\s*[-–]\s*/, "").replace(/^Beslutning om\s+/i, "")
   .replace(/^Beslutning(:| vedr\.?)\s+/i, "").replace(/\s+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
+// Sagstypen foran titlen ("Beslutningssag - …", "Orientering: …", "Temadrøftelse - …") og bagved ("(Orienteringssag)") og
+// udvalgets forkortelse ("KB - Spørgetid", "TMB – …") er kommunens interne mærker. En forkortelse skæres kun fra, når
+// kommunen bruger den foran mindst tre titler (KODER, fyldes i main()), så "DI - undersøgelse af …" og "DTU - …" beholder
+// navnet. Det sker i berig() og ikke i kommuneTitel(), så "Beslutningssag - Godkendelse af dagsorden" stadig udgives.
+const KODE = /^([A-ZÆØÅ]{2,5})\s+[-–]\s+/;
+const KODER = new Map();
+export const udenPraefiks = (t, koder = new Set()) => {
+  const k = t.match(KODE)?.[1];
+  const u = (k && koder.has(k) ? t.slice(t.match(KODE)[0].length) : t)
+    .replace(/^(?:Beslutningssag|Orienteringssag|Drøftelsessag|Temasag|Beslutning|Orientering|Drøftelse|Temadrøftelse|Godkendelse|Tema)\s*(?:[-–]|:)\s+(?=\S{3})/i, "")
+    .replace(/\s*\((?:Beslutnings|Orienterings|Drøftelses)sag\)\s*$/i, "").trim();
+  return u.length > 2 ? u.replace(/^./, (c) => c.toUpperCase()) : t;
+};
 const erLokaludvalg = (u) => /Lokaludvalg$/.test(u);
 const bydel = (u) => u.replace(/\s*Lokaludvalg$/, "").replace(/^Christianshavns$/, "Christianshavn");
 const VAEGT = { "Borgerrepræsentationen": 3, "Økonomiudvalget": 3, "Rådet for Visuel Kunst": 0 };
@@ -96,13 +113,19 @@ function udenUnderskrift(t) {
   return dele.join("\n\n").trim();
 }
 
-function berig(s) {
+export function berig(s) {
   s.afsnit = s.afsnit.map((a) => (/beslutning/i.test(a.titel) ? a : { ...a, tekst: udenUnderskrift(a.tekst) }));
-  const titel = renTitel(s.titel);
+  const titel = renTitel(udenPraefiks(s.titel, KODER.get(s.kommune)));
   const find = (re) => s.afsnit.find((a) => re.test(a.titel));
   const resume = find(/^Resumé$/) || find(/^Problemstilling/) || find(/^Indstilling/) || s.afsnit[0];
-  const besl = find(/beslutning/i);
+  // Afsnittet, der hedder "Beslutning" (Aarhus: "BESLUTNINGER"), går forud for afsnit, der bare har ordet i titlen.
+  // "Beslutningskompetence" (Halsnæs, Lyngby-Taarbæk) og "Tidligere beslutninger" (København) er ikke mødets beslutning.
+  const besl = find(/^beslutning(?:er)?$/i) || find(/^(?!tidligere|principbeslutning|oversigt)(?!.*kompetence).*beslutning/i);
   let beslutning = besl ? besl.tekst.replace(/^[^\n]*beslutning[^\n]*den \d+\.? \w+ \d{4}\s*/i, "").trim() : "";
+  // Rester, der ikke er en del af beslutningen: Lollands tabel "Behandlingsplan" (By, Øke, Bskf, x … og forklaringen),
+  // der altid står efter beslutningen, og Aalborgs links "Læs sagsbeskrivelsen til punkt 9 (PDF)" og "Video til punkt 9"
+  beslutning = beslutning.replace(/\n*^Behandlingsplan[ \t]*$[\s\S]*/m, "")
+    .replace(/^[ \t]*(?:Læs sagsbeskrivelsen til punkt \d+ \(PDF\)|Video til punkt \d+)[ \t]*$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
   // Selve udfaldet: "Indstillingen blev godkendt med 37 stemmer mod 12" e.l.
   const UDFALD = "godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|udsat|oversendt|taget til efterretning|tilbagesendt|standset|trukket|drøftet";
   // (?<![a-zæøå]) sikrer, at "Ændringsforslaget blev forkastet" ikke læses som "Forslaget blev forkastet"
@@ -121,7 +144,9 @@ function berig(s) {
   const udfaldTekst = m ? udenStemmer(m[0].trim()).replace(/^./, (c) => c.toUpperCase()) : "";
   // Uden et klart udfald: den sidste sætning, der siger, hvad der blev besluttet ("Godkendte indstillingen."). Den første
   // er tit et ændringsforslag eller et mindretal ("(Ø) kunne ikke godkende"), så dem springer vi over.
-  const sidsteUdfald = (t) => t.replace(/(?:\b[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/g, "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+/)
+  // En tom linje skiller også sætninger (Aalborgs "Takster …\n\nGodkendt" uden punktum), og en sætning slutter kun før
+  // et stort bogstav, så "evt." og "den 16. november" ikke skærer den over.
+  const sidsteUdfald = (t) => t.replace(/(?:\b[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/g, "").split(/\n\s*\n/).flatMap((p) => p.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-ZÆØÅ"”])/))
     .map((x) => udenStemmer(x).trim()).filter((x) => x.length < 260 && /\b(godkend|vedt[ao]g|anbefal|tiltr[åa]d|forkast|nedstem|oversend|taget til efterretning|besluttede)/i.test(x)
       && !/ændringsforslag|^\(|kunne ikke|stemte (imod|for)|undlod/i.test(x)).at(-1)?.replace(/^./, (c) => c.toUpperCase()) || "";
   // Partiernes stemmer står lige efter afgørelsen: "For: Ø, F og A\nImod: Å" eller "For stemte: …\nImod stemte: …"
@@ -137,7 +162,9 @@ function berig(s) {
     : VAEGT[s.udvalg] ?? (/musikudvalg|Rådet for|kunst|legat/i.test(s.udvalg) ? 0 : erLokaludvalg(s.udvalg) ? 1 : 2);
   const alder = Math.max(0, (d(IDAG) - d(s.dato)) / 864e5);
   const rutine = RUTINE.test(titel);
-  const score = vaegt * 10 + Math.min(laengde / 800, 8) + (beslutning ? 3 : 0) - alder * 0.6 - (rutine ? 25 : 0);
+  // Vægten (byrådet 3, udvalg 2, lokaludvalg og råd 1) halveres på ca. fem dage, så en ny udvalgssag slår en byrådssag
+  // efter 2-3 dage og ikke først efter 17 (Asger 9/12-2026: noget nyt hver dag). Byrådet vejer stadig mest de første dage.
+  const score = vaegt * 10 * Math.exp(-alder / 7) + Math.min(laengde / 800, 8) + (beslutning ? 3 : 0) - alder * 0.6 - (rutine ? 25 : 0);
   const dek = resume ? saetninger(renDek(resume.tekst.replace(/^Indstilling[^\n]*\n*/i, "").trim(), s.udvalg), 300) : "";
   const indst = find(/^Indstilling/)?.tekst || "";
   const videre = find(/^Videre proces/i);
@@ -145,6 +172,13 @@ function berig(s) {
     ...s, titel, beslutning, udfald: udfaldTekst, stemmer, status, vaegt, score, rutine, dek,
     // Kort beslutning til mails og Min avis, når der ikke er et klart udfald (mest andre kommuner)
     kortBesl: status === "besluttet" && !udfaldTekst ? udenStemmer(sidsteUdfald(beslutning) || kortBeslutning(beslutning, 180)).replace(/^./, (c) => c.toUpperCase()) : "",
+    // Statuslinjen på sagssiden uden et klart udfald: beslutningen forkortet, men begynder den med ændringsforslag, den
+    // sidste sætning, der siger, hvad der blev besluttet. Før viste Lollands elkedel "Enhedslisten fremsatte følgende
+    // ændringsforslag …", og udfaldet ("Sagens oprindelige indstilling: Godkendt.") blev skåret væk efter 520 tegn.
+    statusTekst: status === "besluttet" && !udfaldTekst ? (() => {
+      const k = kortBeslutning(beslutning).replace(/^(?:[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/, "");
+      return /ændringsforslag/i.test(k.slice(0, 80)) && sidsteUdfald(beslutning) || k;
+    })() : "",
     // Stemmetallet hentes fra selve afgørelsen; tidligere afstemninger i referatet kan være om ændringsforslag
     tal: status === "besluttet" && /stemmer mod/i.test(udfaldTekst) ? stemmetal(beslutning.slice(m.index)) : null,
     emner: emnerFor(`${titel} ${dek}`), emnerTitel: emnerFor(titel),
@@ -383,12 +417,12 @@ function afstemning(s) {
 }
 
 // Kort fortalt: forslaget, hvem der beslutter, hvornår, status og næste skridt, øverst på sagen
-function kortFortalt(s) {
+export function kortFortalt(s) {
   const r = [];
   if (s.punkter.length && !s.resume) r.push(["Forslaget", `<ul>${s.punkter.slice(0, 3).map((p) => `<li>${esc(saetninger(p, 240))}</li>`).join("")}</ul>${s.punkter.length > 3 ? `<p class="kf-mere">Og ${s.punkter.length - 3} punkter mere i indstillingen herunder.</p>` : ""}`]);
   r.push(["Hvem", `${esc(erKK(s) ? hvorNavn(s.udvalg) : `${s.udvalg}, ${kommunensNavn(s)}`)}${s.videre ? `<span class="kf-videre">Går videre til ${esc(s.videre)}</span>` : ""}`]);
   r.push(["Hvornår", `${stor(ugedag(s.dato))} ${datoTekst(s.dato)}`]);
-  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.resumeStatus || s.udfald || kortBeslutning(s.beslutning))}${s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, s.udfald || kortBeslutning(s.beslutning))}`
+  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.resumeStatus || s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}${s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}`
     : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Politikerne tager stilling til sagen på mødet.` : `<b class="status">Behandlet.</b> Politikerne har haft sagen på mødet, men kommunen har ikke lagt beslutningen ud endnu.`]);
   if (s.naeste) r.push(["Næste skridt", esc(s.naeste)]);
   return `<section class="kf" aria-labelledby="kf-h"><h2 id="kf-h">Kort fortalt</h2>${resumeBoks(s, esc)}<dl>${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${s.status === "besluttet" ? afstemning(s) : ""}</section>`;
@@ -545,7 +579,7 @@ function udenVersaler(t, tekst = "") {
   return u.replace(/^./, (c) => c.toUpperCase());
 }
 
-const kommuneTitel = (t, nummereret, tekst) => {
+export const kommuneTitel = (t, nummereret, tekst) => {
   let u = udenVersaler(nummereret ? t.replace(/^\d+\.\s+/, "") : t, tekst);
   u = u.replace(/^[A-ZÆØÅ]\s+[-–]\s+/, "").replace(/^(?:Beslutningssag|Orienteringssag|Drøftelsessag|Temasag)\s*:\s*/i, "").replace(/^Beslutning\s*[-–;:]\s+/, "")
     .replace(/\s*\((?:Beslutning|Orientering|Drøftelse|Godkendelse|Indstilling)\)\s*$/i, "")
@@ -566,6 +600,12 @@ async function main() {
     // Nogle kommuner nummererer alle punkter i titlen ("4. Beslutning - …", Hvidovre og Høje-Taastrup). Kun når
     // næsten alle titler i kommunen har nummer, skæres det fra; ellers ville "2. behandling af budget" miste sit tal.
     const nummereret = f !== "kk.json" && sg.filter((s) => /^\d+\.\s/.test(s.titel)).length > 0.8 * sg.length;
+    // Udvalgenes forkortelser foran titlen ("KB - …"), som kommunen bruger mindst tre gange (se udenPraefiks)
+    if (f !== "kk.json" && sg.length) {
+      const n = {};
+      for (const s of sg) { const k = s.titel.replace(/^\d+\.\s+/, "").match(KODE)?.[1]; if (k) n[k] = (n[k] || 0) + 1; }
+      KODER.set(sg[0].kommune, new Set(Object.keys(n).filter((k) => n[k] >= 3)));
+    }
     alle.push(...(f === "kk.json" ? sg : sg.map((s) => ({ ...s, titel: kommuneTitel(s.titel, nummereret, (s.afsnit || []).map((a) => a.tekst).join("\n")), afsnit: (s.afsnit || []).map((a) => ({ ...a, tekst: udenFordeling(a.tekst) })) }))));
   }
   const red = await laesRedaktion();
@@ -900,4 +940,5 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   console.log(`Byggede forside, ${sager.length} sager, ${udvalg.length} udvalg, ${lokal.length} bydele, ${Object.keys(EMNER).length} emner, ${antalBokse} bokse`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Unittestene (tests/unit/sagsside.test.mjs m.fl.) importerer berig() og de andre hjælpere uden at bygge hele avisen
+if (!process.env.BYG_SOM_MODUL) main().catch((e) => { console.error(e); process.exit(1); });
