@@ -624,7 +624,7 @@
   body:has(#avis:not([hidden]) .topband:not([hidden])) .min-hoved::after, body:has(#lukket:not([hidden])) .min-hoved::after, body:has(#indlaes:not([hidden])) .min-hoved::after { display: none; }
   .papir-ord { margin: 0; font: 800 clamp(2.5rem, calc(128vw / var(--n, 9)), 9rem)/.9 var(--sans); letter-spacing: -.055em; text-transform: uppercase; white-space: nowrap; user-select: none; }
 
-  .topband, .sk-top { background: var(--nat) url(../assets/nyt/korn.webp) center -64px / 720px auto repeat; }
+  .topband, .sk-top { background: #0E0F14 url(../assets/nyt/korn.webp) center -64px / 720px auto repeat; } /* fast Nat, se .skriv-top */
   .topband { isolation: isolate; overflow-x: clip; padding: 18px 0 44px; margin-bottom: 34px; }
   .topband::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 6px); height: 60px; background: url(../assets/nyt/kant-nat.webp) center top / 1440px 120px repeat-x; transform: scaleY(-1); z-index: -1; pointer-events: none; }
   .topband::before { content: ""; position: absolute; z-index: -1; right: max(-110px, -12vw); top: -30px; width: min(420px, 62vw); aspect-ratio: 1; background: url(../assets/nyt/skive-indigo.webp) center / contain no-repeat; pointer-events: none; }
@@ -649,7 +649,9 @@
   .emne { background: rgba(238,232,222,.6); }
   .velkommen, .panel, .sg { border-radius: var(--r-blad); }
   .velkommen, .panel, .sg { background: url(../assets/nyt/papir.webp) 0 0 / 640px repeat; box-shadow: 0 1px 2px rgba(14,15,20,.1), 0 18px 32px -24px rgba(14,15,20,.45); }
-  .skriv-top, .skriv-boks { background: var(--nat) url(../assets/nyt/korn.webp) center top / 720px auto repeat; }
+  /* Fast Nat under kornet, ikke var(--nat): i nattilstand bytter --nat til lys, og Safari på iPhone farver statuslinjen
+     efter bundfarven på det, der sidder fast øverst, så læsevinduet gav en lys stribe bag klokken (Asger 9/12-2026) */
+  .skriv-top, .skriv-boks { background: #0E0F14 url(../assets/nyt/korn.webp) center top / 720px auto repeat; }
   .skriv-boks { position: relative; overflow: hidden; isolation: isolate; padding: 34px 30px 38px; border-radius: 0; -webkit-mask: url(../assets/nyt/riv-maske.webp) center / 109% 109% no-repeat; mask: url(../assets/nyt/riv-maske.webp) center / 109% 109% no-repeat; }
   .skriv-boks::before { content: ""; position: absolute; z-index: -1; right: -70px; top: -84px; width: 210px; aspect-ratio: 1; background: url(../assets/nyt/skive-indigo.webp) center / contain no-repeat; pointer-events: none; }
   .skriv-boks h2 { max-width: 11em; font-weight: 800; }
@@ -872,7 +874,7 @@
     html:not(.ude) .min-hoved .mh-nav .konto { position: static; margin: 0; }
   }
   /* Nattilstand (glaspanelets kontakt, assets/avis.css): natkortene beholder deres lyse tekst, resten følger de mørke flader */
-  [data-tema="nat"] :is(.topband, .sk-top, .radar, .skriv-boks) { --kalk: #E6DFD3; }
+  [data-tema="nat"] :is(.topband, .sk-top, .radar, .skriv-top, .skriv-boks) { --kalk: #E6DFD3; }
   /* Lyse knapper på natkortene beholder mørk tekst (--nat er lys om natten), og søgefeltet bliver en mørk flade */
   [data-tema="nat"] :is(.skriv-boks button, .radar-fod button) { color: #0E0F14; }
   [data-tema="nat"] .soeg input { background: var(--a-flade-2); color: var(--nat); }
