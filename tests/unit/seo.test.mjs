@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sagTitel, sagTitler, sagBeskrivelse, klip, TITEL_MAKS, BESKRIVELSE_MAKS } from "../../avis/seo.mjs";
+import { sagTitel, sagTitler, sagBeskrivelse, klip, sagDatoer, skalNoindex, TITEL_MAKS, BESKRIVELSE_MAKS } from "../../avis/seo.mjs";
 
 const sag = (x = {}) => ({ id: "aarhus-2026-12-03-tmu-4", titel: "Gensidig orientering", udvalg: "Teknisk Udvalg", kommune: "Aarhus", dato: "2026-12-03", nr: 4, status: "besluttet", ...x });
 
@@ -68,4 +68,27 @@ test("sager med samme beskrivelse får overskriften med i den, andre gør ikke",
 test("klip klipper ved et helt ord", () => {
   assert.equal(klip("kort", 10), "kort");
   assert.equal(klip("et to tre fire fem", 10), "et to tre…");
+});
+
+test("datePublished ligger aldrig i fremtiden: et kommende møde får dagen, sagen blev hentet", () => {
+  const idag = "2026-12-09";
+  // Kommende møde, hentet i går
+  assert.deepEqual(sagDatoer(sag({ dato: "2026-12-15", hentet: "2026-12-08T05:12:00.000Z" }), idag), { datePublished: "2026-12-08", dateModified: "2026-12-08" });
+  // Kommende møde uden hentedato: i dag
+  assert.deepEqual(sagDatoer(sag({ dato: "2027-01-01", hentet: undefined }), idag), { datePublished: idag, dateModified: idag });
+  // Afholdt møde, referatet hentet bagefter: mødedatoen og dagen for den seneste hentning
+  assert.deepEqual(sagDatoer(sag({ dato: "2026-11-20", hentet: "2026-11-24T05:00:00.000Z" }), idag), { datePublished: "2026-11-20", dateModified: "2026-11-24" });
+  // Dagsordenen hentet før mødet og ikke siden: dagen, den blev hentet
+  assert.deepEqual(sagDatoer(sag({ dato: "2026-12-03", hentet: "2026-11-28T05:00:00.000Z" }), idag), { datePublished: "2026-11-28", dateModified: "2026-11-28" });
+  // En hentedato efter i dag (forkert ur) giver aldrig en dato efter i dag
+  const d = sagDatoer(sag({ dato: "2026-12-20", hentet: "2026-12-30T00:00:00Z" }), idag);
+  assert.ok(d.datePublished <= idag && d.dateModified <= idag && d.datePublished <= d.dateModified, JSON.stringify(d));
+});
+
+test("noindex: rutinesager, orienterings- og underskriftspunkter og politikerhåndbogen, men ikke almindelige sager", () => {
+  assert.equal(skalNoindex(sag({ titel: "Ny skole i Gellerup" })), false);
+  assert.equal(skalNoindex(sag({ titel: "Mødeplan 2027", rutine: true })), true);
+  for (const titel of ["Gensidig orientering", "Gensidig orientering (O)", "Orienteringspunkter", "Orienteringssager", "Digital underskriftsside"]) assert.equal(skalNoindex(sag({ titel })), true, titel);
+  assert.equal(skalNoindex(sag({ titel: "Orientering om ny cykelsti" })), false);
+  assert.equal(skalNoindex(sag({ titel: "2. Personale", udvalg: "Politikerhåndbogen", kommune: "Skanderborg" })), true);
 });

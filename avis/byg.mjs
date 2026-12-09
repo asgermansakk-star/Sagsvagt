@@ -23,7 +23,7 @@ import { laesForenklet, forenkletBoks } from "./forenklet.mjs";
 import { laesResume, medResume, resumeBoks } from "./resume.mjs";
 import { laesPerspektiv, perspektivBokse } from "./perspektiv.mjs";
 import { skrivSitemap } from "./sitemap.mjs";
-import { sagTitler, sagBeskrivelse } from "./seo.mjs";
+import { sagTitler, sagDatoer, skalNoindex } from "./seo.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
 
 const ROD = join(import.meta.dirname, "..");
@@ -674,7 +674,11 @@ async function main() {
   for (const s of alleSager) {
     const krop = s.afsnit.filter((a) => a.titel !== "Resumé" && !/beslutning/i.test(a.titel));
     const relateret = prKommuneUdvalg.get(`${s.kommune}|${s.udvalg}`).filter((x) => x !== s).slice(0, 5);
-    const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: s.titel.slice(0, 110), datePublished: s.dato, inLanguage: "da", isBasedOn: s.kilde, publisher: { "@type": "Organization", name: "Sagsvagt" } };
+    // Article til søgemaskinerne: billede, Sagsvagt som forfatter og udgiver, og datoer, der aldrig ligger i fremtiden (avis/seo.mjs)
+    const sagsvagt = { "@type": "Organization", "@id": "https://sagsvagt.dk/#organisation", name: "Sagsvagt", url: SITE_URL };
+    const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: s.titel.slice(0, 110), ...sagDatoer(s, IDAG), inLanguage: "da", isBasedOn: s.kilde,
+      mainEntityOfPage: SITE_URL + s.url, image: SITE_URL + (delebilleder.get(s.id) || OG_BILLEDE), author: sagsvagt,
+      publisher: { ...sagsvagt, logo: { "@type": "ImageObject", url: `${SITE_URL}icon-512.png`, width: 512, height: 512 } } };
     const artikel = `<article>
       <header>
         ${kicker(s, "../")}
@@ -717,6 +721,7 @@ async function main() {
     await writeFile(join(ROD, s.url), side({
       titel: seo.get(s).titel, beskrivelse: seo.get(s).beskrivelse,
       sti: s.url, rod: "../", indhold, ogType: "article", ogBillede: delebilleder.get(s.id), kommune: erKK(s) ? null : KOMMUNE[s.kommune],
+      noindex: skalNoindex(s), // rutinesager, orienteringspunkter og politikerhåndbogen: tynde sider, som ikke skal i Google
     }));
   }
 
@@ -805,7 +810,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kor
 
   // 404: vises af serveren for ukendte adresser (ErrorDocument i .htaccess). Links fra roden, fordi siden kan vises på enhver sti.
   await writeFile(join(ROD, "404.html"), side({
-    titel: "Siden findes ikke – Sagsvagt", beskrivelse: "Siden findes ikke på Sagsvagt.", sti: "404.html", rod: "/",
+    titel: "Siden findes ikke – Sagsvagt", beskrivelse: "Siden findes ikke på Sagsvagt.", sti: "404.html", rod: "/", noindex: true,
     indhold: `<div class="wrap"><div class="listing prose" style="padding:48px 0 64px">
   <p class="kicker"><span class="status">Fejl 404</span></p>
   <h1 style="font-family:var(--sans)">Siden findes ikke</h1>
@@ -900,7 +905,7 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   console.log(`${stedUrls.length - 1} stedsider`);
   const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", "erhverv.html", "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider];
   // sitemap.xml er et indeks over flere filer, fordi der højst må stå 50.000 adresser i hver (avis/sitemap.mjs)
-  const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.map((s) => s.url) }, IDAG);
+  const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.filter((s) => !skalNoindex(s)).map((s) => s.url) }, IDAG);
   console.log(`Sitemap: ${sitemaps.map(([n, l]) => `${n} (${l.length})`).join(", ")}`);
   await bygFaelles();
   await writeFile(join(ROD, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /del/\nSitemap: ${SITE_URL}sitemap.xml\n`);

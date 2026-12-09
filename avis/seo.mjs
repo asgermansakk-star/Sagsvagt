@@ -73,3 +73,18 @@ export function sagBeskrivelse(s, kommunensNavn = `${s.kommune || "København"}s
   if (!tekst) return klip(`${foran}${titel}. Læs sagen og kommunens egen tekst.`, BESKRIVELSE_MAKS);
   return klip(`${foran}${titel}: ${tekst}`, BESKRIVELSE_MAKS);
 }
+
+// Datoerne til de strukturerede data. datePublished må aldrig ligge i fremtiden: for et kommende møde er det dagen, sagen blev
+// hentet (eller i dag), ikke mødedatoen. dateModified er den seneste hentning, dog aldrig før datePublished eller efter i dag.
+export function sagDatoer(s, idag) {
+  const hentet = /^\d{4}-\d{2}-\d{2}/.test(s.hentet || "") ? s.hentet.slice(0, 10) : null;
+  const min = (...l) => l.filter(Boolean).sort()[0], maks = (...l) => l.filter(Boolean).sort().at(-1);
+  const publiceret = min(s.dato, hentet, idag);
+  const aendret = min(maks(publiceret, hentet), idag);
+  return { datePublished: publiceret, dateModified: aendret };
+}
+
+// Tynde sider, der ikke skal i Google (fund 10): rutinesager (s.rutine), rene orienterings- og underskriftspunkter,
+// og Skanderborgs politikerhåndbog, som kommer med i hentningen, men ikke er sager. Siderne bygges stadig og kan læses.
+const PROCEDURE = /^(gensidig orientering|orienteringspunkter|orienteringssager|digital underskriftsside|underskriftsside|underskriftsblad)\b/i;
+export const skalNoindex = (s) => !!s.rutine || PROCEDURE.test(s.titel || "") || /politikerhåndbog/i.test(s.udvalg || "");
