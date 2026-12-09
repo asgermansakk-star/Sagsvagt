@@ -294,6 +294,8 @@ const loginLag = (sti, kommune = "København") => `<div class="login-lag" id="lo
   + `<div class="ll-rad"><input id="ll-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Din e-mail" required><button type="submit">Send</button></div>`
   + `<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">`
   + `<label class="ll-ja"><input type="checkbox" name="samtykke"><span>${SAMTYKKE}</span></label><p class="ll-svar" role="status" aria-live="polite"></p></form></div></div>\n`;
+// Standard-delebilledet: 1200×630 JPEG på 32 KB. Den gamle PNG (1920×1080, 652 KB) var for tung til WhatsApp (teknisk gennemgang, fund 8).
+const OG_BILLEDE = "assets/og-billede.jpg";
 function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "website", ogBillede = "", kommune = null, noindex = false, login = false, jsonld = null }) {
   const canonical = SITE_URL + sti;
   const udgave = kommune?.navn || "";
@@ -312,9 +314,9 @@ function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "web
 <meta property="og:title" content="${esc(titel)}">
 <meta property="og:description" content="${esc(beskrivelse)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${SITE_URL}${ogBillede || "assets/og-billede.png"}">
-<meta property="og:image:width" content="${ogBillede ? 1200 : 1920}">
-<meta property="og:image:height" content="${ogBillede ? 630 : 1080}">
+<meta property="og:image" content="${SITE_URL}${ogBillede || OG_BILLEDE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="da_DK">
 <link rel="icon" href="${rod}favicon.ico" sizes="48x48">
