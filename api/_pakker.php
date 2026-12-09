@@ -30,8 +30,18 @@ function pakker_saet_aaben(PDO $db, bool $til): void {
     $db->prepare("INSERT INTO indstillinger (noegle, vaerdi) VALUES ('pakker:aaben', ?)")->execute([$til ? '1' : '0']);
 }
 function pakke_af(array $b): string { return isset(PAKKER[$b['pakke'] ?? '']) ? (string)$b['pakke'] : 'gratis'; }
+function i_dag(): string { return (new DateTimeImmutable('now', new DateTimeZone('Europe/Copenhagen')))->format('Y-m-d'); }
 // Fortrydelsesret: 14 dage fra bestillingen (pakke_fra). Fortryder læseren inden da, betaler de ingenting (priser.html).
 const FORTRYD_DAGE = 14;
+// Skift mellem Plus og Pro (Asger 9/12-2026: "overfør"): skiftet er ikke en ny bestilling. pakke_fra bliver stående, så
+// fortrydelsesfristen ikke starter forfra, og betalingsdagen er den samme. Det, der er betalt, følger med til den nye pakke,
+// og den nye pris gælder fra næste træk. Er der ikke trukket noget endnu, trækkes den nye pris, når den første frist er udløbet.
+function pakke_er_skift(string $nu, string $ny): bool { return $nu !== 'gratis' && $ny !== 'gratis' && $nu !== $ny; }
+// SQL til UPDATE abonnenter: behold pakke_fra, når læseren allerede har en betalt pakke; ellers sæt den til parameteren
+function pakke_fra_sql(): string {
+    $betalte = implode(', ', array_map(fn($p) => "'$p'", array_keys(array_diff_key(PAKKER, ['gratis' => 1]))));
+    return "pakke_fra = CASE WHEN pakke IN ($betalte) AND pakke_fra IS NOT NULL THEN pakke_fra ELSE ? END";
+}
 function pakke_fortryd_til(?string $fra): ?string { return $fra ? date('Y-m-d', strtotime("$fra +" . FORTRYD_DAGE . ' days')) : null; }
 function pakke_kan_fortryde(array $b): bool {
     $til = pakke_fortryd_til($b['pakke_fra'] ?? null);
@@ -48,7 +58,10 @@ function pakker_kommuner(): array {
 function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string $fakturaTil, bool $fortrudt, bool $kort): void {
     global $K;
     $P = PAKKER[$ny]; $F = PAKKER[$nu];
-    $fristTil = pakke_fortryd_til(gmdate('Y-m-d'));
+    // Ved et skift mellem Plus og Pro løber den første frist videre (pakke_er_skift)
+    $skift = pakke_er_skift($nu, $ny) && !empty($b['pakke_fra']);
+    $fristTil = pakke_fortryd_til($skift ? $b['pakke_fra'] : i_dag());
+    $fristLoeber = i_dag() <= $fristTil;
     $foersteTraek = date('Y-m-d', strtotime("$fristTil +1 day"));
     $stop = $kort ? "Aftalen hos QuickPay er stoppet, så der trækkes ikke mere." : '';
     $linjer = $fortrudt
@@ -58,21 +71,28 @@ function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string 
         : "{$b['email']} har bestilt {$P['navn']} til {$P['pris']} kr. pr. måned inkl. moms" . ($nu !== 'gratis' ? " (før {$F['navn']})" : '') . ".\n"
           . "Kommuner: {$kommuner}\n"
           . ($kort
-            ? "Betaler med kort eller MobilePay via QuickPay. Første træk " . pakke_dato($foersteTraek) . ", når fortrydelsesretten er udløbet, og derefter hver måned. Der skal ikke sendes faktura.\n"
+            ? "Betaler med kort eller MobilePay via QuickPay. "
+              . ($skift && !$fristLoeber ? "Skift fra {$F['navn']}: det betalte følger med, og den nye pris trækkes fra næste betalingsdag." : "Første træk " . pakke_dato($foersteTraek) . ", når fortrydelsesretten er udløbet, og derefter hver måned.")
+              . " Der skal ikke sendes faktura.\n"
             : "Faktura til: " . ($fakturaTil !== '' ? $fakturaTil : (($b['faktura_til'] ?? '') ?: $b['email'])) . "\n"
-              . "Fortrydelsesretten løber til og med " . pakke_dato($fristTil) . ". Send fakturaen, når den er udløbet; den regnes fra i dag. Admin-siden viser alle, der skal faktureres.\n"));
+              . ($skift
+                ? "Skift fra {$F['navn']}: den nye pris gælder fra næste faktura, som stadig regnes fra " . pakke_dato($b['pakke_fra']) . ". " . ($fristLoeber ? "Fortrydelsesretten løber til og med " . pakke_dato($fristTil) . "." : '') . "\n"
+                : "Fortrydelsesretten løber til og med " . pakke_dato($fristTil) . ". Send fakturaen, når den er udløbet; den regnes fra i dag. Admin-siden viser alle, der skal faktureres.\n")));
     @send_mail(TILMELDINGER_TIL, ($fortrudt ? 'Fortrudt' : ($ny === 'gratis' ? 'Opsagt' : 'Ny bestilling')) . ': ' . ($ny === 'gratis' ? $F['navn'] : $P['navn']) . " til {$b['email']}",
         '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($linjer, ENT_QUOTES, 'UTF-8') . '</pre>', $linjer, $b['email']);
     $betaling = $kort
-        ? "Du betaler {$P['pris']} kr. pr. måned inkl. moms med det kort eller den MobilePay-aftale, du valgte. Første gang trækkes beløbet " . pakke_dato($foersteTraek) . ", når fortrydelsesfristen er udløbet, og derefter hver måned."
-        : "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail.";
+        ? "Du betaler {$P['pris']} kr. pr. måned inkl. moms med det kort eller den MobilePay-aftale, du valgte. "
+          . ($skift && !$fristLoeber ? "Det, du har betalt for {$F['navn']}, gælder resten af perioden, og {$P['pris']} kr. trækkes fra næste betalingsdag." : "Første gang trækkes beløbet " . pakke_dato($foersteTraek) . ", når fortrydelsesfristen er udløbet, og derefter hver måned.")
+        : ($skift ? "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail fra næste faktura." : "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail.");
+    // Fortrydelsesretten nævnes kun, mens den løber (ved et skift er det den fra den første bestilling)
+    $fortryd = $fristLoeber ? "\n\nDu har 14 dages fortrydelsesret. Fortryder du senest " . pakke_dato($fristTil) . ", betaler du ingenting: tryk Opsig under Tilpas i Min avis, eller svar på denne mail." : '';
     [$html, $tekst] = $fortrudt
         ? mail_skabelon('Du har fortrudt ' . $F['navn'], "Du har fortrudt inden for de 14 dage, så du betaler ingenting. Du følger nu {$kommuner} gratis.\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
             'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har fortrudt {$F['navn']} på Sagsvagt.")
         : ($ny === 'gratis'
         ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du følger nu {$kommuner} gratis. " . ($kort ? 'Vi har stoppet din betalingsaftale, så der trækkes ikke flere penge.' : 'Du betaler ikke mere fra næste måned.') . "\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
             'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har opsagt {$F['navn']} på Sagsvagt.")
-        : mail_skabelon('Tak for din bestilling', "Du har nu Sagsvagt {$P['navn']} med {$kommuner}. $betaling\n\nDu kan skifte kommuner og opsige når som helst under Tilpas i Min avis.\n\nDu har 14 dages fortrydelsesret. Fortryder du senest " . pakke_dato($fristTil) . ", betaler du ingenting: tryk Opsig under Tilpas i Min avis, eller svar på denne mail.",
+        : mail_skabelon('Tak for din bestilling', "Du har nu Sagsvagt {$P['navn']} med {$kommuner}. $betaling\n\nDu kan skifte kommuner og opsige når som helst under Tilpas i Min avis.$fortryd",
             'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har bestilt {$P['navn']} på Sagsvagt."));
     @send_mail($b['email'], $fortrudt ? "Du har fortrudt Sagsvagt {$F['navn']}" : ($ny === 'gratis' ? "Du har opsagt Sagsvagt {$F['navn']}" : "Tak for din bestilling af Sagsvagt {$P['navn']}"), $html, $tekst);
 }

@@ -308,3 +308,69 @@ test("svarer QuickPay ikke på et træk, tæller det ikke som afvist og trækkes
   assert.equal(aftale(m).fejl, 1);
   assert.match(mail(m), /Vi kunne ikke trække betalingen/);
 });
+
+test("skift mellem Plus og Pro: fristen starter ikke forfra, og det betalte følger med (Asger 9/12: overfør)", async () => {
+  const m = "op@example.test";
+  const c = await laeser(m);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+  await godkend(m);
+  const plus = aftale(m);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-5)}' WHERE email = '${m}'`);
+  // 1) Skift til Pro inden for fristen: pakke_fra bliver stående, og der trækkes ikke, før den første frist er udløbet
+  assert.ok((await (await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn", "aarhus"] }, c)).json()).betal_url);
+  await godkend(m);
+  const pro = aftale(m);
+  assert.equal(pro.status, "aktiv");
+  assert.equal(sql(`SELECT status FROM betal_aftaler WHERE id = ${plus.id}`)[0].status, "opsagt");
+  assert.equal(abonnent(m).pakke, "pro");
+  assert.equal(abonnent(m).pakke_fra, dag(-5), "skiftet er ikke en ny bestilling");
+  const frist = new Date(dag(-5)); frist.setDate(frist.getDate() + 14);
+  assert.match(mail(m), new RegExp(`Fortryder du senest ${frist.getDate()}/${frist.getMonth() + 1}-${frist.getFullYear()}`), "kvitteringen viser den første frist");
+  const foer = kald.length;
+  await traek();
+  assert.equal(kald.filter((k, i) => i >= foer && /recurring/.test(k.sti)).length, 0, "den første frist løber stadig");
+  // Frem og tilbage forlænger ikke fristen: efter dag 14 trækkes den nye pris
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-15)}' WHERE email = '${m}'`);
+  assert.equal((await traek()).trukket, 1);
+  assert.equal(kald.at(-1).krop.amount, 9900, "Pro-prisen");
+  assert.match(kald.at(-1).sti, new RegExp(`/subscriptions/${pro.qp_id}/recurring$`));
+  // 2) Skift tilbage til Plus, mens Pro-trækket afventer svar: perioden trækkes ikke igen, og betales det, følger det med
+  const t = sidsteTraek(m);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+  await godkend(m);
+  const plus2 = aftale(m);
+  assert.notEqual(plus2.id, pro.id);
+  assert.equal(abonnent(m).pakke_fra, dag(-15));
+  assert.equal((await traek()).afventer, 1, "trækket på den gamle aftale afventer stadig");
+  const s = await svarFraQp("Payment", { id: +t.qp_id, order_id: t.ordre, accepted: true, state: "processed", operations: [op("authorize"), op("capture")] });
+  assert.equal((await s.json()).udfald, "betalt");
+  const betaltTil = sql(`SELECT betalt_til FROM betal_aftaler WHERE id = ${pro.id}`)[0].betalt_til;
+  assert.ok(betaltTil > dag(0));
+  assert.equal(aftale(m).betalt_til, betaltTil, "den betalte måned følger med til Plus");
+  const foer2 = kald.length;
+  assert.equal((await traek()).trukket, 0);
+  assert.equal(kald.filter((k, i) => i >= foer2 && /recurring/.test(k.sti)).length, 0, "intet nyt træk, før den betalte måned er gået");
+  // 3) Skift igen, efter der er betalt: betalt_til følger med til den nye aftale, og kvitteringen lover ingen ny frist
+  assert.ok((await (await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn"] }, c)).json()).betal_url);
+  await godkend(m);
+  assert.equal(aftale(m).betalt_til, betaltTil);
+  assert.equal((await traek()).trukket, 0);
+  assert.match(mail(m), /trækkes fra næste betalingsdag/);
+});
+
+test("skift med faktura beholder også bestillingsdagen", async () => {
+  koer("UPDATE indstillinger SET vaerdi = '0' WHERE noegle = 'betaling:kort'");
+  try {
+    const m = "fakturaskift@example.test";
+    const c = await laeser(m);
+    await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+    koer(`UPDATE abonnenter SET pakke_fra = '${dag(-20)}' WHERE email = '${m}'`);
+    const j = await (await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn"] }, c)).json();
+    assert.equal(j.pakke, "pro");
+    assert.equal(j.fortryd_til, null, "fristen er udløbet og starter ikke forfra");
+    assert.equal(abonnent(m).pakke_fra, dag(-20));
+    const proMail = mail(m).split("=====").find((d) => /Sagsvagt Pro med/.test(d));
+    assert.match(proMail, /fra næste faktura/);
+    assert.doesNotMatch(proMail, /fortrydelsesret/);
+  } finally { koer("UPDATE indstillinger SET vaerdi = '1' WHERE noegle = 'betaling:kort'"); }
+});

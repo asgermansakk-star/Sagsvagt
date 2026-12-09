@@ -30,7 +30,8 @@ if (count($slugs) > $maks) fejl(400, PAKKER[$ny]['navn'] . " giver op til $maks 
 $kommuner = implode(', ', array_map(fn($s) => $aabne[$s], $slugs));
 $fakturaTil = mb_substr(trim((string)($d['faktura_til'] ?? '')), 0, 200);
 $fortrudt = $ny === 'gratis' && pakke_kan_fortryde($b);
-$fristTil = pakke_fortryd_til(i_dag());
+// Ved et skift mellem Plus og Pro løber fristen fra den første bestilling videre (pakke_er_skift i _pakker.php)
+$fristTil = pakke_fortryd_til(pakke_er_skift($nu, $ny) && $b['pakke_fra'] ? $b['pakke_fra'] : i_dag());
 $aftale = betal_aktiv($db, (int)$b['id']);
 
 if (betal_slaaet_til() && $ny !== 'gratis' && ($ny !== $nu || !empty($d['nyt_kort']))) {
@@ -45,12 +46,12 @@ if ($ny === 'gratis') {
     // Fakturaoplysningerne slettes; de sendte fakturaer ligger i regnskabet (privatliv.html)
     $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, kommuner = ? WHERE id = ?')->execute([$kommuner, $b['id']]);
 } else {
-    // pakke_fra sættes kun ved en ny pakke (står før pakke, fordi MySQL bruger de nye værdier i resten af SET)
-    $db->prepare("UPDATE abonnenter SET pakke_fra = CASE WHEN pakke = ? THEN pakke_fra ELSE ? END, pakke = ?, faktura_til = COALESCE(NULLIF(?, ''), faktura_til), kommuner = ? WHERE id = ?")
-       ->execute([$ny, i_dag(), $ny, $fakturaTil, $kommuner, $b['id']]);
+    // pakke_fra sættes kun, når læseren kommer fra Gratis (står før pakke, fordi MySQL bruger de nye værdier i resten af SET)
+    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ", pakke = ?, faktura_til = COALESCE(NULLIF(?, ''), faktura_til), kommuner = ? WHERE id = ?")
+       ->execute([i_dag(), $ny, $fakturaTil, $kommuner, $b['id']]);
 }
 
 // Mails kun, når pakken skifter (ikke når en betalende bare skifter kommuner)
 if ($ny !== $nu) pakke_mails($b, $nu, $ny, $kommuner, $fakturaTil, $fortrudt, $aftale !== null && $ny === 'gratis');
 svar(200, ['ok' => true, 'pakke' => $ny, 'kommuner' => $kommuner, 'fortrudt' => $fortrudt,
-    'fortryd_til' => $ny !== 'gratis' ? ($ny !== $nu ? $fristTil : (pakke_kan_fortryde($b) ? pakke_fortryd_til($b['pakke_fra']) : null)) : null]);
+    'fortryd_til' => $ny !== 'gratis' ? ($nu === 'gratis' ? $fristTil : (pakke_kan_fortryde($b) ? pakke_fortryd_til($b['pakke_fra']) : null)) : null]);

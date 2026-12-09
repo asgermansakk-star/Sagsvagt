@@ -93,7 +93,6 @@ function qp_signatur_ok(string $krop, string $signatur): bool {
 }
 
 // ---------- Datoer ----------
-function i_dag(): string { return (new DateTimeImmutable('now', new DateTimeZone('Europe/Copenhagen')))->format('Y-m-d'); }
 // Næste måned på samme dag som bestillingen ($anker = pakke_fra); findes dagen ikke (31/1 → februar), bruges månedens sidste dag
 function plus_maaned(string $d, ?string $anker = null): string {
     $n = (new DateTimeImmutable($d))->modify('first day of next month');
@@ -152,14 +151,16 @@ function betal_aftale_svar(PDO $db, array $s): string {
     // Den nye aftale er aktiv; en tidligere (fx Plus, når man skifter til Pro) opsiges
     $db->prepare("UPDATE betal_aftaler SET status = 'aktiv', aktiv_fra = ?, metode = ?, test = ? WHERE id = ?")->execute([nu(), $metode, empty($s['test_mode']) ? 0 : 1, $a['id']]);
     $gamle = $db->prepare("SELECT * FROM betal_aftaler WHERE abonnent_id = ? AND status = 'aktiv' AND id <> ?"); $gamle->execute([$b['id'], $a['id']]);
+    $betaltTil = null;
     foreach ($gamle->fetchAll() as $g) {
-        // Skift betaling (nyt kort, samme pakke): det, der er betalt, følger med, så måneden ikke trækkes igen
-        if ($g['pakke'] === $a['pakke'] && pakke_af($b) === $a['pakke']) $db->prepare('UPDATE betal_aftaler SET betalt_til = ? WHERE id = ?')->execute([$g['betalt_til'], $a['id']]);
+        // Skift betaling (nyt kort) eller skift mellem Plus og Pro: det, der er betalt, følger med, så måneden ikke trækkes igen
+        if (pakke_af($b) !== 'gratis' && $g['betalt_til'] && $g['betalt_til'] > (string)$betaltTil) $betaltTil = $g['betalt_til'];
         betal_opsig_aftale($db, $g);
     }
+    if ($betaltTil) $db->prepare('UPDATE betal_aftaler SET betalt_til = ? WHERE id = ?')->execute([$betaltTil, $a['id']]);
     $nu = pakke_af($b); $ny = $a['pakke'];
-    $db->prepare("UPDATE abonnenter SET pakke_fra = CASE WHEN pakke = ? THEN pakke_fra ELSE ? END, pakke = ?, kommuner = ? WHERE id = ?")
-       ->execute([$ny, i_dag(), $ny, $a['kommuner'], $b['id']]);
+    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ?, kommuner = ? WHERE id = ?')
+       ->execute([i_dag(), $ny, $a['kommuner'], $b['id']]);
     if ($nu !== $ny) pakke_mails($b, $nu, $ny, $a['kommuner'], '', false, true);
     return 'aktiv';
 }
@@ -178,8 +179,14 @@ function betal_traek_svar(PDO $db, array $p): string {
     if (!betal_test_ok($p)) { error_log('Sagsvagt betaling: testtræk ' . $t['id'] . ' ignoreret'); return 'test ignoreret'; }
     $db->prepare("UPDATE betal_traek SET status = 'betalt', afgjort = ?, qp_id = ? WHERE id = ?")->execute([nu(), (string)($p['id'] ?? $t['qp_id']), $t['id']]);
     $q = $db->prepare('SELECT b.pakke_fra FROM betal_aftaler a JOIN abonnenter b ON b.id = a.abonnent_id WHERE a.id = ?'); $q->execute([$t['aftale_id']]);
-    $db->prepare('UPDATE betal_aftaler SET betalt_til = ?, fejl = 0, sidste_fejl = NULL WHERE id = ?')
-       ->execute([plus_maaned($t['periode_fra'], ($q->fetchColumn() ?: null)), $t['aftale_id']]);
+    $fra = $q->fetchColumn() ?: null;
+    $til = plus_maaned($t['periode_fra'], $fra);
+    $db->prepare('UPDATE betal_aftaler SET betalt_til = ?, fejl = 0, sidste_fejl = NULL WHERE id = ?')->execute([$til, $t['aftale_id']]);
+    // Blev trækket betalt, efter læseren skiftede pakke eller kort, følger det betalte med til den nye aftale (men ikke til en
+    // ny bestilling efter Gratis: så er pakke_fra nyere end perioden)
+    if ($fra && $fra <= $t['periode_fra'])
+        $db->prepare("UPDATE betal_aftaler SET betalt_til = ? WHERE abonnent_id = ? AND status = 'aktiv' AND id <> ? AND (betalt_til IS NULL OR betalt_til < ?)")
+           ->execute([$til, $t['abonnent_id'], $t['aftale_id'], $til]);
     return 'betalt';
 }
 
@@ -272,8 +279,9 @@ function betal_maaske_traek(bool $tving = false): array {
             if ($a['b_pakke'] !== $a['pakke'] || !$a['pakke_fra'] || !isset(PAKKER[$a['pakke']])) continue; // pakken er sat i hånden
             $periode = $a['betalt_til'] ?: $a['pakke_fra'];
             if ($periode > $idag || betal_foerste_traek($a['pakke_fra']) > $idag) continue; // ikke forfaldent, eller fortrydelsesfristen løber
-            $sidst = $db->prepare('SELECT status, oprettet FROM betal_traek WHERE aftale_id = ? AND periode_fra = ? ORDER BY id DESC LIMIT 1');
-            $sidst->execute([$a['id'], $periode]);
+            // Også træk på en tidligere aftale tæller (et skift, mens et træk afventer svar), så perioden ikke trækkes to gange
+            $sidst = $db->prepare('SELECT status, oprettet FROM betal_traek WHERE abonnent_id = ? AND periode_fra = ? ORDER BY id DESC LIMIT 1');
+            $sidst->execute([$a['abonnent_id'], $periode]);
             $s = $sidst->fetch();
             if ($s && $s['status'] === 'afventer') { $ud['afventer']++; continue; }
             if ($s && $s['status'] === 'afvist' && substr($s['oprettet'], 0, 10) > date('Y-m-d', strtotime("$idag -" . BETAL_PAUSE_DAGE . ' days'))) continue;
