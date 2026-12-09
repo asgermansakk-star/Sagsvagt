@@ -3,3 +3,11 @@
   Require all denied
 </FilesMatch>
 Options -Indexes
+# api/ caches ikke: svarene er personlige eller ændrer sig hele tiden. Serverens standard-cache (mod_expires) slås fra,
+# og svar uden egen Cache-Control får no-store. Et script, der selv vælger cache (fx flise.php og soeg.php), beholder sin.
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+<IfModule mod_headers.c>
+  Header always setifempty Cache-Control "no-store"
+</IfModule>

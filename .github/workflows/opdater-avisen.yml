@@ -1,6 +1,6 @@
 # Henter nye dagsordener og referater, bygger avisen igen og uploader den til
-# sagsvagt.dk hos Simply via FTPS. Kører hver morgen og eftermiddag (dansk tid),
-# når nogen pusher til main, og kan også startes manuelt under "Actions".
+# sagsvagt.dk hos Simply via FTPS. Kører seks gange i døgnet efter tidsplan, når nogen pusher til main,
+# og kan også startes manuelt under "Actions".
 # Først kører testpipelinen (test.yml: unit → integration → E2E → performance). Robotten starter kun, når den er grøn.
 #
 # Kræver tre hemmeligheder (Settings > Secrets and variables > Actions):
@@ -12,9 +12,16 @@
 name: Opdater avisen
 
 on:
+  # GitHub starter planlagte kørsler sent: median 6,7 timer efter tidspunktet (116 kørsler okt.–dec. 2026), og 04.15-kørslen
+  # kom typisk først ved middagstid. Flere tider, de fleste på skæve minutter (fuld time og kvart over er travle), giver
+  # mindst én kørsel om morgenen dansk tid. Robotten henter kun det nye, så en ekstra kørsel koster lidt. Tider i UTC.
   schedule:
+    - cron: "5 2 * * *"
     - cron: "15 4 * * *"
+    - cron: "35 6 * * *"
+    - cron: "5 10 * * *"
     - cron: "15 14 * * *"
+    - cron: "5 18 * * *"
   push:
     branches: [main]
   # Ingen "ryd webhotellet"-mulighed: den ville også slette api/_konfig.php, som kun findes på serveren
@@ -22,10 +29,6 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: opdater-avisen
-  cancel-in-progress: false
 
 jobs:
   # robot: true springer tjekkene af de byggede sider over (døde links, sager↔sider). Robotten bygger siderne selv, og
@@ -38,6 +41,13 @@ jobs:
   opdater:
     needs: test
     runs-on: ubuntu-latest
+    # Kun én robot ad gangen: to uploads samtidig ville skrive i de samme tilstandsfiler på serveren. Køen sidder på dette
+    # job, så en ny kørsels tests kan køre, mens den forrige uploader. cancel-in-progress: false: en kørsel, der er i gang,
+    # stoppes aldrig midt i en upload. Der kan kun stå én kørsel og vente; kommer en nyere, springes den ventende over
+    # (den nyere bygger og uploader det samme og mere til). Flere planlagte tider (se schedule) dækker en, der springes over.
+    concurrency:
+      group: opdater-avisen
+      cancel-in-progress: false
     # Første upload er alle filer over FTPS og tager timer. Derefter uploades kun ændrede filer. Når mange sider
     # ændres på én gang (nye kommuner, nyt layout), kan uploaden tage over to timer; derfor 350 minutter (maks. er 360).
     timeout-minutes: 350
@@ -63,9 +73,16 @@ jobs:
 
       # Ved push bygger vi bare det, der er i repoet; robotten kører kun på tidsplan/manuelt,
       # eller når commit-beskeden indeholder [hent]
+      # Alle hentetrin har continue-on-error, så én kilde ikke stopper de andre, og et id, så "Opsummering af
+      # hentningen" til sidst kan vise, hvad der fejlede. Kildernes log gemmes i $RUNNER_TEMP/hent/ til opsummeringen.
       - name: Hent nye sager fra kk.dk
+        id: kk
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
-        run: node avis/hent-kk.mjs
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-kk.mjs 2>&1 | tee "$RUNNER_TEMP/hent/kk.log"
         env:
           SIDER: "2"
 
@@ -78,6 +95,7 @@ jobs:
       # Find FirstAgenda-portalen for kommuner, vi ikke har endnu (tjekkes højst én gang om ugen pr. kommune),
       # og åbn de næste BATCH kommuner. Første hentning og første upload af en kommune er tung, derfor i bidder.
       - name: Find og åbn nye kommuner
+        id: nyekommuner
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/find-kommuner.mjs && node avis/aabn-kommuner.mjs
@@ -87,20 +105,26 @@ jobs:
       # Natkort til toppen af mandagsmailen, forsiden og Min avis for kommuner, der lige er åbnet.
       # avis/natkort.mjs laver kun de kort, der mangler, og stopper aldrig robotten.
       - name: Natkort til nye kommuner
+        id: natkort
         continue-on-error: true
         run: node avis/natkort.mjs
 
       # Kort over hele kommunen med kommunegrænsen til toppen af mandagsmailen. Laver kun de kort, der mangler.
       - name: Kommunekort til nye kommuner
+        id: kommunekort
         continue-on-error: true
         run: node avis/kommunekort.mjs
 
       # Kommunerne hentes ti ad gangen (hver server får stadig kun én forespørgsel ad gangen).
       # DAGE: hvor langt tilbage en ny kommune hentes første gang.
       - name: Hent nye sager fra andre kommuner (FirstAgenda)
+        id: firstagenda
         if: steps.parser.outcome == 'success' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]'))
         continue-on-error: true
-        run: node avis/hent-firstagenda.mjs
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-firstagenda.mjs 2>&1 | tee "$RUNNER_TEMP/hent/firstagenda.log"
         env:
           SAMTIDIG: "10"
           DAGE: "120"
@@ -108,22 +132,31 @@ jobs:
       # Kommuner med Åben Dagsorden (Glostrup og Syddjurs) læses som HTML fra portalen, ikke som PDF,
       # så de hentes også, når PDF-parseren fejler.
       - name: Hent nye sager fra andre kommuner (Åben Dagsorden)
+        id: aabendagsorden
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
-        run: node avis/hent-aabendagsorden.mjs
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-aabendagsorden.mjs 2>&1 | tee "$RUNNER_TEMP/hent/aabendagsorden.log"
         env:
           DAGE: "120"
 
       # Kommuner med dagsordenerne på egen hjemmeside (avis/hent-kommunesider.mjs: Frederikssund, Hedensted, Aalborg,
       # Ringkøbing-Skjern og Norddjurs). Norddjurs' punkter er PDF'er, så pdftotext skal være installeret (trinnet ovenfor).
       - name: Hent nye sager fra andre kommuner (egne hjemmesider)
+        id: kommunesider
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
-        run: node avis/hent-kommunesider.mjs
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hent"
+          node avis/hent-kommunesider.mjs 2>&1 | tee "$RUNNER_TEMP/hent/kommunesider.log"
         env:
           DAGE: "120"
 
       - name: Kvalitet pr. kommune
+        id: kvalitet
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/kvalitet.mjs
@@ -131,6 +164,7 @@ jobs:
       # "Hvad betyder det for dig?" og "For og imod" til de vigtigste nye sager (avis/perspektiv.mjs) med Claude Sonnet 5.5.
       # Asgers ja 27/10. Loftet er 10 sager pr. kørsel, ca. 0,10 dollar (variablen PERSPEKTIV_MAKS styrer det).
       - name: Skriv For og imod med AI
+        id: perspektiv
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/perspektiv.mjs
@@ -143,6 +177,7 @@ jobs:
       # 9. klasse kan forstå dem. Asgers ja 3/12-2026. Hvert resumé tjekkes for tal, der ikke står i sagen, og fagord, og
       # rettes én gang. Gemmes i avis/resume.json og vises på sagssiderne. Ca. 0,13 cent pr. sag; loftet er 0,50 dollar pr. kørsel.
       - name: Resuméer i almindeligt sprog
+        id: resume
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/resume-lav.mjs
@@ -154,6 +189,7 @@ jobs:
       # "Det skrev medierne" (avis/medier.mjs): lokale mediers RSS matches med sagerne, og kun overskrift, medie, dato og link
       # gemmes i data/medier.json. Feedene har kun det seneste døgn, så den kører hver gang. Fejler et feed, bygges avisen som før.
       - name: Find mediernes artikler om sagerne
+        id: medier
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/medier.mjs
@@ -163,11 +199,39 @@ jobs:
       # overskrift og link). Steder slås op i OpenStreetMap, højst 150 nye pr. kørsel, og huskes i data/naerhed/geokode.json.
       # Skriver assets/naerhed.json. Fejler en kilde, bruges den forrige.
       - name: Nær dig (radaren i Min avis)
+        id: naerhed
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
         run: node avis/naerhed.mjs
         env:
           GEOKODE_MAKS: "150"
+
+      # De hentede data (data/, avis/*.json, assets/naerhed.json, nye natkort) gemmes i repoet, før avisen bygges.
+      # Går byggeriet ned (som 18/11-2026), er dagens hentning ikke tabt, og næste kørsel bygger på den.
+      # !cancelled(): gem også, når et trin uden continue-on-error er fejlet efter en hentning.
+      # Fejler gemningen (fx push-kollision), bygges og uploades avisen alligevel, og "Gem ændringer i repoet" nedenfor
+      # prøver igen med begge commits. En mislykket rebase rulles tilbage, så byggeriet ikke kører på halvflettede filer.
+      - name: Gem hentede data i repoet
+        id: gemdata
+        if: ${{ !cancelled() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')) }}
+        continue-on-error: true
+        run: |
+          git config user.name "Sagsvagt-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Ingen nye data at gemme."
+          else
+            git commit -m "Opdater avisen $(date -u +%Y-%m-%d) (data)"
+            # Samme fremgangsmåde som "Gem ændringer i repoet": robottens commit lægges ovenpå, og ved konflikt i
+            # data-filer vinder robottens nyeste hentning.
+            if ! git pull --rebase -X theirs; then
+              git rebase --abort || true
+              echo "::warning::De hentede data kunne ikke lægges oven på main. De gemmes sammen med avisen til sidst."
+              exit 1
+            fi
+            git push
+          fi
 
       # Luftfoto af lokalplanernes område (avis/grafik.mjs) kræver en gratis nøgle fra dataforsyningen.dk.
       # Uden hemmeligheden DATAFORSYNINGEN_TOKEN springes de over.
@@ -215,15 +279,19 @@ jobs:
         continue-on-error: true
         run: node avis/tipliste.mjs --indeks
 
+      # Den byggede avis (og de hentede data, hvis de ikke blev gemt ovenfor)
       - name: Gem ændringer i repoet
         run: |
           git config user.name "Sagsvagt-robot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          if git diff --cached --quiet; then
+          if ! git diff --cached --quiet; then
+            git commit -m "Opdater avisen $(date -u +%Y-%m-%d)"
+          fi
+          # Også data-commit'en fra "Gem hentede data i repoet" skal op, hvis den ikke kom op dér
+          if [ "$(git rev-list --count @{u}..HEAD)" = 0 ]; then
             echo "Ingen ændringer at gemme."
           else
-            git commit -m "Opdater avisen $(date -u +%Y-%m-%d)"
             # Nogen kan have pushet til main, mens robotten hentede (kørslen tager timer). Læg robottens commit
             # ovenpå; ved konflikt i data-filer vinder robottens nyeste hentning.
             git pull --rebase -X theirs
@@ -246,57 +314,12 @@ jobs:
       # Uploaden er delt i bidder med hver sin tilstandsfil. Hver bid gemmer, hvad der ligger på serveren, når den er
       # færdig, så en kørsel, der rammer tidsgrænsen, ikke starter forfra næste gang. De ~21.500 sagssider og de lige
       # så mange sags-json'er tager ellers over 5 timer, når alle sider ændres på én gang (nyt layout, 25/10-2026).
-      # Bidderne er udeladt fra hovedtrinnet (der heller ikke sletter dem på serveren, fordi exclude også gælder dér).
+      # Bidderne er udeladt fra de andre bidder (der heller ikke sletter dem på serveren, fordi exclude også gælder dér).
       # Værktøjet er låst til den præcise commit bag v4.4.0, så en ændret udgave ikke kan læse FTP-koden.
       # Simply svarer af og til "421 Service temporarily unavailable". Hver bid får derfor et nyt forsøg efter 2 minutter.
-      - name: Upload til Simply (FTPS)
-        id: upload0
-        if: env.FTP_SERVER != ''
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./_deploy/
-          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
-          state-name: .ftp-deploy-sync-state.json
-          timeout: 120000
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            sag/**
-            assets/sager/**
-
-      - name: Vent 2 minutter (Upload til Simply (FTPS))
-        if: steps.upload0.outcome == 'failure'
-        run: sleep 120
-
-      - name: Upload til Simply (FTPS) (nyt forsøg)
-        id: upload0b
-        if: steps.upload0.outcome == 'failure'
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./_deploy/
-          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
-          state-name: .ftp-deploy-sync-state.json
-          timeout: 120000
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            sag/**
-            assets/sager/**
-
+      # Rækkefølgen: sagssiderne og sags-json'erne først, så de øvrige sider (kommuner, udvalg, billeder, CSS), og til
+      # sidst forsiderne (index.html i alle mapper, vagt.html), de fælles dele i del/, feeds og sitemaps. Så linker
+      # forsiden og feedene aldrig til sager, der ikke er lagt op endnu (før kunne det vare op til en time).
       - name: Upload sagssider a-g
         id: upload1
         if: env.FTP_SERVER != ''
@@ -617,6 +640,135 @@ jobs:
           exclude: |
             [!s-z]*
 
+      # Alt andet end sagerne og forsiderne. Hed før "Upload til Simply (FTPS)" og kørte først; tilstandsfilen er den samme.
+      - name: Upload øvrige filer
+        id: upload0
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          state-name: .ftp-deploy-sync-state.json
+          timeout: 120000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            sag/**
+            assets/sager/**
+            index.html
+            vagt.html
+            del/**
+            feed/**
+            sitemap*.xml
+
+      - name: Vent 2 minutter (Upload øvrige filer)
+        if: steps.upload0.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload øvrige filer (nyt forsøg)
+        id: upload0b
+        if: steps.upload0.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          state-name: .ftp-deploy-sync-state.json
+          timeout: 120000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            sag/**
+            assets/sager/**
+            index.html
+            vagt.html
+            del/**
+            feed/**
+            sitemap*.xml
+
+      # Forsiderne lægges kun op, når sagerne og de øvrige sider er oppe. Ellers bliver de gamle forsider stående,
+      # og næste kørsel lægger resten op.
+      - name: Er sagerne og de øvrige sider oppe?
+        id: sideroppe
+        if: env.FTP_SERVER != ''
+        run: |
+          OK=true
+          case "${{ steps.upload0.outcome }}/${{ steps.upload0b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload0 er ikke oppe" ;; esac
+          case "${{ steps.upload1.outcome }}/${{ steps.upload1b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload1 er ikke oppe" ;; esac
+          case "${{ steps.upload2.outcome }}/${{ steps.upload2b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload2 er ikke oppe" ;; esac
+          case "${{ steps.upload3.outcome }}/${{ steps.upload3b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload3 er ikke oppe" ;; esac
+          case "${{ steps.upload4.outcome }}/${{ steps.upload4b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload4 er ikke oppe" ;; esac
+          case "${{ steps.upload5.outcome }}/${{ steps.upload5b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload5 er ikke oppe" ;; esac
+          case "${{ steps.upload6.outcome }}/${{ steps.upload6b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload6 er ikke oppe" ;; esac
+          case "${{ steps.upload7.outcome }}/${{ steps.upload7b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload7 er ikke oppe" ;; esac
+          case "${{ steps.upload8.outcome }}/${{ steps.upload8b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload8 er ikke oppe" ;; esac
+          echo "ok=$OK" >> "$GITHUB_OUTPUT"
+
+      - name: Upload forsider, del og feeds (sidst)
+        id: upload9
+        if: env.FTP_SERVER != '' && steps.sideroppe.outputs.ok == 'true'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          state-name: .ftp-state-forsider.json
+          timeout: 120000
+          # Alt andet end forsiderne, del/, feeds og sitemaps (! tager filerne med igen; index.html gælder i alle mapper)
+          exclude: |
+            **
+            !index.html
+            !vagt.html
+            !del/**
+            !feed/**
+            !sitemap*.xml
+
+      - name: Vent 2 minutter (Upload forsider, del og feeds)
+        if: steps.upload9.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload forsider, del og feeds (nyt forsøg)
+        id: upload9b
+        if: steps.upload9.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          state-name: .ftp-state-forsider.json
+          timeout: 120000
+          # Alt andet end forsiderne, del/, feeds og sitemaps (! tager filerne med igen; index.html gælder i alle mapper)
+          exclude: |
+            **
+            !index.html
+            !vagt.html
+            !del/**
+            !feed/**
+            !sitemap*.xml
+
       # Fejlede en bid også i andet forsøg, er kørslen rød (så alarmen ser det). Bidderne gemmer hver deres tilstand,
       # så næste kørsel fortsætter med det, der mangler.
       - name: Tjek uploaden
@@ -631,6 +783,8 @@ jobs:
           if [ "${{ steps.upload6.outcome }}" = failure ] && [ "${{ steps.upload6b.outcome }}" != success ]; then echo "::error::Uploadbid upload6 fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.upload7.outcome }}" = failure ] && [ "${{ steps.upload7b.outcome }}" != success ]; then echo "::error::Uploadbid upload7 fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.upload8.outcome }}" = failure ] && [ "${{ steps.upload8b.outcome }}" != success ]; then echo "::error::Uploadbid upload8 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.upload9.outcome }}" = failure ] && [ "${{ steps.upload9b.outcome }}" != success ]; then echo "::error::Uploadbid upload9 (forsiderne) fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.sideroppe.outputs.ok }}" != true ]; then echo "::error::Forsiderne blev ikke lagt op, fordi en anden bid mangler. De gamle forsider står stadig."; FEJL=1; fi
           exit ${FEJL:-0}
 
       - name: Mangler FTP-oplysninger
@@ -648,3 +802,12 @@ jobs:
         run: |
           echo "::error::avis/linktjek.mjs fandt døde interne links (se trinnet Linktjek). Avisen er opdateret og uploadet alligevel."
           exit 1
+
+      # Hentetrinnene har continue-on-error, så kørslen er grøn, selv om en hentning fejler. Her samles det i kørslens
+      # Summary med en advarsel pr. kørsel; fejler en hel kilde (fx alle FirstAgenda-kommuner), står det øverst og som
+      # fejl-annotering (.github/scripts/hentestatus.mjs). !cancelled(): også når byggeriet eller uploaden fejlede.
+      - name: Opsummering af hentningen
+        if: ${{ !cancelled() && (github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')) }}
+        run: node .github/scripts/hentestatus.mjs
+        env:
+          STEPS: ${{ toJSON(steps) }}

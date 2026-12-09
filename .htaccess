@@ -2,9 +2,12 @@
 # Undermapper (udvalg/, bydel/, min/) har ingen vagt.html og viser derfor deres index.html som før.
 DirectoryIndex vagt.html index.html
 # Fælles avishoved og sidefod (del/, bygges af avis/byg.mjs): serveren sætter dem ind i siderne (server-side include),
-# så en ændring i menuen kun kræver de små filer i del/ uploadet. Præcis disse to linjer er testet hos Simply 3/11-2026
-# (en forkert Options-linje giver fejl 500 på hele sitet). Sidernes tekst er escapet, så den kan ikke indeholde direktiver.
-Options +Includes
+# så en ændring i menuen kun kræver de små filer i del/ uploadet. Siderne bruger kun <!--#include virtual="/del/…" -->,
+# så IncludesNOEXEC er nok: #exec (kør et program på serveren) er slået fra, også hvis serverens standard tillader det
+# (derfor -Includes først). "Options +Includes" blev testet hos Simply 3/11-2026, denne linje kun på en lokal Apache 2.4
+# (9/12-2026). En forkert Options-linje giver fejl 500 på hele sitet, så tjek en side på sagsvagt.dk lige efter upload.
+# Sidernes tekst er escapet, så den kan ikke indeholde direktiver.
+Options -Includes +IncludesNOEXEC
 AddOutputFilter INCLUDES .html
 # Egen side for adresser, der ikke findes (bygges af avis/byg.mjs)
 ErrorDocument 404 /404.html
@@ -13,10 +16,27 @@ ErrorDocument 404 /404.html
 <IfModule mod_mime.c>
   AddCharset utf-8 .txt
 </IfModule>
-# Skjulte filer (fx uploadrobottens .ftp-*-tilstandsfiler) og PHP's fejllog kan ikke hentes udefra
+# Skjulte filer (fx uploadrobottens .ftp-*-tilstandsfiler) og PHP's fejllog kan ikke hentes udefra.
+# .well-known/assetlinks.json kan stadig hentes: reglen ser kun på selve filnavnet, ikke på mappen.
 <FilesMatch "^(\..+|error_log)$">
   Require all denied
 </FilesMatch>
+
+# Viderestilling med 301 (flyttet for altid). mod_alias (Redirect) i stedet for mod_rewrite: RewriteRule i .htaccess
+# kræver FollowSymLinks, og uden den giver hele sitet fejl 403. IfModule: siden virker, hvis serveren mangler mod_alias.
+<IfModule mod_alias.c>
+  # www.sagsvagt.dk var en kopi af sitet (login, kommune og tema blev gemt for sig). Sti og ?forespørgsel følger med.
+  <If "tolower(%{HTTP_HOST}) == 'www.sagsvagt.dk'">
+    Redirect 301 "https://sagsvagt.dk%{REQUEST_URI}"
+  </If>
+  # Den gamle Københavnside er avisens forside (filen kommune/koebenhavn.html med meta refresh bliver som reserve)
+  Redirect 301 /kommune/koebenhavn.html /index.html
+</IfModule>
+
+# Cachen styres af Cache-Control-reglerne nedenfor, ikke af serverens standard
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
 
 # Sikkerhed i browseren. IfModule gør, at siden stadig virker, hvis serveren mangler mod_headers.
 <IfModule mod_headers.c>
@@ -26,10 +46,34 @@ ErrorDocument 404 /404.html
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
   # X-Content-Type-Options: nosniff sætter Simply selv
+
+  # Cache i browseren (før: Simplys standard, CSS 10 min og billeder 10 timer). Reglerne går på filendelsen, så de aldrig
+  # rammer api/*.php (api/.htaccess sørger for, at api/ ikke caches). Den sidste regel, der passer, gælder (<If> gælder
+  # altid efter <FilesMatch>). Serverens standard (mod_expires) er slået fra ovenfor, så intet Expires modsiger reglerne.
+  # Sider og data: hent altid den nyeste (browseren må gemme dem, men skal spørge serveren hver gang)
+  <FilesMatch "\.(html|json|xml|ics|txt|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # CSS og JavaScript: 1 time. Filnavnene har ingen version (avis.css, ikke avis.css?v=…), og HTML'en skifter straks, så
+  # en lang cache kunne give nye sider med gammelt stilark. Kan sættes til 1 år + immutable, når byg.mjs sætter ?v=<hash> på.
+  <FilesMatch "\.(css|js|mjs)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+  # Skrift og billeder: 1 år, og browseren spørger ikke igen (immutable). Kun i mapper, hvor en fil ikke skifter
+  # indhold under samme navn (se nedenfor for resten).
+  <FilesMatch "\.(woff2?|ttf|otf|jpe?g|png|webp|avif|gif|svg|ico|mp4)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # Billeder med faste navne, som kan skifte indhold: delebillederne (assets/del/, laves om ved hver kørsel), logoer og
+  # ikoner i roden og direkte i assets/, forsidens billeder (assets/nyt/, video/, former/, erhverv/). 1 dag.
+  <If "%{REQUEST_URI} =~ m#^/(assets/(del|nyt|video|former|erhverv)/|assets/[^/]+$|[^/]+$)# && %{REQUEST_URI} =~ m#\.(jpe?g|png|webp|avif|gif|svg|ico|mp4)$#">
+    Header set Cache-Control "public, max-age=86400"
+  </If>
   # Appens service worker og manifest skal altid tjekkes, så telefonerne får den nyeste udgave
   <FilesMatch "^(sw\.js|site\.webmanifest)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+
   # Andre sider må ikke vise Sagsvagt i en ramme (beskytter login og Min avis mod "clickjacking").
   # Undtagelse: boksene (boks.html og boks/), som andre hjemmesider netop skal kunne indlejre.
   <If "%{REQUEST_URI} !~ m#^/boks(\.html|/)#">

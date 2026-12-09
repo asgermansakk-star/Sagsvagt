@@ -1,0 +1,118 @@
+// Robottens workflow (.github/workflows/opdater-avisen.yml) læst som tekst, som android.test.mjs gør:
+// rækkefølgen af trinnene er det, der beskytter dagens data og sitet.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const ROD = join(import.meta.dirname, "..", "..");
+const yml = await readFile(join(ROD, ".github", "workflows", "opdater-avisen.yml"), "utf8");
+
+// Trinnene i jobbet "opdater" i rækkefølge: navn, id og hele trinnets tekst
+function trin(tekst) {
+  const job = tekst.slice(tekst.indexOf("\n  opdater:"));
+  return job.split(/\n(?=      - )/).slice(1).map((t) => ({
+    navn: t.match(/^ {6}- name: (.+)$|^ {8}name: (.+)$/m)?.slice(1).find(Boolean)?.trim() ?? "",
+    id: t.match(/^ {8}id: (\S+)$/m)?.[1] ?? "",
+    tekst: t,
+  }));
+}
+const alle = trin(yml);
+const nr = (navn) => {
+  const i = alle.findIndex((t) => t.navn === navn);
+  assert.ok(i >= 0, `trinnet "${navn}" findes`);
+  return i;
+};
+
+test("de hentede data gemmes i repoet, før avisen bygges", () => {
+  const gem = alle[nr("Gem hentede data i repoet")];
+  assert.ok(nr("Gem hentede data i repoet") < nr("Byg avisen"));
+  // efter den sidste hentning
+  for (const h of ["Hent nye sager fra kk.dk", "Hent nye sager fra andre kommuner (FirstAgenda)", "Nær dig (radaren i Min avis)"])
+    assert.ok(nr(h) < nr("Gem hentede data i repoet"), h);
+  assert.match(gem.tekst, /git add -A/);
+  assert.match(gem.tekst, /git commit -m "Opdater avisen /);
+  assert.match(gem.tekst, /git pull --rebase -X theirs/);
+  assert.match(gem.tekst, /git push/);
+  assert.match(gem.tekst, /!cancelled\(\)/);
+  // Den byggede avis gemmes stadig efter byggeriet, og en data-commit, der ikke kom op, kommer med dér
+  const slut = alle[nr("Gem ændringer i repoet")];
+  assert.ok(nr("Byg avisen") < nr("Gem ændringer i repoet"));
+  assert.match(slut.tekst, /git rev-list --count @\{u\}\.\.HEAD/);
+});
+
+// exclude-listen i et upload-trin (én linje pr. mønster)
+const udelad = (t) => (t.tekst.match(/exclude: \|\n((?: {12}.+\n?)+)/)?.[1] ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+const upload = (id) => {
+  const t = alle.find((x) => x.id === id);
+  assert.ok(t, `upload-trinnet ${id} findes`);
+  return t;
+};
+
+test("sagssiderne lægges op først og forsiderne, del/ og feeds til sidst", () => {
+  const plads = (id) => alle.indexOf(upload(id));
+  const sager = ["upload1", "upload2", "upload3", "upload4", "upload5", "upload6", "upload7", "upload8"];
+  for (const id of sager) {
+    assert.ok(plads(id) < plads(id + "b"), `${id} før sit nye forsøg`);
+    assert.ok(plads(id + "b") < plads("upload0"), `${id} før de øvrige filer`);
+  }
+  assert.ok(plads("upload0b") < plads("upload9"), "de øvrige filer før forsiderne");
+  assert.ok(plads("upload9") < plads("upload9b"));
+  assert.ok(plads("upload9b") < nr("Tjek uploaden"));
+  // Ingen anden bid lægger noget op efter forsiderne
+  for (const t of alle.slice(plads("upload9b") + 1)) assert.doesNotMatch(t.tekst, /FTP-Deploy-Action/, t.navn);
+});
+
+test("forsiderne er i deres egen bid og ikke i de øvrige filer", () => {
+  const forsider = ["index.html", "vagt.html", "del/**", "feed/**", "sitemap*.xml"];
+  for (const id of ["upload0", "upload0b"]) {
+    const u = udelad(upload(id));
+    for (const m of ["sag/**", "assets/sager/**", ...forsider]) assert.ok(u.includes(m), `${id} udelader ${m}`);
+  }
+  for (const id of ["upload9", "upload9b"]) {
+    const t = upload(id);
+    // Alt udelades, undtagen forsiderne, som tages med igen med !
+    assert.deepEqual(udelad(t), ["**", ...forsider.map((m) => "!" + m)]);
+    assert.match(t.tekst, /local-dir: \.\/_deploy\/\n/);
+    assert.match(t.tekst, /state-name: \.ftp-state-forsider\.json/);
+  }
+  // Forsiderne venter, til sagerne og de øvrige filer er oppe
+  assert.match(upload("upload9").tekst, /if: env\.FTP_SERVER != '' && steps\.sideroppe\.outputs\.ok == 'true'/);
+  const oppe = alle.find((t) => t.id === "sideroppe");
+  for (let i = 0; i <= 8; i++) assert.match(oppe.tekst, new RegExp(`steps\\.upload${i}\\.outcome \\}\\}/\\$\\{\\{ steps\\.upload${i}b\\.outcome`));
+  // Tjek uploaden kender den nye bid
+  assert.match(alle[nr("Tjek uploaden")].tekst, /steps\.upload9b\.outcome/);
+});
+
+test("flere planlagte kørsler, så mindst én lander om morgenen", () => {
+  const tider = [...yml.matchAll(/^ {4}- cron: "(\d+) (\d+) \* \* \*"$/gm)].map(([, m, t]) => ({ m: +m, t: +t }));
+  assert.ok(tider.length >= 5, "mindst fem tider");
+  // Kørsler før 07 UTC (08 dansk vintertid), selvom GitHub ofte er timer forsinket
+  assert.ok(tider.filter((x) => x.t < 7).length >= 3);
+  // De fleste på skæve minutter (fuld time og kvart over er travle hos GitHub)
+  assert.ok(tider.filter((x) => x.m % 15 !== 0).length >= 3);
+});
+
+test("kun én robot ad gangen, og en upload stoppes aldrig midt i", () => {
+  // Køen sidder på jobbet "opdater"; intet sted må stoppe en kørsel, der er i gang
+  assert.doesNotMatch(yml, /cancel-in-progress: true/);
+  const job = yml.slice(yml.indexOf("\n  opdater:"), yml.indexOf("\n    steps:"));
+  assert.match(job, /\n {4}concurrency:\n {6}group: opdater-avisen\n {6}cancel-in-progress: false\n/);
+});
+
+test("alle hentetrin fortsætter ved fejl, og en opsummering til sidst viser, hvad der fejlede", async () => {
+  const { KILDER, ANDRE } = await import("../../.github/scripts/hentestatus.mjs");
+  for (const k of KILDER) {
+    const t = upload(k.id);
+    assert.match(t.tekst, /continue-on-error: true/, k.id);
+    // Loggen gemmes til opsummeringen, og trinnet fejler stadig, når scriptet fejler (pipefail)
+    assert.match(t.tekst, /set -o pipefail/, k.id);
+    assert.match(t.tekst, new RegExp(`2>&1 \\| tee "\\$RUNNER_TEMP/hent/${k.id}\\.log"`), k.id);
+  }
+  for (const id of Object.keys(ANDRE)) assert.match(upload(id).tekst, /continue-on-error: true/, id);
+  const sidst = alle.at(-1);
+  assert.equal(sidst.navn, "Opsummering af hentningen");
+  assert.match(sidst.tekst, /run: node \.github\/scripts\/hentestatus\.mjs/);
+  assert.match(sidst.tekst, /STEPS: \$\{\{ toJSON\(steps\) \}\}/);
+  assert.match(sidst.tekst, /!cancelled\(\)/);
+});
