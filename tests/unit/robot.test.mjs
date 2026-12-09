@@ -40,3 +40,46 @@ test("de hentede data gemmes i repoet, før avisen bygges", () => {
   assert.ok(nr("Byg avisen") < nr("Gem ændringer i repoet"));
   assert.match(slut.tekst, /git rev-list --count @\{u\}\.\.HEAD/);
 });
+
+// exclude-listen i et upload-trin (én linje pr. mønster)
+const udelad = (t) => (t.tekst.match(/exclude: \|\n((?: {12}.+\n?)+)/)?.[1] ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+const upload = (id) => {
+  const t = alle.find((x) => x.id === id);
+  assert.ok(t, `upload-trinnet ${id} findes`);
+  return t;
+};
+
+test("sagssiderne lægges op først og forsiderne, del/ og feeds til sidst", () => {
+  const plads = (id) => alle.indexOf(upload(id));
+  const sager = ["upload1", "upload2", "upload3", "upload4", "upload5", "upload6", "upload7", "upload8"];
+  for (const id of sager) {
+    assert.ok(plads(id) < plads(id + "b"), `${id} før sit nye forsøg`);
+    assert.ok(plads(id + "b") < plads("upload0"), `${id} før de øvrige filer`);
+  }
+  assert.ok(plads("upload0b") < plads("upload9"), "de øvrige filer før forsiderne");
+  assert.ok(plads("upload9") < plads("upload9b"));
+  assert.ok(plads("upload9b") < nr("Tjek uploaden"));
+  // Ingen anden bid lægger noget op efter forsiderne
+  for (const t of alle.slice(plads("upload9b") + 1)) assert.doesNotMatch(t.tekst, /FTP-Deploy-Action/, t.navn);
+});
+
+test("forsiderne er i deres egen bid og ikke i de øvrige filer", () => {
+  const forsider = ["index.html", "vagt.html", "del/**", "feed/**", "sitemap*.xml"];
+  for (const id of ["upload0", "upload0b"]) {
+    const u = udelad(upload(id));
+    for (const m of ["sag/**", "assets/sager/**", ...forsider]) assert.ok(u.includes(m), `${id} udelader ${m}`);
+  }
+  for (const id of ["upload9", "upload9b"]) {
+    const t = upload(id);
+    // Alt udelades, undtagen forsiderne, som tages med igen med !
+    assert.deepEqual(udelad(t), ["**", ...forsider.map((m) => "!" + m)]);
+    assert.match(t.tekst, /local-dir: \.\/_deploy\/\n/);
+    assert.match(t.tekst, /state-name: \.ftp-state-forsider\.json/);
+  }
+  // Forsiderne venter, til sagerne og de øvrige filer er oppe
+  assert.match(upload("upload9").tekst, /if: env\.FTP_SERVER != '' && steps\.sideroppe\.outputs\.ok == 'true'/);
+  const oppe = alle.find((t) => t.id === "sideroppe");
+  for (let i = 0; i <= 8; i++) assert.match(oppe.tekst, new RegExp(`steps\\.upload${i}\\.outcome \\}\\}/\\$\\{\\{ steps\\.upload${i}b\\.outcome`));
+  // Tjek uploaden kender den nye bid
+  assert.match(alle[nr("Tjek uploaden")].tekst, /steps\.upload9b\.outcome/);
+});
