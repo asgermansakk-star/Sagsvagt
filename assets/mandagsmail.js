@@ -54,6 +54,9 @@ const alder = (idag, iso) => (dag(idag) - dag(iso)) / 864e5;
 const ugenr = (iso) => { const t = dag(iso); const d = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - d + 3); const f = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((t - f) / 864e5 - 3 + ((f.getUTCDay() + 6) % 7)) / 7); };
 const klip = (t = "", n) => (t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + " …" : t);
 const hvor = (u) => (/Lokaludvalg$/.test(u) ? u.replace(/\s*Lokaludvalg$/, "") + " Lokaludvalg" : u);
+// Links fra mailen til sagsvagt.dk får ?fra=mm, så besøgstælleren (api/besoeg.php) kan se, at klikket kom fra mandagsmailen
+// (som mm_fra i api/_mandagsmail_lav.php). Forsiden får den ikke: med ?… bliver en logget ind læser på den åbne forside.
+export const fraMm = (url) => { const [sti, ...anker] = url.split("#"); return `${sti}${sti.includes("?") ? "&" : "?"}fra=mm${anker.length ? `#${anker.join("#")}` : ""}`; };
 
 // ---------- Udvælgelse ----------
 // Tre sager pr. sektion: den vigtigste fuldt ud, de næste to kort (kun overskriften). Resten ligger i Min avis.
@@ -197,7 +200,7 @@ ${indhold}</table>
 const natHaar = (lys) => `<tr><td style="padding:0 24px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="1" bgcolor="${lys ? C.rule : N.haar}" style="background:${lys ? C.rule : N.haar};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
 `;
 // "Og N sager mere" som knap med streg (8 px hjørner)
-const natFlere = (lys, n) => `<tr><td style="padding:4px 24px 28px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid ${lys ? C.nat : C.kalkLys};border-radius:8px;"><a href="${SITE}min/#sager" style="display:inline-block;padding:14px 20px;font:700 15px/1 ${SANS};color:${lys ? C.nat : C.kalkLys};text-decoration:none;">Og ${n} ${n === 1 ? "sag" : "sager"} mere om dine emner ›</a></td></tr></table></td></tr>
+const natFlere = (lys, n) => `<tr><td style="padding:4px 24px 28px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border:1px solid ${lys ? C.nat : C.kalkLys};border-radius:8px;"><a href="${fraMm(`${SITE}min/#sager`)}" style="display:inline-block;padding:14px 20px;font:700 15px/1 ${SANS};color:${lys ? C.nat : C.kalkLys};text-decoration:none;">Og ${n} ${n === 1 ? "sag" : "sager"} mere om dine emner ›</a></td></tr></table></td></tr>
 `;
 // Bunden på Nat: logosymbolet og den samme tekst centreret
 const natBund = (modtager, afmeld = "") => `<tr><td align="center" style="padding:34px 32px 30px;font:12px/1.6 ${SANS};color:${N.mu};">
@@ -205,7 +208,7 @@ const natBund = (modtager, afmeld = "") => `<tr><td align="center" style="paddin
   Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>
   Sendt til ${modtager ? esc(modtager) : "dig"}, fordi du er skrevet op til Sagsvagt.
   <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->
-  <br><a href="mailto:${REDAKTION}?subject=${encodeURIComponent("Ret mine emner")}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Ret dine emner</a><a href="${afmeld ? esc(afmeld) : `mailto:${REDAKTION}?subject=${encodeURIComponent("Afmeld Sagsvagt")}`}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Afmeld</a><a href="${SITE}privatliv.html" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Privatliv</a>
+  <br><a href="mailto:${REDAKTION}?subject=${encodeURIComponent("Ret mine emner")}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Ret dine emner</a><a href="${afmeld ? esc(afmeld) : `mailto:${REDAKTION}?subject=${encodeURIComponent("Afmeld Sagsvagt")}`}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Afmeld</a><a href="${fraMm(`${SITE}privatliv.html`)}" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:${C.rosen};">Privatliv</a>
 </td></tr>
 </table>
 </td></tr></table>
@@ -332,7 +335,7 @@ export function lavVentemail({ kommuner = [], aabne = [], idag, navn = "", modta
   const fremdrift = aabne.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 0;">
   <tr><td style="padding:0 0 8px;font:700 12px/1.4 ${SANS};color:${C.nat};"><span style="font:300 34px/1.1 ${SANS};color:${C.vin};">${aabne.length}</span> af ${IALT} kommuner er åbne</td></tr>
   <tr><td style="font-size:0;line-height:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-radius:5px;overflow:hidden;"><tr><td width="${pct}%" height="10" bgcolor="${C.vin}" style="background:${C.vin};font-size:0;line-height:0;">&nbsp;</td><td height="10" bgcolor="${C.rule}" style="background:${C.rule};font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>
-  <tr><td style="padding:8px 0 0;font:12px/1.5 ${SANS};color:${C.muted};"><a href="${SITE}kommune/" style="display:inline-block;padding:12px 0;color:${C.indigo};font-weight:600;">Se de åbne kommuner</a></td></tr>
+  <tr><td style="padding:8px 0 0;font:12px/1.5 ${SANS};color:${C.muted};"><a href="${fraMm(`${SITE}kommune/`)}" style="display:inline-block;padding:12px 0;color:${C.indigo};font-weight:600;">Se de åbne kommuner</a></td></tr>
 </table>` : "";
   const titel = hvem ? `Sagsvagt er på vej til ${hvem}` : "Hvilken kommune vil du følge?";
   const html = natTop({ emne, preheader, uge, idag }) + natHoved(`God morgen${navn ? `, ${navn}` : ""}.`, titel) + `<tr><td style="padding:16px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.kalkLys}" style="background:${C.kalkLys};border-radius:22px 6px;"><tr><td style="padding:16px 24px 28px;">
@@ -346,7 +349,7 @@ export function lavVentemail({ kommuner = [], aabne = [], idag, navn = "", modta
   const tekst = `Sagsvagt, uge ${uge}\n\nGod morgen${navn ? `, ${navn}` : ""}.\n\n`
     + (hvem ? `Sagsvagt er endnu ikke åben i ${hvem}. Vi åbner kommune for kommune, der hvor flest skriver sig op, og du får besked, så snart ${hvem} er med.\n\nDel Sagsvagt med en nabo: ${del}`
       : "Du har ikke skrevet, hvilken kommune du vil følge. Svar på denne mail med navnet på din kommune, så sætter vi den i køen.")
-    + (aabne.length ? `\n\nLige nu følger vi byrådene i ${aabne.length} af ${IALT} kommuner: ${SITE}kommune/` : "")
+    + (aabne.length ? `\n\nLige nu følger vi byrådene i ${aabne.length} af ${IALT} kommuner: ${fraMm(`${SITE}kommune/`)}` : "")
     + tekstBund(afmeld, false);
   return { emne, preheader, html: nat(html), tekst, antal: { besluttet: 0, kommer: 0, bydel: 0 }, vente: true };
 }

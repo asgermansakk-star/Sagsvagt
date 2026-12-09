@@ -460,10 +460,15 @@ const flereListe = (elementer) => elementer.length > FLERE + 5 ? `<div class="fl
 const sagGitter = (liste, rod, billede) => liste.length ? `<section class="gitter" aria-label="Flere sager"><div class="gk-liste">${liste.map((s, i) => `<article class="gk"${i >= VIS ? " hidden" : ""}><a class="gk-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img src="${rod}${billede(s)}" alt="" loading="lazy" fetchpriority="low"></a>${s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : ""}<h2 class="hl"><a href="${rod}${s.url}">${esc(s.titel)}</a></h2></article>`).join("")}</div>${liste.length > VIS ? `<button type="button" class="vis-flere" data-vis="${VIS}">Vis flere</button>` : ""}</section>` : "";
 // Mandagsmailen er et tilvalg til avisen, ikke det man skriver sig op til (Asger 6/12-2026): boksen sender til Min avis, hvor
 // man slår den til. Er man ikke logget ind, beder Min avis om login først.
-const vagtBoks = (rod) => `<aside class="paa-mail">
+// fra og kommune følger med (min/?fra=sag&kommune=…), så "Skriv dig op" på Min avis' login sender videre til tilmeldingen
+// med kilden og kommunen, og tilmeldingen gemmer, hvor læseren kom fra (abonnenter.kilde).
+const vagtBoks = (rod, fra = "", kommune = "") => {
+  const q = [fra && `fra=${encodeURIComponent(fra)}`, kommune && `kommune=${encodeURIComponent(kommune)}`].filter(Boolean).join("&amp;");
+  return `<aside class="paa-mail">
   <h2 class="rubrik">Vil du også have ugens sager på mail?</h2>
-  <a href="${rod}min/#mandagsmail">Slå mandagsmailen til</a>
+  <a href="${rod}min/${q ? `?${q}` : ""}#mandagsmail">Slå mandagsmailen til</a>
 </aside>`;
+};
 // "Hvad kan du gøre?": kun det, sagen og reglerne dækker. Byrådets møder er offentlige (styrelseslovens § 10),
 // udvalgenes er lukkede (§ 20). Høringsfristen står i sagen. Uden noget at gøre vises boksen ikke.
 // Nogle kommuner sætter navnet foran ("Herning Byråd", "Odense Byråd")

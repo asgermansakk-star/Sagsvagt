@@ -76,6 +76,13 @@ function mm_klip(?string $t, int $n): string {
 }
 function mm_hvor(string $u): string { return preg_match('/Lokaludvalg$/u', $u) ? preg_replace('/\s*Lokaludvalg$/u', '', $u) . ' Lokaludvalg' : $u; }
 function mm_lower(string $s): string { return mb_strtolower($s, 'UTF-8'); }
+// Links fra mailen til sagsvagt.dk får ?fra=mm, så besøgstælleren (api/besoeg.php) kan se, at klikket kom fra mandagsmailen.
+// Mailprogrammer sender ikke, hvor man kom fra, så uden den tælles klikket som "direkte". Forsiden (sagsvagt.dk/) får den
+// ikke: med ?… bliver en logget ind læser på den åbne forside i stedet for at komme til sin avis (vagt.html).
+function mm_fra(string $url): string {
+    $dele = explode('#', $url, 2);
+    return $dele[0] . (str_contains($dele[0], '?') ? '&' : '?') . 'fra=mm' . (isset($dele[1]) ? '#' . $dele[1] : '');
+}
 
 // ---------- Profilen (assets/profil.js) ----------
 const MM_NOEGLEORD = ['trafik' => '/trafik|cykl|parkering/u', 'klima' => '/klima|grøn|miljø|solcelle/u', 'affald' => '/affald|genbrug/u', 'bolig' => '/bolig/u',
@@ -255,7 +262,7 @@ function mm_lancering_blok(string $kort): string {
 const MM_VURDERING = ['godt' => 'Godt', 'blandet' => 'Blandet', 'daarligt' => 'Dårligt'];
 function mm_feedback_boks(): string {
     $C = MM_C; $S = MM_SANS;
-    $knap = fn(string $v, string $t, bool $sidst) => '<td width="33%" valign="top" style="padding:0 ' . ($sidst ? 0 : 8) . 'px 0 0;"><a href="' . MM_SITE . "min/?feedback={$v}\" style=\"display:block;padding:14px 4px;border-radius:8px;background:{$C['nat']};color:{$C['kalkLys']};font:700 15px/1.2 {$S};text-align:center;text-decoration:none;\">{$t}</a></td>";
+    $knap = fn(string $v, string $t, bool $sidst) => '<td width="33%" valign="top" style="padding:0 ' . ($sidst ? 0 : 8) . 'px 0 0;"><a href="' . mm_fra(MM_SITE . "min/?feedback={$v}") . "\" style=\"display:block;padding:14px 4px;border-radius:8px;background:{$C['nat']};color:{$C['kalkLys']};font:700 15px/1.2 {$S};text-align:center;text-decoration:none;\">{$t}</a></td>";
     $k = array_keys(MM_VURDERING);
     return "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['lyng']}\" style=\"background:{$C['lyng']};border-radius:22px 6px;\"><tr><td style=\"padding:28px 24px 26px;\">\n"
       . "  <h2 style=\"margin:0;font:300 26px/1.2 {$S};color:{$C['nat']};\">Hvad synes du om den nye Sagsvagt?</h2>\n"
@@ -270,7 +277,7 @@ function mm_lancering_tekst(): string {
 }
 function mm_feedback_tekst(): string {
     return "\n\nHVAD SYNES DU OM DEN NYE SAGSVAGT?\n\nVælg et svar, og skriv et par ord om, hvad der virker, og hvad der mangler. Du kan også bare svare på denne mail.\n"
-      . implode("\n", array_map(fn($v, $t) => "{$t}: " . MM_SITE . "min/?feedback={$v}", array_keys(MM_VURDERING), MM_VURDERING));
+      . implode("\n", array_map(fn($v, $t) => "{$t}: " . mm_fra(MM_SITE . "min/?feedback={$v}"), array_keys(MM_VURDERING), MM_VURDERING));
 }
 function mm_tekst_bund(string $afmeld, bool $ret = true): string {
     if ($afmeld !== '') return "\n\n--\nDu får denne mail, fordi du har skrevet dig op til Sagsvagt.\nAfmeld: {$afmeld}" . ($ret ? "\nRet dine emner: " . MM_REDAKTION : '') . "\n";
@@ -349,7 +356,7 @@ function mm_nat_haar(bool $lys): string {
 // "Og N sager mere" som knap med streg (8 px hjørner)
 function mm_nat_flere(bool $lys, int $n): string {
     $f = $lys ? MM_C['nat'] : MM_C['kalkLys']; $S = MM_SANS;
-    return "<tr><td style=\"padding:4px 24px 28px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"border:1px solid {$f};border-radius:8px;\"><a href=\"" . MM_SITE . "min/#sager\" style=\"display:inline-block;padding:14px 20px;font:700 15px/1 {$S};color:{$f};text-decoration:none;\">Og {$n} " . ($n === 1 ? 'sag' : 'sager') . " mere om dine emner ›</a></td></tr></table></td></tr>\n";
+    return "<tr><td style=\"padding:4px 24px 28px;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td style=\"border:1px solid {$f};border-radius:8px;\"><a href=\"" . mm_fra(MM_SITE . 'min/#sager') . "\" style=\"display:inline-block;padding:14px 20px;font:700 15px/1 {$S};color:{$f};text-decoration:none;\">Og {$n} " . ($n === 1 ? 'sag' : 'sager') . " mere om dine emner ›</a></td></tr></table></td></tr>\n";
 }
 // Bunden på Nat: logosymbolet og den samme tekst centreret
 function mm_nat_bund(string $modtager, string $afmeld = ''): string {
@@ -362,7 +369,7 @@ function mm_nat_bund(string $modtager, string $afmeld = ''): string {
       . "  <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->\n"
       . '  <br>' . $link('mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Ret mine emner'), 'Ret dine emner')
       . $link($afmeld !== '' ? mm_esc($afmeld) : 'mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Afmeld Sagsvagt'), 'Afmeld')
-      . $link(MM_SITE . 'privatliv.html', 'Privatliv') . "\n"
+      . $link(mm_fra(MM_SITE . 'privatliv.html'), 'Privatliv') . "\n"
       . "</td></tr>\n</table>\n</td></tr></table>\n</body></html>";
 }
 
@@ -371,7 +378,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $C = MM_C; $S = MM_SANS; $N = MM_N;
     $v = mm_vaelg_sager($data, $profil, $idag);
     $uge = mm_ugenr($idag);
-    $linkTil = fn($s) => MM_SITE . $s['url'];
+    $linkTil = fn($s) => mm_fra(MM_SITE . $s['url']);
     $ks = [];
     foreach ($data['sager'] as $s) if (!empty($s['ks'])) $ks[$s['ks']] = true;
     $flere = count($ks) > 1;
@@ -508,7 +515,7 @@ function mm_lav_ventemail(array $kommuner, array $aabne, string $idag, string $n
     $fremdrift = $aabne ? "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:22px 0 0;\">\n"
       . "  <tr><td style=\"padding:0 0 8px;font:700 12px/1.4 {$S};color:{$C['nat']};\"><span style=\"font:300 34px/1.1 {$S};color:{$C['vin']};\">{$n}</span> af {$IALT} kommuner er åbne</td></tr>\n"
       . "  <tr><td style=\"font-size:0;line-height:0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-radius:5px;overflow:hidden;\"><tr><td width=\"{$pct}%\" height=\"10\" bgcolor=\"{$C['vin']}\" style=\"background:{$C['vin']};font-size:0;line-height:0;\">&nbsp;</td><td height=\"10\" bgcolor=\"{$C['rule']}\" style=\"background:{$C['rule']};font-size:0;line-height:0;\">&nbsp;</td></tr></table></td></tr>\n"
-      . "  <tr><td style=\"padding:8px 0 0;font:12px/1.5 {$S};color:{$C['muted']};\"><a href=\"" . MM_SITE . "kommune/\" style=\"display:inline-block;padding:12px 0;color:{$C['indigo']};font-weight:600;\">Se de åbne kommuner</a></td></tr>\n"
+      . "  <tr><td style=\"padding:8px 0 0;font:12px/1.5 {$S};color:{$C['muted']};\"><a href=\"" . mm_fra(MM_SITE . 'kommune/') . "\" style=\"display:inline-block;padding:12px 0;color:{$C['indigo']};font-weight:600;\">Se de åbne kommuner</a></td></tr>\n"
       . '</table>' : '';
     $titel = $hvem !== '' ? "Sagsvagt er på vej til {$hvem}" : 'Hvilken kommune vil du følge?';
     $html = mm_nat_top($emne, $preheader, $uge, $idag) . mm_nat_hoved('God morgen' . ($navn !== '' ? ', ' . $navn : '') . '.', $titel) . "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalkLys']}\" style=\"background:{$C['kalkLys']};border-radius:22px 6px;\"><tr><td style=\"padding:16px 24px 28px;\">\n"
@@ -522,7 +529,7 @@ function mm_lav_ventemail(array $kommuner, array $aabne, string $idag, string $n
     $tekst = "Sagsvagt, uge {$uge}\n\nGod morgen" . ($navn !== '' ? ", {$navn}" : '') . ".\n\n"
       . ($hvem !== '' ? "Sagsvagt er endnu ikke åben i {$hvem}. Vi åbner kommune for kommune, der hvor flest skriver sig op, og du får besked, så snart {$hvem} er med.\n\nDel Sagsvagt med en nabo: {$delLink}"
         : 'Du har ikke skrevet, hvilken kommune du vil følge. Svar på denne mail med navnet på din kommune, så sætter vi den i køen.')
-      . ($aabne ? "\n\nLige nu følger vi byrådene i {$n} af {$IALT} kommuner: " . MM_SITE . 'kommune/' : '')
+      . ($aabne ? "\n\nLige nu følger vi byrådene i {$n} af {$IALT} kommuner: " . mm_fra(MM_SITE . 'kommune/') : '')
       . mm_spoerg_tekst($spoerg) . mm_tekst_bund($afmeld, false);
     return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst, 'antal' => ['besluttet' => 0, 'kommer' => 0, 'bydel' => 0], 'vente' => true];
 }
