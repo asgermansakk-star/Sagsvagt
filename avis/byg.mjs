@@ -23,6 +23,7 @@ import { laesResume, medResume, resumeBoks } from "./resume.mjs";
 import { laesPerspektiv, perspektivBokse } from "./perspektiv.mjs";
 import { skrivSitemap } from "./sitemap.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
+import { sagTitler, sagBeskrivelse } from "./seo.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const SITE_URL = (process.env.SITE_URL || "https://sagsvagt.dk/").replace(/\/?$/, "/");
@@ -664,6 +665,7 @@ async function main() {
   // "Mere fra …" under sagen: samme udvalg i samme kommune
   const prKommuneUdvalg = new Map();
   for (const s of alleSager) { const k = `${s.kommune}|${s.udvalg}`; if (!prKommuneUdvalg.has(k)) prKommuneUdvalg.set(k, []); prKommuneUdvalg.get(k).push(s); }
+  const seo = sagTitler(alleSager, kommunensNavn); // titel og beskrivelse med kommune, dato og udvalg, så ingen to sagssider er ens (avis/seo.mjs)
   for (const s of alleSager) {
     const krop = s.afsnit.filter((a) => a.titel !== "Resumé" && !/beslutning/i.test(a.titel));
     const relateret = prKommuneUdvalg.get(`${s.kommune}|${s.udvalg}`).filter((x) => x !== s).slice(0, 5);
@@ -708,7 +710,7 @@ async function main() {
 </div>
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>${DEL_SCRIPT}${AABN_SCRIPT}`;
     await writeFile(join(ROD, s.url), side({
-      titel: `${s.titel} – Sagsvagt`, beskrivelse: s.dek || `${s.udvalg}, ${datoTekst(s.dato)}`,
+      titel: seo.get(s).titel, beskrivelse: seo.get(s).beskrivelse,
       sti: s.url, rod: "../", indhold, ogType: "article", ogBillede: delebilleder.get(s.id), kommune: erKK(s) ? null : KOMMUNE[s.kommune],
     }));
   }
