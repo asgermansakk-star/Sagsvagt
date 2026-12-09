@@ -33,7 +33,21 @@
   .prisk ul { margin: 4px 0 0; padding: 0 0 0 18px; line-height: 1.5; }
   .prisk .btn { margin-top: auto; align-self: flex-start; }
   .prisk.fremhaev .btn { background: var(--kalk); color: var(--nat); }
-  @media (max-width: 760px) { .priser { grid-template-columns: 1fr; } }
+  /* På telefonen: knapper i fuld bredde, så tommelfingeren rammer dem (9/12-2026) */
+  @media (max-width: 760px) {
+    .priser { grid-template-columns: 1fr; }
+    .prisk .btn { align-self: stretch; min-height: 54px; font-size: 1.0625rem; }
+  }
+  /* Spørgsmål og svar: en enkel liste, der folder ud */
+  .faq { margin: 44px 0 8px; }
+  .faq h2 { margin: 0 0 8px; font: 700 var(--t3, 1.5rem)/1.2 var(--sans); }
+  .faq details { border-bottom: 1px solid var(--rule); }
+  .faq summary { list-style: none; position: relative; display: flex; align-items: center; min-height: 56px; padding: 12px 36px 12px 0; font: 600 1.0625rem/1.35 var(--sans); cursor: pointer; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; position: absolute; right: 8px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+  .faq details[open] summary::after { transform: rotate(-135deg); margin-top: -2px; }
+  .faq details p { margin: 0 0 16px; max-width: 40em; }
+  @media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
 </style>
 </head>
 <body>
@@ -71,13 +85,27 @@
   </section>
 </div>
 <p>Priserne er med moms. <span id="betal-tekst">Du betaler med faktura og kan opsige hver måned.</span> Du har 14 dages fortrydelsesret: fortryder du inden 14 dage efter bestillingen, betaler du ingenting. Vil du skifte din gratis kommune, så <a href="mailto:mansa@sagsvagt.dk?subject=Skift%20kommune">skriv til os</a>. Virksomheder kan bruge <a href="erhverv.html">Sagsvagt Erhverv</a>.</p>
+<!-- Spørgsmål og svar. UDKAST: skjult, indtil Asger har godkendt teksterne. Svarene bygger kun på løfter, der allerede står
+     på siden og i api/_pakker.php. Fjern "hidden", når de er godkendt. -->
+<section class="faq" aria-labelledby="faq-h" hidden>
+  <h2 id="faq-h">Spørgsmål og svar</h2>
+  <details><summary>Kan jeg fortryde?</summary><p>Ja. Fortryder du inden 14 dage efter bestillingen, betaler du ingenting.</p></details>
+  <details><summary>Hvordan opsiger jeg?</summary><p>Du opsiger selv i Min avis. Du kan opsige hver måned.</p></details>
+  <details><summary>Hvordan betaler jeg?</summary><p data-betal-svar>Du betaler med faktura hver måned.</p></details>
+  <details><summary>Kan jeg skifte mellem Plus og Pro?</summary><p>Ja. Det, du har betalt, følger med, og den nye pris gælder fra næste betaling. Fristen for at fortryde starter ikke forfra.</p></details>
+  <details><summary>Hvad sker der med min gratis kommune?</summary><p>Med Plus og Pro vælger du selv dine kommuner i Min avis, også den, du skrev dig op med.</p></details>
+  <details><summary>Hvor kommer sagerne fra?</summary><p>Fra kommunernes egne dagsordener og referater. Hver sag linker til originalen hos kommunen.</p></details>
+</section>
 </div></div>
 <script>
 // Er bestilling åben (slås til på admin-siden), bliver "Skriv til os" til "Bestil", som åbner Min avis med pakken valgt
 fetch("api/pakker.php", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
   if (!j || !j.aaben) return;
   // Kort og MobilePay via QuickPay (api/_betaling.php), når redaktionen har slået det til i Hub
-  if (j.kort) document.getElementById("betal-tekst").textContent = "Du betaler med kort eller MobilePay, og beløbet trækkes hver måned. Du kan opsige hver måned.";
+  if (j.kort) {
+    document.getElementById("betal-tekst").textContent = "Du betaler med kort eller MobilePay, og beløbet trækkes hver måned. Du kan opsige hver måned.";
+    document.querySelectorAll("[data-betal-svar]").forEach(function (p) { p.textContent = "Med kort eller MobilePay. Beløbet trækkes hver måned."; });
+  }
   document.querySelectorAll("[data-pakke-knap]").forEach(function (a) { a.href = "min/#pakke=" + a.getAttribute("data-pakke-knap"); a.textContent = "Bestil"; });
 }).catch(function () {});
 </script>
