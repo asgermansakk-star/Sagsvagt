@@ -916,6 +916,7 @@
 <div class="riv" id="riv" aria-hidden="true"><div class="riv-h riv-hel"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div><div class="riv-del riv-v"><div class="riv-h"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div><div class="riv-del riv-h2"><div class="riv-h"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="" width="330" height="103"></div></div></div>
 <script src="../assets/riv.js" defer></script>
 <script src="../assets/konto.js" defer></script>
+<script src="../assets/tragt.js" defer></script>
 <script src="../assets/lyd.js"></script>
 <!--#include virtual="/del/glasmenu.html" -->
 <header class="masthead min-hoved">
@@ -2244,6 +2245,7 @@
     if (t.dataset.pakke) { VAELGER = t.dataset.pakke; fyldPakke(); $("#p-kommuner input")?.focus(); }
     else if (t.hasAttribute("data-fortryd-pakke")) { VAELGER = null; fyldPakke(); }
     else if (t.dataset.bestil) {
+      window.svTragt?.tael("bestil-klik"); // tragten: et anonymt tal pr. dag (assets/tragt.js)
       const slugs = [...$("#p-kommuner").querySelectorAll("input:checked")].map((i) => i.value);
       if (!slugs.length) { $("#p-pakke-svar").textContent = "Vælg mindst én kommune."; return; }
       gemPakke(t.dataset.bestil, slugs, $("#p-faktura")?.value.trim() || "");
