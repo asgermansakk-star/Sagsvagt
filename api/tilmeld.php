@@ -35,7 +35,10 @@ if ($kunMail && $samtykke !== 'ja') fejl(400, 'Sæt flueben, så vi må sende di
 $fornavn = $felt('fornavn', 40); $efternavn = $felt('efternavn', 60);
 $navn = mb_substr(trim("$fornavn $efternavn"), 0, 100) ?: $felt('navn', 100);
 if ($fornavn === '' && $navn !== '') $fornavn = mb_substr(explode(' ', $navn)[0], 0, 40);
-$profil = $fornavn !== '' ? json_encode(['navn' => $fornavn], JSON_UNESCAPED_UNICODE) : null;
+// Fritekst, der ikke er et emne (fx gaden fra en stedside), bliver søgeord i profilen, så mailen og Min avis følger den
+require_once __DIR__ . '/_mandagsmail_lav.php';
+$ord = mm_ord_fra_tekst($emner);
+$profil = $fornavn !== '' || $ord ? json_encode(array_filter(['navn' => $fornavn, 'ord' => $ord]), JSON_UNESCAPED_UNICODE) : null;
 // Højst tre mails om dagen til samme adresse, så formularen ikke kan bruges til at fylde en andens indbakke
 begraens('tilmeld-mail:' . $email, 3, 86400);
 

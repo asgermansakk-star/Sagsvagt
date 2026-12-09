@@ -92,6 +92,21 @@ function mm_emner_fra_tekst(?string $tekst, array $EMNER): array {
     $t = mm_lower((string)$tekst);
     return array_values(array_filter(array_keys($EMNER), fn($id) => str_contains($t, mm_lower($EMNER[$id]['navn'])) || (isset(MM_NOEGLEORD[$id]) && preg_match(MM_NOEGLEORD[$id], $t))));
 }
+// Søgeord ud fra tilmeldingens fritekst: de dele, der ikke er et emne. Fx gaden, som en stedside sender med
+// (vagt.html?emne=Fuglevadsvej): siden lover "Få besked, når Fuglevadsvej er på dagsordenen", så gaden skal være et søgeord.
+// Dele under 4 tegn springes over, så "vej" ikke finder alt. Højst 5. Samme regel som ordFraTekst i assets/profil.js.
+function mm_ord_fra_tekst(?string $tekst, array $EMNER = []): array {
+    $ud = [];
+    foreach (preg_split('/,|\/|;|\n|\s+og\s+/iu', (string)$tekst) as $t) {
+        $t = trim(preg_replace('/\s+/u', ' ', $t), ' .');
+        $l = mm_lower($t);
+        if (mb_strlen($t) < 4 || mb_strlen($t) > 60 || mm_emner_fra_tekst($t, $EMNER)) continue;
+        foreach (MM_NOEGLEORD as $re) if (preg_match($re, $l)) continue 2;
+        if (!in_array($l, array_map('mm_lower', $ud), true)) $ud[] = $t;
+        if (count($ud) === 5) break;
+    }
+    return $ud;
+}
 function mm_slug_af(string $t): string {
     $t = preg_replace('/\s+kommunes?$/u', '', mm_lower($t));
     $t = str_replace(['æ', 'ø', 'å'], ['ae', 'oe', 'aa'], $t);
@@ -113,7 +128,8 @@ function mm_profil(array $a, array $EMNER, array $aabne): array {
     return [
         'navn' => trim((string)($p['navn'] ?? '')),
         'emner' => $emner ?: mm_emner_fra_tekst($a['emner'] ?? '', $EMNER),
-        'ord' => is_array($p['ord'] ?? null) ? array_values($p['ord']) : [],
+        // Egne ord fra Min avis; har profilen ingen (en tilmelding fra før 9/12-2026), så ordene i tilmeldingens fritekst
+        'ord' => is_array($p['ord'] ?? null) ? array_values($p['ord']) : mm_ord_fra_tekst($a['emner'] ?? '', $EMNER),
         'bydel' => (string)($p['bydel'] ?? ''),
         // Kun tilmeldingens kommuner (som profilFor i assets/profil.js): Plus og Pro sættes på admin-siden
         'kommuner' => mm_kommuner_fra_tekst($a['kommuner'] ?? '', $aabne),

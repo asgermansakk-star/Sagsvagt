@@ -10,6 +10,20 @@ export const emnerFraTekst = (tekst, EMNER) => {
   return Object.keys(EMNER).filter((id) => t.includes(EMNER[id].navn.toLowerCase()) || NOEGLEORD[id]?.test(t));
 };
 
+// Søgeord ud fra tilmeldingens fritekst: de dele, der ikke er et emne. Fx gaden, som en stedside sender med
+// (vagt.html?emne=Fuglevadsvej): siden lover "Få besked, når Fuglevadsvej er på dagsordenen", så gaden skal være et søgeord.
+// Dele under 4 tegn springes over, så "vej" ikke finder alt. Højst 5. Samme regel som mm_ord_fra_tekst i api/_mandagsmail_lav.php.
+export const ordFraTekst = (tekst, EMNER = {}) => {
+  const ud = [];
+  for (const del of (tekst || "").split(/,|\/|;|\n|\s+og\s+/i)) {
+    const t = del.replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, ""), l = t.toLowerCase(), n = [...t].length;
+    if (n < 4 || n > 60 || emnerFraTekst(t, EMNER).length || Object.values(NOEGLEORD).some((re) => re.test(l))) continue;
+    if (!ud.some((o) => o.toLowerCase() === l)) ud.push(t);
+    if (ud.length === 5) break;
+  }
+  return ud;
+};
+
 // Kommuner ud fra fritekst ("Lyngby, Aarhus", "Københavns Kommune og Herning"); kun de åbne (slugs fra kommune/aabne.json)
 const slugAf = (t) => t.toLowerCase().replace(/\s+kommunes?$/, "").replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const ALIAS = { kbh: "koebenhavn", koebenhavns: "koebenhavn", lyngby: "lyngby-taarbaek", taastrup: "hoeje-taastrup" };
@@ -27,7 +41,8 @@ export function profilFor(a, EMNER, aabne) {
   return {
     navn: (p.navn || "").trim(),
     emner: emner.length ? emner : emnerFraTekst(a.emner, EMNER),
-    ord: Array.isArray(p.ord) ? p.ord : [],
+    // Egne ord fra Min avis; har profilen ingen (en tilmelding fra før 9/12-2026), så ordene i tilmeldingens fritekst
+    ord: Array.isArray(p.ord) ? p.ord : ordFraTekst(a.emner, EMNER),
     bydel: p.bydel || "",
     kommuner: kommunerFraTekst(a.kommuner, aabne),
   };
