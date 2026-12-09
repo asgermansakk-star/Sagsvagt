@@ -154,8 +154,11 @@ function betal_aftale_svar(PDO $db, array $s): string {
     $b = $q->fetch();
     if (!$b) return 'ingen konto';
     $metode = mb_substr((string)($s['metadata']['brand'] ?? $s['metadata']['type'] ?? $s['acquirer'] ?? ''), 0, 40) ?: null;
-    // Den nye aftale er aktiv; en tidligere (fx Plus, når man skifter til Pro) opsiges
-    $db->prepare("UPDATE betal_aftaler SET status = 'aktiv', aktiv_fra = ?, metode = ?, test = ? WHERE id = ?")->execute([nu(), $metode, empty($s['test_mode']) ? 0 : 1, $a['id']]);
+    // Den nye aftale er aktiv; en tidligere (fx Plus, når man skifter til Pro) opsiges. Status skiftes kun fra 'oprettet', så
+    // kommer QuickPays svar og et gensendt svar samtidig, er det kun det ene, der går videre (ellers dobbelte mails og opsigelser)
+    $u = $db->prepare("UPDATE betal_aftaler SET status = 'aktiv', aktiv_fra = ?, metode = ?, test = ? WHERE id = ? AND status = 'oprettet'");
+    $u->execute([nu(), $metode, empty($s['test_mode']) ? 0 : 1, $a['id']]);
+    if ($u->rowCount() !== 1) return 'allerede behandlet';
     $gamle = $db->prepare("SELECT * FROM betal_aftaler WHERE abonnent_id = ? AND status = 'aktiv' AND id <> ?"); $gamle->execute([$b['id'], $a['id']]);
     $betaltTil = null;
     $gamle = $gamle->fetchAll();
@@ -189,7 +192,10 @@ function betal_traek_svar(PDO $db, array $p): string {
     if ($godkendt === false || $haevet === false) return betal_traek_afvist($db, $t, qp_besked($p));
     if (!$haevet) return 'ikke afgjort';
     if (!betal_test_ok($p)) { error_log('Sagsvagt betaling: testtræk ' . $t['id'] . ' ignoreret'); return 'test ignoreret'; }
-    $db->prepare("UPDATE betal_traek SET status = 'betalt', afgjort = ?, qp_id = ? WHERE id = ?")->execute([nu(), (string)($p['id'] ?? $t['qp_id']), $t['id']]);
+    // Kun fra 'afventer' (to samtidige svar: kun det ene går videre)
+    $u = $db->prepare("UPDATE betal_traek SET status = 'betalt', afgjort = ?, qp_id = ? WHERE id = ? AND status = 'afventer'");
+    $u->execute([nu(), (string)($p['id'] ?? $t['qp_id']), $t['id']]);
+    if ($u->rowCount() !== 1) return 'allerede behandlet';
     $q = $db->prepare('SELECT b.pakke_fra FROM betal_aftaler a JOIN abonnenter b ON b.id = a.abonnent_id WHERE a.id = ?'); $q->execute([$t['aftale_id']]);
     $fra = $q->fetchColumn() ?: null;
     $til = plus_maaned($t['periode_fra'], $fra);
@@ -204,7 +210,9 @@ function betal_traek_svar(PDO $db, array $p): string {
 
 function betal_traek_afvist(PDO $db, array $t, string $besked): string {
     global $K;
-    $db->prepare("UPDATE betal_traek SET status = 'afvist', afgjort = ?, besked = ? WHERE id = ?")->execute([nu(), $besked, $t['id']]);
+    $u = $db->prepare("UPDATE betal_traek SET status = 'afvist', afgjort = ?, besked = ? WHERE id = ? AND status = 'afventer'");
+    $u->execute([nu(), $besked, $t['id']]);
+    if ($u->rowCount() !== 1) return 'allerede behandlet'; // et andet svar nåede først (fejl tælles og mails sendes kun én gang)
     $db->prepare('UPDATE betal_aftaler SET fejl = fejl + 1, sidste_fejl = ? WHERE id = ?')->execute([$besked, $t['aftale_id']]);
     $q = $db->prepare('SELECT a.*, b.email, b.kommuner AS b_kommuner, b.pakke AS b_pakke FROM betal_aftaler a JOIN abonnenter b ON b.id = a.abonnent_id WHERE a.id = ?');
     $q->execute([$t['aftale_id']]);

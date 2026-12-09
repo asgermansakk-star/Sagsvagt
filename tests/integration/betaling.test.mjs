@@ -430,3 +430,50 @@ test("et afvist træk på den gamle aftale får ikke den nye aftale til at vente
   assert.equal((await traek()).trukket, 1, "den nye aftale trækker med det samme");
   assert.equal(kald.at(-1).krop.amount, 9900);
 });
+
+// To svar fra QuickPay på samme tid (callbacken og et gensendt kald): det andet kald kører helt færdigt, lige før det første
+// skifter status. Det er det værste tidspunkt, og kun det ene må gå videre (sikkerhedsgennemgangen 9/12-2026, L4).
+const samtidig = (fn, foer, payload) => JSON.parse(execFileSync("php", ["-r", `$_SERVER['REQUEST_METHOD'] = 'GET'; require '_betaling.php';
+  class Imellem extends PDO {
+    public ?Closure $saa = null; private array $alle = [];
+    public function prepare(string $q, array $o = []): PDOStatement|false {
+      // SQLite: læste rækker holder en lås, til forespørgslen lukkes, og det andet kald skriver fra sin egen forbindelse
+      if ($this->saa && str_starts_with($q, ${JSON.stringify(foer)})) { foreach ($this->alle as $st) $st->closeCursor(); $f = $this->saa; $this->saa = null; $f(); }
+      return $this->alle[] = parent::prepare($q, $o);
+    }
+  }
+  $s = json_decode(stream_get_contents(STDIN), true);
+  $a = new Imellem('sqlite:' . getcwd() . '/../db.sqlite');
+  $a->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $a->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+  $ud = [];
+  $a->saa = function () use ($s, &$ud) { $ud[] = ${fn}(db(), $s); };
+  $ud[] = ${fn}($a, $s);
+  echo json_encode($ud);`], { cwd: join(SITE, "api"), input: JSON.stringify({ test_mode: false, ...payload }) }).toString());
+const antal = (tekst, re) => tekst.split(re).length - 1;
+
+test("to samtidige svar fra QuickPay: kun det ene aktiverer aftalen eller afgør trækket", async () => {
+  const m = "samtidig@example.test";
+  const c = await laeser(m);
+  assert.equal((await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c)).status, 200);
+  const a = aftale(m);
+  const foerKald = kald.length;
+  const ud = samtidig("betal_aftale_svar", "UPDATE betal_aftaler SET status = 'aktiv'", { id: +a.qp_id, order_id: a.ordre, accepted: true, state: "active", operations: [op("authorize")], metadata: { brand: "visa" } });
+  assert.deepEqual(ud, ["aktiv", "allerede behandlet"]);
+  assert.equal(abonnent(m).pakke, "plus");
+  assert.equal(antal(mail(m), /Første gang trækkes beløbet/g), 1, "én kvittering");
+  assert.equal(kald.length, foerKald, "ingen opsigelser hos QuickPay");
+
+  // Et afvist træk tæller kun én gang og giver én mail
+  const traek = (ordre) => koer(`INSERT INTO betal_traek (aftale_id, abonnent_id, qp_id, ordre, beloeb, periode_fra, status, oprettet) VALUES (${a.id}, ${a.abonnent_id}, '${ordre}', '${ordre}', 2900, '2027-01-01', 'afventer', '2026-12-09T00:00:00Z')`);
+  traek("svt-samtidig-1");
+  const afvist = samtidig("betal_traek_svar", "UPDATE betal_traek SET status = 'afvist'", { id: 1, order_id: "svt-samtidig-1", accepted: false, operations: [op("authorize", "40000")] });
+  assert.deepEqual(afvist, ["afvist", "allerede behandlet"]);
+  assert.equal(+aftale(m).fejl, 1);
+  assert.equal(antal(mail(m), /Vi kunne ikke trække betalingen/g), 1, "én mail om det afviste træk");
+
+  // Et betalt træk afgøres også kun én gang
+  traek("svt-samtidig-2");
+  const betalt = samtidig("betal_traek_svar", "UPDATE betal_traek SET status = 'betalt'", { id: 2, order_id: "svt-samtidig-2", accepted: true, operations: [op("authorize"), op("capture")] });
+  assert.deepEqual(betalt, ["betalt", "allerede behandlet"]);
+  assert.equal(sql("SELECT status FROM betal_traek WHERE ordre = 'svt-samtidig-2'")[0].status, "betalt");
+});
