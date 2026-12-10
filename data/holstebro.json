@@ -1297,6 +1297,30 @@
    "dato": "2026-12-02",
    "punkter": 8,
    "parser": 3
+  },
+  "6b2af0d3-7a5b-48a0-9946-45654fabeb26": {
+   "lastmod": "2026-12-10",
+   "type": "referat",
+   "udvalg": "Teknisk Udvalg",
+   "dato": "2026-12-09",
+   "punkter": 1,
+   "parser": 3
+  },
+  "293874f0-c4a8-4643-8028-43719ca31dae": {
+   "lastmod": "2026-12-10",
+   "type": "referat",
+   "udvalg": "Natur-, Miljø- og Klimaudvalget",
+   "dato": "2026-12-09",
+   "punkter": 1,
+   "parser": 3
+  },
+  "64500626-d459-4089-a16f-dc4f076b8339": {
+   "lastmod": "2026-12-10",
+   "type": "dagsorden",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "punkter": 19,
+   "parser": 3
   }
  },
  "sager": {
@@ -18935,10 +18959,10 @@
    "kommune": "Holstebro",
    "udvalg": "Teknisk Udvalg",
    "dato": "2026-12-09",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.holstebro.dk/vis?id=b5c5cc3d-9632-4447-b061-1a69952592a8",
-   "hentet": "2026-12-04T22:28:49.465Z",
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=6b2af0d3-7a5b-48a0-9946-45654fabeb26",
+   "hentet": "2026-12-10T12:50:12.004Z",
    "titel": "Endelig behandling af lokalplan nr. 1256 - Thorsminde Vesthavn",
    "afsnit": [
     {
@@ -18948,6 +18972,10 @@
     {
      "titel": "Indstilling",
      "tekst": "Det indstilles, at Teknisk Udvalg indstiller til Byrådet at:\n\nLokalplan nr. 1256 vedtages endeligt med den i sagsfremstillingen omhandlede\ntilføjelse til kortbilag 2"
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Et flertal i udvalget stemmer for indstillingen.\nEt mindretal, bestående af Helle Husted Lehmann (Æ), stemmer imod indstillingen på\nbaggrund af placeringen i Thorsminde.\nJesper Hebsgaard Pedersen (V) og Annette Dietz (F) deltog ikke ved sagens behandling."
     }
    ],
    "bilag": []
@@ -18959,8 +18987,8 @@
    "dato": "2026-12-09",
    "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.holstebro.dk/vis?id=db8d0cc1-a870-448f-824d-e980a09184e3",
-   "hentet": "2026-12-09T18:20:33.356Z",
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=293874f0-c4a8-4643-8028-43719ca31dae",
+   "hentet": "2026-12-10T12:50:19.238Z",
    "titel": "Miljøkonsekvensvurdering og miljøgodkendelse til heliport Thorsminde",
    "afsnit": [
     {
@@ -19399,124 +19427,542 @@
     }
    ],
    "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-1": {
+   "id": "holstebro-2026-12-15-byraadet-1",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 1,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Omkonstituering Mark- og Vejfredsloven, vurderingsmænd",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "RBN/ISO - ØK - BY\nVurderingsmand efter Mark- og Vejfredsloven, Peter Gudmundsen har ansøgt om fritagelse for\nhvervet.\nPeter Gudmundsen er udpeget af SF- Socialistisk Folkeparti for Byrådsperioden 2026-2029 og\nbegrunder sin ansøgning med, at han ikke længere er bosat i Holstebro Kommune.\nSF - Socialistisk Folkeparti har i mail oplyst, at de ønsker, at Bent Hjort, Holstebro, udpeges\nsom ny vurderingsmand efter Mark- og Vejfredsloven."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Økonomiudvalget indstiller, at:\nPeter Gudmundsens ansøgning om fritagelse for hvervet imødekommes, og\nBent Hjort udpeges som vurderingsmand efter Mark- og Vejfredsloven.\n\nHistorisk\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 1:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-2": {
+   "id": "holstebro-2026-12-15-byraadet-2",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 2,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Budget 2026: Budgettilpasninger",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "ED/LVJ/AT - ØK - BY\nEfter behandling af budgetopfølgning pr. 31. august 2026, er der truffet en række beslutninger\nsom medfører bevillingsmæssige ændringer i 2026 og overslagsårene.\nAfdrag på lønmodtagernes feriemidler\nI budgetforliget for 2027-2030 var forligspartierne enige om, at lån vedrørende\nferiepengeforpligtelsen skal afdrages hurtigst muligt. Det første ekstraordinære afdrag skal\nvurderes og eventuelt gennemføres i forbindelse med budgettilpasningssagen i 2026.\nHerefter skal det løbende vurderes, hvornår likviditetsprognosen giver mulighed for yderligere\nekstraordinære afdrag, uden at det medfører risiko for utilstrækkelig likviditet til den løbende\ndrift og anlægsaktivitet.\nEn fuldstændig indfrielse af feriepengeforpligtelsen vil kræve et afdrag på knap 150 mio. kr.\nVedhæftede notat beskriver forudsætningerne og tre scenarier for afdrag i 2026. Det\nanbefales, at feriepengeforpligtelsen nedbringes med 100 mio. kr. i 2026.\nForskerskat\nDen endelige indtægt vedr. den kommunale forskerskat kendes først, når beløbet modtages i\nefteråret. I 2026 udgør indtægtsbudgettet 367.000 kr. Den endelige indtægt udgør 589.000 kr.\nPå den baggrund søges budgettet tilpasset med en indtægtsbevilling på 222.000 kr.\nMomsanalyse\nI forbindelse med budgetvedtagelsen blev der indarbejdet en besparelse på 500.000 kr. i 2027\nog frem under Økonomiudvalget vedrørende momsanalysen. Da moms er en balancepost,\nsøges besparelsen placeret på den relevante balancepost.\nSundhedsreformen\nEn del af opgaverne vedrørende sundhedsfremme og forebyggelse er overgået til regionen i\n2027. Der er indgået et såkaldt horisontalt samarbejde, hvor Holstebro Kommune fortsat løfter\nopgaven mod betaling. Budgettet udgør 2.800.000 kr., hvilket modsvares af en\nindtægtsbevilling. Der forventes ikke yderligere ændringer i forbindelse med\nSundhedsreformen i 2027.\nEnergibesparende foranstaltninger\nHvert år søger Teknisk Udvalg om budgetomplacering fra drift til anlæg for udgifter vedrørende\nenergibesparende foranstaltninger. Budgetomplaceringen sikrer, at der kan låne optages\n3.853.000 kr. til projekterne i det efterfølgende år.\n\nDet endelige låneoptag til energibesparende foranstaltninger opgøres i marts 2027 ifm.\nlånerammesagen.\nSærlig kompensation vedr. Kommunal medfinansiering af sygehusvæsenet\nDen kommunale medfinansiering af sygehusvæsenet (KMF) har siden 2019 været fastfrosset.\nHolstebro Kommune kompenseres som følge af, at kommunen taber uforholdsmæssigt ved\nfastfrysning af den kommunale medfinansiering af sygehusvæsenet. Kompensationens beløb\nvil foreligge ved Økonomiudvalgets behandling.\nSom følge af ændring i den autoriserede kontoplan flyttes budgetteret indtægt på 1.249.000 kr.\nfra Social og Sundhedsudvalget til balancen.\nVi afventer endelig opgørelse fra Sundhedsministeriet. Det forventes indenfor de næste par\nuger.\nGrøn trepart\nMidler vedrørende Den Grønne Trepart har hidtil været konteret på Natur, Miljø og\nKlimaudvalget. Der er tale om projektmidler, som over tid hviler i sig selv. Udgift og\nindtægtsbevillingerne skal konteres som anlæg, hvorfor der budgetomplaceres 1.980.000 kr.\nfra drift til anlæg på Natur, Miljø og Klimaudvalget.\nUng Uden Vold\nVed budgetvedtagelsen blev der afsat 1.200.000 kr. til Ung uden vold på Børne- og\nFamilieudvalget i 2027 og frem. Tilbuddet er en forebyggende indsats for børn og unge drevet\naf Holstebro Krisecenter. Midlerne foreslås flyttet til Social- og Sundhedsudvalget, hvor\nKrisecentret er organiseret.\nOmplacering af Uddannelse og Udvikling\nPå baggrund af omplacering af aktiviteter i Kultur, Erhverv og Arbejdsmarked flytter flere\nmedarbejdere udvalgsområde mellem Erhvervs- og Turismeudvalget og Økonomiudvalget.\nAktiviteterne vedrørende Uddannelse og Udvikling er flyttet til Erhvervs- og Turismeudvalget.\nArbejdsmarkedsrettede aktiviteter er flyttet til den beskæftigelsesrettede indsats på\nØkonomiudvalget.\nResultatet bliver en forøgelse af budgettet på Erhvervs- og Turismeudvalget på 2.840.000 kr.\nfra 2027 og frem.\nMerarbejde\nPå baggrund af EU-dommen om merarbejde forventes der øgede driftsudgifter på 24.280.000\nmio. kr. samt 6.300.000 mio. kr. til morarenter i 2026. KL har rejst sagen i forbindelse med\naftalen om Kommunernes Økonomi, men der var ingen finansiering i aftalen. For at undgå\nrevisionsbemærkninger anbefales det at give tillægsbevillinger svarende til udgifterne.\n\nNedenstående beregning tager udgangspunkt i det maksimale forventede udgiftsniveau. Den\nendelige opgørelse forventes at foreligge primo januar.\nSum til\nudbetaling\n\nUdvalg\nArbejdsmarkedsudvalget\n\nBørne- og Familieudvalget\n\nKultur- og Fritidsudvalget\n\nSocial og\nSundhedsudvalget\n\nØkonomiudvalget\n\nI alt\n\nHerudover udgør udgifterne for udarbejdelse af opgørelsen 624.000 kr. i 2027.\nGadelys\nByrådet har den 9. december 2008 vedtaget retningslinjer for etablering af offentligt gadelys på\nprivate fællesveje i Holstebro Kommune. Disse retningslinjer medfører at;\nGadelyset projekteres af Vestforsyning Belysning A/S\nArmaturvalg følger Holstebro Kommunes Belysningsplan\nVestforsyning etablerer belysningsinstallationerne\nBygherren indbetaler anlægssummen jf. projekterne for projekter til Holstebro Kommune.\nDisse indtægter tilgår de likvide aktiver.\nHerefter indgår Holstebro Kommune aftale med Vestforsyning Belysning A/S om \"lys på veje\".\nAnlægssummen for de fire projekter, som tilgår de likvide aktiver, udgør jf. nedenstående\nAbonnementsaftalen til drift af gadelys hæves derfor jf. nedenstående med 11.951 kr. i 2026 og\n56.484 kr. fra 2027. Der ansøges derfor om en tillægsbevilling til afledt drift på 12.000 kr. i\n2026, samt 56.000 kr. fra 2027 og frem, som tilføres Trafik og Parks driftsramme - finansieret\naf de likvide aktiver.\nProjekt\n\nAnlægssum til\nlikvide aktiver\n\nMejrup Vest,\nStier\n\nAftalen går i\ndrift pr.\n\nAfledt drift i\n\nAfledt drift i\n2027 og frem\n\nHingebjergvej,\nTvis\n\nHjermvej 32\n\nI alt\n\nStyrket bemanding og oplæring i Familiesektionen\nI forbindelse med budget 2027 - 2030 blev der tilført midler til ansættelse af flere børne- og\nungerådgivere i Familiesektionen for at styrke kapaciteten og understøtte mere rettidig\nsagsbehandling. Der søges om en budgetomplacering på 2.000.000 kr. fra Børn og\nFamilieudvalget til Økonomiudvalget, hvor udgifterne konteres fra 2027 og frem."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Økonomiudvalget indstiller, at:\nNedenstående bevillingsmæssige ændringer godkendes.\n\nferiepengeforpligtelsen nedbringes med 100.000.000 kr. i 2026, der finansieres af\nde likvide aktiver\nder meddeles en indtægtsbevilling til forskerskat på 222.000 kr. i 2026, som tilgår\nlikvide aktiver.\nder meddeles en omplacering fra Økonomiudvalget på 500.000 kr. til balancen,\nvedrørende besparelsen på momsanalysen i 2027 og frem.\nder meddeles en reduceret udgiftsbevilling på 2.800.000 kr. i 2027 og frem, til\nSocial- og Sundhedsudvalget vedrørende Sundhedsreformen - horisontale\nsamarbejde, som tilgår likvide aktiver.\nder meddeles en anlægsudgiftsbevilling på 3.853.000 til energibesparende\nforanstaltninger på Teknisk Udvalg. Der meddeles rådighedsbeløb på 3.853.000 kr.\nsom finansieres af Tekniske udvalgs driftsramme.\nder meddeles en omplacering af indtægtsbevillingen på 1.249.000 kr. fra Social og\nSundhedsudvalget til balancen.\nder meddeles en anlægsudgiftsbevilling og en anlægsindtægtsbevilling på\n1.980.000 kr. til Den Grønne Trepart. Der meddeles tilsvarende rådighedsbeløb\nfinansieret af Natur, Miljø og Klimaudvalgets driftsramme.\nder meddeles en omplacering vedrørende Ung uden vold på 1.200.000 kr. fra\nBørne- og Familieudvalget i 2027 og frem til Social- og Sundhedsudvalget.\nder meddeles en omplacering på 2.840.000 kr. i 2026 fra Økonomiudvalget til\nErhvervs- og Turismeudvalget vedrørende organisationsændringen i Kultur, Erhverv\n\nog Arbejdsmarked.\nder meddeles en udgiftsbevilling på 24.280.000 kr. til udvalgene samt 6.300.000 kr.\ntil morarenter i 2026 finansieret af de likvide aktiver vedrørende EU-dommen om\nmerarbejde. Udvalgsfordelingen sker i henhold til tabellen i sagsfremstillingen.\nder meddeles en udgiftsbevilling på 624.000 kr. i 2027 til Økonomiudvalget\nvedrørende opgørelse af udgifter henført på EU-dommen om merarbejde finansieret\naf likvide aktiver.\nder meddeles en indtægtsbevilling til driftsområde Trafik og Park på 700.000 kr.,\nsom tilgår de likvide aktiver i 2026 som følge af etablering af gadelys på private\nfællesveje.\nder meddeles en udgiftsbevilling til afledt drift til Teknisk Udvalgs driftsramme på\n12.000 kr. i 2026 og 56.000 kr. i 2027 og frem, finansieret af de likvide aktiver,\nvedrørende abonnementsaftalen til drift af gadelys.\nder meddeles en omplacering på 2.000.000 kr. fra Børne- og Familieudvalget til\nØkonomiudvalget i 2027 og frem.\n\nHistorisk\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 2:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-3": {
+   "id": "holstebro-2026-12-15-byraadet-3",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 3,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Godkendelse af låneoverførsel fra Nomi4s I/S til Nomi A/S",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/TM - ØK - BY\nNomi4s I/S virksomhedsoverdrager de kompetenceoverdragne affaldsaktiviteter, undtagen\ndeponidrift, til Nomi A/S pr. 1. januar 2027. Der henvises til tidligere godkendelse af\nvirksomhedsoverdragelsen.\nVirksomhedsoverdragelsen til Nomi A/S indebærer i øvrigt, at anlægsaktiverne overføres fra\nNomi4s I/S til Nomi A/S, herunder grunde, bygninger, genbrugspladser, maskiner,\nunderjordiske affaldsløsninger mm.\nDa anlægsaktiverne overføres, skal alle lån hos Kommunekredit også overføres, da de bliver\nen væsentlig del af anlægsfinansieringen i Nomi A/S.\nNomi4s I/S har som fælleskommunalt interessentskab direkte låneadgang i KommuneKredit,\nog optagelse af lån kræver ikke kommunal lånegaranti, da interessentkommunerne automatisk\nhæfter for alle aktiviteter i det fælleskommunale I/S.\nKommuneKredits udlånsvilkår kræver, at interessentkommunerne (Holstebro, Lemvig, Skive og\nStruer) stiller direkte pro rata garanti, før lånene kan overføres fra Nomi4s I/S til Nomi A/S.\nDet er ikke tilstrækkeligt med lånegaranti fra Nomi4s I/S.\nDen nominelle værdi af lånene udgør 57.604.569,91 kr. pr. 1. januar 2027.\nPro rata fordelingen mellem interessentkommunerne sker i henhold til Samarbejdsaftalen for\nNomi4s I/S, og med den fordelingsnøgle der er gældende for indbyrdes hæftelse på\noverdragelsestidspunktet - (Indbyggertal d. 1. januar 2024 jf. Samarbejdsaftalens pkt. 4.3).\nDen anvendte fordeling er gældende i restløbetiden for de overdragne lån og andrager\nfølgende pro rata beløb pr. 1. januar 2027 jf tabel 1:\nTabel 1: Oversigt over pro rata\nbeløb for overdragne lån pr 1.\njanuar 2027\nKommune\nBeløb (kr.)\nHolstebro\nKommune\n\nLemvig\nKommune\n\nSkive\nKommune\n\nStruer\nKommune\n\nDer henvises i øvrigt til vedhæftede lånespecifikation, som er vedlagt som Bilag 1.\nDe enkelte interessentkommuner opkræver årligt 0,55% i garantiprovision af lånene i\nKommuneKredit hos Nomi4s I/S. Garantiprovisionen på 0,55% bliver fra 2027 opkrævet hos\nNomi A/S.\nMed henvisning til Bekendtgørelse om kommunernes låntagning og meddelelse af garantier\nm.v. er der automatisk låneadgang på affaldsområdet, så disse dispositioner påvirker ikke den\nkommunale låneramme.\nØkonomi har ingen bemærkninger til det økonomiske indhold i sagen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Økonomiudvalget indstiller, at:\nGodkende lånegarantien for de lån i KommuneKredit, som overdrages fra Nomi4s\nI/S til Nomi4s A/S.\n\nHistorisk\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 4:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-4": {
+   "id": "holstebro-2026-12-15-byraadet-4",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 4,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Anlægsbevilling vedrørende landsbyfornyelse i Vemb",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/KJLJ - TU - ØK - BY\nI Holstebro Kommune er der samlet afsat 3.000.000 kr. til landsbyfornyelse, fordelt med\n1.000.000 kr. i budgettet for henholdsvis 2024, 2025 og 2026. Landsbyfornyelse finansieres af\n40% kommunale midler og 60% fra den statslige landsbypulje. Der er hjemtaget statslige\nmidler, således at der er 2.910.000 kr. til rådighed for landsbyfornyelse i Sevel og 2.586.000 kr.\ntil landsbyfornyelse i Thorsminde. For den tredje landsbyfornyelse er der når de statslige midler\nmedregnes 2.688.000 kr. til rådighed.\nFlere landsbyer har vist interesse for at få gennemført en landsbyfornyelse, herunder Skave og\nNr. Felding.\nForvaltningen vurderer efter en prioritering, at der i Vemb er grundlag for at gennemføre en\nlandsbyfornyelse.\nUnder sloganet ”Vemb vil videre” har Vemb borger- og erhvervsforening gennem forskellige\nsamarbejder i en årrække arbejdet på forskellige udviklingstiltag i og omkring Vemb med\nhensigt på at sikre byen som en attraktiv by. De udviklingstanker og projekter, der ligger bag\n”Vemb vil videre”, har blandt andet fokus på: aktiviteter for børn, unge og voksne, forbindelser\ntil den omkringliggende natur, forskønnelse- og udvikling af centrale byrum og\nsamarbejde/partnerskaber på tværs af byen og omegnen.\nVemb Borger- og Erhvervsforening har været aktive i udviklingsarbejdet og er lykkedes med\nfundraising til blandt andet realiserede projekter med ophold og læring langs Storå.\nVemb er dog ikke kommet i mål med en helhedsplan for byen, og mange af de gode\nprojektforslag, der er fremkommet, er det ikke lykkedes at finde midler til at realisere. Vemb har\nsom mange andre mindre byer oplevet, at en del af servicefunktionerne er forsvundet, hvilket\nogså har sat et fysisk aftryk på byen med bl.a. tomme lokaler og byggetomter efter nedrevne\nbygninger, der ikke er passet ind i byens strukturer.\nForvaltningen vurderer på den baggrund, at Vemb har både potentiale men også et behov for\nlandsbyfornyelse.\nForvaltningen foreslår, at der blandt andet med udgangspunkt i tankerne bag ”Vemb vil videre”\ni samarbejde med borgere, erhvervsliv og aktører udarbejdes et program for landsbyfornyelse\nmed udvælgelse af indsatser til landsbyfornyelse.\nProgrammet kan i henhold til byfornyelsesloven omfatte bl.a. fornyelse af gader, pladser og\ngrønne områder, trafikale forhold og/eller igangsætning af sociale og kulturelle aktiviteter. Det\ner en forudsætning for en landsbyfornyelse, at interessenterne i området tager del i\nplanlægning og gennemførelse af indsatsen.\nLandsbyfornyelsen i Vemb kan således omfatte: forundersøgelser, program, helhedsplan,\netablering af byrum, naturprojekter, forbindelser og synliggørelse i forhold til den øvrige by.\nHerudover kan der arbejdes med sociale og kulturelle aktiviteter, som kan styrke steder i byen\n\neller naturen som mødested for alle byens borgere og besøgende.\nForvaltningen forventer, at der bliver behov for supplerende finansiering til realisering af\nprojektet i sin helhed. Supplerende finansiering vil eventuelt kunne opnås fra puljer og fonde.\nDer vil kunne finansieres et landsbyfornyelsesprojekt i Vemb med et budget på 2.688.000 kr.,\nhvoraf 1.613.000 kr. udgøres af statslige midler.\nFra kommunen træffer beslutning om landsbyfornyelse ved vedtagelse af et program for\nlandsbyfornyelse, skal indsatsen gennemføres indenfor en frist på højest 5 år.\nAnlægsudgifter forventes at skulle afholdes fra 2027 og 3 år frem.\nØkonomisk oversigt, landsbyfornyelse i\nVemb\nBudgetår Budgetår Budgetår\nUdgifter\n\nIndtægter\n\nSåfremt Byrådet beslutter at bevilge det indstillede beløb, vil forvaltningen iværksætte\nudarbejdelse af et landsbyfornyelses program for Vemb med nærmere beskrivelse af projektets\ndelelementer og budget. Programmet vil på et senere tidspunkt blive forelagt til godkendelse i\nTeknisk Udvalg med orientering til Erhvervs- og Turismeudvalget.\nØkonomi har ingen bemærkninger til det økonomiske indhold i sagen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknisk Udvalg indstiller og Økonomiudvalget anbefaler, at:\nder meddeles en anlægsudgiftsbevilling på 2.688.000 kr. til landsbyfornyelse i\nVemb\nder meddeles en anlægsindtægtsbevilling på 1.613.000 kr.\nder meddeles tilsvarende i rådighedsbeløb fordelt ud fra ovenstående tabel,\nfinansieret af 1.075.000 kr. fra byfornyelse i landdistrikterne afsat i 2026 og statslig\ntilskud på 1.613.000 kr.\n\nHistorisk\nBeslutning fra Teknisk Udvalg, den 2. december 2026, punkt 3:\n\nGodkendt som indstillet.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 5:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør i Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-5": {
+   "id": "holstebro-2026-12-15-byraadet-5",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 5,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Anlægsbevilling til forundersøgelser - Industry Hub, Holstebro Nord",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/AV - TU - ØK - BY\nPå økonomiudvalgsmødet den 19. august 2026 blev det besluttet, at der arbejdes videre med\nplanlægning af den nordligste del af den oprindelige afgrænsning for Industry Hub, Holstebro\nNord.\nDet samlede areal for det område, der ønskes planlagt for, er ca. 44,7 hektar.\nForvaltningen anbefaler, at der søges om en bevilling til arkæologiske forundersøgelser og\nafgrødeerstatning for de 44,7 hektar (se bilag 1).\nHvis de arkæologiske forundersøgelser viser, at der er væsentlige fund indenfor de 44,7\nhektar, der gør, at museumsudgravningerne bliver omfattende, kan det medvirke til en\nrevurdering af projektet.\nHvis forundersøgelserne viser, at udgifterne til museumsudgravningerne står mål med\nområdets udviklingspotentiale, vil forvaltningen udarbejde en ny bevillingssag til yderligere\nforundersøgelser inden byggemodning af arealet.\nAnlægsudgiften for den arkæologiske forundersøgelse, og afgrødeerstatningen udgør\noverslagsmæssigt 2.000.000 kr.\nUdgiften for den arkæologiske forundersøgelse og afgrødeerstatningen vil ved den eventuel\nsenere kalkulation af grundpriser i området blive indregnet i byggemodningen.\nØkonomi har ingen bemærkninger til det økonomiske indhold i sagen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknisk Udvalg indstiller og Økonomiudvalget anbefaler, at:\nDer meddeles en anlægsudgiftbevilling på 2.000.000 kr. til arkæologiske\nforundersøgelser og afgrødeerstatning\nDer meddeles rådighedsbeløb på 2.000.000 kr. finansieret af jordforsyningspuljen.\n\nHistorisk\nBeslutning fra Teknisk Udvalg, den 2. december 2026, punkt 4:\nGodkendt som indstillet.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 6:\n\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-6": {
+   "id": "holstebro-2026-12-15-byraadet-6",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 6,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Bevilling til arkæologisk udgravning, Idom",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/AV - ØK - BY\nBoligselskabet Lejerbo, Holstebro ønsker at realisere lokalplan 1137 i Idom ved at bygge 16\nalmene familieboliger.\nHolstebro Kommune har erhvervet arealet, og salget til Boligselskabet er aftalt.\nInden boligselskabet Lejerbo kan påbegynde arbejdet, skal arealet museumsudgraves.\nDe kulturhistoriske museer i Holstebro oplyser, at at der i forbindelse med forundersøgelserne\ner fremkommet væsentlige fortidsminder i form af bebyggelse og en formodet jordfæstegrav,\nforeløbigt dateret til ældre vikingetid eller middelalder. Museumsudgravningsbudgetter er\nØkonomi har ingen bemærkninger til det økonomiske indhold i sagen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Økonomiudvalget indstiller, at:\nmuseumsudgravningen igangsættes\nder meddeles en tillægsbevilling til anlægsudgift på 850.000 kr. til Køb/salg af jord\nved Idomkirkevej til dækning af udgravningen\nder meddeles rådighedsbeløb på 850.000 kr. finansieret af jordforsyningspuljen.\n\nHistorisk\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 7:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-7": {
+   "id": "holstebro-2026-12-15-byraadet-7",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 7,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Endelig behandling af kommuneplantillæg nr. 2025:08, heliportene ved Thorsminde og Holstebro",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/KJLJ - ØK - BY\nDagsordenpunktet angår endelig stillingtagen til forslaget til tillæg nr. 8 til Kommuneplan 2025,\nsom Byrådet vedtog den 24. juni 2026, og som herefter blev udsendt i en offentlig høring med\nfrist den 8. oktober 2026 for eventuelle indsigelser m.v. Forslaget er vedlagt som bilag til\ndagsordenpunktet.\nTillægget ændrer og supplerer de retningslinjer og rammer, der i 2021 blev fastlagt for en\nheliport - landingsplads for helikoptere - på Thorsminde Havn. I tillægget understreges den\nvæsentlige regionale betydning, som heliporten ved Thorsminde indtager og ligeledes vil den\nregionale betydning af heliporten ved Holstebro til hospitalsrelaterede flyvninger fremgå af\nkommuneplanen.\nHøringsperioden for tillægget var sammenfaldende med høringsperioden for et forslag til\nlokalplan for Thorsminde Vesthavn og for en miljøkonsekvensrapport ledsaget af udkast til\nmiljøtilladelser til et ansøgt heliportprojekt. Tilsammen fremkom et større antal høringssvar,\nhvis indhold retter sig imod de udsendte forslag og udkast m.v. i forskellig grad.\nI resumenotatet, der vedlægges dagsordenpunktet, har forvaltningen oplistet høringssvarene\nsamt resumeret og kommenteret de indsigelser og ændringsforslag m.v., der angår nærmere\nangivet planindhold. Endvidere vedlægges et notat betegnet Bilag A, hvori høringssvarene er\nuddybende vurderet med særligt sigte på den endelige stillingtagen til udkastene til tilladelser til\nheliportprojektet.\nSom det fremgår af resumenotatet, er der fremkommet et betydeligt antal indsigelser imod en\nheliport på Thorsminde Vesthavn, men ikke imod kommuneplantillæggets retningslinjer og\nrammer i øvrigt. Forvaltningen vurderer imidlertid ikke, at offentlighedsfasen har medført\nsupplerende oplysninger af en karakter, der skal føre til udtagning af heliporten fra\nkommuneplanen eller bør føre til planændringer i øvrigt for opnåelse af et øget\nbeskyttelsesniveau. Dette er indeholdt i det oplæg til sammenfattende redegørelse efter\nmiljøvurderingsloven, som fremgår af resumenotatet."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Et flertal af Økonomiudvalget indstiller, at:\nTillæg nr. 8 til kommuneplan 2025 vedtages endeligt med uændret indhold.\n\nHistorisk\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 8:\n\nEt flertal af Økonomiudvalget bestående af Kenneth Tønning (V), Per N. Mortensen (V), Klaus\nFlæng (A), Lene Dybdal (A), Torben Gudiksen (B), Henrik Mortensen (B), Karsten Filsø (F),\nGreta Mona Rusbjerg (O), Tom Moesgaard Bro (C) og Niels Grønbæk Jensen (I) sender sagen\ntil Byrådet med anbefaling af indstillingen.\nHelle Husted Lehmann (Æ) stemte imod indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing, direktør, Teknik og Miljø, Anders\nDebel og chef i Teknik og Miljø, Karl Johan Legaard Jensen."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-8": {
+   "id": "holstebro-2026-12-15-byraadet-8",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 8,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Endelig behandling af lokalplan nr. 1256 - Thorsminde Vesthavn",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/KJLJ - TU - BY\nForslaget til lokalplan nr. 1256 for Thorsminde Vesthavn, som Byrådet den 24. juni 2026\nbesluttede at offentliggøre, har været fremlagt i offentlig høring frem til den 8. oktober 2026.\nForslaget er vedlagt som bilag.\nLokalplanen fastlægger anvendelsen af området, Thorsminde Vesthavn, til havneformål med\nmulighed for at indrette eller opføre bebyggelse til nærmere angivne virksomhedstyper m.v.\nsamt etablere og drive anlæg med tilknytning hertil. Placeringen af en heliport - en\nhelikopterlandingsplads med tilknyttede faciliteter – afgrænses, ligesom der i forhold til hidtil\ngældende lokalplan er indsat bestemmelser til forebyggelse af skader forårsaget af høje\nvandstande.\nHøringsperioden for lokalplanen var sammenfaldende med høringsperioden for et forslag til\nkommuneplantillæg for heliportene ved Thorsminde og Holstebro og for en\nmiljøkonsekvensrapport ledsaget af udkast til miljøtilladelser til et ansøgt heliportprojekt.\nTilsammen fremkom et større antal høringssvar, hvis indhold retter sig imod de udsendte\nforslag og udkast m.v. i forskellig grad.\nI resumenotatet, der vedlægges dagsordenpunktet, har forvaltningen oplistet høringssvarene\nsamt resumeret og kommenteret de indsigelser og ændringsforslag m.v., der angår nærmere\nangivet planindhold. Endvidere vedlægges et notat betegnet Bilag A, hvori høringssvarene er\nuddybende vurderet med særligt sigte på den endelige stillingtagen til udkastene til tilladelser til\nheliportprojektet.\nSom det fremgår af resumenotatet, er der fremkommet et betydeligt antal indsigelser imod en\nheliport på Thorsminde Vesthavn, men ikke imod lokalplanens bestemmelser i øvrigt. En\nhenvendelse fra Ribe Stift vedr. kirkebyggelinjen giver anledning til supplering af redegørelsen\nherom og visning af linjen i planens kortbilag 2.\nForvaltningen vurderer ikke, at offentlighedsfasen har medført nye oplysninger, der skal føre til\nudtagning af heliporten fra lokalplanen. Offentlighedsfasen ses i øvrigt ikke at have givet\nsupplerende oplysninger af en karakter, der bør føre til planændringer for opnåelse af et øget\nbeskyttelsesniveau. Dette er indeholdt i det oplæg til sammenfattende redegørelse efter\nmiljøvurderingsloven, der bringes i resumenotatet. I det oplæg indgår også et planrelateret\novervågningsprogram omhandlende (kumulativ) støj fra eksisterende eller nye virksomheder\neller aktiviteter på havnearealet. En overvågning, som vil kunne lede til ny planlægning eller\nfastlæggelse af vilkår i planlovstilladelser omhandlende fx støjafskærmning langs relevante\nstrækninger af Vesterhavsgade/Klitvej."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Et flertal af Teknisk Udvalg indstiller, at:\n\nLokalplan nr. 1256 vedtages endeligt med den i sagsfremstillingen omhandlede\ntilføjelse til kortbilag 2\n\nHistorisk\nBeslutning fra Teknisk Udvalg, den 9. december 2026, punkt 1:\nEt flertal i udvalget stemmer for indstillingen.\nEt mindretal, bestående af Helle Husted Lehmann (Æ), stemmer imod indstillingen på\nbaggrund af placeringen i Thorsminde.\nJesper Hebsgaard Pedersen (V) og Annette Dietz (F) deltog ikke ved sagens behandling."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-9": {
+   "id": "holstebro-2026-12-15-byraadet-9",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 9,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Endelig behandling af kommuneplantillæg nr. 2025:12 Sygehusgrunden",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/KJLJ - ØK - BY\nForvaltningen har udarbejdet forslag til kommuneplantillæg nr. 2025:12 for udviklingen af\nSygehusgrunden.\nForslaget har været fremlagt i 4 ugers offentlig høring fra den 26. august og frem til den 23.\nseptember 2026. I høringsperioden er der modtaget fem bemærkninger/indsigelser, der alene\nvedrører lokalplanen. Forvaltningens resumé af høringssvarene fremgår af det vedlagte bilag.\nForslaget er til orientering vedlagt som bilag.\nForvaltningen anbefaler at tilrette kommuneplantillægget og lokalplanen for så vidt angår\nparkeringsbestemmelser, bebyggelsesprocent, krav til opholds- og friarealer samt at tilrette\ndetailhandelsbestemmelser.\nTillægget skal skabe det planmæssige grundlag for lokalplan 1218, der omfatter både den\ntidligere sygehusbebyggelse og området mellem Hyllings Allé og W.F. Welschs Vej.\nLokalplanområdet er i Kommuneplan 2025 omfattet af to rammer: 02.B.52 (boligformål) og\n01.C.32 (centerformål).\nDa lokalplanen afviger fra de gældende rammer i forhold til den geografiske afgrænsning,\nparkeringsnormen, kravet om fællesparkering, detailhandel, opholdsnormer og\nanvendelsesmuligheder, er det nødvendigt at udarbejde et kommuneplantillæg. Muligheden for\nat etablere fælles parkering opretholdes dog fortsat. Tillægget indebærer ændringer i\nrammeområderne 01.C.32 og 02.B.52 samt udlæg af et nyt rammeområde 02.B.55 til\nboligformål.\nI rammeområde 01.C.32 ophæves kravet om fællesparkering, der fastsættes bestemmelser om\ncykelparkering, og der gives mulighed for detailhandel i begrænset omfang med op til 1.000 m²\nsamlet areal i Bykvarteret, fordelt på udvalgsvarebutikker (maks. 150 m² pr. butik) og\ndagligvarebutikker (maks. 200 m² pr. butik). Rammeområdets afgrænsning justeres desuden.\nFor Rammeområde 02.B.52 fjernes kravet om fællesparkering og rammeområdets\nafgrænsning reduceres, idet Villakvarteret udskilles og overføres til en ny selvstændig\nboligramme. I den nye ramme 02.B.55 gives mulighed for åben-lav, tæt-lav- og etage\nboligbebyggelse, og der fastsættes bestemmelser for parkering og opholdsarealer."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Økonomiudvalget indstiller, at:\nKommuneplantillæg 2025:12 vedtages endeligt.\n\nHistorisk\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 9:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing, direktør, Teknik og Miljø, Anders\nDebel og chef i Teknik og Miljø, Karl Johan Legaard Jensen."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-10": {
+   "id": "holstebro-2026-12-15-byraadet-10",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 10,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Endelig behandling af lokalplan nr. 1218 for omdannelse af den tidligere sygehusgrund, Holstebro",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/KJLJ - TU – BY\nForslaget til lokalplan nr. 1218 for et område til en ny blandet bydel, som Byrådet den 25.\naugust 2026 besluttede at offentliggøre, har været fremlagt i 4 ugers offentlig høring frem til\nden 23. september 2026.\nLokalplanen giver mulighed for omdannelsen af den tidligere sygehusgrund til en åben,\nsammenhængende bydel med blandede funktioner, herunder boliger, erhverv, grønne\nområder, kultur og uddannelse. Samtidig skal planen sikre bevaring og transformation af\nområdets kulturhistorisk værdifulde bebyggelse, fastlæggelse af parkeringsnorm en\nsammenhængende grøn struktur med attraktive byrum.\nForslaget er til orientering vedlagt som bilag.\nI høringsperioden er der modtaget fem bemærkninger/indsigelser fra nærområdet.\nBemærkninger vedrører højden på dele af ny bebyggelse, placering af muligt p-hus, trafik og\ndetailhandelsbestemmelser. Forvaltningens resumé af høringssvarene samt anbefalinger til\nden videre behandling fremgår af det vedlagte bilag.\nForvaltningen anbefaler at tilrette kommuneplantillægget og lokalplanen for så vidt angår\nparkeringsbestemmelser, bebyggelsesprocent, krav til opholds- og friarealer samt at tilrette\ndetailhandelsbestemmelser."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknisk Udvalg indstiller, at:\nLokalplan nr. 1218 vedtages med de foreslåede ændringer i vedlagte retteark –\nunder forudsætning af, at tillæg nr. 12 til kommuneplan 2025 også vedtages.\n\nHistorisk\nBeslutning fra Teknisk Udvalg, den 2. december 2026, punkt 1:\nGodkendt som indstillet."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-11": {
+   "id": "holstebro-2026-12-15-byraadet-11",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 11,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Endelig behandling af lokalplan nr. 1263 - Boligområde ved Sikahjorten og Dåhjorten",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/KLJL - TU - BY\nForslaget til lokalplan nr. 1263 for et boligområde ved Dåhjorten og Sikahjorten i Holstebro,\nsom Byrådet den 25. august 2026 besluttede at offentliggøre, har været fremlagt i høring frem\ntil den 24. september 2026.\nFormålet med lokalplanen er at muliggøre tæt-lav bebyggelse i to mindre områder for at\nimødekomme den aktuelle efterspørgsel og understøtte ønsket om flere tæt-lav boliger i\nområdet. Lokalplanen har til formål at muliggøre etablering af op til 18 tæt-lav boliger fordelt på\nto adskilte områder med henholdsvis maksimalt 10 og 8 boligenheder samt at udlægge\nnødvendige supplerende arealer til vandhåndtering. Lokalplanen har desuden til formål at\nophæve den del af lokalplan nr. 1204, som er omfattet af nærværende lokalplan.\nLokalplanforslaget er vedlagt som bilag.\nDer er i forbindelse med høringen modtaget 2 høringssvar i form af indsigelser, bemærkninger\nog ændringsforslag - ét fra Grundejerforening Halgård Syd og én samlet fra naboer fra\nområdet. Høringssvarene vedrører bl.a. trafik- og parkeringsforhold, boligfordelingen,\nmanglende overensstemmelse med visionsplanen, grønne arealer og regnvandshåndtering.\nForvaltningen vurderer ikke, at høringssvarene bør give anledning til ændringer, bortset fra en\ngrafisk præcisering på kortbilag 2. Et notat med forvaltningens resumé af høringssvarene er\nvedlagt som bilag."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknisk Udvalg indstiller, at:\nLokalplanforslaget nr. 1263 vedtages endeligt med de anbefalede ændringer.\n\nHistorisk\nBeslutning fra Teknisk Udvalg, den 2. december 2026, punkt 2:\nGodkendt som indstillet."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-12": {
+   "id": "holstebro-2026-12-15-byraadet-12",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 12,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Forslag, Tillæg nr. 11 til Spildevandsplan - Forbedret rensning af fosfor på Holstebro Central Renseanlæg",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/TM - NMK - ØK - BY\nFolketinget har via en indsatsbekendtgørelse fastlagt ny regulering af\nspildevandsforsyningsselskabers fosforudledningen fra renseanlæg. Byrådet i Holstebro\nKommune vedtog på den baggrund den 16. december 2025 at tilkendegive overfor\nMiljøministeren, at myndighedsarbejdet for at reducere fosforudledningen fra 1,0 mg/L til 0,1\nmg/L på Holstebro Central Renseanlæg blev sat i gang.\nInitiativet for forbedret rensning på spildevandsrenseanlæg blev nationalt fastlagt som en del af\nudmøntningen af den nationale trepartsaftale, som understøtter opnåelse af god tilstand i\nvandmiljøet i Danmark.\nKommunalbestyrelsen skal som led i dette arbejde have ajourført spildevandsplanen, med\nhenblik på at hjemle det efterfølgende krav om implementering, som skal meddeles\nVestforsyning som et påbud om at forbedre renseforanstaltningerne på Holstebro Central\nRenseanlæg, hvor kravet til fosforudledningerne skal reduceres fra 1,0 mg/L til 0,1 mg/L. Det\ntidsmæssige krav for implementering af den forbedrede rensning er ifølge\nindsatsbekendtgørelsen den 22. december 2027. Vestforsyning renser allerede i dag ned til 0,3\nmg/L fosfor i spildevandsudledningen.\nForslag til Tillæg nr. 11 er udarbejdet med hjemmel i miljøbeskyttelsesloven.\nVestforsyning Spildevand A/S er blevet inddraget i forbindelse med udarbejdelsen af forslaget\ntil Spildevandsplan, lige som Vestforsyning blev inddraget forud for Byrådets beslutning i\ndecember 2025 om at fremme indsatsen for den forbedrede rensning.\nVed den statslige fastlæggelse af indsatsbekendtgørelsen er det lagt til grund, at reduktionen i\nforsforudledningen for Holstebro Centralrenseanlæg vil koste 10 mio. kr. Vestforsyning oplyser,\nat prisen forventes at være cirka 40 mio. kr. Den øgede fosforreduktion, med baggrund i de\nnuværende udledte vandmængder, vil forventeligt være i størrelsesorden 825 kg årligt. Med\nden ændrede omkostning er omkostningseffektiviteten på indsatsen forringet med en faktor\nfire, men da kravet er fastlagt i indsatsbekendtgørelsen, vurderes der ikke grundlag for at\nændre indsatsen. Det forventes, at reduktionen i fosfor i udledning vil medføre reduktion af i\nindsatskravet for Kvælstof i fjorden med en faktor 22. Dvs. ca. 18 tons kvælstof.\nTillæg nr. 11 er omfattet af reglerne i lov om miljøvurdering af planer og programmer og af\nkonkrete projekter (VVM). Der er derfor gennemført en screening efter miljøvurderingslovens §\n8, stk. 2. Screeningen viser, at tillægget ikke forventes at medføre væsentlige miljøpåvirkninger\nog på denne baggrund vurderes det, at tillægget ikke skal miljøvurderes efter\nmiljøvurderingslovens § 8.\nMed baggrund i ovenstående anbefaler forvaltningen, at Forslag til Tillæg nr. 11 til Holstebro\nKommunes Spildevandsplan 2020-2030 sendes i offentlig høring i 8 uger."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Natur-, Miljø- og Klimaudvalget indstiller og Økonomiudvalget anbefaler, at:\nForslag til Tillæg nr. 11 til Holstebro Kommunes Spildevandsplan 2020-2030, jf.\nbilag 1, godkendes med henblik på offentliggørelse i 8 uger.\nNatur-, Miljø- og Klimaudvalget bemyndiges til at godkende tillægget endeligt, med\nmindre der modtages væsentlige indsigelser mod tillægget.\n\nHistorisk\nBeslutning fra Natur-, Miljø- og Klimaudvalget, den 2. december 2026, punkt 1:\nGodkendt som indstillet.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 12:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing og direktør, Teknik og Miljø, Anders\nDebel."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-13": {
+   "id": "holstebro-2026-12-15-byraadet-13",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 13,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Forslag til revideret risikostyringsplan for Holstebro Midtby",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/TM - NMK - ØK - BY\nHolstebro midtby er udpeget som risikoområde efter EU’s oversvømmelsesdirektiv på grund af\nrisikoen for oversvømmelser fra Storå. Det forpligter Holstebro Kommune til at udarbejde en\nrisikostyringsplan for området. Da området var udpeget både i planperiode 1 og 2, skal der i\ndenne 3. planperiode udarbejdes en revurdering af den tidligere plan.\nRisikostyringsplanen viderefører i hovedtræk den overordnede strategiske tilgang fra den\ngældende plan, men der er sket væsentlige ændringer i planens forudsætninger og grundlag.\nSiden sidste planperiode er det hydrauliske grundlag for klimatilpasningsprojektet blevet\nopdateret. De nye analyser viser, at fremtidige ekstreme vandføringer i Storå kan blive større\nend tidligere antaget. Kommunen har derfor lagt et højt klimascenarie til grund for den videre\nplanlægning. Dette scenarie er valgt ud fra et forsigtighedsprincip, og fordi det vurderes at\nstemme bedst overens med den udvikling, der er observeret i de tilgængelige måleserier for\nStorå. Det er samtidig samme scenarie, som Kystdirektoratet har anvendt i den nationale\nkortlægning af vandløbsoversvømmelser for Holstebro.\nSiden den tidligere plan er højvandsværnet ved Vigen etableret. Den tidligere VVM-tilladelse til\nklimatilpasningsprojektet blev efter klagebehandling hjemvist, og kommunen arbejder derfor\nvidere med et nyt myndighedsgrundlag og en ny miljøkonsekvensvurdering. Anvendelse af\nVandkraftsøen til opmagasinering af vand er ind til videre opgivet.\nBegrundelsen for at der ikke arbejdes videre med magasinering i Vandkraftsøen hænger\nsammen med de ændrede hydrauliske forudsætninger, usikkerheden på udviklingen frem mod\nslutningen af århundredet samt juridiske og miljømæssige forhold knyttet til projektets\npåvirkning af ådalen og vandmiljøet.\nDe opdaterede analyser viser samtidig, at der fortsat kan opnås en væsentlig reduktion af\noversvømmelsesrisikoen uden Vandkraftsø-elementet i den nuværende projektfase.\nKommunen arbejder videre med ådalsdæmningen som hovedspor og med en tilgang, hvor\nbehovet for yderligere tiltag vurderes løbende.\nDe opdaterede nationale fare- og risikokort ændrer ikke grundlæggende vurderingen af den\noverordnede oversvømmelsesrisiko. Risikoen vurderes fortsat primært at være økonomisk, og\nder ses ikke væsentlige koncentrationer af særligt sårbare borgere eller institutioner i\nrisikoområdet. Der er dog fortsat særlig opmærksomhed på renseanlægget som kritisk teknisk\nanlæg.\nKommunens tilgang til risikostyring er i denne planperiode tydeligere baseret på robusthed\nfrem for en forestilling om, at risikoen kan fjernes helt. Anlæg, planlægning, varsling, beredskab\nog lokal robusthed skal spille sammen, så oversvømmelsesrisikoen reduceres væsentligt,\nsamtidig med at borgere og virksomheder fortsat skal være opmærksomme på hændelser, der\nkan overstige det fastlagte beskyttelsesniveau.\n\nPlanen præsenteres på kommunens hjemmeside, sammen med Risikostyringsplanen for\nVestlige Limfjord. Der findes i det vedlagte bilag et link til udkastet.\nVed vedtagelse af udkastet sendes planen i offentlig høring i 6 mdr. Når høringsperioden er\nafsluttet, indarbejdes indkomne bemærkninger. Planen skal være endeligt vedtaget senest d.\n27. oktober 2027. Sammen med planen udsendes forslag til afgørelse efter\nMiljøvurderingsloven."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Natur-, Miljø- og Klimaudvalget indstiller og Økonomiudvalget anbefaler, at:\nForslag til revurderet risikostyringsplan for Holstebro Midtby sendes i offentlig\nhøring i seks måneder.\n\nHistorisk\nBeslutning fra Natur-, Miljø- og Klimaudvalget, den 2. december 2026, punkt 2:\nGodkendt som indstillet.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 13:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing og direktør, Teknik og Miljø, Anders\nDebel."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-14": {
+   "id": "holstebro-2026-12-15-byraadet-14",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 14,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Forslag til risikostyringsplan for Vestlige Limfjord, Holstebro Kommune",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/TM - NMK - ØK - BY\nI 2024 blev Vestlige Limfjord, herunder Holstebro Kommunes kyststrækning ved Limfjorden,\nudpeget som risikoområde efter EU's oversvømmelses direktiv. Udpegningen skete på grund\naf risikoen for oversvømmelser fra fjorden. Denne udpegning forpligter Holstebro Kommune til\nat udarbejde en risikostyringsplan for området.\nRisikoområdet Vestlig Limfjord berører 9 kommuner, og oversvømmelser fra Vestlig Limfjord\nkan derfor påvirke områder på tværs af kommunegrænser. I det forberedende arbejde med\nindsatser for Vestlig Limfjord har undersøgelsen af muligheder for en evt. indsnævring af\nThyborøn Kanal haft særligt fokus, med henblik på at få vurderet om én større samlet løsning\nkan afhjælpe udfordringer på tværs af kommunerne. Dette er sket i et tværkommunalt/statsligt\nsamarbejde via den såkaldte accellerationspakke. Endelig afklaring på en løsning ved\nThyborøn foreligger ikke endnu.\nForslaget til Risikostyringsplan for Vestlig Limfjord beskriver oversvømmelsesrisiko,\nmålsætninger for håndtering af risikoen og fastlægger en række tiltag, der skal medvirke til at\nopfylde målsætningerne. Dette omfatter blandt andet at arbejde for at forebygge nye risici og\nbegrænse konsekvenser af fremtidens stormfloder fra Vestlig Limfjord i den kommende\nplanperiode.\nI risikostyringsplanen er der udpeget 2 områder, Handbjerg og Vinderup Vest, som vurderes\npotentielt udsatte for væsentlige konsekvenser af oversvømmelser fra Vestlig Limfjord. De\nudpegede områder er analyseret i forhold til, hvordan en 100-års hændelse i år 2100 forventes\nat påvirke områderne og er baseret på det af DMI senest anbefalede risikoscenarie\n(Risikoscenarie SSP3-7.0). Arbejdet med erosions- og højvandsbeskyttelse i det\nigangværende kommunale fællesprojekt i Handbjerg, fortsætter som hidtil indenfor\nafgrænsningen af det eksisterende kystbeskyttelseslag. Dette arbejde omfatter ikke beskyttelse\naf de øvrige truede områder i Handbjerg.\nStrategien for arbejdet med forslag til risikostyringsplanen for Vestlige Limfjord bygger på en\nadaptiv forvaltning. Dette betyder, at indsatserne løbende justeres i forhold til de faktiske\nklimaforandringer, og at der tages højde for konsekvenserne af en eventuel kommende fælles\nløsning med en indsnævring af Thyborøn Kanal. Planen indeholder ikke konkrete fysiske tiltag,\nmen lægger i stedet op til at forskellige muligheder for tiltag undersøges i første planperiode. At\nder ikke allerede nu peges på konkrete tiltag er begrundet i erfaringerne fra udpegningen af\nrisikoområdet ved Storå. Det er nødvendigt med et indledende fokus på yderligere\nundersøgelser og afklaringer inden der kan peges på konkrete løsninger.\nRisikostyringsplanen er en strategisk plan og medfører ikke i sig selv økonomiske dispositioner\neller oplæg til fremtidige anlægsbevillinger for Holstebro Kommune. Det kan imidlertid ikke\nafvises, at der i arbejdet med videre afklaringer kan opstå behov for prioritering af\nressourcer/økonomi til nærmere undersøgelser. Når dette er konkret afklaret, vil dette blive\nrejst med henblik på nærmere stillingtagen. Undersøgelser og evt. senere realisering af\n\nfremtidige indsatser kan, afhængig af de løsningsmodeller og indsatser der afdækkes,\npotentielt ske via både stat, kommune og forsyningsselskab samt via lodsejere, som ifølge\ndansk lovgivning har det formelle ansvar for at sikre egen grund og værdier.\nPlanen udarbejdes for en seksårig periode og skal koordineres med kommunens øvrige\nplanlægning, herunder kommuneplan, klimatilpasningsplan, spildevandsplan og\nberedskabsplan.\nPlanen præsenteres på kommunens hjemmeside, sammen med Risikostyringsplanen for\nStorå. Der findes i det vedlagte bilag et link til udkastet.\nVed vedtagelse af udkastet sendes planen i offentlig høring i seks måneder. Når\nhøringsperioden er afsluttet, indarbejdes indkomne bemærkninger. Planen skal være endeligt\nvedtaget senest den 22. oktober 2027. Sammen med planen udsendes forslag til afgørelse\nefter Miljøvurderingsloven."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Natur-, Miljø- og Klimaudvalget indstiller og Økonomiudvalget anbefaler, at:\nforslag til Holstebro Kommunes Risikostyringsplan for Vestlige Limfjord vedtages\nsom forslag og sendes i offentlig høring i seks måneder.\n\nHistorisk\nBeslutning fra Natur-, Miljø- og Klimaudvalget, den 2. december 2026, punkt 3:\nGodkendt som indstillet.\nUdvalget beslutter, at der i høringsperioden skal afholdes et borgermøde omkring\nrisikostyringsplanen. Mødet afholdes i Handbjerg eller Vinderup.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 14:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing og direktør, Teknik og Miljø, Anders\nDebel."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-15": {
+   "id": "holstebro-2026-12-15-byraadet-15",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 15,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Forlængelse af lejeaftale for vederlagsfri udleje af areal til Sir-Lyngbjerg Centret",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "AD/AV – TU – ØK – BY\nHolstebro Kommune indgik i 2004 en lejeaftale med den selvejende institution Sir-Lyngbjerg\nCentret om vederlagsfri leje af de kommunale arealer, hvorpå centrets bygninger og anlæg er\nbeliggende.\nI forbindelse med til- og ombygning samt optagelse af realkreditlån har Sir-Lyngbjerg Centret\nansøgt om at få forlænget udløbet af lejeaftalen til 2056, mod i dag 2034.\nForvaltningen vurderer, at der ikke foreligger forhold, der er til hinder for, at lejeaftalen\nforlænges frem til udløbet den 30. november 2056.\nDen nye aftale for vederlagsfri leje af de kommunale arealer er opdateret med de\nbestemmelser, der er kommet til siden 2004, herunder krav om pesticidfri drift og vedligehold.\nLejeaftalen er vedlagt som bilag."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Teknisk Udvalg indstiller og Økonomiudvalget anbefaler, at:\ndet fremlagte forslag til lejeaftale om udleje af areal til Sir-Lyngbjerg Centret\ngodkendes.\n\nHistorisk\nBeslutning fra Teknisk Udvalg, den 2. december 2026, punkt 6:\nGodkendt som indstillet.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 15:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing og direktør, Teknik og Miljø, Anders\nDebel."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-16": {
+   "id": "holstebro-2026-12-15-byraadet-16",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 16,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Børnesagsbarometret 2026",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "HS/EJ - BFU - ØK - BY\nPå vegne af Socialministeriet har Ankestyrelsen offentliggjort Børnesagsbarometret 2026.\nFormålet med Børnesagsbarometret er at undersøge den aktuelle juridiske kvalitet i\nkommunernes sagsbehandling af sager om børn og unge i udsatte positioner. Resultatet\nbygger på gennemgang af 385 sager fra alle landets kommuner. Der er ikke tilstrækkeligt\ndatagrundlag til at konkludere på den enkelte kommunes kvalitet i sagsbehandlingen.\nBørnesagsbarometret 2026 er vedlagt som bilag 1.\nBørnesagsbarometeret viser blandt andet, at kommunerne generelt har udfordringer med at\noverholde reglerne i barnets lov på tre områder:\n1. Børnefaglige undersøgelser, jf. barnets lov §§ 20-22. Den mest udbredte fejl er:\nAt tidsfristen på fire måneder overskrides, uden at der foretages en foreløbig\nvurdering.\n2. Planer, jf. barnets lov §§ 91 og 108. Den mest udbredte fejl er:\nAt der ikke tages stilling til behovet for en plan i forbindelse med afgørelser om\nstøttende indsatser efter barnets lov § 32.\n3. Opfølgning på indsatser, jf. barnets lov § 95. De mest udbredte fejl er:\nAt første opfølgning ikke foretages inden for tidsfristen\nAt der ved første opfølgning ikke vurderes, om der er behov for at justere en\neksisterende plan eller udarbejde en plan\nAt beslutninger om fremtidig opfølgning ikke begrundes over for barnet.\nBørnesagsbarometret 2026 viser imidlertid også, at kommunerne i vid udstrækning overholder\nflere af de indledende lovkrav:\nDet handler fx om overholdelse af 24-timersfristen for vurdering af underretninger. Det sker i 93\nprocent af sagerne, samtidig med at screening gennemføres i 88 procent af sagerne. Der\nafholdes i 96 procent af sagerne med mistanke om overgreb samtale med barnet. I et flertal af\nsagerne overholdes lovkravene ved valg af indsats, og i cirka en tredjedel af sagerne\niværksættes en indsats, mens afdækningen eller den børnefaglige undersøgelse stadig er i\ngang.\nDet kan oplyses, at sagsgennemgang og ledelsestilsyn i Familiesektionen på disse områder\nogså generelt viser en høj grad af lovoverholdelse i Holstebro Kommune.\nAnkestyrelsen har ved brev af 22. oktober 2026 henvendt sig til alle 98 kommuner.\n\nHenvendelsen er vedlagt som bilag 2.\nAnkestyrelsen har bedt om en beskrivelse af:\n1. hvordan Byrådet eller det stående udvalg har behandlet Børnesagsbarometret 2026, og\n2. hvilke foranstaltninger Byrådet har besluttet at iværksætte for at imødekomme de mest\nudbredte fejl på følgende områder:\nbørnefaglige undersøgelser\nplaner\nopfølgning på indsatser.\nBesvarelsen til Ankestyrelsen sker gennem udfyldelse af et skema.\nForvaltningen har sammenholdt Ankestyrelsens resultater med sagsdokumentation i\nfagsystemet DUBU og data fra gennemgang af kommunens aktive børnefaglige\nundersøgelser. Derudover er der gennemført et ekstraordinært ledelsestilsyn på 15 sager\nvedrørende barnets plan og ungeplan samt foretaget opfølgning på de tre sager fra Holstebro\nKommune, der indgår i Børnesagsbarometeret.\nSammenfattende viser stikprøveundersøgelserne fra Holstebro Kommune, at kommunen\noverordnet set er på niveau med landsgennemsnittet. Nedenfor redegøres der for hvert af de\ntre områder, hvor der er de mest udbredte fejl - børnefaglige undersøgelser, barnets plan og\nungeplan samt opfølgning på indsatser.\nBørnefaglige undersøgelser\nEfter barnets lov § 20, stk. 3, skal en børnefaglig undersøgelse afsluttes senest fire måneder\nefter, at kommunen bliver opmærksom på, at et barn eller en ung kan have behov for særlig\nstøtte. Kan fristen undtagelsesvis ikke overholdes, skal kommunen udarbejde en foreløbig\nvurdering og afslutte undersøgelsen snarest muligt derefter.\nPå landsplan var lovkravene til iværksættelse og afslutning af børnefaglige undersøgelser\noverholdt i 36 procent af de 100 undersøgte sager. I de øvrige 64 procent er lovkravene ikke\nopfyldt, hyppigst fordi firemåneders-fristen er overskredet uden der er lavet en foreløbig\nvurdering. Børnesagsbarometeret viser desuden, at børnefaglige undersøgelser og\nafdækninger ofte tager lang tid: En femtedel af afdækningerne og en fjerdedel af de\nbørnefaglige undersøgelser tog mere end seks måneder.\nI Holstebro Kommune viser gennemgangen af 76 aktive undersøgelser følgende: I 63 af\nsagerne er fristen ikke overholdt og der er i sagerne ikke taget stilling til foreløbige vurderinger.\nDette svarer til 83 procent af sagerne.\nBarnets plan og ungeplan\nEfter barnets lov §§ 91 og 108 skal kommunen tage stilling til behovet for en plan, når der\ntræffes afgørelse om en indsats efter § 32, stk. 1. Hvis kommunen vurderer, at der er behov for\nen plan, skal den udarbejdes senest tre måneder efter afgørelsen.\n\nPå landsplan var der i de 221 afgørelser i 81 procent af sagerne hverken udarbejdet en barnets\nplan/ungeplan eller dokumenteret en vurdering af, om der var behov for én. Barnets\nplan/ungeplan var på nationalplan udarbejdet rettidigt i 7 procent af afgørelserne.\nI Holstebros ekstraordinære ledelsestilsyn var der taget stilling til behovet for barnets plan eller\nungeplan i 9 ud af 15 sager (60 procent).\nOpfølgning på indsatser\nEfter barnets lov § 95 skal kommunen følge op på barnets trivsel og udvikling, når der er\niværksat en indsats efter barnets lov § 32, stk. 1 (støttende indsats). Første opfølgning skal ske\npå det tidligste af følgende tidspunkter: når afdækningen eller den børnefaglige undersøgelse\ner afsluttet, hvis indsatsen er iværksat sideløbende hermed, eller senest tre måneder efter, at\nindsatsen er iværksat.\nPå landsplan var første opfølgning gennemført inden for fristen i knap halvdelen af sagerne (49\nprocent) af de 106 undersøgte afgørelser. Ankestyrelsen peger også på mangler i vurderingen\naf, om en plan skal udarbejdes eller justeres, og i begrundelsen over for barnet for beslutninger\nom den fremtidige opfølgning.\nI Holstebro Kommunes ekstra ledelsestilsyn var første opfølgning rettidig afholdt i 7 ud af 15\nsager (47 procent).\nHvilke foranstaltninger iværksættes i Holstebro Kommune på baggrund af\nBørnesagsbarometret:\nKommunalbestyrelsen er blevet bedt om at orientere Ankestyrelsen om, hvilke foranstaltninger\nder besluttes iværksat som følge af Børnesagsbarometrets resultater.\nForvaltningen har allerede iværksat en række initiativer, der retter sig mod de udfordringer,\nsom Børnesagsbarometret og forvaltningens egne undersøgelser viser. Dette arbejde\nfortsætter.\nFokus på strammere friststyring for børnefaglige undersøgelser\nForvaltningen vil revidere arbejdsgangsbeskrivelsen for registrering af børnefaglige\nundersøgelser i fagsystemet DUBU. Derudover vil teamlederne i Familiesektionen månedligt\ngennemgå sagslister og følge op på sager i risiko for overskridelse.\nHvis en undersøgelse ikke kan afsluttes inden fristen, eksempelvis hvis der mangler en\nlægeerklæring, statusudtalelse fra speciallæge eller forældrekompetenceundersøgelse, skal\nrådgiveren dokumentere en foreløbig faglig vurdering inden fristens udløb jf. lovgivningens\nkrav.\nDe 76 igangværende aktive undersøgelser gennemgås med henblik på at revurdere barnets\nstøttebehov og planlægge færdiggørelsen af undersøgelsen.\nSystematisk stillingtagen til barnets plan og ungeplan og rettidig og faglig begrundet\nopfølgning\n\nPraksis er i dag, at teamleder og den enkelte børne- og ungerådgiver hver 8. uge gennemgår\nsagsstammen. Forvaltningen vil øge sagsgennemgangen til hver 4. uge med henblik på\ntidligere at blive opmærksom på rettidig og faglig begrundet opfølgning.\nPraksis er i dag, at der ved sagsgennemgangen i højere grad har været haft fokus på\nindsatsens fremdrift frem for om børne- og ungerådgiveren har dokumenteret, om barnets plan\neller ungeplan fx skulle justeres.\nArbejdsgangen skal desuden kvalitetssikre, at behovet for ungeplan vurderes, når den unge\nfylder 16 år.\nLedelsesopfølgning og læring\nForvaltningen vil fortsat prioritere de løbende ledelsestilsyn og videreudvikle de systematiske\nsagsgennemgange mellem teamlederne og de enkelte børne- og ungerådgivere i\nFamiliesektionen. Formålet er at understøtte en mere ensartet faglig praksis, styrke\ndokumentationen og sikre, at der følges op på konstaterede mangler.\nTeamlederne følger op på de ugentlige teammøder med overholdelse af frister og\ndokumentation, via sagsgennemgange, løbende ledelsestilsyn og faglig sparring med\nmedarbejderne og i lederteamet.\nResultaterne bruges til læring i rådgivergrupperne og til at justere arbejdsgange og vurdere\nbehovet for yderligere støtte.\nLærings- og udviklingsforløb med Ankestyrelsen og Social- og Boligstyrelsen\nForvaltningen arbejder kontinuerligt med at styrke den fortsatte implementering af barnets lov\nsamt kvaliteten og systematikken i sagsbehandlingen. Der er i den forbindelse gennemført en\nrække konkrete initiativer, herunder et læringsforløb i samarbejde med Social- og\nBoligstyrelsen og Ankestyrelsen, som blev afsluttet i foråret 2026.\nForvaltningen har været i dialog med Ankestyrelsen om muligheden for at deltage i et nyt\nlærings- og udviklingsforløb. Konceptet er af Ankestyrelsen og Social- og Boligstyrelsen under\nudvikling. Konceptet skal give den enkelte kommune en mere målrettet understøttelse med\nafsæt i de lokale konkrete behov. Holstebro Kommune ønsker at indgå i et sådant forløb for at\nstyrke læringen og udviklingen på området og understøtte den juridiske kvalitet i\nsagsbehandlingen af sager om børn og unge i udsatte positioner.\nStyrket bemanding og oplæring\nFor at sikre kvaliteten i sagsarbejdet i børne- og ungesager er det grundlæggende nødvendigt\nat have fokus på, at der er balance i forholdet mellem sagstal og sagstyngde hos den enkelte\nbørne- og ungerådgiver samt deres kompetencer. Forvaltningen vurderer, at sygemeldinger og\nflere nyansættelser har gjort det vanskeligere at overholde fristerne. De nye medarbejdere har\nnaturligvis haft behov for oplæring, hvilket også har taget tid fra erfarne rådgiveres egne sager.\nForvaltningen vil også revidere proceduren, når der er sygdom eller fravær blandt børne- og\nungerådgiverne. Formålet er at forebygge sårbarhed ved fravær og derigennem øge kvaliteten\n\ni sagsbehandlingen.\nSamtidig er der ifm. Budget 2027 - 2030 tilført midler til ansættelse af flere børne- og\nungerådgivere i Familiesektionen. Flere rådgivere skal styrke kapaciteten og understøtte mere\nrettidig sagsbehandling. Introduktion og sidemandsoplæring skal samtidig give nye rådgivere et\ngodt fagligt afsæt og understøtte en stabil medarbejdertilknytning.\nSamlet vurderer forvaltningen, at de allerede iværksatte og kommende initiativer kan styrke\nefterlevelsen af barnets lovs processuelle krav og bidrage til at afhjælpe de udfordringer, som\nBørnesagsbarometret 2026 har påvist, og som Ankestyrelsen har anmodet\nkommunalbestyrelsen om at følge op på. Børnesagsbarometret viser ikke noget om kvaliteten i\nindsatserne eller progressionen for barnet eller den unge, men alene en vurdering af omfanget\naf overholdelse af de juridiske krav."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Børne- og Familieudvalget indstiller og Økonomiudvalget anbefaler, at:\nforanstaltningerne for at imødekomme de mest udbredte fejl på områderne:\nbørnefaglige undersøgelser, planer, opfølgning på indsatser, godkendes.\nforvaltningen orienterer Ankestyrelsen om Byrådets behandling af\nBørnesagsbarometret 2026.\n\nHistorisk\nBeslutning fra Børne- og Familieudvalget, den 3. december 2026, punkt 10:\nGodkendt som indstillet.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 16:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-17": {
+   "id": "holstebro-2026-12-15-byraadet-17",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 17,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Minimumsnormeringer og fastsættelse af forældrebetalingstakster",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "HS/KB - BFU - ØK - BY\nPå dagtilbudsområdet er der sket en del lovændringer og præciseringer i forhold til lov om\nminimumsnormeringer, som har betydning for 2027. Dette påvirker både økonomien og\nforældrebetalingstaksterne, da driftsudgifterne til området øges.\nHolstebro Kommune kompenseres ved lovændringer ud fra en landsgennemsnitlige\nbetragtning. Beregningerne har dog vist, at kompensationerne fra staten ikke er tilstrækkelige.\nHerunder følger en opsummering af de lovændringer og aftaler, som har konsekvens for\nbudgettet i 2027 og frem.\nI 2025 skete der en ændring af bekendtgørelsen til Lov om minimumsnormeringer ift.\nmedarbejdere i beskæftigelsesordninger. Konsekvensen er, at ca. 10 stillinger - svarende\ntil ca. 4 mio. kr. årligt, ikke må indgå i beregningen. For at sikre overholdelse af loven skal\nde ca. 10 stillinger erstattes af andre medarbejdere, hvorfor der er foretaget et budgetflyt\nfra dagtilbudsområdets fælleskonto til de decentrale enheder på 4 mio. kr. (ud fra 2025\nniveau).\nLøft af dagtilbud: Fra 2027 ændres reglerne for opgørelse af minimumsnormeringer,\nsåledes pædagogiske ledere ikke længere kan tælle med i beregningen, ligesom\nforældrebetalingen sænkes fra max 25,0% til 21,3%. Samlet viser beregningerne, at\nHolstebro Kommune på dette område er blevet underfinansieret med 4,5 mio. kr., og\nKommunen skal derfor selv tilføre yderligere ressourcer for at kunne opfylde\nnormeringskravene.\nMinimumsnormeringerne skal gælde helt frem til skolestart uanset at et barn måtte være\nstartet i SFO/førskole. Til at sikre dette har Holstebro Kommune modtaget 2,9 mio. kr. fra\n2027 og frem. Forvaltningens beregninger viser, at den faktiske udgift forventes at være\ncirka 7,5 mio. kr. Underfinansieringen er således ca. 4,6 mio. kr.\nSom det fremgår af ovenstående gennemgang, er der samlet set en underfinansiering på ca.\n13,1 mio. kr. årligt. Der er i budgetaftalen 2027-2030 tilført 0,5 mio. kr. i 2027 og 4,5 mio. kr. i\n2028 og frem til dækning af løft af dagtilbud.\nTabel: Oversigt med økonomiske udfordringer på\nområdet med minimumsnormeringer (mio. kr.)\nTiltag\n\nBeskæftigelsesordninger\nud af opgørelsen\n\nLøft af dagtilbud\n\nFørskole - dækning frem\ntil skolestart\n\nI alt\n\nFinansiering\nBudgetaftale 2027-2030\nBalance\n\nBørne- og Familieudvalget forventes at kunne finansiere de 4 mio. i 2027 ift.\nbeskæftigelsesordningen fra dagtilbudsområdets fællesbudget, hvor der endnu er råderum\nsom følge af sammensætningen i pasningsordninger og faldende børnetal.\nOvenstående ændringer medfører, at der i budget i 2027 sker en omprioritering af midler inden\nfor Dagpasning og Børnesundhedsområdet for at kunne overholde Lov om\nminimumsnormeringer.\nÆndring i forældrebetalingstakster\nByrådet besluttede på møde 17. november 2026 en ændring af forældrebetalingstaksterne.\nOmprioritering af midler til dagtilbudsområdet omfattet af minimumsnormeringer medfører, at\ndriftsudgifterne øges, hvilket har betydning for forældrebetalingstaksterne. Derfor skal de nye\nforældrebetalingstakster igen godkendes af Byrådet. Der er et varsel på 3 måneder til\nforældrene, hvorved de nye takster kan træde i kraft 1. april 2027.\n\nEgenbetaling\nVedtaget\nEgenbetaling\npr. måned for egenbetaling\nfra 1. april\nen\nfra 1. januar\nheldagsplads\nDagpleje\n\nVuggestue\n\nBørnehave\n\nDe af Byrådet tidligere vedtagne tilskud til pasning af egne børn ændres:\n\nVedtaget\ntilskud\nfra 1. januar\n\nTilskud pr.\nmåned\nfra 1. januar\n\nTilskud pr.\nmåned\nfra 1. april\n\n0-2 årige\n\n3-5 årige\n\nTilskud til\npasning af egne\nbørn\n\nUdover ovenstående ændringer i minimumsloven påvirkes budgettet på området også af\nudbygningen af nye vuggestuepladser. Udbygningen af vuggestuepladser har således en\nhøjere enhedsudgift pr. barn fremfor dagpleje. Forskellen er på ca. 40.000 kr. pr. barn. Indtil\nvidere har det været muligt at finansiere dette inden for Børne- og Familieudvalgets\nøkonomiske ramme.\nMed budgetaftalen 2027-2030 er der truffet beslutning om udvidelse af nye vuggestuepladser\npå ca. 25 nye vuggestuepladser i 2027 og yderligere ca. 25 pladser i 2028. Omregnet giver\ndette en ekstraudgift på 1 mio. kr. fra 2028 og 2 mio. kr. fra 2029 og frem. Der er endnu ikke\ntaget stilling til finansieringsmulighederne, men vil ske i forbindelse med frigivelse af\nanlægsmidlerne.\nSamtidig tages netto 24 nye vuggestuepladser i brug i Hornshøj i efteråret 2027, hvilket vil\nmedføre en øget udgift på 1,0 mio. kr. årligt grundet den højere enhedspris i vuggestue. Den\neksakte merudgift i forbindelse med vuggestuepladserne i Hornshøj vil afhænge af det\nsamlede antal vuggestuepladser, som er i brug.\nForvaltningen følger udviklingen i minimumsnormeringen. Børne- og Familieudvalget vil som\nminimum følge udviklingen i forbindelse med de politiske budgetopfølgninger, hvor det også\nvurderes, om ubalancen kan finansieres inden for Børne- og Familieudvalgets samlede\nbudgetramme.\nØkonomi har ingen bemærkninger til det økonomiske indhold i sagen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Børne- og Familieudvalget indstiller og Økonomiudvalget anbefaler, at:\nde ændrede forældrebetalingstakster for 2027 som følge af øget driftsbudget med\nvirkning fra 1. april 2027 godkendes.\ndet ændrede tilskud til pasning af egne børn for 2027 fra 1. januar 2027 og 1. april\n2027 godkendes.\n\nHistorisk\nBeslutning fra Børne- og Familieudvalget, den 3. december 2026, punkt 9:\nGodkendt som indstillet.\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 17:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-18": {
+   "id": "holstebro-2026-12-15-byraadet-18",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 18,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Kvalitetsstandarder for sundhedsområdet for 2027",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "YBJ/RTP – SOU - ØK - BY\nKvalitetsstandarderne på sundheds- og ældreområdet indeholder generel oplysning til\nborgerne om den hjælp, de kan forvente at modtage fra kommunen.\nKvalitetsstandarderne beskriver den ramme, som ydelserne visiteres ud fra og som sammen\nmed de lovfastsatte rammer, det afsatte budget og serviceniveau for området, angiver den\npolitiske prioritering. Som udgangspunkt behandles og godkendes kvalitetsstandarderne af\nkommunalbestyrelsen for ét år ad gangen.\nNy Ældrelov:\nRegeringen har vedtaget en ny ældrelov pr. 1. juli 2025. Ældreloven erstatter dele af\nserviceloven for ældre borgere, som beskrevet i Holstebro Kommunes Pleje- og\nOmsorgsforløb. Serviceloven vil dog fortsat gælde for personer under folkepensionsalderen og\nandre udsatte grupper. Vedhæftede kvalitetsstandarder er blevet korrigeret ud fra disse\nændringer.\nSocial- og Sundhedsudvalget sendte den 3. november udkast til kvalitetsstandarder for\nSundhedsområdet for 2027 i høring i hhv. Handicapråd og Seniorråd.\nSeniorrådet har ingen bemærkninger til høringsmaterialet.\nHandicaprådet har bemærkninger vedr. følgende punkter (se vedhæftede bilag):\nSkift af sengelinned\nDagcenter og adgang til transport\nDigital træning\nKorttidspladser og sammenhæng i overgangen\nIndividuel vurdering, selvbestemmelse og tilgængelighed"
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Social- og Sundhedsudvalget indstiller og Økonomiudvalget anbefaler, at:\nkvalitetsstandarderne for 2027 godkendes.\n\nHistorisk\nBeslutning fra Social- og Sundhedsudvalget, den 1. december 2026, punkt 6:\n\nGodkendt som indstillet\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 18:\nSagen sendes til Byrådet med anbefaling af indstillingen.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
+  },
+  "holstebro-2026-12-15-byraadet-19": {
+   "id": "holstebro-2026-12-15-byraadet-19",
+   "kommune": "Holstebro",
+   "udvalg": "Byrådet",
+   "dato": "2026-12-15",
+   "type": "dagsorden",
+   "nr": 19,
+   "kilde": "https://dagsordener.holstebro.dk/vis?id=64500626-d459-4089-a16f-dc4f076b8339",
+   "hentet": "2026-12-10T12:50:37.970Z",
+   "titel": "Tilskud til Mentorshoppen i 2027",
+   "afsnit": [
+    {
+     "titel": "Sagsfremstilling",
+     "tekst": "RBN - ØK - BY\nMentorshoppen blev dannet i slutningen af 2016 som en frivillig forening, der organiserer\nfrivillige mentorer, der hjælper unge, der mangler et fællesskab. Formålet var at lave et sted,\nhvor unge selv kunne henvende sig – deraf navnet – for at få en mentor. Det har været en\nvigtig præmis, at de unge ikke blev visiteret til stedet, hvorfor det i høj grad har været unge i\ngang med en uddannelse eller et job og i risiko for at falde ud, som var fokus. Den frivillige\nsamskabelse var et afgørende princip for initiativet. Mentorshoppen har således altid været et\nsocialt tilbud og jobcentret har ikke visiteret borgere. Man forventede dengang 45 unge\nløbende og ca. 50 mentorer.\nOprindeligt blev foreningen tildelt 10.000 kr., til sekretærbistand i form af en seniorjobber og\nmulighed for at blive huset i lokaler tilstødende til Cafe Utopia, gennem reglerne på\nServicelovens § 18 gennem Social- og Sundhedsudvalget.\nFra 2018 forøgedes bevillingen gennem en overførsel fra Arbejdsmarkedsudvalget til Socialog Sundhedsudvalget til øremærket §18-bevilling, dels fordi puljen til §18 var blevet beskåret\nog dels fordi man ønskede at understøtte den frivillige samskabelse. Derudover flyttede\nMentorshoppen til Code-of-Care-huset og kunne ikke længere få assistance af en seniorjobber.\nI en årrække har bevillingen derfor ligget på 4-500.000 kr.\nMentorshoppen har i den seneste periode fra 2025-2026 været finansieret med 462.390 kr. i\n2025 og 501.327 kr. i 2026 via §18 midler overført fra Arbejdsmarkedsudvalget til Social- og\nSundhedsudvalget. Senest har Mentorshoppen haft omkring 14 personer i gennemsnit i forløb\nog ca. 30 mentorer. Der er ikke afsat finansiering til Mentorshoppen i 2027 og frem.\nMentorshoppen har meddelt, at den stopper aktiviteterne i forbindelse med bevillingens udløb.\nMentorshoppen har i den forbindelse et restbeløb på ca. 50.000 kr. som vil skulle\ntilbagebetales til Holstebro Kommune.\nØkonomiudvalget har på møde den 11. november 2026 drøftet mulighederne for at videreføre\nMentorshoppen på et lavere økonomisk niveau. Forvaltningen har derfor rettet henvendelse til\nformanden for Mentorshoppen, som har givet tilsagn om en proces, hvor de gentænker deres\nopgave og format. Dette arbejde skal senest ligge klar til byrådets budgetseminar i august\n2027. Byrådet tager i forbindelse med budget 2028 stilling til en evt. videreførelse af bevilling.\nEn eventuel bevilling til Mentorshoppen i 2027 kan finansieres på forskellig vis. Et forslag\nkunne eksempelvis være, at Økonomiudvalget finder 100.000 kr. indenfor egen ramme og\nArbejdsmarkedsudvalget finder tilsvarende beløb på 100.000 kr. indenfor egen ramme således,\nat der meddeles budgetomplacering for samlet 200.000 kr. til Social- og Sundhedsudvalget til\nøremærket bevilling under § 18-reglerne. Hertil kan Mentorshoppen gives mulighed for at\nbeholde restbeløbet fra bevillingen i 2026, hvilket betyder et samlet tilskud til Mentorshoppen\nArbejdsmarkedsudvalget drøftede løsningsmodellen på møde den 30. november 2026 og er\n\nindforstået med at finansiere 100.000 kr. til ordningen i 2027 indenfor eget budget.\nØkonomi har ingen bemærkninger til det økonomiske indhold i sagen."
+    },
+    {
+     "titel": "Indstilling",
+     "tekst": "Et flertal af Økonomiudvalget indstiller, at:\nDer skal ydes støtte til Mentorshoppen i 2027\nFinansiering i 2027 sker med overførsel af mindreforbruget i 2026, 100.000 kr.\nindenfor Arbejdsmarkedsudvalgets ramme og 100.000 kr. finansieret af de likvide\nmidler.\n\nHistorisk\nBeslutning fra Økonomiudvalget, den 9. december 2026, punkt 19:\nEt flertal af Økonomiudvalget bestående af Kenneth Tønning (V), Per N. Mortensen (V), Klaus\nFlæng (A), Lene Dybdal (A), Torben Gudiksen (B), Henrik Mortensen (B), Karsten Filsø (F),\nGreta Mona Rusbjerg (O), Helle Husted Lehmann (Æ) og Tom Moesgaard Bro (C) sender\nsagen til Byrådet med anbefaling af indstillingen, således af finansiering i 2027 sker med\noverførsel af mindreforbruget i 2026, 100.000 kr. indenfor Arbejdsmarkedsudvalgets ramme og\n100.000 kr. finansieret af de likvide midler.\nNiels Grønbæk Jensen (I) stemte imod, da han ønsker finansiering af de 200.000 kr. inden for\nArbejdsmarkedsudvalgets ramme og ikke med delt finansiering med 100.000 via de likvide\nmidler.\nFra forvaltningen deltog direktør for Staben, Ellen Dissing."
+    }
+   ],
+   "bilag": []
   }
  },
  "sitemaps": {
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=367041ee-899b-48d3-b47d-b9574c7206a8": {
    "senest": "2026-11-03",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=c3ae97a4-c858-4fd6-9a86-2f72e254119e": {
    "senest": "2026-10-27",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=38dd67b3-8996-4cb4-b5eb-1b610bee2df4": {
    "senest": "2026-10-19",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=0f1bd7eb-70c9-4252-8ac8-3150916f7a59": {
    "senest": "2026-11-18",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=3186f607-40bc-4b53-941f-ce0310512ce0": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=9b55f7d0-0b5c-45b0-bf38-5f60632cd328": {
    "senest": "2026-11-04",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=79ebb917-2d47-48f7-9968-e7a7b4919a72": {
    "senest": "2026-10-05",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=fd933be2-8372-471f-a409-a9d0973f0b88": {
    "senest": "2026-11-20",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=e29f5f14-7187-400e-b5e5-8812d6fa40b1": {
    "senest": "2026-12-02",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=cbaadf10-6cbf-4f21-b4d2-aafcff354a7b": {
    "senest": "2026-11-24",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=163d0d13-e5bc-4fd5-afa7-e4668a2ab407": {
    "senest": "2026-09-29",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=3499fdb9-67e9-480a-b5d1-1f4ee16f28d3": {
    "senest": "2026-10-31",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=58e7b3a5-ffae-46bd-bd7e-e3a3ae7de71a": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=92d1a66c-14ed-43a4-ba23-43507f46f998": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=e1080533-07c7-4829-a693-e2831e335b74": {
    "senest": "2026-11-19",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=f8b4e9f3-b582-4de8-8698-37dca8a3165f": {
    "senest": "2026-11-25",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=4d9a8daf-66e1-4e7e-8343-87bbc6017db8": {
    "senest": "2026-11-24",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=c1497bd9-0208-4052-8a36-a0b43530793e": {
    "senest": "2026-11-30",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=bbff13a0-d859-466f-9e65-ba43e943c493": {
    "senest": "2026-12-09",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=1f4b3a87-b167-4bab-b059-349e13670314": {
-   "senest": "2026-12-04",
-   "tjekket": "2026-12-09"
+   "senest": "2026-12-10",
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=0a7ba8bb-33a5-4d9f-bfda-13e323a24698": {
    "senest": "2026-12-02",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=0f06f666-6cff-4c0d-ba15-e256f80ff921": {
-   "senest": "2026-12-09",
-   "tjekket": "2026-12-09"
+   "senest": "2026-12-10",
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=e212ced3-d561-4394-aa9e-f88baa2e8e77": {
    "senest": "2026-11-24",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=f45020a5-03dc-4277-919b-6408fb352d2e": {
    "senest": "2026-12-09",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=3b683243-f043-487c-9dce-8d1bbf73a155": {
    "senest": "2026-11-24",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=61a47113-4ba8-40b8-b84e-c355856b3515": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=ada9da42-1f7c-4d62-bc61-f5035ba70e67": {
    "senest": "2026-12-04",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=24d333fb-a878-46f3-b662-dbe229c83910": {
-   "senest": "2026-11-18",
-   "tjekket": "2026-12-09"
+   "senest": "2026-12-10",
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=712c3db6-c563-4300-acea-0c18cc596dd4": {
    "senest": "2026-12-01",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   },
   "https://dagsordener.holstebro.dk/Sitemap/StaticPages": {
    "senest": "",
@@ -19524,10 +19970,10 @@
   },
   "https://dagsordener.holstebro.dk/Sitemap/ForCommittee?committeeId=e93ebd48-9d31-4f5c-8227-f72c1115e630": {
    "senest": "2026-11-02",
-   "tjekket": "2026-12-09"
+   "tjekket": "2026-12-10"
   }
  },
  "parser": 3,
- "opdateret": "2026-12-09T18:20:40.110Z",
+ "opdateret": "2026-12-10T12:50:37.972Z",
  "kommune": "Holstebro"
 }
