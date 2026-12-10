@@ -181,7 +181,8 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
     href: (s) => `../../${s.url}`, billede: (s) => `../../${billedeSti(s)}`,
     tag: (s) => s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : "",
     navn: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">${esc(m.udvalg)}</a>` : esc(m.udvalg),
-    mere: (m) => `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>`, veje: [["udvalg.html", "Udvalg"], ["partier.html", "Politikerne"], ["hoeringer.html", "Høringer"]] })}
+    // Kun udvalg med egen side: mødelisten viser nu linket under hvert møde, også uden "flere sager" (10/12-2026: seks døde links)
+    mere: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>` : "", veje: [["udvalg.html", "Udvalg"], ["partier.html", "Politikerne"], ["hoeringer.html", "Høringer"]] })}
 </div></div>`,
   });
 
