@@ -323,7 +323,8 @@ jobs:
       # Først: .htaccess, api/ og de fælles filer i assets/ (CSS, JS, logoer, delebillede, skrifter). Ændres alle sagssider
       # på én gang, tager sagerne over 5 timer, og 10/12-2026 ramte kørslen tidsgrænsen, før sikkerhedsrettelserne i api/ og
       # .htaccess kom op. Bidden har sin egen tilstandsfil; "Upload øvrige filer" lægger de samme filer op igen senere (få MB).
-      # Ingen HTML-sider her, så intet linker til sager, der ikke er oppe endnu. Fejler bidden, går resten af uploaden videre.
+      # Kun én HTML-side her: salgsbetingelser.html, som MobilePay skal kunne se, og som kun linker til faste sider (Asger
+      # 10/12-2026). Ingen andre HTML-sider, så intet linker til sager, der ikke er oppe endnu. Fejler bidden, går resten videre.
       - name: Upload api, .htaccess og fælles filer (først)
         id: uploadF
         if: env.FTP_SERVER != ''
@@ -339,13 +340,14 @@ jobs:
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
           state-name: .ftp-state-foerst.json
           timeout: 120000
-          # Alt udelades, undtagen .htaccess, api/ og filerne direkte i assets/ (CSS, JS, logoer, delebilledet) og skrifterne
+          # Alt udelades, undtagen .htaccess, api/, filerne direkte i assets/ (CSS, JS, logoer, delebilledet), skrifterne og salgsbetingelserne
           exclude: |
             **
             !.htaccess
             !api/**
             !assets/*
             !assets/fonts/**
+            !salgsbetingelser.html
 
       - name: Vent 2 minutter (Upload api, .htaccess og fælles filer)
         if: steps.uploadF.outcome == 'failure'
@@ -366,13 +368,14 @@ jobs:
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
           state-name: .ftp-state-foerst.json
           timeout: 120000
-          # Alt udelades, undtagen .htaccess, api/ og filerne direkte i assets/ (CSS, JS, logoer, delebilledet) og skrifterne
+          # Alt udelades, undtagen .htaccess, api/, filerne direkte i assets/ (CSS, JS, logoer, delebilledet), skrifterne og salgsbetingelserne
           exclude: |
             **
             !.htaccess
             !api/**
             !assets/*
             !assets/fonts/**
+            !salgsbetingelser.html
 
       - name: Upload sagssider a-g
         id: upload1

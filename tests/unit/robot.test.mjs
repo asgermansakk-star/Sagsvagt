@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 const ROD = join(import.meta.dirname, "..", "..");
 const yml = await readFile(join(ROD, ".github", "workflows", "opdater-avisen.yml"), "utf8");
+const salg = await readFile(join(ROD, "salgsbetingelser.html"), "utf8");
 
 // Trinnene i jobbet "opdater" i rækkefølge: navn, id og hele trinnets tekst
 function trin(tekst) {
@@ -63,18 +64,22 @@ test("sagssiderne lægges op først og forsiderne, del/ og feeds til sidst", () 
   for (const t of alle.slice(plads("upload9b") + 1)) assert.doesNotMatch(t.tekst, /FTP-Deploy-Action/, t.navn);
 });
 
-test("api/, .htaccess og de fælles filer lægges op før sagssiderne, uden HTML-sider (10/12-2026)", () => {
+test("api/, .htaccess og de fælles filer lægges op før sagssiderne; af HTML-sider kun salgsbetingelserne (10/12-2026)", () => {
   const plads = (id) => alle.indexOf(upload(id));
   assert.ok(plads("uploadF") < plads("uploadFb"));
   assert.ok(plads("uploadFb") < plads("upload1"), "før den første sagsbid");
   for (const id of ["uploadF", "uploadFb"]) {
     const t = upload(id);
-    assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**"]);
+    assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**", "!salgsbetingelser.html"]);
+    // Salgsbetingelserne linker kun til faste sider, ikke til sager, der måske ikke er oppe endnu
+    assert.deepEqual(udelad(t).filter((m) => /\.html|\*\*$/.test(m) && m !== "**" && !m.startsWith("!api/") && !m.startsWith("!assets/")), ["!salgsbetingelser.html"]);
     assert.match(t.tekst, /local-dir: \.\/_deploy\/\n/);
     assert.match(t.tekst, /state-name: \.ftp-state-foerst\.json/);
     assert.match(t.tekst, /continue-on-error: true/);
   }
   assert.match(upload("uploadFb").tekst, /if: steps\.uploadF\.outcome == 'failure'/);
+  const links = [...salg.matchAll(/href="([^"#:]+)"/g)].map((m) => m[1]).filter((h) => !/^(assets|favicon|apple-touch|site\.webmanifest)/.test(h));
+  for (const h of links) assert.match(h, /^(priser|privatliv|erhverv|salgsbetingelser)\.html$|^min\/$/, `salgsbetingelserne linker til ${h}`);
   assert.match(alle[nr("Tjek uploaden")].tekst, /steps\.uploadFb\.outcome/);
 });
 
