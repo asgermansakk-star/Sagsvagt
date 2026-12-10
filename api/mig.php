@@ -9,7 +9,8 @@ pakker_tabeller($db);
 $b = bruger();
 if (!$b) fejl(401, 'Ikke logget ind');
 // Kommer læseren tilbage fra MobilePay, spørger vi MobilePay om aftalen, så pakken skifter med det samme (api/_betaling.php)
-if (betal_tjek_ventende($db, (int)$b['id']) | pakker_udloeb($db, (int)$b['id']) > 0) { $q = $db->prepare('SELECT * FROM abonnenter WHERE id = ?'); $q->execute([$b['id']]); $b = array_merge($b, $q->fetch() ?: []); }
+// En gratis pakke fra redaktionen, der venter på kontoen, gives her (pakke_gave_anvend i _pakker.php)
+if (betal_tjek_ventende($db, (int)$b['id']) | pakker_udloeb($db, (int)$b['id']) > 0 | pakke_gave_anvend($db, (string)$b['email'])) { $q = $db->prepare('SELECT * FROM abonnenter WHERE id = ?'); $q->execute([$b['id']]); $b = array_merge($b, $q->fetch() ?: []); }
 svar(200, [
     'email' => $b['email'],
     // Logget ind ved tilmeldingen, men mailen er ikke bekræftet: linjen øverst (assets/konto.js) og fristen
@@ -25,6 +26,7 @@ svar(200, [
     'fortryd_til' => pakke_kan_fortryde($b) && empty($b['pakke_slut']) ? pakke_fortryd_til($b['pakke_fra']) : null,
     // Opsagt efter fristen: pakken gælder til og med denne dag, så følger læseren slut_kommune gratis
     'pakke_slut' => $b['pakke_slut'] ?? null, 'slut_kommune' => $b['slut_kommune'] ?? null,
+    'pakke_gave' => !empty($b['pakke_gave']),
     // kort: nye bestillinger betales med MobilePay (api/_betaling.php). betaling: læserens aktive aftale, så Min avis kan vise Skift betaling
     'pakker' => ['aaben' => pakker_aaben($db), 'liste' => PAKKER, 'kort' => betal_slaaet_til()],
     'betaling' => ($a = betal_aktiv($db, (int)$b['id'])) ? ['metode' => $a['metode'], 'fejl' => (int)$a['fejl'] > 0] : null,

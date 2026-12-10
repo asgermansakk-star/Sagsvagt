@@ -17,6 +17,8 @@ function slet_abonnent(PDO $db, int $id, bool $medlem): void {
     $db->prepare('UPDATE betal_aftaler SET abonnent_id = NULL WHERE abonnent_id = ?')->execute([$id]);
     $db->prepare('UPDATE betal_traek SET abonnent_id = NULL WHERE abonnent_id = ?')->execute([$id]);
     $db->prepare('DELETE FROM tokens WHERE abonnent_id = ?')->execute([$id]);
+    // En gratis pakke fra redaktionen (pakke_gaver) står under e-mailen
+    try { $db->prepare('DELETE FROM pakke_gaver WHERE email = (SELECT LOWER(email) FROM abonnenter WHERE id = ?)')->execute([$id]); } catch (PDOException $e) {}
     foreach (['push_abonnementer', 'mandagsmail_koe', 'mandagsmail_sendt', 'samtykker', 'spoergeskema_sendt'] as $tabel) {
         try { $db->prepare("DELETE FROM $tabel WHERE abonnent_id = ?")->execute([$id]); } catch (PDOException $e) {} // findes kun, når de er brugt
     }

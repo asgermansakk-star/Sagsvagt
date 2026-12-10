@@ -748,3 +748,99 @@ test("med faktura: opsigelse efter fristen gælder til næste fakturadag, og For
     assert.match(mail("mansa@sagsvagt.dk"), new RegExp(`${m} har gjort opsigelsen af Plus om`));
   } finally { koer("UPDATE indstillinger SET vaerdi = '1' WHERE noegle = 'betaling:kort'"); }
 });
+
+// Gratis pakke fra redaktionen, fx til moddebattører (Asger 10/12-2026): gives i Hub ud fra e-mailen
+const redaktion = async () => cookie(await post("login.php", { email: "a@example.test", adgangskode: "redaktionens-egen-" + PORT }));
+const gave = async (data) => { const r = await post("admin/pakker.php", data, await redaktion()); assert.equal(r.status, 200, await r.clone().text()); return r.json(); };
+const mailsTil = (email) => readdirSync(join(SITE, "mails")).filter((f) => readFileSync(join(SITE, "mails", f), "utf8").startsWith(`To: ${email}\r\n`)).length;
+
+test("Hub giver Pro gratis: en betalende læsers aftale stoppes, og der faktureres og trækkes intet", async () => {
+  const m = "debat1@example.test";
+  const c = await nyLaeser(m);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+  await godkend(m);
+  const a = aftale(m);
+  const j = await gave({ handling: "gave", email: "Debat1@Example.test", pakke: "pro", note: "Moddebattør" });
+  assert.equal(j.gave, "givet", "kontoen fandtes, så pakken er givet med det samme");
+  assert.equal(aftale(m).status, "opsagt");
+  assert.equal(aftaler[a.qp_id].status, "STOPPED", "der trækkes ikke for en gratis pakke");
+  const b = abonnent(m);
+  assert.equal(b.pakke, "pro");
+  assert.equal(b.pakke_gave, "1");
+  const ms = await mig(c);
+  assert.equal(ms.pakke_gave, true);
+  assert.equal(ms.fortryd_til, null, "en gave kan ikke fortrydes");
+  const raekke = j.betalende.find((r) => r.email === m);
+  assert.equal(raekke.gave, true);
+  assert.equal(raekke.pris, 0, "ikke i fakturagrundlagets sum");
+  assert.ok(j.gaver.find((g) => g.email === "debat1@example.test" && g.brugt && g.note === "Moddebattør"));
+  const foer = oprettede().length;
+  await traek();
+  assert.equal(oprettede().length, foer, "intet træk");
+  // Kommuner kan skiftes inden for Pro; en anden pakke går gennem redaktionen
+  const k = await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn", "aarhus", "odsherred"] }, c);
+  assert.equal(k.status, 200);
+  assert.equal((await k.json()).betal_url, undefined, "ingen MobilePay for en gave");
+  assert.equal(abonnent(m).kommuner, "København, Aarhus, Odsherred");
+  assert.equal((await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c)).status, 403);
+  // Stopper de selv, går de til Gratis uden mails om faktura eller betaling
+  const redFoer = mailsTil("mansa@sagsvagt.dk"), egneFoer = mailsTil(m);
+  const s = await (await post("pakke.php", { pakke: "gratis", kommuner: ["aarhus"] }, c)).json();
+  assert.equal(s.pakke, "gratis");
+  assert.equal(s.pakke_gave, false);
+  const efter = abonnent(m);
+  assert.equal(efter.pakke, null);
+  assert.equal(efter.pakke_gave, null);
+  assert.equal(efter.kommuner, "Aarhus");
+  assert.equal(mailsTil("mansa@sagsvagt.dk"), redFoer);
+  assert.equal(mailsTil(m), egneFoer);
+});
+
+test("en gave til en e-mail uden konto venter, til kontoen er oprettet og bekræftet", async () => {
+  const m = "debat2@example.test";
+  const j = await gave({ handling: "gave", email: m, pakke: "pro" });
+  assert.equal(j.gave, "venter");
+  const g = j.gaver.find((x) => x.email === m);
+  assert.equal(g.brugt, null);
+  koer("DELETE FROM forsoeg WHERE noegle LIKE 'tilmeld:%'");
+  const r = await post("tilmeld.php", { email: m, fornavn: "Test", efternavn: "Testesen", kommuner: "København", adgangskode: "prøve-kode-" + PORT, samtykke: true });
+  assert.equal(r.status, 200);
+  // Ubekræftet: ingen gave endnu, så ingen får en andens gave ved at skrive sig op med deres e-mail
+  assert.equal((await mig(cookie(r))).pakke, "gratis");
+  assert.equal(abonnent(m).pakke, null);
+  const link = mail(m).match(/http\S+bekraeft\.php\?t=[^\s"<]+/)[0];
+  const c = cookie(await fetch(link, { method: "POST", redirect: "manual", headers: { cookie: cookie(r) } }));
+  const ms = await mig(c);
+  assert.equal(abonnent(m).pakke, "pro");
+  assert.equal(ms.pakke_gave, true);
+  assert.ok((await gave({})).gaver.find((x) => x.email === m).brugt);
+});
+
+test("Hub tager gaven tilbage, og en slettet konto tager gaven med sig", async () => {
+  const venter = "debat3@example.test";
+  await gave({ handling: "gave", email: venter, pakke: "pro" });
+  let j = await gave({ handling: "gave_fjern", email: venter });
+  assert.equal(j.gaver.find((x) => x.email === venter), undefined);
+  const m = "debat4@example.test";
+  const c = await nyLaeser(m);
+  await gave({ handling: "gave", email: m, pakke: "pro" });
+  await post("pakke.php", { pakke: "pro", kommuner: ["aarhus", "koebenhavn"] }, c);
+  j = await gave({ handling: "gave_fjern", email: m });
+  const b = abonnent(m);
+  assert.equal(b.pakke, null);
+  assert.equal(b.pakke_gave, null);
+  assert.equal(b.kommuner, "Aarhus", "tilbage til Gratis med den første kommune");
+  // Sletning: gaven står under e-mailen og slettes med kontoen
+  const m2 = "debat5@example.test";
+  await nyLaeser(m2);
+  await gave({ handling: "gave", email: m2, pakke: "plus" });
+  kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; require '_sletning.php'; slet_abonnent(db(), ${abonnent(m2).id}, false);`);
+  assert.equal(sql(`SELECT COUNT(*) n FROM pakke_gaver WHERE email = '${m2}'`)[0].n, 0);
+});
+
+test("Hub afviser en gave uden gyldig e-mail eller med Gratis", async () => {
+  const a = await redaktion();
+  assert.equal((await post("admin/pakker.php", { handling: "gave", email: "ikke-en-mail", pakke: "pro" }, a)).status, 400);
+  assert.equal((await post("admin/pakker.php", { handling: "gave", email: "x@example.test", pakke: "gratis" }, a)).status, 400);
+  assert.equal((await post("admin/pakker.php", { handling: "gave", email: "x@example.test", pakke: "pro" })).status, 403, "kun redaktionen");
+});

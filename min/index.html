@@ -2269,7 +2269,8 @@
     const fortryd = server?.fortryd_til;
     const skiftBetaling = server?.betaling && kort ? ` <button type="button" class="link-knap" data-skift-betaling>Skift betaling</button>${server.betaling.fejl ? " Den seneste betaling blev afvist." : ""}` : "";
     const slut = server?.pakke_slut;
-    $("#p-kommune-hint").innerHTML = betaler && slut ? `Du har opsagt ${esc(liste[pk].navn)} og har den til og med ${dato(slut, { day: "numeric", month: "long" })}, fordi den periode er betalt. Derefter følger du ${esc(server.slut_kommune || "")} gratis. <button type="button" class="link-knap" data-fortsaet>Fortsæt ${esc(liste[pk].navn)}</button>`
+    $("#p-kommune-hint").innerHTML = betaler && server?.pakke_gave ? `Du har ${esc(liste[pk].navn)} gratis fra Sagsvagt og kan følge op til ${liste[pk].kommuner} kommuner. <button type="button" class="link-knap" data-opsig>Stop ${esc(liste[pk].navn)}</button>`
+      : betaler && slut ? `Du har opsagt ${esc(liste[pk].navn)} og har den til og med ${dato(slut, { day: "numeric", month: "long" })}, fordi den periode er betalt. Derefter følger du ${esc(server.slut_kommune || "")} gratis. <button type="button" class="link-knap" data-fortsaet>Fortsæt ${esc(liste[pk].navn)}</button>`
       : betaler ? `${esc(liste[pk].navn)} giver op til ${liste[pk].kommuner} kommuner.${fortryd ? ` Du kan fortryde til og med ${dato(fortryd, { day: "numeric", month: "long" })} og betaler så ingenting.` : ""} <button type="button" class="link-knap" data-opsig>${fortryd ? "Fortryd" : "Opsig"} ${esc(liste[pk].navn)}</button>${skiftBetaling}`
       : VAELGER ? (kort ? `Vælg op til ${maks} kommuner. Du godkender en aftale i MobilePay-appen. Beløbet trækkes første gang efter de 14 dages fortrydelsesret og derefter hver måned. Du kan opsige når som helst.`
         : `Vælg op til ${maks} kommuner. Du får en faktura på mail og kan opsige når som helst. Du har 14 dages fortrydelsesret.`)
@@ -2286,10 +2287,10 @@
       const skift = j.pakke !== (server.pakke || "gratis"), nySlut = j.pakke_slut && !server.pakke_slut;
       // Opsagt efter fristen: pakken og kommunerne bliver, til den betalte periode er slut (api/pakke.php)
       if (j.pakke_slut && pakke === "gratis") server.slut_kommune = navnPaa(slugs[0]);
-      server.pakke = j.pakke; server.fortryd_til = j.fortryd_til; server.pakke_slut = j.pakke_slut || null; server.tilmelding = { ...(server.tilmelding || {}), kommuner: j.kommuner }; VAELGER = null;
+      server.pakke = j.pakke; server.fortryd_til = j.fortryd_til; server.pakke_slut = j.pakke_slut || null; if (j.pakke_gave === false) server.pakke_gave = false; server.tilmelding = { ...(server.tilmelding || {}), kommuner: j.kommuner }; VAELGER = null;
       await brugKommuner(j.kommuner.split(", ").map((n) => AABNE.find((a) => a.navn === n)?.slug).filter(Boolean));
       fyldPanel(); tegn(); visSide(); hentFund();
-      svar.textContent = nySlut ? `Du har opsagt. Du har stadig ${server.pakker?.liste?.[j.pakke]?.navn || "pakken"} til og med ${dato(j.pakke_slut, { day: "numeric", month: "long" })}. Vi har sendt dig en kvittering.`
+      svar.textContent = j.pakke_gave === false ? "Du følger nu én kommune gratis." : nySlut ? `Du har opsagt. Du har stadig ${server.pakker?.liste?.[j.pakke]?.navn || "pakken"} til og med ${dato(j.pakke_slut, { day: "numeric", month: "long" })}. Vi har sendt dig en kvittering.`
         : j.fortsat && !skift ? "Du fortsætter. Opsigelsen er gjort om." : !skift ? "Gemt." : j.fortrudt ? "Du har fortrudt og betaler ingenting. Vi har sendt dig en kvittering."
         : j.pakke === "gratis" ? "Du har opsagt. Vi har sendt dig en kvittering." : "Tak for din bestilling. Vi har sendt dig en kvittering, og fakturaen kommer på mail.";
     } catch (err) { fyldPakke(); svar.textContent = err.message; }
@@ -2317,7 +2318,8 @@
       gemPakke(t.dataset.bestil, slugs, $("#p-faktura")?.value.trim() || "");
     } else if (t.hasAttribute("data-opsig")) {
       const navn = server.pakker?.liste?.[server.pakke]?.navn || "", behold = VALGTE[0];
-      const tekst = server.fortryd_til ? `Fortryd ${navn}? Du har bestilt for under 14 dage siden, så du betaler ingenting. Du beholder ${navnPaa(behold)} gratis.`
+      const tekst = server.pakke_gave ? `Stop ${navn}? Du går tilbage til gratis og følger ${navnPaa(behold)}. Vil du have ${navn} igen, skal du skrive til os.`
+        : server.fortryd_til ? `Fortryd ${navn}? Du har bestilt for under 14 dage siden, så du betaler ingenting. Du beholder ${navnPaa(behold)} gratis.`
         : `Opsig ${navn}? Du har ${navn} resten af den periode, du har betalt for, og betaler ikke mere. Derefter følger du ${navnPaa(behold)} gratis.`;
       if (confirm(tekst)) gemPakke("gratis", [behold]);
     }

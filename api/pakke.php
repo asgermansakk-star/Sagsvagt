@@ -33,6 +33,13 @@ $fortrudt = $ny === 'gratis' && pakke_kan_fortryde($b);
 // Ved et skift mellem Plus og Pro løber fristen fra den første bestilling videre (pakke_er_skift i _pakker.php)
 $fristTil = pakke_fortryd_til(pakke_er_skift($nu, $ny) && $b['pakke_fra'] ? $b['pakke_fra'] : i_dag());
 $aftale = betal_aktiv($db, (int)$b['id']);
+// En gratis pakke fra redaktionen: læseren kan skifte kommuner eller gå tilbage til Gratis (uden mails om faktura og
+// betaling), men et skift til en anden pakke går gennem redaktionen
+if (!empty($b['pakke_gave']) && $ny !== $nu) {
+    if ($ny !== 'gratis') fejl(403, 'Du har ' . PAKKER[$nu]['navn'] . ' gratis. Skriv til mansa@sagsvagt.dk, hvis du vil skifte.');
+    $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, pakke_gave = NULL, kommuner = ? WHERE id = ?')->execute([$kommuner, $b['id']]);
+    svar(200, ['ok' => true, 'pakke' => 'gratis', 'kommuner' => $kommuner, 'fortrudt' => false, 'fortryd_til' => null, 'pakke_slut' => null, 'pakke_gave' => false]);
+}
 // Opsagt, men stadig i den betalte periode (pakke_slut): "Fortsæt" (fortsaet) eller et skift mellem Plus og Pro gør
 // opsigelsen om. Skifter læseren bare kommuner inden for pakken, forbliver den opsagt.
 $fortsaet = !empty($b['pakke_slut']) && $ny !== 'gratis' && ($ny !== $nu || !empty($d['fortsaet']));

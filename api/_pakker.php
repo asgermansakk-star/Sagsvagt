@@ -18,10 +18,15 @@ const PAKKER = [
 function pakker_tabeller(PDO $db): void {
     // pakke: NULL er Gratis. pakke_fra: første dag i pakken (fakturaen regnes derfra). faktura_til: navn, firma eller CVR på fakturaen
     // pakke_slut: opsagt efter fortrydelsesfristen; pakken gælder til og med denne dag, så går læseren til Gratis med slut_kommune
+    // pakke_gave: '1', når redaktionen har givet pakken gratis (pakke_gave_giv); så faktureres og trækkes der intet
     foreach (['pakke' => 'VARCHAR(10) NULL', 'pakke_fra' => 'VARCHAR(10) NULL', 'faktura_til' => 'VARCHAR(200) NULL',
-              'pakke_slut' => 'VARCHAR(10) NULL', 'slut_kommune' => 'VARCHAR(100) NULL'] as $kol => $type) {
+              'pakke_slut' => 'VARCHAR(10) NULL', 'slut_kommune' => 'VARCHAR(100) NULL', 'pakke_gave' => 'VARCHAR(1) NULL'] as $kol => $type) {
         try { $db->query("SELECT $kol FROM abonnenter LIMIT 1"); } catch (PDOException $e) { $db->exec("ALTER TABLE abonnenter ADD COLUMN $kol $type"); }
     }
+    // Gratis pakker, som redaktionen giver ud fra e-mailen (fx til moddebattører, Asger 10/12-2026). Findes kontoen ikke endnu,
+    // venter gaven, til de opretter sig og har bekræftet e-mailen. brugt: hvornår den blev givet til kontoen
+    $db->exec('CREATE TABLE IF NOT EXISTS pakke_gaver (email VARCHAR(200) NOT NULL PRIMARY KEY, pakke VARCHAR(10) NOT NULL, note VARCHAR(200) NULL,
+        oprettet VARCHAR(30) NOT NULL, brugt VARCHAR(30) NULL)');
 }
 // Opsagte pakker, hvis betalte periode er slut: tilbage til Gratis med den kommune, læseren valgte ved opsigelsen
 // (api/besoeg.php hver dag, og api/mig.php for læseren selv). $id: kun den læser.
@@ -36,6 +41,42 @@ function pakker_udloeb(PDO $db, ?int $id = null): int {
         $n += $u->rowCount();
     }
     return $n;
+}
+// Redaktionen giver en pakke gratis. Findes en bekræftet konto med e-mailen, får den pakken med det samme; ellers venter gaven
+function pakke_gave_giv(PDO $db, string $email, string $pakke, string $note = ''): bool {
+    $email = mb_strtolower(trim($email));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fejl(400, 'Skriv en gyldig e-mail.');
+    if ($pakke === 'gratis' || !isset(PAKKER[$pakke])) fejl(400, 'Vælg Plus eller Pro.');
+    $db->prepare('DELETE FROM pakke_gaver WHERE email = ?')->execute([$email]);
+    $db->prepare('INSERT INTO pakke_gaver (email, pakke, note, oprettet) VALUES (?, ?, ?, ?)')->execute([$email, $pakke, mb_substr(trim($note), 0, 200) ?: null, nu()]);
+    return pakke_gave_anvend($db, $email);
+}
+// Giver en ventende gave til kontoen (api/mig.php, når læseren åbner Min avis, og pakke_gave_giv). Kun bekræftede konti, så ingen
+// får en andens gave ved at skrive sig op med deres e-mail. En betalingsaftale stoppes, så der ikke trækkes for en gratis pakke.
+function pakke_gave_anvend(PDO $db, string $email): bool {
+    $email = mb_strtolower(trim($email));
+    $q = $db->prepare('SELECT * FROM pakke_gaver WHERE email = ? AND brugt IS NULL'); $q->execute([$email]);
+    $g = $q->fetch();
+    if (!$g) return false;
+    $q = $db->prepare("SELECT id FROM abonnenter WHERE LOWER(email) = ? AND status <> 'afmeldt' AND bekraeftet IS NOT NULL"); $q->execute([$email]);
+    $id = $q->fetchColumn();
+    if (!$id) return false;
+    require_once __DIR__ . '/_betaling.php';
+    betal_opsig_alle($db, (int)$id);
+    $db->prepare("UPDATE abonnenter SET pakke = ?, pakke_fra = ?, pakke_gave = '1', faktura_til = NULL, pakke_slut = NULL, slut_kommune = NULL WHERE id = ?")
+       ->execute([$g['pakke'], i_dag(), $id]);
+    $db->prepare('UPDATE pakke_gaver SET brugt = ? WHERE email = ?')->execute([nu(), $email]);
+    return true;
+}
+// Redaktionen tager gaven tilbage: den ventende gave slettes, og har kontoen fået den, går de til Gratis med den første kommune
+function pakke_gave_fjern(PDO $db, string $email): void {
+    $email = mb_strtolower(trim($email));
+    $db->prepare('DELETE FROM pakke_gaver WHERE email = ?')->execute([$email]);
+    $q = $db->prepare("SELECT id, kommuner FROM abonnenter WHERE LOWER(email) = ? AND pakke_gave = '1'"); $q->execute([$email]);
+    foreach ($q->fetchAll() as $r) {
+        $foerste = trim((string)(preg_split('/,/', (string)$r['kommuner'])[0] ?? ''));
+        $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, pakke_gave = NULL, kommuner = ? WHERE id = ?')->execute([$foerste, $r['id']]);
+    }
 }
 function pakker_aaben(PDO $db): bool {
     $q = $db->prepare("SELECT vaerdi FROM indstillinger WHERE noegle = 'pakker:aaben'"); $q->execute();
@@ -60,6 +101,7 @@ function pakke_fra_sql(): string {
 }
 function pakke_fortryd_til(?string $fra): ?string { return $fra ? date('Y-m-d', strtotime("$fra +" . FORTRYD_DAGE . ' days')) : null; }
 function pakke_kan_fortryde(array $b): bool {
+    if (!empty($b['pakke_gave'])) return false; // en gave er ikke købt, så der er intet at fortryde
     $til = pakke_fortryd_til($b['pakke_fra'] ?? null);
     return pakke_af($b) !== 'gratis' && $til !== null && (new DateTimeImmutable('now', new DateTimeZone('Europe/Copenhagen')))->format('Y-m-d') <= $til;
 }

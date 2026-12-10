@@ -306,6 +306,18 @@
             <thead><tr><th>E-mail</th><th>Pakke</th><th>Pris pr. md.</th><th>Fra</th><th>Betaling</th><th>Faktura til</th><th>Kommuner</th></tr></thead>
             <tbody id="pk-raekker"></tbody>
           </table></div>
+          <h3 class="lille"><b>Gratis Pro</b></h3>
+          <p class="lille">Giv en pakke gratis, fx til en moddebattør. Har de allerede en bekræftet konto, får de pakken med det samme; ellers får de den, så snart de har oprettet sig med e-mailen og bekræftet den. De får ingen faktura, og der trækkes intet. De får ingen mail fra os, så send dem selv et link til sagsvagt.dk.</p>
+          <div class="handl-raekke" style="flex-wrap:wrap">
+            <input id="gave-email" type="email" placeholder="navn@eksempel.dk" aria-label="E-mail" style="flex:2 1 220px">
+            <select id="gave-pakke" aria-label="Pakke" style="flex:0 1 110px"><option value="pro">Pro</option><option value="plus">Plus</option></select>
+            <input id="gave-note" placeholder="Note, fx navn og hvorfor" aria-label="Note" style="flex:2 1 200px">
+            <button class="knap" id="gave-giv" type="button">Giv gratis</button>
+          </div>
+          <div class="tabel-wrap"><table class="liste">
+            <thead><tr><th>E-mail</th><th>Pakke</th><th>Note</th><th>Status</th><th></th></tr></thead>
+            <tbody id="gave-raekker"></tbody>
+          </table></div>
         </details>
     </section>
   </section>
@@ -395,9 +407,14 @@
   var pakker = { pakker: {}, betalende: [] };
   function visPakker(j) {
     pakker = j;
-    var sum = j.betalende.reduce(function (s, r) { return s + r.pris; }, 0);
+    var sum = j.betalende.reduce(function (s, r) { return s + r.pris; }, 0), gratis = j.betalende.filter(function (r) { return r.gave; }).length;
+    j.betalende = j.betalende.filter(function (r) { return !r.gave; }); // gaverne står i deres egen liste og kommer ikke i fakturagrundlaget
+    $("#gave-raekker").innerHTML = (j.gaver || []).map(function (g) {
+      var st = g.brugt ? "Givet " + dato(g.brugt) : (+g.konto ? "Venter på, at kontoen bekræftes" : "Venter på, at de opretter sig");
+      return "<tr><td>" + esc(g.email) + "</td><td>" + esc((j.pakker[g.pakke] || {}).navn || g.pakke) + "</td><td>" + esc(g.note || "") + "</td><td>" + st + '</td><td><button class="knap sek" type="button" data-gave-fjern="' + esc(g.email) + '">Fjern</button></td></tr>';
+    }).join("") || '<tr><td colspan="5" class="lille">Ingen endnu.</td></tr>';
     $("#pk-titel").textContent = "Plus og Pro (" + (j.aaben ? "åben for bestilling" : "lukket") + ")";
-    $("#pk-status").textContent = j.betalende.length + (j.betalende.length === 1 ? " betalende læser" : " betalende læsere") + ", i alt " + sum + " kr. pr. måned inkl. moms.";
+    $("#pk-status").textContent = j.betalende.length + (j.betalende.length === 1 ? " betalende læser" : " betalende læsere") + ", i alt " + sum + " kr. pr. måned inkl. moms." + (gratis ? " " + gratis + " har en gratis pakke." : "");
     $("#pk-aaben").textContent = j.aaben ? "Luk for bestilling" : "Åbn for bestilling";
     kort("salg", j.betalende.length, (j.betalende.length === 1 ? "betalende" : "betalende") + " · " + sum + " kr. pr. md. · " + (j.aaben ? "åben" : "lukket for bestilling"), "");
     $("#pk-aaben").setAttribute("data-til", j.aaben ? "" : "1");
@@ -646,6 +663,17 @@
       if (confirm(tilK ? "Slå MobilePay til? Nye bestillinger godkendes i MobilePay-appen, og beløbet trækkes hver måned. Dem, der betaler med faktura, gør det stadig." : "Slå MobilePay fra for nye bestillinger? De aftaler, der findes, trækkes stadig hver måned.")) hentPakker({ handling: "betaling", til: tilK });
     }
     else if (t.id === "pk-traek") hentPakker({ handling: "traek" });
+    else if (t.id === "gave-giv") {
+      var ge = $("#gave-email").value.trim();
+      if (!ge) { besked("Skriv en e-mail.", "fejl"); return; }
+      api("admin/pakker.php", { handling: "gave", email: ge, pakke: $("#gave-pakke").value, note: $("#gave-note").value }).then(function (j) {
+        visPakker(j); $("#gave-email").value = ""; $("#gave-note").value = "";
+        besked(j.gave === "givet" ? ge + " har fået pakken gratis." : "Gemt. " + ge + " får pakken, når de har oprettet sig og bekræftet e-mailen.", "ok");
+      }).catch(function (e) { besked(e.message, "fejl"); });
+    }
+    else if ((id = t.getAttribute("data-gave-fjern"))) {
+      if (confirm("Tag den gratis pakke fra " + id + "? Har de fået den, går de tilbage til Gratis med deres første kommune.")) hentPakker({ handling: "gave_fjern", email: id }).then(function () { besked("Gaven er fjernet.", "ok"); });
+    }
     else if (t.id === "pk-csv") {
       var linjer = [["E-mail", "Pakke", "Pris pr. måned inkl. moms", "Fra", "Betaling", "Faktura til", "Kommuner"]].concat(pakker.betalende.map(function (r) { return [r.email, (pakker.pakker[r.pakke] || {}).navn || r.pakke, r.pris, (r.pakke_fra || "") + (r.pakke_slut ? " (opsagt, slutter " + r.pakke_slut + ")" : ""), r.betaling ? "MobilePay" + (r.betaling.betalt_til ? ", betalt til " + r.betaling.betalt_til : "") : "Faktura", r.faktura_til || "", r.kommuner]; }));
       var csv = "\ufeff" + linjer.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");

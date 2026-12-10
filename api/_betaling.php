@@ -244,7 +244,7 @@ function betal_aftale_svar(PDO $db, array $s): string {
     if ($betaltTil) $db->prepare('UPDATE betal_aftaler SET betalt_til = ? WHERE id = ?')->execute([$betaltTil, $a['id']]);
     $nu = pakke_af($b); $ny = $a['pakke'];
     // En opsagt pakke, der fortsættes (pakke_slut), er ikke opsagt længere
-    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ?, kommuner = ?, pakke_slut = NULL, slut_kommune = NULL WHERE id = ?')
+    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ?, kommuner = ?, pakke_slut = NULL, slut_kommune = NULL, pakke_gave = NULL WHERE id = ?')
        ->execute([i_dag(), $ny, $a['kommuner'], $b['id']]);
     if ($nu !== $ny) pakke_mails($b, $nu, $ny, $a['kommuner'], '', false, true);
     return 'aktiv';
