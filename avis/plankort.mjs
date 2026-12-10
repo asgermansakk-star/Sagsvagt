@@ -44,25 +44,40 @@ function findPlan(sag, planer) {
   return bedst;
 }
 
+// Afbryder: svarer Plandata ikke, springes Plandata over i resten af kørslen. Før ventede byggeriet ~37 sek. pr. lag
+// og kommune (10/12-2026 brugte E2E-jobbet sine 20 min på det). Sagerne beholder så de kort, de havde ved sidste kørsel.
+let plandataNede = null;
+const erNetfejl = (e) => e?.name === "TimeoutError" || e?.name === "AbortError" || /fetch failed|ECONN|ENOTFOUND|EAI_AGAIN|socket|^5\d\d /i.test(e?.message || "");
+function noterFejl(e) {
+  if (plandataNede || !erNetfejl(e)) return;
+  plandataNede = e.message;
+  console.warn(`Plankort: Plandata svarer ikke (${e.message}). Plandata springes over i resten af kørslen; sagerne beholder deres gemte kort.`);
+}
+// Kun til test
+export function nulstilPlandata() { plandataNede = null; }
+
 async function planListe(komnr, cache) {
   if (cache.has(komnr)) return cache.get(komnr);
+  if (plandataNede) return null;
   const felter = "planid,plannavn,plannr,komnr,status,datoforsl,datovedt,datoslut,doklink,datoopdt,kommunenavn";
   const ud = [];
   for (const lag of ["forslag", "vedtaget"]) {
     const q = new URLSearchParams({ service: "WFS", version: "2.0.0", request: "GetFeature", typeNames: `pdk:theme_pdk_lokalplan_${lag}`,
       outputFormat: "application/json", propertyName: felter, CQL_FILTER: `komnr=${komnr}` });
     try { for (const f of (await hent(`${WFS}?${q}`)).features) ud.push(f.properties); }
-    catch (e) { console.warn(`Plankort: kunne ikke hente ${lag} for kommune ${komnr}: ${e.message}`); }
+    catch (e) { console.warn(`Plankort: kunne ikke hente ${lag} for kommune ${komnr}: ${e.message}`); noterFejl(e); if (plandataNede) return null; }
   }
   cache.set(komnr, ud);
   return ud;
 }
 
 async function planGeometri(p) {
+  if (plandataNede) throw new Error(`Plandata springes over (${plandataNede})`);
   const lag = p.status === "F" ? "forslag" : "vedtaget";
   const q = new URLSearchParams({ service: "WFS", version: "2.0.0", request: "GetFeature", typeNames: `pdk:theme_pdk_lokalplan_${lag}`,
     outputFormat: "application/json", srsName: "EPSG:4326", CQL_FILTER: `planid=${p.planid}` });
-  const f = (await hent(`${WFS}?${q}`)).features[0];
+  let f;
+  try { f = (await hent(`${WFS}?${q}`)).features[0]; } catch (e) { noterFejl(e); throw e; }
   if (!f) throw new Error(`ingen geometri for plan ${p.planid}`);
   return f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
 }
@@ -105,6 +120,7 @@ export async function bygPlankort(sager, h, KOMMUNE) {
   await mkdir(mappe, { recursive: true });
   const indeksSti = join(mappe, "index.json");
   const indeks = existsSync(indeksSti) ? JSON.parse(await readFile(indeksSti, "utf8")) : { planer: {} };
+  const tidligere = indeks.sager || {};                              // sag-id → plan-id fra sidste kørsel
   const tilSag = new Map();
   if (process.env.PLANKORT === "0") return tilSag;
 
@@ -112,12 +128,18 @@ export async function bygPlankort(sager, h, KOMMUNE) {
 
   const plansager = sager.filter(erPlansag).sort((a, b) => b.dato.localeCompare(a.dato));
   const lister = new Map();
+  const gammeltKort = (s) => {
+    const id = tidligere[s.id];
+    if (id && indeks.planer[id] && existsSync(join(mappe, `${id}.jpg`))) tilSag.set(s.id, { fil: `assets/plankort/${id}.jpg`, planid: id, ...indeks.planer[id] });
+  };
   let nye = 0, fejl = 0;
   const MAKS = +(process.env.MAKS_PLANKORT || 25);
   for (const s of plansager) {
     const komnr = s.kommune && s.kommune !== "København" ? KOMMUNE[s.kommune]?.kode : 101;
     if (!komnr) continue;
-    const p = findPlan(s, await planListe(komnr, lister));
+    const liste = await planListe(komnr, lister);
+    if (!liste) { gammeltKort(s); continue; }                        // Plandata er nede: brug sidste kørsels kort
+    const p = findPlan(s, liste);
     if (!p) continue;
     const id = String(p.planid), kendt = indeks.planer[id], fil = `${id}.jpg`;
     const aktuel = kendt && kendt.datoopdt === p.datoopdt && kendt.status === p.status && existsSync(join(mappe, fil));
@@ -129,10 +151,14 @@ export async function bygPlankort(sager, h, KOMMUNE) {
         await rm(join(mappe, "nat", fil), { force: true });           // natkortet laves igen, næste gang forsiden skal bruge det
         indeks.planer[id] = { plannavn: p.plannavn, status: p.status, datoopdt: p.datoopdt, doklink: p.doklink, kommune: p.kommunenavn };
         nye++;
-      } catch (e) { fejl++; console.warn(`Plankort: ${p.plannavn} (${id}) fejlede: ${e.message}`); continue; }
+      } catch (e) { fejl++; console.warn(`Plankort: ${p.plannavn} (${id}) fejlede: ${e.message}`); if (plandataNede) gammeltKort(s); continue; }
     }
     tilSag.set(s.id, { fil: `assets/plankort/${fil}`, planid: id, ...indeks.planer[id] });
   }
+  // Koblingen sag → plan gemmes, så sagerne kan beholde deres kort, når Plandata er nede. Sager, der ikke blev slået op
+  // i denne kørsel (fordi Plandata var nede), beholder deres gamle kobling.
+  indeks.sager = Object.fromEntries([...Object.entries(tidligere).filter(([id]) => plandataNede && !tilSag.has(id)),
+    ...[...tilSag].map(([id, k]) => [id, k.planid])].sort(([a], [b]) => a.localeCompare(b)));
   await writeFile(indeksSti, JSON.stringify(indeks, null, 1));
   console.log(`Plankort: ${tilSag.size} sager har kort (${nye} nye, ${fejl} fejl, ${plansager.length} plansager i alt).`);
   return tilSag;
