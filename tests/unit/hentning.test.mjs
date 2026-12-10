@@ -236,3 +236,14 @@ test("Kvalitet: alarm for tomme møder, manglende beslutninger og sammenklistred
   // En sund kommune giver ingen alarmer
   assert.deepEqual(vurder("Odense", { opdateret: dag, dokumenter: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i, dok(5)])), sager: sager(12, true) }, dag).alarmer, []);
 });
+
+test("FirstAgenda: et regionsråd gemmes i data/regioner/, så avisen ikke bygger det som en kommune", async () => {
+  const rod = await mkdtemp(join(tmpdir(), "sagsvagt-test-"));
+  try {
+    const { hent } = falskHent([[ids[0], idag]], { [ids[0]]: moede(["Salg af grund"]) });
+    await hentKommune({ slug: "region-midtjylland", kommune: "Region Midtjylland", base: BASE, niveau: "region" }, { rod, hent, tilTekst });
+    const gemt = JSON.parse(await readFile(join(rod, "data", "regioner", "region-midtjylland.json"), "utf8"));
+    assert.equal(Object.values(gemt.sager)[0].kommune, "Region Midtjylland");
+    await assert.rejects(readFile(join(rod, "data", "region-midtjylland.json")), /ENOENT/);
+  } finally { await rm(rod, { recursive: true, force: true }); }
+});

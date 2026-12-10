@@ -7,6 +7,7 @@
 //
 // Kør: node avis/hent-firstagenda.mjs            (alle aktive kommuner i avis/firstagenda.json)
 //      node avis/hent-firstagenda.mjs viborg     (kun én)
+//      node avis/hent-firstagenda.mjs --regioner (de fire regionsråd i avis/regioner.json → data/regioner/)
 // Miljø: DAGE (hvor langt tilbage første gang, standard 75), PAUSE_MS (standard 1500), PDFTOTEXT (sti til programmet)
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -380,7 +381,9 @@ export function udskilSkrevneBeslutninger(s) {
 // ---------- Én kommune ----------
 // rod, hent og tilTekst kan skiftes ud i testene (tests/unit/hent-firstagenda.test.mjs), så de kører uden net og pdftotext
 export async function hentKommune(k, { rod = ROD, hent = klient(k.base), tilTekst = pdfTilTekst } = {}) {
-  const DATA = join(rod, "data", `${k.slug}.json`);
+  // Regionerne (avis/regioner.json) gemmes i data/regioner/, så avisen ikke bygger dem som kommuner
+  const MAPPE = k.niveau === "region" ? join(rod, "data", "regioner") : join(rod, "data");
+  const DATA = join(MAPPE, `${k.slug}.json`);
   const gemt = await readFile(DATA, "utf8").then(JSON.parse).catch(() => ({ dokumenter: {}, sager: {} }));
   const fra = new Date(Date.now() - DAGE * 864e5).toISOString().slice(0, 10);
 
@@ -505,16 +508,18 @@ export async function hentKommune(k, { rod = ROD, hent = klient(k.base), tilTeks
   else gemt.parser = P;
   gemt.opdateret = new Date().toISOString();
   gemt.kommune = k.kommune;
-  await mkdir(join(rod, "data"), { recursive: true });
+  await mkdir(MAPPE, { recursive: true });
   await writeFile(DATA, JSON.stringify(gemt, null, 1));
   console.log(`${k.kommune}: ${antal} punkter gemt, ${Object.keys(gemt.sager).length} i alt`);
 }
 
 // Køres som script (ikke når parsePdf importeres i en test)
 if (process.argv[1]?.endsWith("hent-firstagenda.mjs")) {
-  const kommuner = JSON.parse(await readFile(join(import.meta.dirname, "firstagenda.json"), "utf8"))
+  // --regioner: de fire regionsråd fra avis/regioner.json i stedet for kommunerne
+  const regioner = process.argv.includes("--regioner"), valgt = process.argv.slice(2).find((a) => !a.startsWith("--"));
+  const kommuner = JSON.parse(await readFile(join(import.meta.dirname, regioner ? "regioner.json" : "firstagenda.json"), "utf8"))
     // Kommuner med "system" (fx "aabendagsorden") har deres egen hentning
-    .filter((k) => k.aktiv && !k.system && (!process.argv[2] || k.slug === process.argv[2]));
+    .filter((k) => (regioner || k.aktiv) && !k.system && (!valgt || k.slug === valgt));
   // Kommunerne ligger på hver sin server, så vi henter flere kommuner ad gangen. Hver server får stadig
   // kun én forespørgsel ad gangen med pause imellem (klient() ovenfor). SAMTIDIG styrer hvor mange.
   const SAMTIDIG = Math.max(1, Number(process.env.SAMTIDIG || 10));

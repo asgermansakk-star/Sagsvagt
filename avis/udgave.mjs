@@ -7,6 +7,7 @@ import { findSteder, bygSteder } from "./steder.mjs";
 import { bygPartier, bygHoeringer } from "./ekstra.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { emneGitter } from "./emnekort.mjs";
+import { regionFor } from "./niveauer.mjs";
 
 // Steder og byer/bydele i en kommunes sager, ud fra stednavnene i avis/steder/<kommune>.json (hent-steder-kommuner.mjs).
 // Byer tæller fra første sag (de svarer til Københavns bydele); gader og pladser fra to sager, som i København.
@@ -217,7 +218,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
   await writeFile(join(ROD, R, "sager.json"), JSON.stringify(data));
   await skriv(`${R}/soeg.html`, {
     titel: `Søg i sagerne, ${k.navn} – Sagsvagt`, beskrivelse: `Søg i alle sager fra byrådet og udvalgene i ${k.kommune}.`, rod: "../../", aktiv: "k-soeg",
-    indhold: soegIndhold({ rod: "../../", data: "sager.json", antal: egne.length, valg, aktiv: k.navn, emner: EMNER, slug: k.slug, veje: [["emne/", "Emner"], ["sted/", "Steder"], ["bydel/", "Bydele"]] }),
+    indhold: soegIndhold({ rod: "../../", data: "sager.json", antal: egne.length, valg, aktiv: k.navn, emner: EMNER, slug: k.slug, veje: [["emne/", "Emner"], ["sted/", "Steder"], ["bydel/", "Bydele"], ...(regionFor(k.region) ? [[`../../region/${regionFor(k.region).sti}/`, regionFor(k.region).kommune]] : []), ["../../folketinget/", "Folketinget"]] }),
   });
   return stier;
 }

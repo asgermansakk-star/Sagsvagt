@@ -24,6 +24,7 @@ import { laesResume, medResume, resumeBoks } from "./resume.mjs";
 import { laesPerspektiv, perspektivBokse } from "./perspektiv.mjs";
 import { skrivSitemap } from "./sitemap.mjs";
 import { sagTitler, sagDatoer, skalNoindex } from "./seo.mjs";
+import { bygNiveauer, laesFolketinget, laesRegioner, regionAdresser } from "./niveauer.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
 
 const ROD = join(import.meta.dirname, "..");
@@ -37,7 +38,8 @@ const LOGO_SVG = await readFile(join(ROD, "assets", "sagsvagt-vandret-kalk.svg")
 // kommune/, men indgår ikke i Københavns forside, udvalg, bydele, emner, Min avis eller boksene.
 const KOMMUNE = Object.fromEntries(JSON.parse(await readFile(join(ROD, "avis", "kommuner.json"), "utf8")).map((k) => [k.navn, k]));
 const erKK = (s) => !s.kommune || s.kommune === "København";
-const kommunensNavn = (s) => KOMMUNE[s.kommune]?.kommune || `${s.kommune}s Kommune`;
+// Regionsrådene (avis/niveauer.mjs) hedder "Region Midtjylland", ikke "Region Midtjyllands Kommune"
+const kommunensNavn = (s) => KOMMUNE[s.kommune]?.kommune || (/^Region /.test(s.kommune || "") ? s.kommune : `${s.kommune}s Kommune`);
 const LOGO_VB = LOGO_SVG.match(/viewBox="([^"]+)"/)[1];
 const LOGO_SYMBOL = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="${LOGO_VB}">${
   LOGO_SVG.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "").replace(/<title>[\s\S]*?<\/title>/, "")}</symbol></svg>`;
@@ -432,7 +434,7 @@ export function kortFortalt(s) {
   // Mærket og kilden (Asger 9/12-2026, efter citymeetings.nyc): "AI-resumé" ved overskriften, når teksten er skrevet med AI,
   // og nederst én linje med det præcise punkt hos kommunen. Uden resumé er teksten kommunens egen, og så står kun kilden.
   const maerke = s.resume ? `<span class="ai-maerke">AI-resumé</span>` : "";
-  const kilde = s.kilde ? `<p class="ai-kilde">${s.resume ? "Skrevet i almindeligt sprog af Sagsvagt med hjælp fra AI ud fra" : "Fra"} kommunens ${s.type === "referat" ? "referat" : "dagsorden"}. <a href="${esc(s.kilde)}" rel="nofollow">Punkt ${esc(String(s.nr))} hos kommunen <span aria-hidden="true">↗</span></a></p>` : "";
+  const kilde = s.kilde ? `<p class="ai-kilde">${s.resume ? "Skrevet i almindeligt sprog af Sagsvagt med hjælp fra AI ud fra" : "Fra"} ${/^Region /.test(s.kommune || "") ? "regionens" : "kommunens"} ${s.type === "referat" ? "referat" : "dagsorden"}. <a href="${esc(s.kilde)}" rel="nofollow">Punkt ${esc(String(s.nr))} hos kommunen <span aria-hidden="true">↗</span></a></p>` : "";
   return `<section class="kf" aria-labelledby="kf-h"><h2 id="kf-h">Kort fortalt${maerke}</h2>${resumeBoks(s, esc)}<dl>${r.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${s.status === "besluttet" ? afstemning(s) : ""}${kilde}</section>`;
 }
 
@@ -617,7 +619,8 @@ export const kommuneTitel = (t, nummereret, tekst) => {
 
 // ---------- Sider ----------
 async function main() {
-  const filer = (await readdir(join(ROD, "data"))).filter((f) => f.endsWith(".json"));
+  // folketinget.json (avis/hent-ft.mjs) bygges af avis/niveauer.mjs, ikke som en kommune
+  const filer = (await readdir(join(ROD, "data"))).filter((f) => f.endsWith(".json") && f !== "folketinget.json");
   const alle = [];
   for (const f of filer) {
     // data/ har også andre filer end kommunernes sager (fx udbud.json og erhverv-foerst-set.json); de springes over
@@ -865,7 +868,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kor
   await writeFile(join(ROD, "soeg.html"), side({
     titel: "Søg i sagerne – Sagsvagt", beskrivelse: "Søg i alle sager fra Københavns byråd, udvalg og lokaludvalg.", sti: "soeg.html", rod: "", aktiv: "soeg",
     indhold: soegIndhold({ rod: "", data: "assets/sager.json", antal: sager.length, valg: soegValg, aktiv: "København", emner: EMNER, slug: "koebenhavn",
-      veje: [["emne/", "Emner"], ["kort.html", "Kort"], ["sted/", "Steder"], ["bydel/", "Bydele"]] }),
+      veje: [["emne/", "Emner"], ["kort.html", "Kort"], ["sted/", "Steder"], ["bydel/", "Bydele"], ["region/oestdanmark/", "Region Østdanmark"], ["folketinget/", "Folketinget"]] }),
   }));
 
   // Partier, høringer, kalendere og RSS (avis/ekstra.mjs)
@@ -966,10 +969,17 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   // En side for hver af de 98 kommuner (avis/kommuner.mjs)
   const { kommuner, kommuneSider } = await bygKommuner({ sager, andre, alle, soegValg, KSTED, TOPRAAD }, H);
 
+  // Folketinget og regionsrådene (avis/niveauer.mjs): egne sider under folketinget/ og region/ og assets/niveauer.json
+  const regionSager = (await laesRegioner(ROD)).map((s) => ({ ...s, titel: kommuneTitel(s.titel, false, (s.afsnit || []).map((a) => a.tekst).join("\n")), afsnit: (s.afsnit || []).map((a) => ({ ...a, tekst: udenFordeling(a.tekst) })) }))
+    .filter(publicerbar).map(berig).map(regionAdresser).sort((a, b) => b.dato.localeCompare(a.dato) || a.nr - b.nr);
+  const ft = await laesFolketinget(ROD, IDAG);
+  const niveauUrls = await bygNiveauer({ ft, regionSager, kommuner: Object.values(KOMMUNE) }, { ...H, afsnitTilHtml, kortFortalt, fejlLink, DEL_SCRIPT, delRad });
+  console.log(`Folketinget: ${ft.sager.length} sager. Regionerne: ${regionSager.length} sager`);
+
   // Sitemap og robots
   const stedUrls = await bygSteder(prSted, H);
   console.log(`${stedUrls.length - 1} stedsider`);
-  const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", "erhverv.html", "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider];
+  const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", "erhverv.html", "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider, ...niveauUrls];
   // sitemap.xml er et indeks over flere filer, fordi der højst må stå 50.000 adresser i hver (avis/sitemap.mjs)
   const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.filter((s) => !skalNoindex(s)).map((s) => s.url) }, IDAG);
   console.log(`Sitemap: ${sitemaps.map(([n, l]) => `${n} (${l.length})`).join(", ")}`);
