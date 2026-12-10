@@ -129,3 +129,12 @@ ${kort.map(kortHtml).join("\n")}
 `,
   };
 }
+
+// Tallene under "Find din kommune" (Asger 9/12-2026, som erhverv.html): hvor mange kommuner robotten læser, hvor mange sager der
+// er på dagsordenerne i denne uge (mandag til søndag), og hvor mange sager der er i alt. Regnes ved hvert byg, så de altid passer.
+export function forsideTal({ sager, kommuner, idag }) {
+  const ugedagNr = (new Date(`${idag}T12:00:00Z`).getUTCDay() + 6) % 7, mandag = plusDage(idag, -ugedagNr), soendag = plusDage(mandag, 6);
+  const uge = sager.filter((s) => s.dato >= mandag && s.dato <= soendag).length;
+  const tal = (n) => n.toLocaleString("da-DK");
+  return `<div class="tillid"><div><b>${tal(kommuner)}</b><span>kommuner læst hver dag</span></div><div><b>${tal(uge)}</b><span>sager denne uge</span></div><div><b>${tal(sager.length)}</b><span>sager i alt</span></div></div>\n`;
+}

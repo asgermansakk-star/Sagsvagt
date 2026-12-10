@@ -28,7 +28,8 @@ $alleEmner = trim(implode(', ', array_filter([$valgte, $emner])), ', ');
 $samtykke = array_key_exists('samtykke', $d) ? (filter_var($d['samtykke'], FILTER_VALIDATE_BOOLEAN) ? 'ja' : 'nej') : null;
 // Kun mandagsmailen (Asger 7/12-2026): på avisens login-væg kan man skrive sig op med kun sin e-mail og kommunen, siden
 // man stod på, uden konto og adgangskode. Mandagsmailen og andre informationer er ét flueben, og her skal det være sat, for
-// mandagsmailen er det eneste, man skriver sig op til. Andre felter end e-mail, kommune og kilde bruges ikke.
+// mandagsmailen er det eneste, man skriver sig op til. Andre felter end e-mail, kommune, kilde og emner (stedet fra "Følg" øverst på
+// sagen, som bliver søgeord herunder) bruges ikke.
 $kunMail = ($d['kun'] ?? '') === 'mail';
 if ($kunMail && $samtykke !== 'ja') fejl(400, 'Sæt flueben, så vi må sende dig mandagsmailen.');
 // Fornavn og efternavn står i hver sin boks; navn er dem samlet (ældre sider sender kun navn). Fornavnet bliver Min avis' og mandagsmailens hilsen.

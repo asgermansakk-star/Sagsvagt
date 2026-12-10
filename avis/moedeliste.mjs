@@ -10,6 +10,9 @@ const plus = (iso, n) => new Date(d(iso).getTime() + n * 864e5).toISOString().sl
 const mandag = (iso) => plus(iso, -((d(iso).getUTCDay() + 6) % 7));
 const ugeNr = (iso) => { const t = d(plus(iso, 3 - ((d(iso).getUTCDay() + 6) % 7))); const jan4 = d(`${t.getUTCFullYear()}-01-04`); return 1 + Math.round((t - jan4) / 864e5 / 7 - ((jan4.getUTCDay() + 6) % 7 - 3) / 7); };
 const PUNKTER = 4;
+// Seneste møder fyldte 20.000 px på telefonen (Asger 9/12-2026): de tre nyeste står åbne, de ældre er én linje med udvalget og
+// antallet af punkter, som folder ud. Alt står stadig i HTML'en, så søgemaskiner og browsere uden JavaScript ser det hele.
+const AABNE_SENESTE = 3;
 
 /**
  * @param {object} o
@@ -28,12 +31,18 @@ const PUNKTER = 4;
 // veje: [[href, navn]] til resten af Møder-fanen (udvalg, politikerne, høringer), som piller øverst (Asger 7/12-2026, én menu)
 export function moedeListe({ kommende, seneste, idag, esc, href, billede, billedeAttr, tag, navn, mere, kalender, veje = [] }) {
   const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img ${billedeAttr ? billedeAttr(s) : `src="${billede(s)}"`} alt="" loading="lazy" width="96" height="54"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
-  const moede = (m, h = 4) => {
+  const moede = (m, h = 4, fold = "") => {
     const vis = m.sager.filter((s) => !s.rutine).slice(0, PUNKTER), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
     const nBesl = m.sager.filter((s) => s.status === "besluttet").length;
     const meta = m.dato >= idag ? `${m.antal} ${m.antal === 1 ? "punkt" : "punkter"} på dagsordenen`
       : m.referat ? `Referat${nBesl ? ` · ${nBesl} ${nBesl === 1 ? "beslutning" : "beslutninger"}` : ""}` : "Referatet er ikke offentliggjort endnu";
     const rest = [flere && `${flere} ${flere === 1 ? "sag" : "sager"} mere`, rutine && `${rutine} ${rutine === 1 ? "rutinesag" : "rutinesager"}`].filter(Boolean).join(" og ");
+    if (fold) return `<details class="mo-m mo-fold"${fold === "aaben" ? " open" : ""}>
+      <summary><h${h}>${navn(m).replace(/<[^>]+>/g, "")}</h${h}><span class="mo-antal">${m.antal} ${m.antal === 1 ? "punkt" : "punkter"}</span></summary>
+      <p class="mo-meta">${meta} · <a href="${esc(m.url)}" rel="nofollow">${m.referat ? "Referatet" : "Dagsordenen"} hos kommunen</a></p>
+      ${vis.length ? `<ol class="mo-pl">${vis.map(punkt).join("")}</ol>` : ""}
+      ${rest || mere(m) ? `<p class="mo-mere">${rest}${rest && mere(m) ? " · " : ""}${mere(m)}</p>` : ""}
+    </details>`;
     return `<article class="mo-m">
       <h${h}>${navn(m)}</h${h}>
       <p class="mo-meta">${meta} · <a href="${esc(m.url)}" rel="nofollow">${m.referat ? "Referatet" : "Dagsordenen"} hos kommunen</a></p>
@@ -41,12 +50,13 @@ export function moedeListe({ kommende, seneste, idag, esc, href, billede, billed
       ${rest ? `<p class="mo-mere">${rest}${mere(m) ? ` · ${mere(m)}` : ""}</p>` : ""}
     </article>`;
   };
-  const dage = (liste, h = 4) => {
+  const dage = (liste, h = 4, fold = false) => {
     const pr = new Map();
+    let nr = 0; // fold: møderne tælles i rækkefølge, så de første AABNE_SENESTE står åbne
     for (const m of liste) (pr.get(m.dato) || pr.set(m.dato, []).get(m.dato)).push(m);
     return [...pr].map(([dato, ms]) => `<section class="mo-dag${dato === idag ? " i-dag" : ""}">
     <p class="mo-d"><span class="mo-d-tal num">${d(dato).getUTCDate()}</span><span class="mo-d-tekst"><b>${dato === idag ? "I dag" : dato === plus(idag, 1) ? "I morgen" : DAGE[d(dato).getUTCDay()][0].toUpperCase() + DAGE[d(dato).getUTCDay()].slice(1)}</b><span>${d(dato).getUTCDate()}. ${MDR[d(dato).getUTCMonth()]}</span></span></p>
-    <div class="mo-dm">${ms.map((m) => moede(m, h)).join("")}</div>
+    <div class="mo-dm">${ms.map((m) => moede(m, h, fold ? (nr++ < AABNE_SENESTE ? "aaben" : "lukket") : "")).join("")}</div>
   </section>`).join("\n");
   };
   // Kommende møder uge for uge: Denne uge, Næste uge, så ugenummeret
@@ -62,5 +72,5 @@ export function moedeListe({ kommende, seneste, idag, esc, href, billede, billed
   <h2 class="mo-gh" id="kommende">Kommende møder</h2>
   ${kommende.length ? [...uger].map(([man, ms]) => `<h3 class="mo-uge">${ugeNavn(man)}</h3>\n${dage(ms)}`).join("\n") : `<p class="intro">Der er ingen offentliggjorte dagsordener til kommende møder lige nu.</p>`}
   <h2 class="mo-gh" id="seneste">Seneste møder</h2>
-  ${seneste.length ? dage(seneste, 3) : `<p class="intro">Ingen møder de seneste tre uger.</p>`}`;
+  ${seneste.length ? dage(seneste, 3, true) : `<p class="intro">Ingen møder de seneste tre uger.</p>`}`;
 }

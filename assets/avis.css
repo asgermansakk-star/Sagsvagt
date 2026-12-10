@@ -984,7 +984,7 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 .moeder .mo-vaelg, .find-veje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 6px; }
 .mo-vaelg a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 15px var(--rund); color: var(--nat); text-decoration: none;
   background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); transition: background .2s, transform .2s; }
-.mo-vaelg a:hover { background: #fff; transform: translateY(-1px); }
+.mo-vaelg a:hover { background: var(--a-flade); transform: translateY(-1px); }
 .mo-vaelg .mo-tal { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
 .mo-vaelg .mo-kal { margin-left: auto; color: var(--vin); }
 .mo-vaelg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -1013,7 +1013,7 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 .mo-p img { flex: none; width: 96px; height: 64px; object-fit: cover; border-radius: 12px; background: var(--a-flade-2); }
 .mo-p-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .mo-p-t b { font: 600 15px/1.3 var(--sans); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.mo-p-t small { font: 500 12.5px/1.35 var(--rund); color: var(--muted); }
+.mo-p-t small { font: 500 13px/1.35 var(--rund); color: var(--muted); }
 .mo-p .emne-tag { min-height: 0; padding: 3px 10px; font-size: 13px; line-height: 1.2; border-radius: 999px; }
 .mo-mere { margin: 12px 0 0; font: 500 13.5px var(--rund); color: var(--muted); }
 .mo-mere a { color: var(--indigo); padding-block: 5px; }
@@ -1223,3 +1223,57 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
 @media (max-width: 340px) {
   .min-hoved .mh-min { display: none; }
 }
+
+/* "Følg" øverst på sagen (avis/byg.mjs, foelgKnap; Asger 9/12-2026): en pille under emnerne i første skærm, som folder ud til
+   e-mail og flueben. Kun for den, der ikke er logget ind. På computer i venstre kolonne, på telefonen før kortet. */
+main > .wrap > .article > article > header > .foelg { grid-column: 1; grid-row: 4; align-self: start; margin-top: 22px; max-width: 460px; }
+html:not(.ude) .foelg { display: none; }
+.foelg-knap { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px 0 16px; border: 0; border-radius: 999px; background: var(--nat); color: var(--kalk); font: 700 1rem/1 var(--rund); cursor: pointer; transition: background .2s; }
+.foelg-knap:hover { background: var(--grafit); }
+.foelg-knap svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.foelg.aaben .foelg-knap { display: none; }
+.foelg-h { display: block; margin: 0 0 10px; font: 600 15px/1.35 var(--rund); color: var(--nat); }
+.foelg-rad { display: flex; gap: 8px; }
+.foelg-rad input { flex: 1; min-width: 0; min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--a-flade, #FCFBF8); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--nat) 22%, transparent); font: 500 1rem var(--rund); color: var(--nat); }
+.foelg-rad button { flex: none; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--nat); color: var(--kalk); font: 700 1rem/1 var(--rund); cursor: pointer; }
+.foelg-ja { display: flex; gap: 10px; align-items: flex-start; margin: 12px 2px 0; font: 500 13px/1.45 var(--rund); color: var(--muted); cursor: pointer; }
+.foelg-ja input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--vin); }
+.foelg-svar { margin: 10px 2px 0; font: 600 14px/1.4 var(--rund); color: var(--nat); }
+.foelg-svar:empty { display: none; }
+.foelg-svar.fejl { color: var(--vin); }
+.foelg :focus-visible { outline: 3px solid var(--vin); outline-offset: 2px; }
+@media (max-width: 760px) {
+  main > .wrap > .article > article > header > .foelg { grid-row: 4; margin-top: 20px; }
+  main > .wrap > .article > article > header > figure { grid-row: 5; }
+  main > .wrap > .article > article > header:has(> .luftfoto) > figure:not(.luftfoto) { grid-row: 6; }
+  main > .wrap > .article > article > header > .forenklet { grid-row: 7; }
+}
+/* "AI-resumé" ved Kort fortalt og kilden nederst i boksen (kortFortalt i avis/byg.mjs), i samme form som status-mærket */
+main > .wrap > .article .kf > h2 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ai-maerke { flex: none; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--indigo) 12%, var(--a-flade, #FCFBF8)); color: var(--indigo); font: 700 12.5px/1.3 var(--rund); letter-spacing: .06em; text-transform: uppercase; }
+.kf .ai-kilde { margin: 16px 0 0; font: 500 14px/1.5 var(--rund); color: var(--muted); }
+.kf .ai-kilde a { color: var(--indigo); font-weight: 600; text-decoration: none; padding-block: 4px; white-space: nowrap; }
+.kf .ai-kilde a:hover { text-decoration: underline; }
+/* Seneste møder foldet (avis/moedeliste.mjs): ældre møder er én linje med udvalget og antallet af punkter og en pil */
+.mo-fold > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; }
+.mo-fold > summary::-webkit-details-marker { display: none; }
+.mo-fold > summary :is(h3, h4) { flex: 1; min-width: 0; font-size: 1.125rem; hyphens: auto; overflow-wrap: break-word; }
+.mo-fold > summary:hover :is(h3, h4) { color: var(--vin); }
+.mo-antal { flex: none; display: inline-flex; align-items: center; gap: 6px; padding-top: 11px; font: 600 14px/1.2 var(--rund); color: var(--muted); font-variant-numeric: tabular-nums; }
+.mo-antal::after { content: ""; width: 8px; height: 8px; margin-left: 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .2s; }
+.mo-fold[open] .mo-antal::after { transform: rotate(45deg) translate(-2px, -2px); }
+.mo-fold > summary:focus-visible { outline: 3px solid var(--vin); outline-offset: 4px; border-radius: 8px; }
+@media (max-width: 640px) { .mo-antal { padding-top: 0; } }
+@media (prefers-reduced-motion: reduce) { .mo-antal::after { transition: none; } }
+/* Find på telefonen (Asger 9/12-2026): det første resultat gemte sig bag menuen. Emnerne står på én linje, man kan skubbe
+   sidelæns, vejene (Emner, Kort, Steder, Bydele) går væk, mens der står noget i feltet, og kommunen er kun vælgeren. */
+@media (max-width: 640px) {
+  .soeg-side #emnefilter { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--soeg-kant, 20px)); padding: 2px var(--soeg-kant, 20px); scroll-padding-inline: var(--soeg-kant, 20px); scrollbar-width: none; }
+  .soeg-side #emnefilter::-webkit-scrollbar { display: none; }
+  .soeg-side #emnefilter li { flex: none; }
+  .soeg-side:has(#q:not(:placeholder-shown)) .find-veje { display: none; }
+  .soeg-side .soeg-kommune { margin-bottom: 12px; }
+  .soeg-side .soeg-kommune > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .soeg-side .soeg-kommune select { min-height: 44px; }
+}
+#resultater > * { scroll-margin-bottom: 96px; }
