@@ -3,8 +3,8 @@
 //   status (standard): om bestilling er åben, og alle med Plus eller Pro (til fakturagrundlaget)
 //   aaben:  åbn ({til: true}) eller luk for bestilling i Min avis og på priser.html
 //   saet:   sæt en læsers pakke ({id, pakke: gratis|plus|pro}); går de til Gratis, beholdes kun den første kommune
-//   betaling: slå kort og MobilePay via QuickPay til ({til: true}) eller fra for nye bestillinger (api/_betaling.php).
-//            Kræver nøglerne i _konfig.php. Slås det fra, trækkes der stadig på de aftaler, der findes.
+//   betaling: slå MobilePay til ({til: true}) eller fra for nye bestillinger (api/_betaling.php). Kræver nøglerne i
+//            _konfig.php; første gang registreres webhooken hos MobilePay. Slås det fra, trækkes der stadig på de aftaler, der findes.
 //   traek:  kør dagens træk nu i stedet for at vente på næste besøg
 declare(strict_types=1);
 require __DIR__ . '/../_pakker.php';
@@ -17,7 +17,8 @@ $handling = (string)($d['handling'] ?? 'status');
 
 if ($handling === 'aaben') pakker_saet_aaben($db, !empty($d['til']));
 if ($handling === 'betaling') {
-    if (!betal_konfig()) fejl(400, 'Skriv QuickPay-nøglerne i api/_konfig.php først (se konfig.eksempel.php).');
+    if (!betal_konfig()) fejl(400, 'Skriv MobilePay-nøglerne i api/_konfig.php først (se konfig.eksempel.php).');
+    if (!empty($d['til'])) { try { betal_webhook_registrer(); } catch (Throwable $e) { fejl(502, 'MobilePay svarede ikke: ' . $e->getMessage()); } }
     indst_saet('betaling:kort', empty($d['til']) ? '0' : '1');
 }
 $koersel = null;
@@ -26,7 +27,7 @@ if ($handling === 'saet') {
     $id = (int)($d['id'] ?? 0); $pakke = (string)($d['pakke'] ?? '');
     if (!isset(PAKKER[$pakke])) fejl(400, 'Ukendt pakke.');
     if ($pakke === 'gratis') {
-        betal_opsig_alle($db, $id); // betaler de med kort eller MobilePay, stopper aftalen
+        betal_opsig_alle($db, $id); // betaler de med MobilePay, stopper aftalen
         $q = $db->prepare('SELECT kommuner FROM abonnenter WHERE id = ?'); $q->execute([$id]);
         $foerste = trim((string)(preg_split('/,|\/|\s+og\s+/iu', (string)$q->fetchColumn())[0] ?? ''));
         $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, kommuner = ? WHERE id = ?')->execute([$foerste, $id]);
@@ -49,5 +50,5 @@ foreach ($betalende as &$r) {
 unset($r);
 $md = $db->prepare("SELECT COUNT(*) n, COALESCE(SUM(beloeb), 0) sum FROM betal_traek WHERE status = 'betalt' AND afgjort >= ?"); $md->execute([gmdate('Y-m-01')]);
 svar(200, ['aaben' => pakker_aaben($db), 'pakker' => PAKKER, 'betalende' => $betalende,
-    'kort' => ['sat_op' => betal_konfig() !== null, 'slaaet_til' => betal_slaaet_til(), 'test' => !empty(betal_konfig()['test']),
+    'kort' => ['sat_op' => betal_konfig() !== null, 'slaaet_til' => betal_slaaet_til(), 'test' => !empty(betal_konfig()['test']), 'webhook' => betal_konfig() !== null && mp_webhook_hemmelighed() !== '',
         'denne_maaned' => $md->fetch(), 'sidst_koert' => indst_hent('drift:betaling'), 'fejl' => indst_hent('fejl:betaling'), 'koersel' => $koersel]]);

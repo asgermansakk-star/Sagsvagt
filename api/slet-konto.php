@@ -12,7 +12,7 @@ begraens('slet:' . $b['id'], 5, 900);
 if (!password_verify((string)($d['adgangskode'] ?? ''), (string)$b['adgangskode'])) fejl(401, 'Adgangskoden er forkert.');
 if (er_admin($b)) fejl(400, 'Redaktionens konto kan ikke slettes her.');
 
-// Det samme som redaktionens sletning og sletningen efter 30 dage (api/_sletning.php): betalingsaftaler stoppes hos QuickPay
+// Det samme som redaktionens sletning og sletningen efter 30 dage (api/_sletning.php): betalingsaftaler stoppes hos MobilePay
 // og beholdes til regnskabet uden personen, links, push, mandagsmailens kø og historik, samtykker og spørgeskemaet slettes,
 // og feedback og svar beholdes uden person. Er man også medlem af Sæt Dagsordenen, slettes kun Sagsvagt-delen: medlemskab,
 // navn, alder, kommuner og adgangskode bliver, og rækken får status 'medlem'.

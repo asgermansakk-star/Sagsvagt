@@ -102,10 +102,10 @@
 // Er bestilling åben (slås til på admin-siden), bliver "Skriv til os" til "Bestil", som åbner Min avis med pakken valgt
 fetch("api/pakker.php", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
   if (!j || !j.aaben) return;
-  // Kort og MobilePay via QuickPay (api/_betaling.php), når redaktionen har slået det til i Hub
+  // MobilePay (api/_betaling.php), når redaktionen har slået det til i Hub
   if (j.kort) {
-    document.getElementById("betal-tekst").textContent = "Du betaler med kort eller MobilePay, og beløbet trækkes hver måned. Du kan opsige hver måned.";
-    document.querySelectorAll("[data-betal-svar]").forEach(function (p) { p.textContent = "Med kort eller MobilePay. Beløbet trækkes hver måned."; });
+    document.getElementById("betal-tekst").textContent = "Du betaler med MobilePay, og beløbet trækkes hver måned. Du kan opsige hver måned.";
+    document.querySelectorAll("[data-betal-svar]").forEach(function (p) { p.textContent = "Med MobilePay. Beløbet trækkes hver måned."; });
   }
   document.querySelectorAll("[data-pakke-knap]").forEach(function (a) { a.href = "min/#pakke=" + a.getAttribute("data-pakke-knap"); a.textContent = "Bestil"; });
 }).catch(function () {});

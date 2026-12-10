@@ -8,6 +8,8 @@ $db = db(); // Tjekker forbindelsen til databasen, så fejl i _konfig.php viser 
 pakker_tabeller($db);
 $b = bruger();
 if (!$b) fejl(401, 'Ikke logget ind');
+// Kommer læseren tilbage fra MobilePay, spørger vi MobilePay om aftalen, så pakken skifter med det samme (api/_betaling.php)
+if (betal_tjek_ventende($db, (int)$b['id'])) { $q = $db->prepare('SELECT * FROM abonnenter WHERE id = ?'); $q->execute([$b['id']]); $b = array_merge($b, $q->fetch() ?: []); }
 svar(200, [
     'email' => $b['email'],
     // Logget ind ved tilmeldingen, men mailen er ikke bekræftet: linjen øverst (assets/konto.js) og fristen
@@ -21,7 +23,8 @@ svar(200, [
     // Plus og Pro (priser.html): læserens pakke, og om bestilling er åben
     'pakke' => pakke_af($b),
     'fortryd_til' => pakke_kan_fortryde($b) ? pakke_fortryd_til($b['pakke_fra']) : null,
-    // kort: nye bestillinger betales med kort eller MobilePay (api/_betaling.php). betaling: læserens aktive aftale, så Min avis kan vise Skift betaling
+    // kort: nye bestillinger betales med MobilePay (api/_betaling.php). betaling: læserens aktive aftale, så Min avis kan vise Skift betaling
     'pakker' => ['aaben' => pakker_aaben($db), 'liste' => PAKKER, 'kort' => betal_slaaet_til()],
     'betaling' => ($a = betal_aktiv($db, (int)$b['id'])) ? ['metode' => $a['metode'], 'fejl' => (int)$a['fejl'] > 0] : null,
+    'betaling_venter' => betal_venter($db, (int)$b['id']),
 ]);

@@ -53,8 +53,8 @@ function pakker_kommuner(): array {
     return array_column(json_decode((string)@file_get_contents(__DIR__ . '/../kommune/aabne.json'), true) ?: [], 'navn', 'slug');
 }
 
-// Mails, når pakken skifter: redaktionen får besked, og læseren får en kvittering. $kort: betalt med kort eller MobilePay via
-// QuickPay (api/_betaling.php) i stedet for faktura. Teksterne til læseren ved kort er udkast, som Asger skal godkende.
+// Mails, når pakken skifter: redaktionen får besked, og læseren får en kvittering. $kort: betalt med MobilePay
+// (api/_betaling.php) i stedet for faktura. Teksterne til læseren ved kort er udkast, som Asger skal godkende.
 function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string $fakturaTil, bool $fortrudt, bool $kort): void {
     global $K;
     $P = PAKKER[$ny]; $F = PAKKER[$nu];
@@ -63,7 +63,7 @@ function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string 
     $fristTil = pakke_fortryd_til($skift ? $b['pakke_fra'] : i_dag());
     $fristLoeber = i_dag() <= $fristTil;
     $foersteTraek = date('Y-m-d', strtotime("$fristTil +1 day"));
-    $stop = $kort ? "Aftalen hos QuickPay er stoppet, så der trækkes ikke mere." : '';
+    $stop = $kort ? "Aftalen i MobilePay er stoppet, så der trækkes ikke mere." : '';
     $linjer = $fortrudt
         ? "{$b['email']} har fortrudt {$F['navn']} inden for de 14 dage og skal ikke betale noget. Følger nu {$kommuner} gratis.\n" . ($kort ? "$stop Der er ikke trukket noget.\n" : "Send ingen faktura, og kreditér den, hvis den allerede er sendt.\n")
         : ($ny === 'gratis'
@@ -71,7 +71,7 @@ function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string 
         : "{$b['email']} har bestilt {$P['navn']} til {$P['pris']} kr. pr. måned inkl. moms" . ($nu !== 'gratis' ? " (før {$F['navn']})" : '') . ".\n"
           . "Kommuner: {$kommuner}\n"
           . ($kort
-            ? "Betaler med kort eller MobilePay via QuickPay. "
+            ? "Betaler med MobilePay. "
               . ($skift && !$fristLoeber ? "Skift fra {$F['navn']}: det betalte følger med, og den nye pris trækkes fra næste betalingsdag." : "Første træk " . pakke_dato($foersteTraek) . ", når fortrydelsesretten er udløbet, og derefter hver måned.")
               . " Der skal ikke sendes faktura.\n"
             : "Faktura til: " . ($fakturaTil !== '' ? $fakturaTil : (($b['faktura_til'] ?? '') ?: $b['email'])) . "\n"
@@ -81,7 +81,7 @@ function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string 
     @send_mail(TILMELDINGER_TIL, ($fortrudt ? 'Fortrudt' : ($ny === 'gratis' ? 'Opsagt' : 'Ny bestilling')) . ': ' . ($ny === 'gratis' ? $F['navn'] : $P['navn']) . " til {$b['email']}",
         '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($linjer, ENT_QUOTES, 'UTF-8') . '</pre>', $linjer, $b['email']);
     $betaling = $kort
-        ? "Du betaler {$P['pris']} kr. pr. måned inkl. moms med det kort eller den MobilePay-aftale, du valgte. "
+        ? "Du betaler {$P['pris']} kr. pr. måned inkl. moms med MobilePay. "
           . ($skift && !$fristLoeber ? "Det, du har betalt for {$F['navn']}, gælder resten af perioden, og {$P['pris']} kr. trækkes fra næste betalingsdag." : "Første gang trækkes beløbet " . pakke_dato($foersteTraek) . ", når fortrydelsesfristen er udløbet, og derefter hver måned.")
         : ($skift ? "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail fra næste faktura." : "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail.");
     // Fortrydelsesretten nævnes kun, mens den løber (ved et skift er det den fra den første bestilling)

@@ -11,3 +11,7 @@ Options -Indexes
 <IfModule mod_headers.c>
   Header always setifempty Cache-Control "no-store"
 </IfModule>
+# MobilePays webhook (betal-svar.php) er signeret i Authorization-hovedet, som Apache ellers ikke giver videre til PHP som CGI
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>

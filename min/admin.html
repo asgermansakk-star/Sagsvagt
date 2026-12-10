@@ -294,11 +294,11 @@
     <details class="import" id="pk-boks">
           <summary id="pk-titel">Plus og Pro</summary>
           <p class="lille" id="pk-status">Henter …</p>
-          <p class="lille">Når bestilling er åben, kan læserne bestille Plus og Pro i Min avis, og priser.html viser "Bestil". Du får en mail ved hver bestilling og opsigelse. Med faktura sender du selv fakturaen, og listen her er fakturagrundlaget. Med kort og MobilePay trækker QuickPay beløbet hver måned, første gang efter de 14 dages fortrydelsesret.</p>
+          <p class="lille">Når bestilling er åben, kan læserne bestille Plus og Pro i Min avis, og priser.html viser "Bestil". Du får en mail ved hver bestilling og opsigelse. Med faktura sender du selv fakturaen, og listen her er fakturagrundlaget. Med MobilePay trækkes beløbet hver måned, første gang efter de 14 dages fortrydelsesret.</p>
           <p class="lille" id="pk-kort">Henter …</p>
           <div class="handl-raekke">
             <button class="knap" id="pk-aaben" type="button">Åbn for bestilling</button>
-            <button class="knap sek" id="pk-kort-knap" type="button" hidden>Slå kort og MobilePay til</button>
+            <button class="knap sek" id="pk-kort-knap" type="button" hidden>Slå MobilePay til</button>
             <button class="knap sek" id="pk-traek" type="button" hidden>Træk forfaldne nu</button>
             <button class="knap sek" id="pk-csv" type="button">Hent fakturagrundlag (CSV)</button>
           </div>
@@ -401,19 +401,19 @@
     $("#pk-aaben").textContent = j.aaben ? "Luk for bestilling" : "Åbn for bestilling";
     kort("salg", j.betalende.length, (j.betalende.length === 1 ? "betalende" : "betalende") + " · " + sum + " kr. pr. md. · " + (j.aaben ? "åben" : "lukket for bestilling"), "");
     $("#pk-aaben").setAttribute("data-til", j.aaben ? "" : "1");
-    // Kort og MobilePay via QuickPay (api/_betaling.php)
+    // MobilePay (api/_betaling.php)
     var k = j.kort || {};
-    $("#pk-kort").textContent = !k.sat_op ? "Kort og MobilePay: ikke sat op. QuickPay-nøglerne skal skrives i api/_konfig.php (se konfig.eksempel.php)."
-      : "Kort og MobilePay: " + (k.slaaet_til ? "slået til for nye bestillinger" : "slået fra (nye bestillinger betales med faktura)") + (k.test ? " · TESTTILSTAND: testkort giver en pakke" : "")
+    $("#pk-kort").textContent = !k.sat_op ? "MobilePay: ikke sat op. Nøglerne fra MobilePays erhvervsportal skal skrives i api/_konfig.php (se konfig.eksempel.php)."
+      : "MobilePay: " + (k.slaaet_til ? "slået til for nye bestillinger" : "slået fra (nye bestillinger betales med faktura)") + (k.test ? " · TESTMILJØ (apitest.vipps.no)" : "") + (k.slaaet_til && !k.webhook ? " · webhooken er ikke registreret" : "")
         + " · trukket denne måned: " + (k.denne_maaned ? k.denne_maaned.n + " træk, " + (k.denne_maaned.sum / 100) + " kr." : "0")
         + (k.sidst_koert ? " · sidste kørsel " + dato(k.sidst_koert) : "") + (k.fejl ? " · seneste fejl: " + k.fejl : "")
-        + (k.koersel ? " · kørt nu: " + (k.koersel.sprunget_over || ((k.koersel.trukket || 0) + " sendt til QuickPay")) + (k.koersel.fejl && k.koersel.fejl.length ? ", fejl: " + k.koersel.fejl.join("; ") : "") : "");
+        + (k.koersel ? " · kørt nu: " + (k.koersel.sprunget_over || ((k.koersel.trukket || 0) + " sendt til MobilePay")) + (k.koersel.fejl && k.koersel.fejl.length ? ", fejl: " + k.koersel.fejl.join("; ") : "") : "");
     $("#pk-kort-knap").hidden = !k.sat_op; $("#pk-traek").hidden = !k.sat_op;
-    $("#pk-kort-knap").textContent = k.slaaet_til ? "Slå kort og MobilePay fra" : "Slå kort og MobilePay til";
+    $("#pk-kort-knap").textContent = k.slaaet_til ? "Slå MobilePay fra" : "Slå MobilePay til";
     $("#pk-kort-knap").setAttribute("data-til", k.slaaet_til ? "" : "1");
     function betaling(b) {
       if (!b) return "Faktura";
-      var t = esc(b.metode || "Kort/MobilePay") + (b.test ? " (test)" : "") + " · " + (b.betalt_til ? "betalt til " + esc(b.betalt_til) : "første træk " + esc(b.foerste_traek));
+      var t = esc(b.metode || "MobilePay") + (b.test ? " (test)" : "") + " · " + (b.betalt_til ? "betalt til " + esc(b.betalt_til) : "første træk " + esc(b.foerste_traek));
       return b.fejl ? t + ' · <b class="fejl">' + b.fejl + " afvist" + (b.sidste_fejl ? ": " + esc(b.sidste_fejl) : "") + "</b>" : t;
     }
     $("#pk-raekker").innerHTML = j.betalende.map(function (r) {
@@ -643,11 +643,11 @@
     }
     else if (t.id === "pk-kort-knap") {
       var tilK = !!t.getAttribute("data-til");
-      if (confirm(tilK ? "Slå kort og MobilePay til? Nye bestillinger sendes til QuickPays betalingsside, og beløbet trækkes hver måned. Dem, der betaler med faktura, gør det stadig." : "Slå kort og MobilePay fra for nye bestillinger? De aftaler, der findes, trækkes stadig hver måned.")) hentPakker({ handling: "betaling", til: tilK });
+      if (confirm(tilK ? "Slå MobilePay til? Nye bestillinger godkendes i MobilePay-appen, og beløbet trækkes hver måned. Dem, der betaler med faktura, gør det stadig." : "Slå MobilePay fra for nye bestillinger? De aftaler, der findes, trækkes stadig hver måned.")) hentPakker({ handling: "betaling", til: tilK });
     }
     else if (t.id === "pk-traek") hentPakker({ handling: "traek" });
     else if (t.id === "pk-csv") {
-      var linjer = [["E-mail", "Pakke", "Pris pr. måned inkl. moms", "Fra", "Betaling", "Faktura til", "Kommuner"]].concat(pakker.betalende.map(function (r) { return [r.email, (pakker.pakker[r.pakke] || {}).navn || r.pakke, r.pris, r.pakke_fra || "", r.betaling ? "Kort/MobilePay" + (r.betaling.betalt_til ? ", betalt til " + r.betaling.betalt_til : "") : "Faktura", r.faktura_til || "", r.kommuner]; }));
+      var linjer = [["E-mail", "Pakke", "Pris pr. måned inkl. moms", "Fra", "Betaling", "Faktura til", "Kommuner"]].concat(pakker.betalende.map(function (r) { return [r.email, (pakker.pakker[r.pakke] || {}).navn || r.pakke, r.pris, r.pakke_fra || "", r.betaling ? "MobilePay" + (r.betaling.betalt_til ? ", betalt til " + r.betaling.betalt_til : "") : "Faktura", r.faktura_til || "", r.kommuner]; }));
       var csv = "\ufeff" + linjer.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
       var a2 = document.createElement("a"); a2.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a2.download = "sagsvagt-plus-pro-" + new Date().toISOString().slice(0, 7) + ".csv"; a2.click();
     }

@@ -3,8 +3,8 @@
 // Gratis kan ikke selv skifte kommune (det gør redaktionen). Nye bestillinger kræver, at bestilling er åben (_pakker.php);
 // skift inden for pakken og opsigelse virker altid. Ved bestilling og opsigelse får redaktionen en mail om fakturaen,
 // og læseren får en kvittering. Opsiger læseren inden for de 14 dages fortrydelsesret, har de fortrudt og betaler ingenting.
-// Er betaling med kort og MobilePay slået til (api/_betaling.php), sendes en bestilling til QuickPays betalingsside i stedet:
-// svaret har betal_url, og pakken skifter først, når QuickPay melder, at aftalen er godkendt. nyt_kort: Skift betaling.
+// Er betaling med MobilePay slået til (api/_betaling.php), sendes en bestilling til MobilePay i stedet: svaret har betal_url,
+// og pakken skifter først, når MobilePay siger, at aftalen er godkendt. nyt_kort: Skift betaling (en ny aftale).
 declare(strict_types=1);
 require __DIR__ . '/_pakker.php';
 require __DIR__ . '/_betaling.php';
@@ -39,7 +39,7 @@ if (betal_slaaet_til() && $ny !== 'gratis' && ($ny !== $nu || !empty($d['nyt_kor
     catch (Throwable $e) { error_log('Sagsvagt betaling: ' . $e->getMessage()); fejl(502, 'Betalingen kunne ikke startes lige nu. Prøv igen om lidt, eller skriv til mansa@sagsvagt.dk.'); }
     svar(200, ['ok' => true, 'betal_url' => $url]);
 }
-// Opsiger man, eller skifter man pakke med faktura, stopper aftalen hos QuickPay, så der ikke trækkes mere
+// Opsiger man, eller skifter man pakke med faktura, stopper aftalen hos MobilePay, så der ikke trækkes mere
 if ($aftale && $ny !== $nu) betal_opsig_aftale($db, $aftale);
 
 if ($ny === 'gratis') {
