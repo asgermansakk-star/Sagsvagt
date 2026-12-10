@@ -417,7 +417,7 @@
       return b.fejl ? t + ' · <b class="fejl">' + b.fejl + " afvist" + (b.sidste_fejl ? ": " + esc(b.sidste_fejl) : "") + "</b>" : t;
     }
     $("#pk-raekker").innerHTML = j.betalende.map(function (r) {
-      return "<tr><td>" + esc(r.email) + "</td><td>" + esc((j.pakker[r.pakke] || {}).navn || r.pakke) + "</td><td>" + r.pris + " kr.</td><td>" + esc(r.pakke_fra || "") + "</td><td>" + betaling(r.betaling) + "</td><td>" + esc(r.faktura_til || "") + "</td><td>" + esc(r.kommuner) + "</td></tr>";
+      return "<tr><td>" + esc(r.email) + "</td><td>" + esc((j.pakker[r.pakke] || {}).navn || r.pakke) + "</td><td>" + r.pris + " kr.</td><td>" + esc(r.pakke_fra || "") + (r.pakke_slut ? "<br><b>Opsagt, slutter " + esc(r.pakke_slut) + "</b>" : "") + "</td><td>" + betaling(r.betaling) + "</td><td>" + esc(r.faktura_til || "") + "</td><td>" + esc(r.kommuner) + "</td></tr>";
     }).join("") || '<tr><td colspan="7" class="lille">Ingen endnu.</td></tr>';
   }
   function hentPakker(data) { return api("admin/pakker.php", data || {}).then(visPakker).catch(function (e) { $("#pk-status").textContent = e.message; }); }
@@ -647,7 +647,7 @@
     }
     else if (t.id === "pk-traek") hentPakker({ handling: "traek" });
     else if (t.id === "pk-csv") {
-      var linjer = [["E-mail", "Pakke", "Pris pr. måned inkl. moms", "Fra", "Betaling", "Faktura til", "Kommuner"]].concat(pakker.betalende.map(function (r) { return [r.email, (pakker.pakker[r.pakke] || {}).navn || r.pakke, r.pris, r.pakke_fra || "", r.betaling ? "MobilePay" + (r.betaling.betalt_til ? ", betalt til " + r.betaling.betalt_til : "") : "Faktura", r.faktura_til || "", r.kommuner]; }));
+      var linjer = [["E-mail", "Pakke", "Pris pr. måned inkl. moms", "Fra", "Betaling", "Faktura til", "Kommuner"]].concat(pakker.betalende.map(function (r) { return [r.email, (pakker.pakker[r.pakke] || {}).navn || r.pakke, r.pris, (r.pakke_fra || "") + (r.pakke_slut ? " (opsagt, slutter " + r.pakke_slut + ")" : ""), r.betaling ? "MobilePay" + (r.betaling.betalt_til ? ", betalt til " + r.betaling.betalt_til : "") : "Faktura", r.faktura_til || "", r.kommuner]; }));
       var csv = "\ufeff" + linjer.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
       var a2 = document.createElement("a"); a2.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a2.download = "sagsvagt-plus-pro-" + new Date().toISOString().slice(0, 7) + ".csv"; a2.click();
     }

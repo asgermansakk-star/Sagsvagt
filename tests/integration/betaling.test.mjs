@@ -626,3 +626,125 @@ test("to samtidige svar: kun det ene aktiverer aftalen eller afgør trækket", a
   assert.deepEqual(betalt, ["betalt", "allerede behandlet"]);
   assert.equal(sql("SELECT status FROM betal_traek WHERE ordre = 'svt-samtidig-2'")[0].status, "betalt");
 });
+
+// Opsigelse efter fortrydelsesfristen: pakken gælder resten af den betalte periode (Asger 10/12-2026, salgsbetingelser.html)
+// Mange læsere fra samme adresse: grænsen for tilmeldinger pr. time (api/tilmeld.php) nulstilles for disse tests
+const nyLaeser = (email) => { koer("DELETE FROM forsoeg WHERE noegle LIKE 'tilmeld:%'"); return laeser(email); };
+const udloeb = () => Number(kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_pakker.php'; echo pakker_udloeb(db());`));
+
+test("opsiger man efter fristen med MobilePay, beholder man pakken til udgangen af den betalte periode", async () => {
+  const m = "behold@example.test";
+  const c = await nyLaeser(m);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn", "aarhus"] }, c);
+  await godkend(m);
+  const a = aftale(m);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-40)}' WHERE email = '${m}'`);
+  koer(`UPDATE betal_aftaler SET betalt_til = '${dag(10)}' WHERE id = ${a.id}`);
+  const r = await (await post("pakke.php", { pakke: "gratis", kommuner: ["aarhus"] }, c)).json();
+  assert.equal(r.pakke, "plus", "pakken gælder stadig");
+  assert.equal(r.pakke_slut, dag(9), "til og med dagen før den første ubetalte dag");
+  assert.equal(r.fortrudt, false);
+  assert.equal(aftale(m).status, "opsagt", "der trækkes ikke mere");
+  assert.equal(aftaler[a.qp_id].status, "STOPPED");
+  const b = abonnent(m);
+  assert.equal(b.pakke, "plus");
+  assert.equal(b.kommuner, "København, Aarhus", "kommunerne bliver perioden ud");
+  assert.equal(b.slut_kommune, "Aarhus");
+  assert.match(mail(m), /Du har Plus til og med/);
+  assert.match(mail("mansa@sagsvagt.dk"), new RegExp(`${m} har opsagt Plus .* og beholder den til og med`));
+  const ms = await mig(c);
+  assert.equal(ms.pakke_slut, dag(9));
+  assert.equal(ms.fortryd_til, null);
+  // Intet træk for en opsagt aftale
+  const foer = oprettede().length;
+  await traek();
+  assert.equal(oprettede().length, foer);
+  // Skift af kommuner i perioden gør ikke opsigelsen om og sender ikke til MobilePay
+  const k = await (await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn", "odense"] }, c)).json();
+  assert.equal(k.betal_url, undefined);
+  assert.equal(k.pakke_slut, dag(9));
+  assert.equal(abonnent(m).pakke_slut, dag(9));
+  // Når perioden er slut, går læseren til Gratis med den kommune, de valgte ved opsigelsen
+  assert.equal(udloeb(), 0, "ikke før perioden er slut");
+  koer(`UPDATE abonnenter SET pakke_slut = '${dag(-1)}' WHERE email = '${m}'`);
+  assert.equal(udloeb(), 1);
+  const efter = abonnent(m);
+  assert.equal(efter.pakke, null);
+  assert.equal(efter.kommuner, "Aarhus");
+  assert.equal(efter.pakke_slut, null);
+  assert.equal(efter.pakke_fra, null);
+});
+
+test("Fortsæt i perioden giver en ny aftale, og det betalte trækkes ikke igen", async () => {
+  const m = "fortsaet@example.test";
+  const c = await nyLaeser(m);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c);
+  await godkend(m);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-40)}' WHERE email = '${m}'`);
+  koer(`UPDATE betal_aftaler SET betalt_til = '${dag(10)}' WHERE id = ${aftale(m).id}`);
+  await post("pakke.php", { pakke: "gratis", kommuner: ["koebenhavn"] }, c);
+  assert.equal(abonnent(m).pakke_slut, dag(9));
+  const r = await (await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"], fortsaet: true }, c)).json();
+  assert.ok(r.betal_url, "en ny aftale i MobilePay, fordi den gamle er stoppet");
+  assert.equal(abonnent(m).pakke_slut, dag(9), "opsagt, indtil den nye aftale er godkendt");
+  await godkend(m);
+  const b = abonnent(m);
+  assert.equal(b.pakke, "plus");
+  assert.equal(b.pakke_slut, null, "ikke opsagt længere");
+  assert.equal(b.pakke_fra, dag(-40), "bestillingsdagen er den samme");
+  assert.ok(aftale(m).betalt_til > dag(0), "den betalte periode trækkes ikke igen");
+});
+
+test("stopper læseren aftalen i appen efter fristen, gælder pakken også perioden ud", async () => {
+  const m = "app-behold@example.test";
+  const c = await nyLaeser(m);
+  await post("pakke.php", { pakke: "pro", kommuner: ["koebenhavn", "aarhus"] }, c);
+  await godkend(m);
+  const a = aftale(m);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-40)}' WHERE email = '${m}'`);
+  koer(`UPDATE betal_aftaler SET betalt_til = '${dag(5)}' WHERE id = ${a.id}`);
+  aftaler[a.qp_id].status = "STOPPED";
+  assert.equal((await (await webhook({ agreementId: a.qp_id, eventType: "recurring.agreement-stopped.v1", actor: "USER" })).json()).udfald, "stoppet af læseren");
+  const b = abonnent(m);
+  assert.equal(b.pakke, "pro");
+  assert.equal(b.pakke_slut, dag(4));
+  assert.equal(b.slut_kommune, "København");
+  assert.match(mail(m), /Du har Pro til og med/);
+  // Er der ikke betalt for mere end i dag, går man til Gratis med det samme
+  const m2 = "app-ubetalt@example.test";
+  const c2 = await nyLaeser(m2);
+  await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c2);
+  await godkend(m2);
+  const a2 = aftale(m2);
+  koer(`UPDATE abonnenter SET pakke_fra = '${dag(-40)}' WHERE email = '${m2}'`);
+  koer(`UPDATE betal_aftaler SET betalt_til = '${dag(0)}' WHERE id = ${a2.id}`);
+  aftaler[a2.qp_id].status = "STOPPED";
+  await webhook({ agreementId: a2.qp_id, eventType: "recurring.agreement-stopped.v1", actor: "USER" });
+  assert.equal(abonnent(m2).pakke, null);
+  assert.equal(abonnent(m2).pakke_slut, null);
+});
+
+test("med faktura: opsigelse efter fristen gælder til næste fakturadag, og Fortsæt gør den om", async () => {
+  koer("UPDATE indstillinger SET vaerdi = '0' WHERE noegle = 'betaling:kort'");
+  try {
+    const m = "faktura-behold@example.test";
+    const c = await nyLaeser(m);
+    const bestil = await (await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"] }, c)).json();
+    assert.equal(bestil.betal_url, undefined, "faktura, ikke MobilePay");
+    // Bestilt for 40 dage siden: fakturaen for anden måned dækker til to måneder efter bestillingsdagen
+    const fra = new Date(Date.now() - 40 * 864e5), til = new Date(fra); til.setMonth(til.getMonth() + 2);
+    const tilDag = til.toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+    koer(`UPDATE abonnenter SET pakke_fra = '${dag(-40)}' WHERE email = '${m}'`);
+    const r = await (await post("pakke.php", { pakke: "gratis", kommuner: ["koebenhavn"] }, c)).json();
+    assert.equal(r.pakke, "plus");
+    assert.ok(r.pakke_slut > dag(0) && r.pakke_slut < tilDag, `${r.pakke_slut} ligger før ${tilDag}`);
+    assert.match(mail(m), /Du får ikke flere fakturaer/);
+    assert.match(mail("mansa@sagsvagt.dk"), /Send ikke flere fakturaer efter perioden/);
+    const f = await (await post("pakke.php", { pakke: "plus", kommuner: ["koebenhavn"], fortsaet: true }, c)).json();
+    assert.equal(f.pakke_slut, null);
+    assert.equal(f.fortsat, true);
+    assert.equal(abonnent(m).pakke_slut, null);
+    assert.equal(abonnent(m).pakke_fra, dag(-40));
+    assert.match(mail("mansa@sagsvagt.dk"), new RegExp(`${m} har gjort opsigelsen af Plus om`));
+  } finally { koer("UPDATE indstillinger SET vaerdi = '1' WHERE noegle = 'betaling:kort'"); }
+});

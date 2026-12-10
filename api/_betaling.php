@@ -47,6 +47,7 @@ function mp_test(): bool { return !empty(betal_konfig()['test']); }
 // traek: ét pr. forsøg på at trække en måned. beloeb i øre. status: afventer, betalt, afvist, ikke_sendt
 // Rækkerne beholdes til regnskabet, også når kontoen slettes (abonnent_id sættes så til NULL)
 function betal_tabeller(PDO $db): void {
+    pakker_tabeller($db); // pakke_slut og slut_kommune bruges, også når kun webhooken kører
     $id = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
     $db->exec("CREATE TABLE IF NOT EXISTS betal_aftaler (
         id $id, abonnent_id INT NULL, qp_id VARCHAR(30) NOT NULL DEFAULT '', ordre VARCHAR(20) NOT NULL DEFAULT '', pakke VARCHAR(10) NOT NULL,
@@ -165,6 +166,16 @@ function betal_naeste_betalingsdag(string $pakkeFra, string $dag): string {
 }
 // Første dag, hvor der må trækkes: dagen efter fortrydelsesfristen
 function betal_foerste_traek(string $pakkeFra): string { return date('Y-m-d', strtotime(pakke_fortryd_til($pakkeFra) . ' +1 day')); }
+// Opsiger læseren efter fortrydelsesfristen, gælder pakken resten af den betalte periode (Asger 10/12-2026). Giver den sidste
+// dag, eller null, når der ikke er betalt for mere end i dag (så går læseren til Gratis med det samme). Med MobilePay er det
+// betalt_til; med faktura den periode, fakturaen dækker (til næste betalingsdag regnet fra bestillingsdagen).
+function pakke_slutdato(array $b, ?array $aftale): ?string {
+    if (pakke_af($b) === 'gratis' || empty($b['pakke_fra']) || pakke_kan_fortryde($b)) return null;
+    if (!empty($b['pakke_slut'])) return (string)$b['pakke_slut'];
+    $idag = i_dag();
+    $til = $aftale ? ($aftale['betalt_til'] ?: null) : betal_naeste_betalingsdag($b['pakke_fra'], $idag);
+    return $til && $til > $idag ? date('Y-m-d', strtotime("$til -1 day")) : null;
+}
 function betal_i_morgen(): string { return date('Y-m-d', strtotime(i_dag() . ' +1 day')); }
 
 // ---------- Bestil: opret aftalen hos MobilePay ----------
@@ -232,7 +243,8 @@ function betal_aftale_svar(PDO $db, array $s): string {
         $betaltTil = betal_naeste_betalingsdag($b['pakke_fra'], i_dag());
     if ($betaltTil) $db->prepare('UPDATE betal_aftaler SET betalt_til = ? WHERE id = ?')->execute([$betaltTil, $a['id']]);
     $nu = pakke_af($b); $ny = $a['pakke'];
-    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ?, kommuner = ? WHERE id = ?')
+    // En opsagt pakke, der fortsættes (pakke_slut), er ikke opsagt længere
+    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ?, kommuner = ?, pakke_slut = NULL, slut_kommune = NULL WHERE id = ?')
        ->execute([i_dag(), $ny, $a['kommuner'], $b['id']]);
     if ($nu !== $ny) pakke_mails($b, $nu, $ny, $a['kommuner'], '', false, true);
     return 'aktiv';
@@ -249,7 +261,13 @@ function betal_aftale_stoppet(PDO $db, array $a): string {
     if (!$b || (int)$andre->fetchColumn() > 0 || pakke_af($b) !== $a['pakke']) return 'stoppet';
     $foerste = trim((string)(preg_split('/,/', (string)$b['kommuner'])[0] ?? ''));
     $fortrudt = pakke_kan_fortryde($b);
-    $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, kommuner = ? WHERE id = ?')->execute([$foerste, $b['id']]);
+    // Er der betalt for mere end i dag, beholder læseren pakken perioden ud, som når de opsiger i Min avis
+    if ($slut = pakke_slutdato($b, $a)) {
+        $db->prepare('UPDATE abonnenter SET pakke_slut = ?, slut_kommune = ? WHERE id = ?')->execute([$slut, $foerste, $b['id']]);
+        pakke_mails($b, $a['pakke'], 'gratis', $foerste, '', false, true, $slut);
+        return 'stoppet af læseren';
+    }
+    $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, pakke_slut = NULL, slut_kommune = NULL, kommuner = ? WHERE id = ?')->execute([$foerste, $b['id']]);
     pakke_mails($b, $a['pakke'], 'gratis', $foerste, '', $fortrudt, true);
     return 'stoppet af læseren';
 }

@@ -33,25 +33,44 @@ $fortrudt = $ny === 'gratis' && pakke_kan_fortryde($b);
 // Ved et skift mellem Plus og Pro løber fristen fra den første bestilling videre (pakke_er_skift i _pakker.php)
 $fristTil = pakke_fortryd_til(pakke_er_skift($nu, $ny) && $b['pakke_fra'] ? $b['pakke_fra'] : i_dag());
 $aftale = betal_aktiv($db, (int)$b['id']);
+// Opsagt, men stadig i den betalte periode (pakke_slut): "Fortsæt" (fortsaet) eller et skift mellem Plus og Pro gør
+// opsigelsen om. Skifter læseren bare kommuner inden for pakken, forbliver den opsagt.
+$fortsaet = !empty($b['pakke_slut']) && $ny !== 'gratis' && ($ny !== $nu || !empty($d['fortsaet']));
 
-if (betal_slaaet_til() && $ny !== 'gratis' && ($ny !== $nu || !empty($d['nyt_kort']))) {
+// En opsagt pakke, der fortsættes, får en ny aftale hos MobilePay, fordi den gamle er stoppet
+if (betal_slaaet_til() && $ny !== 'gratis' && ($ny !== $nu || !empty($d['nyt_kort']) || $fortsaet)) {
     try { $url = betal_start($db, $b, $ny, $kommuner); }
     catch (Throwable $e) { error_log('Sagsvagt betaling: ' . $e->getMessage()); fejl(502, 'Betalingen kunne ikke startes lige nu. Prøv igen om lidt, eller skriv til mansa@sagsvagt.dk.'); }
     svar(200, ['ok' => true, 'betal_url' => $url]);
 }
+// Opsiger man efter fortrydelsesfristen, beholder man pakken resten af den betalte periode (Asger 10/12-2026,
+// salgsbetingelser.html). Udregnes før aftalen stoppes, fordi den betalte periode står på aftalen.
+$slut = $ny === 'gratis' && !$fortrudt ? pakke_slutdato($b, $aftale) : null;
 // Opsiger man, eller skifter man pakke med faktura, stopper aftalen hos MobilePay, så der ikke trækkes mere
 if ($aftale && $ny !== $nu) betal_opsig_aftale($db, $aftale);
+if ($slut) {
+    $db->prepare('UPDATE abonnenter SET pakke_slut = ?, slut_kommune = ? WHERE id = ?')->execute([$slut, $kommuner, $b['id']]);
+    if (empty($b['pakke_slut'])) pakke_mails($b, $nu, 'gratis', $kommuner, '', false, $aftale !== null, $slut);
+    svar(200, ['ok' => true, 'pakke' => $nu, 'kommuner' => $b['kommuner'], 'fortrudt' => false, 'fortryd_til' => null, 'pakke_slut' => $slut]);
+}
 
 if ($ny === 'gratis') {
     // Fakturaoplysningerne slettes; de sendte fakturaer ligger i regnskabet (privatliv.html)
-    $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, kommuner = ? WHERE id = ?')->execute([$kommuner, $b['id']]);
+    $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, pakke_slut = NULL, slut_kommune = NULL, kommuner = ? WHERE id = ?')->execute([$kommuner, $b['id']]);
 } else {
     // pakke_fra sættes kun, når læseren kommer fra Gratis (står før pakke, fordi MySQL bruger de nye værdier i resten af SET)
-    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ", pakke = ?, faktura_til = COALESCE(NULLIF(?, ''), faktura_til), kommuner = ? WHERE id = ?")
+    // Fortsætter læseren en opsagt pakke (med faktura), er den ikke opsagt længere
+    $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ", pakke = ?, faktura_til = COALESCE(NULLIF(?, ''), faktura_til), kommuner = ?"
+        . ($fortsaet ? ', pakke_slut = NULL, slut_kommune = NULL' : '') . ' WHERE id = ?')
        ->execute([i_dag(), $ny, $fakturaTil, $kommuner, $b['id']]);
+    if ($fortsaet && $ny === $nu) {
+        $linjer = "{$b['email']} har gjort opsigelsen af " . PAKKER[$ny]['navn'] . " om og fortsætter. Fakturér videre som før.\n";
+        @send_mail(TILMELDINGER_TIL, 'Fortsætter: ' . PAKKER[$ny]['navn'] . " til {$b['email']}", '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($linjer, ENT_QUOTES, 'UTF-8') . '</pre>', $linjer, $b['email']);
+    }
 }
 
 // Mails kun, når pakken skifter (ikke når en betalende bare skifter kommuner)
 if ($ny !== $nu) pakke_mails($b, $nu, $ny, $kommuner, $fakturaTil, $fortrudt, $aftale !== null && $ny === 'gratis');
 svar(200, ['ok' => true, 'pakke' => $ny, 'kommuner' => $kommuner, 'fortrudt' => $fortrudt,
+    'pakke_slut' => $ny !== 'gratis' && !$fortsaet ? ($b['pakke_slut'] ?? null) : null, 'fortsat' => $fortsaet,
     'fortryd_til' => $ny !== 'gratis' ? ($nu === 'gratis' ? $fristTil : (pakke_kan_fortryde($b) ? pakke_fortryd_til($b['pakke_fra']) : null)) : null]);

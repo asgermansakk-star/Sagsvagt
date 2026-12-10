@@ -36,7 +36,7 @@ if ($handling === 'saet') {
         $db->prepare('UPDATE abonnenter SET ' . pakke_fra_sql() . ', pakke = ? WHERE id = ?')->execute([i_dag(), $pakke, $id]);
     }
 }
-$betalende = $db->query("SELECT id, email, pakke, pakke_fra, faktura_til, kommuner FROM abonnenter WHERE pakke IS NOT NULL AND status <> 'afmeldt' ORDER BY pakke_fra")->fetchAll();
+$betalende = $db->query("SELECT id, email, pakke, pakke_fra, faktura_til, kommuner, pakke_slut FROM abonnenter WHERE pakke IS NOT NULL AND status <> 'afmeldt' ORDER BY pakke_fra")->fetchAll();
 // Betaling pr. læser: faktura, eller kort/MobilePay med status, betalt til og afviste træk
 betal_tabeller($db);
 $aftaler = [];

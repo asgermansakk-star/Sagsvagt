@@ -2268,24 +2268,29 @@
     pvTegn();
     const fortryd = server?.fortryd_til;
     const skiftBetaling = server?.betaling && kort ? ` <button type="button" class="link-knap" data-skift-betaling>Skift betaling</button>${server.betaling.fejl ? " Den seneste betaling blev afvist." : ""}` : "";
-    $("#p-kommune-hint").innerHTML = betaler ? `${esc(liste[pk].navn)} giver op til ${liste[pk].kommuner} kommuner.${fortryd ? ` Du kan fortryde til og med ${dato(fortryd, { day: "numeric", month: "long" })} og betaler så ingenting.` : ""} <button type="button" class="link-knap" data-opsig>${fortryd ? "Fortryd" : "Opsig"} ${esc(liste[pk].navn)}</button>${skiftBetaling}`
+    const slut = server?.pakke_slut;
+    $("#p-kommune-hint").innerHTML = betaler && slut ? `Du har opsagt ${esc(liste[pk].navn)} og har den til og med ${dato(slut, { day: "numeric", month: "long" })}, fordi den periode er betalt. Derefter følger du ${esc(server.slut_kommune || "")} gratis. <button type="button" class="link-knap" data-fortsaet>Fortsæt ${esc(liste[pk].navn)}</button>`
+      : betaler ? `${esc(liste[pk].navn)} giver op til ${liste[pk].kommuner} kommuner.${fortryd ? ` Du kan fortryde til og med ${dato(fortryd, { day: "numeric", month: "long" })} og betaler så ingenting.` : ""} <button type="button" class="link-knap" data-opsig>${fortryd ? "Fortryd" : "Opsig"} ${esc(liste[pk].navn)}</button>${skiftBetaling}`
       : VAELGER ? (kort ? `Vælg op til ${maks} kommuner. Du godkender en aftale i MobilePay-appen. Beløbet trækkes første gang efter de 14 dages fortrydelsesret og derefter hver måned. Du kan opsige når som helst.`
         : `Vælg op til ${maks} kommuner. Du får en faktura på mail og kan opsige når som helst. Du har 14 dages fortrydelsesret.`)
       : aaben ? `Vil du skifte din gratis kommune, så ${SKRIV_TIL_OS}.` : `Vil du skifte kommune eller følge flere, så ${SKRIV_TIL_OS}. <a href="../priser.html">Se priserne</a>`;
   }
   // Gem en bestilling, nye kommuner eller en opsigelse, og hent sagerne fra de nye kommuner
-  async function gemPakke(pakke, slugs, fakturaTil = "", nytKort = false) {
+  async function gemPakke(pakke, slugs, fakturaTil = "", nytKort = false, fortsaet = false) {
     const svar = $("#p-pakke-svar"), boks = $("#p-kommuner");
     boks.querySelectorAll("input").forEach((i) => (i.disabled = true)); svar.textContent = "Gemmer …";
     try {
-      const j = await api("pakke.php", { pakke, kommuner: slugs, faktura_til: fakturaTil, nyt_kort: nytKort });
+      const j = await api("pakke.php", { pakke, kommuner: slugs, faktura_til: fakturaTil, nyt_kort: nytKort, fortsaet });
       // Med MobilePay skifter pakken først, når aftalen er godkendt i appen (api/_betaling.php)
       if (j.betal_url) { svar.textContent = "Sender dig videre til MobilePay …"; location.href = j.betal_url; return; }
-      const skift = j.pakke !== (server.pakke || "gratis");
-      server.pakke = j.pakke; server.fortryd_til = j.fortryd_til; server.tilmelding = { ...(server.tilmelding || {}), kommuner: j.kommuner }; VAELGER = null;
+      const skift = j.pakke !== (server.pakke || "gratis"), nySlut = j.pakke_slut && !server.pakke_slut;
+      // Opsagt efter fristen: pakken og kommunerne bliver, til den betalte periode er slut (api/pakke.php)
+      if (j.pakke_slut && pakke === "gratis") server.slut_kommune = navnPaa(slugs[0]);
+      server.pakke = j.pakke; server.fortryd_til = j.fortryd_til; server.pakke_slut = j.pakke_slut || null; server.tilmelding = { ...(server.tilmelding || {}), kommuner: j.kommuner }; VAELGER = null;
       await brugKommuner(j.kommuner.split(", ").map((n) => AABNE.find((a) => a.navn === n)?.slug).filter(Boolean));
       fyldPanel(); tegn(); visSide(); hentFund();
-      svar.textContent = !skift ? "Gemt." : j.fortrudt ? "Du har fortrudt og betaler ingenting. Vi har sendt dig en kvittering."
+      svar.textContent = nySlut ? `Du har opsagt. Du har stadig ${server.pakker?.liste?.[j.pakke]?.navn || "pakken"} til og med ${dato(j.pakke_slut, { day: "numeric", month: "long" })}. Vi har sendt dig en kvittering.`
+        : j.fortsat && !skift ? "Du fortsætter. Opsigelsen er gjort om." : !skift ? "Gemt." : j.fortrudt ? "Du har fortrudt og betaler ingenting. Vi har sendt dig en kvittering."
         : j.pakke === "gratis" ? "Du har opsagt. Vi har sendt dig en kvittering." : "Tak for din bestilling. Vi har sendt dig en kvittering, og fakturaen kommer på mail.";
     } catch (err) { fyldPakke(); svar.textContent = err.message; }
   }
@@ -2299,8 +2304,9 @@
     gemPakke(pk, slugs);
   });
   $("#panel").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-pakke],[data-bestil],[data-fortryd-pakke],[data-opsig],[data-skift-betaling]");
+    const t = e.target.closest("[data-pakke],[data-bestil],[data-fortryd-pakke],[data-opsig],[data-skift-betaling],[data-fortsaet]");
     if (!t) return;
+    if (t.hasAttribute("data-fortsaet")) { gemPakke(server.pakke, VALGTE.slice(0, server.pakker?.liste?.[server.pakke]?.kommuner || 1), "", false, true); return; }
     if (t.hasAttribute("data-skift-betaling")) { gemPakke(server.pakke, VALGTE.slice(0, server.pakker?.liste?.[server.pakke]?.kommuner || 1), "", true); return; }
     if (t.dataset.pakke) { VAELGER = t.dataset.pakke; fyldPakke(); (matchMedia("(pointer: fine)").matches ? $(".pv-soeg input") : $("#p-kommuner input:not(:checked)"))?.focus(); } // tastaturet springer ikke op på telefonen
     else if (t.hasAttribute("data-fortryd-pakke")) { VAELGER = null; fyldPakke(); }
@@ -2312,7 +2318,7 @@
     } else if (t.hasAttribute("data-opsig")) {
       const navn = server.pakker?.liste?.[server.pakke]?.navn || "", behold = VALGTE[0];
       const tekst = server.fortryd_til ? `Fortryd ${navn}? Du har bestilt for under 14 dage siden, så du betaler ingenting. Du beholder ${navnPaa(behold)} gratis.`
-        : `Opsig ${navn}? Du beholder ${navnPaa(behold)} gratis og betaler ikke mere fra næste måned.`;
+        : `Opsig ${navn}? Du har ${navn} resten af den periode, du har betalt for, og betaler ikke mere. Derefter følger du ${navnPaa(behold)} gratis.`;
       if (confirm(tekst)) gemPakke("gratis", [behold]);
     }
   });
