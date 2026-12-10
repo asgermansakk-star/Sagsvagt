@@ -304,7 +304,7 @@ jobs:
       - name: Saml de offentlige filer
         run: |
           rsync -a --delete \
-            --include '/.htaccess' --include '/api/.htaccess' --include '/.well-known/' --include '/.well-known/assetlinks.json' \
+            --include '/.htaccess' --include '/api/.htaccess' --include '/adresseprove/.htaccess' --include '/.well-known/' --include '/.well-known/assetlinks.json' \
             --exclude '.*' --exclude '_deploy' --exclude 'node_modules' --exclude '/android' \
             --exclude 'avis' --exclude 'data' --exclude 'plan' --exclude '/identitet' --exclude 'package*.json' --exclude 'README.md' \
             --exclude '/tests' --exclude '/test-resultater' --exclude '/playwright.config.mjs' --exclude '/lighthouserc.cjs' \
@@ -341,6 +341,7 @@ jobs:
           state-name: .ftp-state-foerst.json
           timeout: 120000
           # Alt udelades, undtagen .htaccess, api/, filerne direkte i assets/ (CSS, JS, logoer, delebilledet), skrifterne og salgsbetingelserne
+          # samt adresseprove/ (prøve af adresser uden .html, 10/12-2026; fjernes, når prøven er afgjort)
           exclude: |
             **
             !.htaccess
@@ -348,6 +349,7 @@ jobs:
             !assets/*
             !assets/fonts/**
             !salgsbetingelser.html
+            !adresseprove/**
 
       - name: Vent 2 minutter (Upload api, .htaccess og fælles filer)
         if: steps.uploadF.outcome == 'failure'
@@ -369,6 +371,7 @@ jobs:
           state-name: .ftp-state-foerst.json
           timeout: 120000
           # Alt udelades, undtagen .htaccess, api/, filerne direkte i assets/ (CSS, JS, logoer, delebilledet), skrifterne og salgsbetingelserne
+          # samt adresseprove/ (prøve af adresser uden .html, 10/12-2026; fjernes, når prøven er afgjort)
           exclude: |
             **
             !.htaccess
@@ -376,6 +379,7 @@ jobs:
             !assets/*
             !assets/fonts/**
             !salgsbetingelser.html
+            !adresseprove/**
 
       - name: Upload sagssider a-g
         id: upload1

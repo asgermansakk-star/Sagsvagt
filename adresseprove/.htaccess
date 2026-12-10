@@ -1,0 +1,13 @@
+# Prøve (Asger 10/12-2026): kan Simply vise sider uden .html i adressen (sagsvagt.dk/priser i stedet for priser.html)?
+# MultiViews finder side.txt, når man beder om /adresseprove/side. Tillader Simply ikke MultiViews i .htaccess, giver det fejl 500,
+# men kun i denne mappe. Omdirigeringen tager kun det, browseren selv bad om (THE_REQUEST), ikke serverens egne opslag.
+# Virker det, kommer de samme regler (med .html) i rod-.htaccess. Se ideer/adresser-uden-html.htaccess. Mappen slettes bagefter.
+Options +MultiViews
+<IfModule mod_alias.c>
+  <If "%{THE_REQUEST} =~ m#^[A-Z]+ /adresseprove/[^?\s]*\.txt[?\s]#">
+    RedirectMatch 301 "^/adresseprove/(.+)\.txt$" "/adresseprove/$1"
+  </If>
+</IfModule>
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex"
+</IfModule>

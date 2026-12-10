@@ -70,14 +70,16 @@ test("api/, .htaccess og de fælles filer lægges op før sagssiderne; af HTML-s
   assert.ok(plads("uploadFb") < plads("upload1"), "før den første sagsbid");
   for (const id of ["uploadF", "uploadFb"]) {
     const t = upload(id);
-    assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**", "!salgsbetingelser.html"]);
+    assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**", "!salgsbetingelser.html", "!adresseprove/**"]);
     // Salgsbetingelserne linker kun til faste sider, ikke til sager, der måske ikke er oppe endnu
-    assert.deepEqual(udelad(t).filter((m) => /\.html|\*\*$/.test(m) && m !== "**" && !m.startsWith("!api/") && !m.startsWith("!assets/")), ["!salgsbetingelser.html"]);
+    assert.deepEqual(udelad(t).filter((m) => /\.html|\*\*$/.test(m) && m !== "**" && !m.startsWith("!api/") && !m.startsWith("!assets/") && m !== "!adresseprove/**"), ["!salgsbetingelser.html"]);
     assert.match(t.tekst, /local-dir: \.\/_deploy\/\n/);
     assert.match(t.tekst, /state-name: \.ftp-state-foerst\.json/);
     assert.match(t.tekst, /continue-on-error: true/);
   }
   assert.match(upload("uploadFb").tekst, /if: steps\.uploadF\.outcome == 'failure'/);
+  // Prøven af adresser uden .html (adresseprove/) har sin egen .htaccess, som skal med op, selv om dotfiler ellers bliver hjemme
+  assert.match(alle[nr("Saml de offentlige filer")].tekst, /--include '\/adresseprove\/\.htaccess'[^\n]*\n[^\n]*--exclude '\.\*'/);
   const links = [...salg.matchAll(/href="([^"#:]+)"/g)].map((m) => m[1]).filter((h) => !/^(assets|favicon|apple-touch|site\.webmanifest)/.test(h));
   for (const h of links) assert.match(h, /^(priser|privatliv|erhverv|salgsbetingelser)\.html$|^min\/$/, `salgsbetingelserne linker til ${h}`);
   assert.match(alle[nr("Tjek uploaden")].tekst, /steps\.uploadFb\.outcome/);
