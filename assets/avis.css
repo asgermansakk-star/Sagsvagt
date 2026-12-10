@@ -910,7 +910,8 @@ main > .wrap > .listing > .kicker:first-child { color: var(--vin); font-family: 
 
 /* For og imod (6/12-2026): to hvide kort side om side. Hver side har sit mærke (plus i Mødets blå, minus i vin),
    påstanden står fremhævet, kommunens egne ord står dæmpet i kursiv under, og kilden er en lille pille */
-main > .wrap > .article .kf.for-imod { background: none; box-shadow: none; padding: 0; }
+/* Kortene er selv fladerne: ingen ydre kasse (Flader-reglen ovenfor bruger !important og skal overstyres) */
+main > .wrap > .article .kf.for-imod { background: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0; }
 .fi-grid { gap: 16px; margin-top: 14px; }
 .fi-grid > div { --f: var(--indigo); background: var(--a-flade); border: 0; border-radius: 22px; padding: 22px 22px 8px; box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -32px rgba(14,15,20,.45); }
 .fi-grid > .fi-imod { --f: var(--vin); }
