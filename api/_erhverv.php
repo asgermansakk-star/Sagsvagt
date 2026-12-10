@@ -512,7 +512,13 @@ function er_uden_afmeld(array $m): array {
 }
 
 // Kaldes ved besøg: sender op til 10 planlagte kundemails, når tiden er kommet. Fejler en tre gange, opgives den.
+// Samme lås som mandagsmailen (api/_mandagsmail.php): kun ét besøg ad gangen sender, så ingen kunde får ugens mail to gange.
 function er_maaske_send(): void {
+    if (!mm_forfaldne(db(), 'erhverv_koe')) return;
+    if (!indst_laas('laas:erhverv-send', 300)) return;
+    try { er_send_nu(); } finally { indst_slip('laas:erhverv-send'); }
+}
+function er_send_nu(): void {
     $db = db();
     try {
         $q = $db->prepare('SELECT k.uge, k.emne, k.html, k.tekst, k.antal, c.* FROM erhverv_koe k JOIN erhverv_kunder c ON c.id = k.kunde_id

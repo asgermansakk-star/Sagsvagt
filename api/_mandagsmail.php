@@ -35,7 +35,19 @@ function mm_send_en(PDO $db, int $id, string $email, string $uge, string $emne, 
 }
 
 // Kaldes ved besøg: sender op til 25 planlagte mails, hvis tiden er kommet. Fejler en mail tre gange, opgives den.
+// Låsen (indst_laas) sørger for, at kun ét besøg ad gangen sender: før kunne to samtidige besøg mandag morgen hente de
+// samme 25 rækker og sende den samme mail to gange (10/12-2026, gennemgangen "10.000 brugere").
 function mm_maaske_send(): void {
+    if (!mm_forfaldne(db(), 'mandagsmail_koe')) return;                // intet at sende: ingen skrivning til databasen
+    if (!indst_laas('laas:mandagsmail', 300)) return;                  // et andet besøg sender allerede
+    try { mm_send_nu(); } finally { indst_slip('laas:mandagsmail'); }
+}
+// Findes der rækker i køen $tabel, hvis tid er kommet? (Tabellen findes ikke endnu: nej.)
+function mm_forfaldne(PDO $db, string $tabel): bool {
+    try { $q = $db->prepare("SELECT 1 FROM $tabel WHERE send_efter <= ? AND forsoeg < 3 LIMIT 1"); $q->execute([nu()]); return (bool)$q->fetchColumn(); }
+    catch (PDOException $e) { return false; }
+}
+function mm_send_nu(): void {
     $db = db();
     try {
         $q = $db->prepare('SELECT k.abonnent_id, k.uge, k.emne, k.html, k.tekst, a.email, a.id AS kan FROM mandagsmail_koe k

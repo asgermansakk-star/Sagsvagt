@@ -329,3 +329,25 @@ test("afmeld.php: kræver det signerede link, GET ændrer intet, POST afmelder m
   assert.equal((await mig(c)).email, m, "stadig logget ind");
   assert.match(await (await fetch(url, { method: "POST" })).text(), /Du er afmeldt/);
 });
+
+// ---------- Mandagsmailen sendes kun af ét besøg ad gangen (10/12-2026) ----------
+// Uden lås kunne to samtidige besøg mandag morgen hente de samme rækker i køen og sende den samme mail to gange.
+test("mandagsmailen: mens et andet besøg holder låsen, sendes intet; bagefter sendes mailen én gang", async () => {
+  const m = "laas@example.test";
+  await bekraeftetKonto(m);
+  const id = sql(`SELECT id FROM abonnenter WHERE email = '${m}'`)[0].id;
+  tabeller();
+  koer(`INSERT INTO mandagsmail_koe (abonnent_id, uge, emne, html, tekst, send_efter) VALUES (${id}, '2026-W40', 'Laas', '<p>Ugens laas-mail</p>', 'Ugens laas-mail', '2026-10-01T06:00:00Z')`);
+  const send = () => kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; require '_mandagsmail.php'; mm_maaske_send();`);
+  const ugensMail = () => mails(m).filter((x) => /Ugens laas-mail/.test(x)).length;
+  // Et andet besøg sender allerede: låsen gælder fem minutter frem
+  kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; if (!indst_laas('laas:mandagsmail', 300)) exit(1);`);
+  send();
+  assert.equal(ugensMail(), 0, "intet sendt, mens låsen holdes");
+  assert.equal(sql(`SELECT COUNT(*) n FROM mandagsmail_koe WHERE abonnent_id = ${id}`)[0].n, 1, "mailen venter i køen");
+  kaldPhp(`$_SERVER['REQUEST_METHOD'] = 'GET'; require '_bootstrap.php'; indst_slip('laas:mandagsmail');`);
+  send(); send();
+  assert.equal(ugensMail(), 1, "sendt præcis én gang");
+  assert.equal(sql(`SELECT COUNT(*) n FROM mandagsmail_koe WHERE abonnent_id = ${id}`)[0].n, 0);
+  assert.ok(+sql(`SELECT vaerdi FROM indstillinger WHERE noegle = 'laas:mandagsmail'`)[0].vaerdi < Date.now() / 1000, "låsen er sluppet igen");
+});
