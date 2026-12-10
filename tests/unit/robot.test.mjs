@@ -63,6 +63,21 @@ test("sagssiderne lægges op først og forsiderne, del/ og feeds til sidst", () 
   for (const t of alle.slice(plads("upload9b") + 1)) assert.doesNotMatch(t.tekst, /FTP-Deploy-Action/, t.navn);
 });
 
+test("api/, .htaccess og de fælles filer lægges op før sagssiderne, uden HTML-sider (10/12-2026)", () => {
+  const plads = (id) => alle.indexOf(upload(id));
+  assert.ok(plads("uploadF") < plads("uploadFb"));
+  assert.ok(plads("uploadFb") < plads("upload1"), "før den første sagsbid");
+  for (const id of ["uploadF", "uploadFb"]) {
+    const t = upload(id);
+    assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**"]);
+    assert.match(t.tekst, /local-dir: \.\/_deploy\/\n/);
+    assert.match(t.tekst, /state-name: \.ftp-state-foerst\.json/);
+    assert.match(t.tekst, /continue-on-error: true/);
+  }
+  assert.match(upload("uploadFb").tekst, /if: steps\.uploadF\.outcome == 'failure'/);
+  assert.match(alle[nr("Tjek uploaden")].tekst, /steps\.uploadFb\.outcome/);
+});
+
 test("forsiderne er i deres egen bid og ikke i de øvrige filer", () => {
   const forsider = ["index.html", "vagt.html", "del/**", "feed/**", "sitemap*.xml"];
   for (const id of ["upload0", "upload0b"]) {

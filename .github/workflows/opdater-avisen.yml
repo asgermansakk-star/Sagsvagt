@@ -317,9 +317,63 @@ jobs:
       # Bidderne er udeladt fra de andre bidder (der heller ikke sletter dem på serveren, fordi exclude også gælder dér).
       # Værktøjet er låst til den præcise commit bag v4.4.0, så en ændret udgave ikke kan læse FTP-koden.
       # Simply svarer af og til "421 Service temporarily unavailable". Hver bid får derfor et nyt forsøg efter 2 minutter.
-      # Rækkefølgen: sagssiderne og sags-json'erne først, så de øvrige sider (kommuner, udvalg, billeder, CSS), og til
+      # Rækkefølgen (efter de fælles filer, se nedenfor): sagssiderne og sags-json'erne, så de øvrige sider (kommuner, udvalg, billeder, CSS), og til
       # sidst forsiderne (index.html i alle mapper, vagt.html), de fælles dele i del/, feeds og sitemaps. Så linker
       # forsiden og feedene aldrig til sager, der ikke er lagt op endnu (før kunne det vare op til en time).
+      # Først: .htaccess, api/ og de fælles filer i assets/ (CSS, JS, logoer, delebillede, skrifter). Ændres alle sagssider
+      # på én gang, tager sagerne over 5 timer, og 10/12-2026 ramte kørslen tidsgrænsen, før sikkerhedsrettelserne i api/ og
+      # .htaccess kom op. Bidden har sin egen tilstandsfil; "Upload øvrige filer" lægger de samme filer op igen senere (få MB).
+      # Ingen HTML-sider her, så intet linker til sager, der ikke er oppe endnu. Fejler bidden, går resten af uploaden videre.
+      - name: Upload api, .htaccess og fælles filer (først)
+        id: uploadF
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          state-name: .ftp-state-foerst.json
+          timeout: 120000
+          # Alt udelades, undtagen .htaccess, api/ og filerne direkte i assets/ (CSS, JS, logoer, delebilledet) og skrifterne
+          exclude: |
+            **
+            !.htaccess
+            !api/**
+            !assets/*
+            !assets/fonts/**
+
+      - name: Vent 2 minutter (Upload api, .htaccess og fælles filer)
+        if: steps.uploadF.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload api, .htaccess og fælles filer (nyt forsøg)
+        id: uploadFb
+        if: steps.uploadF.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          state-name: .ftp-state-foerst.json
+          timeout: 120000
+          # Alt udelades, undtagen .htaccess, api/ og filerne direkte i assets/ (CSS, JS, logoer, delebilledet) og skrifterne
+          exclude: |
+            **
+            !.htaccess
+            !api/**
+            !assets/*
+            !assets/fonts/**
+
       - name: Upload sagssider a-g
         id: upload1
         if: env.FTP_SERVER != ''
@@ -774,6 +828,7 @@ jobs:
       - name: Tjek uploaden
         if: env.FTP_SERVER != ''
         run: |
+          if [ "${{ steps.uploadF.outcome }}" = failure ] && [ "${{ steps.uploadFb.outcome }}" != success ]; then echo "::error::Uploadbid uploadF (api, .htaccess og fælles filer) fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.upload0.outcome }}" = failure ] && [ "${{ steps.upload0b.outcome }}" != success ]; then echo "::error::Uploadbid upload0 fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.upload1.outcome }}" = failure ] && [ "${{ steps.upload1b.outcome }}" != success ]; then echo "::error::Uploadbid upload1 fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.upload2.outcome }}" = failure ] && [ "${{ steps.upload2b.outcome }}" != success ]; then echo "::error::Uploadbid upload2 fejlede to gange"; FEJL=1; fi
