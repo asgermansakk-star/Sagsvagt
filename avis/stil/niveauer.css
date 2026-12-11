@@ -5,3 +5,5 @@
 .ft-trin li.kommer b::after { content: " (kommer)"; font-weight: 500; color: var(--muted); }
 .ft-afst p { margin: 0 0 6px; }
 .ft-afst .lille { margin-top: 10px; }
+.region-kommuner { margin-bottom: 32px; }
+.region-arkiv { margin-top: 24px; font-weight: 600; }

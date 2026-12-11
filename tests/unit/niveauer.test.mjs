@@ -61,3 +61,11 @@ test("Robotten henter Folketinget og regionerne med continue-on-error", async ()
   // Data gemmes, før avisen bygges: begge hentes før "Gem hentede data i repoet"
   assert.ok(yml.indexOf("- name: Hent Folketinget") < yml.indexOf("- name: Gem hentede data i repoet"));
 });
+
+test("Folketinget: punktum fjernes fra titlen, men ikke fra en forkortelse", async () => {
+  const { udenPunktum } = await import("../../avis/niveauer.mjs");
+  assert.equal(udenPunktum("Om afklaringspladser."), "Om afklaringspladser");
+  assert.equal(udenPunktum("Om ændring af lov om social service m.v."), "Om ændring af lov om social service m.v.");
+  assert.equal(udenPunktum("Om skatter, afgifter osv."), "Om skatter, afgifter osv.");
+  assert.equal(udenPunktum("Uden punktum"), "Uden punktum");
+});

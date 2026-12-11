@@ -11,11 +11,14 @@ import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { EMNER, emnerFor, forklar } from "./beriget.mjs";
 
+const RAAD_MAX = 30, SENESTE_MAX = 80;
 export const REGIONER = JSON.parse(await readFile(join(import.meta.dirname, "regioner.json"), "utf8"));
 // Kommunens region (kommuner.json: "Hovedstaden", "Sjælland" …) → regionsrådet fra 2027 (Østdanmark for begge)
 export const regionFor = (kommuneRegion) => REGIONER.find((r) => r.kommuneRegioner.includes(kommuneRegion)) || null;
 
 const HAENDELSE = /^(Fremsættelse|1\. behandling|2\. behandling|3\. behandling|Afstemning)/;
+// Folketingets korte titler slutter med punktum. Det fjernes, men ikke fra en forkortelse som "m.v." eller "osv."
+export const udenPunktum = (t) => /(\p{L}\.\p{L}+\.|\b(?:mv|osv|etc|jf|ca|nr)\.)$/iu.test(t) ? t : t.replace(/\.$/, "");
 const nr = (s) => s.nummer.replace(/\s+/g, "").toLowerCase();
 
 // Folketingets sag i samme form som kommunernes, så lister, Min avis og mailen kan vise den
@@ -29,7 +32,7 @@ export function ftSag(s, idag) {
   return {
     ...s, niveau: "ft", udvalg: "Folketinget", kommune: "Folketinget", udfald, seneste, naeste, dato,
     status: udfald ? "besluttet" : naeste && naeste.dato >= idag ? "kommer" : "behandlet",
-    titel: s.titel.replace(/^./, (c) => c.toUpperCase()).replace(/\.$/, ""),
+    titel: udenPunktum(s.titel.replace(/^./, (c) => c.toUpperCase())),
     emner: s.emner?.length ? s.emner : emnerFor(`${s.titel} ${s.fuld_titel || ""} ${s.resume || ""}`),
     url: `folketinget/${nr(s)}.html`,
     dek: (s.resume || "").split(/\n\s*\n/)[0].slice(0, 300),
@@ -149,15 +152,27 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
   const kommunerI = (r) => kommuner.filter((k) => r.kommuneRegioner.includes(k.region)).map((k) => k.navn).sort((a, b) => a.localeCompare(b, "da"));
   for (const r of REGIONER) {
     const liste = prRegion.get(r.slug).filter((s) => !s.rutine);
-    const raad = liste.filter((s) => /regionsråd/i.test(s.udvalg));
+    const raad = liste.filter((s) => /regionsråd/i.test(s.udvalg)).slice(0, RAAD_MAX);
+    const linje = (s) => `<article>${rKicker(s, "../../")}<h2 class="hl"><a href="../../${s.url}">${esc(s.titel)}</a></h2></article>`;
+    // Regionssiden viser de seneste sager; resten ligger i arkiv.html, så siden ikke bliver tung på telefonen (Midtjylland: 728 sager, 355 KB)
+    const arkiv = liste.length > SENESTE_MAX;
     await mkdir(join(ROD, "region", r.sti), { recursive: true });
+    if (arkiv) {
+      await writeFile(join(ROD, "region", r.sti, "arkiv.html"), side({
+        titel: `Alle sager fra ${r.kommune} – Sagsvagt`, beskrivelse: `Alle sager fra regionsrådet og udvalgene i ${r.kommune} de seneste måneder.`,
+        sti: `region/${r.sti}/arkiv.html`, rod: "../../", aktiv: "region",
+        indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">${esc(r.kommune)}</a></p><h1>Alle sager</h1>${flereListe(liste.map(linje))}</div></div>`,
+      }));
+      urls.push(`region/${r.sti}/arkiv.html`);
+    }
     await writeFile(join(ROD, "region", r.sti, "index.html"), side({
       titel: `${r.kommune} – Sagsvagt`, beskrivelse: `Sager og beslutninger fra regionsrådet og udvalgene i ${r.kommune}, hentet fra regionens dagsordener og referater.`,
       sti: `region/${r.sti}/`, rod: "../../", aktiv: "region",
       indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="../">Alle regioner</a></p><h1>${esc(r.kommune)}</h1>
-<p class="lille">Kommuner: ${esc(kommunerI(r).join(", "))}</p>
-${raad.length ? `<h2 class="rubrik">Regionsrådet</h2>${flereListe(raad.map((s) => `<article>${rKicker(s, "../../")}<h2 class="hl"><a href="../../${s.url}">${esc(s.titel)}</a></h2></article>`))}` : ""}
-<h2 class="rubrik">Alle sager</h2>${liste.length ? flereListe(liste.map((s) => `<article>${rKicker(s, "../../")}<h2 class="hl"><a href="../../${s.url}">${esc(s.titel)}</a></h2></article>`)) : "<p>Ingen sager endnu.</p>"}</div></div>`,
+<p class="lille region-kommuner">Kommuner: ${esc(kommunerI(r).join(", "))}</p>
+${raad.length ? `<h2 class="rubrik">Regionsrådet</h2>${flereListe(raad.map(linje))}` : ""}
+<h2 class="rubrik">${arkiv ? "Seneste sager" : "Alle sager"}</h2>${liste.length ? flereListe(liste.slice(0, SENESTE_MAX).map(linje)) : "<p>Ingen sager endnu.</p>"}
+${arkiv ? `<p class="region-arkiv"><a href="arkiv.html">Se alle ${liste.length} sager</a></p>` : ""}</div></div>`,
     }));
     urls.push(`region/${r.sti}/`);
   }
