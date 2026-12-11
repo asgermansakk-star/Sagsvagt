@@ -108,6 +108,8 @@
 .laes-indhold .ft-trin li.kommer b::after { content: " (kommer)"; font-weight: 500; color: var(--muted); }
 .laes-indhold .ft-afst p { margin: 0 0 6px; }
 .laes-indhold .ft-afst .lille { margin-top: 10px; }
+.laes-indhold .region-kommuner { margin-bottom: 32px; }
+.laes-indhold .region-arkiv { margin-top: 24px; font-weight: 600; }
 
 
 .laes-indhold .stedkort { margin: 22px 0 18px; }
