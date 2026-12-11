@@ -103,6 +103,14 @@
 .kort-link img { width: 88px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; flex: none; }
 .kort-link b { font-size: 1rem; }
 
+/* Folketinget og regionerne (avis/niveauer.mjs): behandlingens trin og Folketingets afstemningstekst */
+.ft-trin { list-style: none; padding: 0; margin: 0 0 24px; }
+.ft-trin li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--rule, rgba(14,15,20,.12)); }
+.ft-trin li span { color: var(--muted); }
+.ft-trin li.kommer b::after { content: " (kommer)"; font-weight: 500; color: var(--muted); }
+.ft-afst p { margin: 0 0 6px; }
+.ft-afst .lille { margin-top: 10px; }
+
 /* Stedkort på sager med et sted (avis/stedkort.mjs). Samme udtryk som .plankort. */
 .stedkort { margin: 22px 0 18px; }
 .stedkort img { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--kalk-mork); }
