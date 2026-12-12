@@ -2531,10 +2531,10 @@
    "overskrift": "Vesterbro Lokaludvalg: punktet Evt. på mødet 18. november 2026",
    "resume": [
     "Mødet i Vesterbro Lokaludvalg den 18. november 2026 havde et punkt kaldet Evt.",
-    "Evt. står for \"eventuelt\". Det er et punkt til ting, der ikke var på dagsordenen.",
-    "Referatet indeholder ikke andre oplysninger om punktet."
+    "Evt. står for \"eventuelt\". Det er et fast punkt til ting, der ikke står på dagsordenen.",
+    "Referatet indeholder ingen oplysninger om, hvad der blev sagt under punktet."
    ],
-   "status": "Referatet viser ikke, hvad der blev besluttet."
+   "status": "Der blev ikke truffet nogen beslutning under punktet Evt. Afsnittet om beslutning er tomt."
   },
   "kk-2026-11-18-vesterbro-lokaludvalg-12": {
    "type": "referat",
@@ -3747,14 +3747,14 @@
    "type": "referat",
    "lavet": "2026-12-12",
    "model": "claude-haiku-5-5",
-   "overskrift": "Renovering af AAB afdeling 18 på Østerbro",
+   "overskrift": "Renovering af 134 boliger i AAB afdeling 18 på Østerbro",
    "resume": [
-    "Boligafdelingen AAB, afdeling 18 på Østerbro, skal renoveres. Afdelingen blev bygget i 1922 og har 134 familieboliger.",
-    "Renoveringen skal forbedre tage, facader, døre, vinduer, el, varme og ventilation. Indvendigt får boligerne nyt sanitet og forbedret ventilation. Beboerne bliver genhuset, mens arbejdet står på.",
-    "Renoveringen koster 309,1 mio. kr. inkl. 10 % regulering. Kommunen skal stille garanti for lånene, og huslejen stiger ca. 71,73 %. Beboerne skal først stemme ja ved en urafstemning."
+    "Det handler om en større renovering af 134 boliger i AAB, afdeling 18, på Østerbro. Boligerne er bygget i 1922. Taget, facaderne, døre, vinduer og de tekniske anlæg skal fornyes, og friarealerne bliver grønnere.",
+    "Renoveringen koster 309,1 mio. kr. Kommunen skal stille garanti for lånene, fordi Landsbyggefonden kræver det for at give støtte. Beboerne flyttes midlertidigt ud under arbejdet.",
+    "Huslejen for familieboliger stiger fra ca. 756 til 1.299 kr. pr. m² om året."
    ],
    "status": "Referatet viser ikke, hvad der blev besluttet.",
-   "naeste": "Urafstemningen forventes afsluttet inden 17. december 2026, før Borgerrepræsentationen behandler sagen."
+   "naeste": "Beboerne stemmer om renoveringen, og sagen bortfalder, hvis de stemmer nej."
   },
   "kk-2026-11-23-klima--miljø--og-teknikudvalget-25": {
    "type": "referat",
@@ -3762,8 +3762,8 @@
    "model": "claude-haiku-5-5",
    "overskrift": "Klima-, Miljø- og Teknikudvalget behandlede sagen Aflæggerbordet",
    "resume": [
-    "Sagen blev behandlet på et møde i Klima-, Miljø- og Teknikudvalget den 23. november 2026.",
-    "Teksten, vi har fået, siger kun sagens navn og dato. Den forklarer ikke, hvad Aflæggerbordet er."
+    "Klima-, Miljø- og Teknikudvalget behandlede sagen Aflæggerbordet den 23. november 2026.",
+    "Mødet er holdt. Sagen siger ikke, hvad den handler om, eller hvad der bliver ændret."
    ],
    "status": "Referatet viser ikke, hvad der blev besluttet."
   },
@@ -5252,7 +5252,7 @@
    "resume": [
     "Ved mødet kunne tilhørere stille spørgsmål og komme med forslag til lokaludvalget.",
     "Der var afsat op til en halv time til spørgetiden.",
-    "Når der ikke var flere spørgsmål, startede det almindelige møde."
+    "Når ingen flere havde spørgsmål, startede det ordinære møde."
    ],
    "status": "Referatet viser ikke, hvad der blev besluttet."
   },
@@ -7770,14 +7770,14 @@
    "type": "referat",
    "lavet": "2026-12-12",
    "model": "claude-haiku-5-5",
-   "overskrift": "Kommunen kontrollerer kønsopdelt svømning og foreslår at ophæve en forening",
+   "overskrift": "Kommunen undersøger kønsopdelt svømning i de kommunale svømmehaller",
    "resume": [
-    "Kommunen kontrollerer foreninger, der tilbyder kønsopdelt svømning i kommunens svømmehaller. Kontrollen skal tjekke, om de følger reglerne.",
-    "20 foreninger er kontrolleret. Seks var ikke til stede. Fire af dem har fået en sag om brud på aftalen, fordi de ikke meldte fra.",
-    "Dansk Syrisk Forening har ikke aktiviteter og har ikke holdt generalforsamling siden 2022. Kommunen foreslår, at foreningens godkendelse ophæves. Mødestedet og Svømmeparadis har mistet deres svømmetider, fordi de forhindrede kommunens medarbejdere i at komme ind."
+    "Kommunen har undersøgt foreninger, der tilbyder kønsopdelt svømning i de kommunale svømmehaller. Undersøgelsen skal tjekke, om de følger reglerne om ligestilling og kommunens regler.",
+    "Kommunen besøgte 20 foreninger. Seks var ikke til stede. To foreninger forhindrede kommunens medarbejdere i at komme ind. Kommunen har derfor taget deres svømmetider uden forudgående advarsel.",
+    "Dansk Syrisk Forening har ingen aktiviteter og holdt sidste generalforsamling i 2022. Forslaget er at ophæve foreningens godkendelse som folkeoplysende forening."
    ],
    "status": "Referatet viser ikke, hvad der blev besluttet.",
-   "naeste": "Kontrollen fortsætter, og udvalget får besked, når den er afsluttet."
+   "naeste": "Kommunen fortsætter undersøgelsen og laver en oversigt over alle foreninger med svømmetider i kommunens svømmehaller."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-11": {
    "type": "referat",
@@ -7811,12 +7811,12 @@
    "model": "claude-haiku-5-5",
    "overskrift": "Aftenskole søger støtte til videotek for borgere med hjernerystelse",
    "resume": [
-    "Folkeoplysningsudvalget skulle tage stilling til en ansøgning om støtte fra en pulje for aftenskoler.",
-    "Aftenskolen Pas På Hovedet vil lave et digitalt videotek med 50 korte undervisningsvideoer. Videoerne er til borgere med hjernerystelse, som har svært ved at deltage på et almindeligt hold.",
-    "Kommunen foreslår op til 249.115 kr. Aftenskolen, Dansk Oplysningsforbund og frivillige bidrager også. Kommunens medarbejdere mener, at projektet passer til puljens formål."
+    "Aftenskolen Pas På Hovedet har søgt om penge fra en pulje til aftenskoler. Kommunens forslag er at give op til 249.115 kr.",
+    "Pengene skal bruges til 50 korte undervisningsvideoer til mennesker med hjernerystelse. Det er mennesker, som har svært ved at komme på et almindeligt hold.",
+    "Projektet koster i alt 349.473 kr. Resten betales af aftenskolen, Dansk Oplysningsforbund og frivillige. Det starter i 2027."
    ],
    "status": "Referatet viser ikke, hvad der blev besluttet.",
-   "naeste": "Kommunen giver aftenskolen besked om udvalgets beslutning, og projektet skal starte i begyndelsen af 2027."
+   "naeste": "Kommunen skal sige til aftenskolen, hvad udvalget har besluttet."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-14": {
    "type": "referat",
@@ -7835,14 +7835,14 @@
    "type": "referat",
    "lavet": "2026-12-12",
    "model": "claude-haiku-5-5",
-   "overskrift": "Folkeoplysningsudvalget godkender mødeplanen for 2027",
+   "overskrift": "Folkeoplysningsudvalget behandlede mødekalenderen for 2027",
    "resume": [
-    "Folkeoplysningsudvalget skal godkende, hvornår det skal mødes i 2027. Reglerne siger, at planen skal laves senest på sidste møde i 2026.",
-    "Kultur- og Fritidsforvaltningen foreslår seks ordinære møder i 2027. Møderne holdes om tirsdagen fra kl. 16.30 til 19.30 på Rådhuset.",
-    "Et møde i april er en lørdag i stedet, fordi udvalget har et seminar eller en studietur den dag. Udvalget kan også holde ekstra møder, hvis der er brug for det."
+    "Folkeoplysningsudvalget skal have en plan for sine møder i 2027. Kommunens medarbejdere foreslog seks faste møder.",
+    "Møderne foreslås afholdt tirsdage kl. 16.30-19.30 på Rådhuset. Aprilmødet foreslås i stedet holdt en lørdag i forbindelse med udvalgets seminar.",
+    "Der kan holdes ekstra møder, hvis formanden finder det nødvendigt. Det kan også ske, hvis mindst tre medlemmer beder om det."
    ],
    "status": "Referatet viser ikke, hvad der blev besluttet.",
-   "naeste": "Den godkendte mødeplan bliver lagt ud på internettet."
+   "naeste": "Hvis planen bliver godkendt, bliver den lagt op på internettet."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-19": {
    "type": "referat",
@@ -7977,14 +7977,14 @@
    "type": "referat",
    "lavet": "2026-12-12",
    "model": "claude-haiku-5-5",
-   "overskrift": "Penge til voksenundervisning på aftenskoler i 2027",
+   "overskrift": "Budget for voksenundervisning og aftenskoler i 2027",
    "resume": [
-    "Folkeoplysningsudvalget skulle se på penge til voksenundervisning i 2027. Det gælder aftenskolernes tilskud. 51 kendte aftenskoler og tre nye aftenskoler har søgt.",
-    "Kommunen har sat 48.778.872 kr. af til voksenundervisningen i 2027. Pengene går blandt andet til lærer- og lederløn og til udgifter for handicappede deltagere. Fire aftenskoler søger også om penge til aktiviteter for børn og unge.",
-    "Antallet af aktive aftenskoler er faldet med 21 procent fra 2022 til 2025. Antallet af undervisnings- og deltagertimer er faldet med 11 procent. Udvalget behandler dette særskilt i foråret 2027."
+    "Kommunen skal fordele penge til voksenundervisning på aftenskolerne i 2027. Der er afsat 48.778.872 kr. til området. 51 kendte aftenskoler og tre nye aftenskoler har søgt om tilskud.",
+    "Pengene går blandt andet til lærer- og lederløn, til udgifter for handicappede deltagere og til fire aftenskoler med aktiviteter for børn og unge.",
+    "Antallet af aktive aftenskoler er faldet med 21 procent fra 2022 til 2025. Kommunen skal behandle den udvikling som en særskilt sag i foråret 2027."
    ],
    "status": "Referatet viser ikke, hvad der blev besluttet.",
-   "naeste": "Aftenskolerne skal sige ja til tilskudsbetingelserne senest 1. september 2027, ellers falder tilskuddet bort."
+   "naeste": "Aftenskolerne skal acceptere tilskudsbetingelserne senest den 1. september 2027, ellers bortfalder pengene."
   },
   "kk-2026-12-01-folkeoplysningsudvalget-9": {
    "type": "referat",
@@ -9308,12 +9308,12 @@
    "model": "claude-haiku-5-5",
    "overskrift": "Udvalget drøfter kirkegårdene i København og deres fremtid",
    "resume": [
-    "Kirkegårdene i København hører nu under Kultur-, Fritids- og Borgerserviceudvalget. Udvalget skal få overblik og drøfte området.",
-    "Kommunen har fem kirkegårde til begravelser, gravpleje og ro. 68 procent af københavnerne har besøgt en af dem inden for et år.",
-    "Der kommer flere kremeringer, og flere vil have naturprægede gravsteder. Kommunen foreslår tydeligere skilte, information om gravsteder og en mulig skovafdeling på Vestre Kirkegård. Tiltagene er ikke finansierede."
+    "Kirkegårdsområdet er flyttet til Kultur-, Fritids- og Borgerserviceudvalget. Udvalget skal nu drøfte det. Der er fem kommunale kirkegårde i København.",
+    "68 % af københavnerne har besøgt en kirkegård det seneste år. Mange bruger dem til ro og gåture. Antallet af kremationer ventes at stige kraftigt, til 9.209 i 2050.",
+    "Kommunen har lavet et overblik over gravminder, der bør vedligeholdes. Der er ikke penge til det endnu. Forslagene til formidling og skiltning er heller ikke finansierede."
    ],
-   "status": "Referatet viser ikke, hvad der blev besluttet. Udvalget drøftede sagen, men der står ikke noget om et resultat.",
-   "naeste": "Kultur-, Fritids- og Borgerserviceforvaltningen arbejder videre på baggrund af udvalgets drøftelse."
+   "status": "Udvalget drøftede kirkegårdsområdet. Der blev ikke truffet andre beslutninger.",
+   "naeste": "Kultur-, Fritids- og Borgerserviceforvaltningen arbejder videre ud fra udvalgets drøftelse."
   },
   "kk-2026-12-10-kultur--fritids--og-borgerserviceudvalget-3": {
    "type": "referat",
