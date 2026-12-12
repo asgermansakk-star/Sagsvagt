@@ -32,5 +32,5 @@ $linjer = $erMedlem
     : "{$b['email']} har slettet sin konto i Min avis. Kontoen, profilen og tilmeldingen er slettet fra databasen.\n";
 @send_mail(TILMELDINGER_TIL, "Konto slettet: {$b['email']}", '<p style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($linjer, ENT_QUOTES, 'UTF-8') . '</p>', $linjer);
 svar(200, ['ok' => true, 'medlem' => $erMedlem, 'besked' => $erMedlem
-    ? 'Din Sagsvagt-konto er slettet. Du er stadig medlem af Sæt Dagsordenen. Vil du også melde dig ud, så skriv til kontakt@saetdagsordenen.dk.'
+    ? 'Din Sagsvagt-konto er slettet. Din konto på Sæt Dagsordenen er der stadig. Vil du også slette den, så gør det under Indstillinger på saetdagsordenen.dk.'
     : 'Din konto er slettet.']);
