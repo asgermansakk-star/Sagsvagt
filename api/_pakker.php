@@ -157,6 +157,6 @@ function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string 
         ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du følger nu {$kommuner} gratis. " . ($kort ? 'Vi har stoppet din betalingsaftale, så der trækkes ikke flere penge.' : 'Du betaler ikke mere fra næste måned.') . "\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
             'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har opsagt {$F['navn']} på Sagsvagt.")
         : mail_skabelon('Tak for din bestilling', "Du har nu Sagsvagt {$P['navn']} med {$kommuner}. $betaling\n\nDu kan skifte kommuner og opsige når som helst under Tilpas i Min avis.$fortryd",
-            'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har bestilt {$P['navn']} på Sagsvagt.")));
+            'Vælg dine kommuner', $K['site_url'] . 'min/#kommuner', "Du får denne mail, fordi du har bestilt {$P['navn']} på Sagsvagt.")));
     @send_mail($b['email'], $fortrudt ? "Du har fortrudt Sagsvagt {$F['navn']}" : ($ny === 'gratis' ? "Du har opsagt Sagsvagt {$F['navn']}" : "Tak for din bestilling af Sagsvagt {$P['navn']}"), $html, $tekst);
 }

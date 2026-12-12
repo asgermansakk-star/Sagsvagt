@@ -361,6 +361,14 @@
   .topband h1 { font: 700 clamp(2.125rem, 1.4rem + 3vw, 3.375rem)/1.04 var(--sans); letter-spacing: -.025em; margin: 8px 0 12px; }
   .topband .sum { font-size: 1.125rem; line-height: 1.5; color: rgba(230,223,211,.86); max-width: 34em; margin: 0; }
   .topband .sum b { color: var(--kalk); font-weight: 700; }
+  /* Plus og Pro med plads til flere kommuner: en knap i toppen, der åbner kommunevalget (min/#kommuner) */
+  .tilfoej-k { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 16px; padding: 0 18px 0 14px; border-radius: 999px; background: rgba(230,223,211,.12); box-shadow: inset 0 0 0 1px rgba(230,223,211,.2); color: var(--kalk); font: 600 .9375rem/1 var(--rund, var(--sans)); text-decoration: none; }
+  .tilfoej-k:hover { background: rgba(230,223,211,.2); }
+  .tilfoej-k svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .tilfoej-k span { color: rgba(230,223,211,.7); font-weight: 500; font-variant-numeric: tabular-nums; }
+  #pakke-felt { scroll-margin-top: 24px; }
+  @media (max-width: 999px) { #pakke-felt { scroll-margin-top: calc(100px + env(safe-area-inset-top)); } }
+  @media (max-width: 720px) { #pakke-felt { scroll-margin-top: calc(80px + env(safe-area-inset-top)); } }
   .ed-tal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 24px; border-top: 1px solid rgba(230,223,211,.22); max-width: 560px; }
   .ed-tal div { padding-top: 14px; min-width: 0; }
   .ed-tal div + div { border-left: 1px solid rgba(230,223,211,.22); padding-left: 18px; }
@@ -998,6 +1006,7 @@
           <p class="kicker" id="ed-kicker"></p>
           <h1 id="ed-h"></h1>
           <p class="sum" id="ed-sum"></p>
+          <a class="tilfoej-k" id="tilfoej-k" href="#kommuner" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tilføj kommune <span id="tilfoej-k-tal"></span></a>
           <div class="ed-tal" id="ed-tal"></div>
         </div>
         <div>
@@ -1692,6 +1701,7 @@
       : "Vælg de emner, du vil følge, så samler vi sagerne her.";
     if (IKKE_AABEN) $("#ed-sum").innerHTML += ` <br>${esc(IKKE_AABEN.navne.join(" og "))} er ikke ${IKKE_AABEN.navne.length > 1 ? "åbne" : "åben"} i Sagsvagt endnu`
       + (IKKE_AABEN.tilbage ? ", så du ser København indtil da." : `. Vi giver besked, når ${IKKE_AABEN.navne.length > 1 ? "de åbner" : "den åbner"}.`);
+    { const maks = pladsTil(); $("#tilfoej-k").hidden = !maks; $("#tilfoej-k-tal").textContent = maks ? `${VALGTE.length} af ${maks}` : ""; }
     tegnTop(nBesl, nKom, kommende);
     $("#udgave").innerHTML = `<b>${esc(stor(dato(IDAG, { weekday: "long", day: "numeric", month: "long", year: "numeric" })))}</b><br>Din udgave · uge ${ugenr(IDAG)}`;
     $("#konto-mail").textContent = `Logget ind som ${bruger.email}`;
@@ -2267,11 +2277,42 @@
     ($(".pv-valgte button") || $(".pv-soeg input")).focus();
   });
   const graense = (boks, maks) => { const n = boks.querySelectorAll("input:checked").length; boks.querySelectorAll("input").forEach((i) => (i.disabled = !i.checked && n >= maks)); };
+  // Plus og Pro, der kan følge flere kommuner, end de gør: grænsen (fx 10), ellers 0. Ikke når pakken er opsagt.
+  function pladsTil() {
+    const pk = pakkeNu(), maks = server?.pakker?.liste?.[pk]?.kommuner || 1;
+    return pk !== "gratis" && !server?.pakke_slut && VALGTE.length < maks ? maks : 0;
+  }
+  // Åbn kommunevalget i Tilpas og gå hen til det. Bruges af min/#kommuner (fx fra kvitteringen), knappen i toppen
+  // og første besøg efter et skift til Plus eller Pro (også når pakken er en gave fra redaktionen)
+  function aabnKommuner() {
+    VAELGER = null;
+    if ($("#panel").hidden) vend();
+    fyldPakke();
+    setTimeout(() => {
+      $("#pakke-felt").scrollIntoView({ block: "start" });
+      if (matchMedia("(pointer: fine)").matches) $(".pv-soeg input")?.focus({ preventScroll: true }); // tastaturet springer ikke op på telefonen
+    }, 0);
+  }
+  function kommunerFraLink() {
+    if (location.hash !== "#kommuner") return false;
+    history.replaceState(null, "", location.pathname + location.search);
+    aabnKommuner(); return true;
+  }
+  addEventListener("hashchange", kommunerFraLink); // efter visSide, som rullede til toppen
+  // Første besøg efter et skift til Plus eller Pro: kommunevalget åbner af sig selv én gang pr. pakke (husket på enheden)
+  function nyPakke() {
+    const pk = pakkeNu(), noegle = `sv-pakke-vist:${bruger.email}`;
+    if (!pladsTil() || !$("#velkommen").hidden || location.hash.length > 1) return; // velkomsten står først, og kun på forsiden; knappen i toppen står der stadig
+    let vist = null; try { vist = localStorage.getItem(noegle); } catch {}
+    if (vist === pk) return;
+    try { localStorage.setItem(noegle, pk); } catch {}
+    aabnKommuner();
+  }
   function fyldPakke() {
     // kort: bestillingen betales med MobilePay (api/_betaling.php) i stedet for faktura
     const pk = server?.pakke || "gratis", liste = server?.pakker?.liste || {}, aaben = !!server?.pakker?.aaben, betaler = pk !== "gratis", kort = !!server?.pakker?.kort;
     const valg = VAELGER || (betaler ? pk : null), maks = liste[valg]?.kommuner || 1;
-    $("#p-kommune-titel").textContent = VAELGER ? "Vælg dine kommuner" : betaler ? `Dine kommuner (${liste[pk]?.navn || ""})` : "Din kommune";
+    $("#p-kommune-titel").textContent = VAELGER ? "Vælg dine kommuner" : pladsTil() ? `Du har ${liste[pk]?.navn || ""}. Vælg op til ${maks} kommuner` : betaler ? `Dine kommuner (${liste[pk]?.navn || ""})` : "Din kommune";
     $("#p-kommune").textContent = VALGTE.map(navnPaa).join(", ");
     $("#p-kommune").hidden = !!valg;
     const boks = $("#p-kommuner"); boks.hidden = !valg;
@@ -2593,6 +2634,7 @@
         if ($("#panel").hidden) vend();
         fyldPakke(); $("#pakke-felt").scrollIntoView({ block: "center" });
       }
+      if (!betaling && !VAELGER && !kommunerFraLink()) nyPakke();
     })
     .catch((err) => { console.warn(err); $("#indlaes").className = "wrap"; $("#indlaes").removeAttribute("aria-busy"); $("#indlaes").innerHTML = `<p class="besked fejl" style="margin: 64px 0">Vi kunne ikke hente sagerne lige nu. Prøv igen om lidt.</p>`; });
 })();

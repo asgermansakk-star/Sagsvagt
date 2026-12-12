@@ -350,6 +350,31 @@ for (const pakke of ["gratis", "plus"]) test(`Min avis viser Folketinget og ${pa
   for (const href of links) expect(href).toMatch(/^\.\.\/(folketinget|region)\/[^/].*\.html$/);
 });
 
+// Flere kommuner med Plus og Pro (13/12-2026): første besøg efter skiftet åbner kommunevalget af sig selv én gang,
+// knappen "Tilføj kommune" står i toppen, så længe der er plads til flere, og min/#kommuner (fx fra kvitteringen) åbner det.
+test("Plus og Pro kan let tilføje flere kommuner", async ({ page }) => {
+  const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "pro@example.test", profil, admin: false, pakke: "pro", tilmelding: { kommuner: "Aarhus", emner: "" },
+    pakker: { aaben: true, liste: { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { navn: "Plus", pris: 29, kommuner: 3 }, pro: { navn: "Pro", pris: 99, kommuner: 10 } } } }) }));
+  await page.goto("/min/");
+  const panel = page.locator("#panel"), knap = page.locator("#tilfoej-k");
+  await expect(panel).toBeVisible();
+  await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Pro. Vælg op til 10 kommuner");
+  await expect(page.locator(".pv-soeg input")).toBeVisible();
+  await expect(knap).toHaveText(/Tilføj kommune\s*1 af 10/);
+  // Kun første gang
+  await page.reload();
+  await expect(page.locator("#ed-h")).not.toBeEmpty();
+  await expect(panel).toBeHidden();
+  await knap.click();
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveURL(/\/min\/$/);
+  // Direkte link
+  await page.goto("/min/#kommuner");
+  await expect(panel).toBeVisible();
+  await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Pro. Vælg op til 10 kommuner");
+});
+
 test("mails slås til og fra under Tilpas i Min avis", async ({ page }) => {
   const kald = [];
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
