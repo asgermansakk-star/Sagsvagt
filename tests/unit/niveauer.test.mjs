@@ -25,6 +25,7 @@ test("Folketinget: et forslag med en kommende behandling er på dagsordenen, og 
   assert.equal(s.status, "kommer", "der er en kommende behandling, og intet er besluttet");
   assert.equal(s.naeste.titel, "1. behandling");
   assert.equal(s.seneste.titel, "Fremsættelse");
+  assert.equal(s.dato, "2027-01-05", "en kommende sag står med datoen, den kommer på, ikke datoen for sidste behandling");
   const forkastet = ftSag(L({ type: "Beslutningsforslag", nummer: "B 12", afstemning: "Forslaget er forkastet.", trin: [trin("1. behandling", "2026-11-01")] }), "2026-12-10");
   assert.equal(forkastet.udfald, "forkastet");
   assert.equal(forkastet.url, "folketinget/b12.html");
@@ -68,4 +69,5 @@ test("Folketinget: punktum fjernes fra titlen, men ikke fra en forkortelse", asy
   assert.equal(udenPunktum("Om ændring af lov om social service m.v."), "Om ændring af lov om social service m.v.");
   assert.equal(udenPunktum("Om skatter, afgifter osv."), "Om skatter, afgifter osv.");
   assert.equal(udenPunktum("Uden punktum"), "Uden punktum");
+  assert.equal(udenPunktum("Om skydevåben m.v. i Grønland. "), "Om skydevåben m.v. i Grønland", "mellemrum efter punktummet");
 });

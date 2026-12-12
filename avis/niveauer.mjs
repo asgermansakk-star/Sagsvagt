@@ -20,7 +20,7 @@ export const kommuneRegioner = (kommuner) => Object.fromEntries(kommuner.map((k)
 
 const HAENDELSE = /^(Fremsættelse|1\. behandling|2\. behandling|3\. behandling|Afstemning)/;
 // Folketingets korte titler slutter med punktum. Det fjernes, men ikke fra en forkortelse som "m.v." eller "osv."
-export const udenPunktum = (t) => /(\p{L}\.\p{L}+\.|\b(?:mv|osv|etc|jf|ca|nr)\.)$/iu.test(t) ? t : t.replace(/\.$/, "");
+export const udenPunktum = (t) => (t = t.trim(), /(\p{L}\.\p{L}+\.|\b(?:mv|osv|etc|jf|ca|nr)\.)$/iu.test(t) ? t : t.replace(/\.$/, ""));
 const nr = (s) => s.nummer.replace(/\s+/g, "").toLowerCase();
 
 // Folketingets sag i samme form som kommunernes, så lister, Min avis og mailen kan vise den
@@ -29,8 +29,9 @@ export function ftSag(s, idag) {
   const trin = (s.trin || []).filter((t) => HAENDELSE.test(t.titel));
   const sket = trin.filter((t) => t.dato <= idag), kommer = trin.filter((t) => t.dato > idag);
   const seneste = sket.at(-1) || null, naeste = kommer[0] || null;
-  // Datoen er den seneste hændelse (eller den næste, hvis intet er sket endnu), så listerne viser, hvad der sker nu
-  const dato = udfald && seneste ? seneste.dato : naeste && !seneste ? naeste.dato : seneste?.dato || s.dato;
+  // Datoen er den seneste hændelse, når sagen er afgjort eller intet kommer; ellers den næste, så "På dagsordenen" står
+  // med den dato, sagen kommer på (før stod en kommende sag med datoen for sidste behandling, 12/12-2026)
+  const dato = udfald && seneste ? seneste.dato : naeste ? naeste.dato : seneste?.dato || s.dato;
   return {
     ...s, niveau: "ft", udvalg: "Folketinget", kommune: "Folketinget", udfald, seneste, naeste, dato,
     status: udfald ? "besluttet" : naeste && naeste.dato >= idag ? "kommer" : "behandlet",
