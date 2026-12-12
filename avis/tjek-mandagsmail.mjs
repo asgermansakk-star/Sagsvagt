@@ -1,5 +1,6 @@
 // Tjekker, at serverens mandagsmail (api/_mandagsmail_lav.php) er den samme som browserens (assets/mandagsmail.js og
-// assets/profil.js), tegn for tegn, for en række forskellige tilmeldte og to uger. Kræver php på stien.
+// assets/profil.js), tegn for tegn, for en række forskellige tilmeldte og tre uger. Kræver php på stien.
+// Folketinget og regionerne (assets/niveauer.json, assets/niveauvalg.js) er med, også Gratis med én region og Plus/Pro med flere.
 // Kør: node avis/tjek-mandagsmail.mjs            (fejler, hvis bare én mail er forskellig)
 import { readFile, writeFile, mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
@@ -13,6 +14,8 @@ const SITE = "https://sagsvagt.dk/";
 const aabne = JSON.parse(await readFile(join(ROD, "kommune", "aabne.json"), "utf8"));
 const fil = (slug) => join(ROD, slug === "koebenhavn" ? "assets/sager.json" : `kommune/${slug}/sager.json`);
 const CACHE = new Map();
+// Folketinget og regionerne, som serveren læser dem (mm_niveauer i api/_mandagsmail.php)
+const NIVEAUER = JSON.parse(await readFile(join(ROD, "assets", "niveauer.json"), "utf8").catch(() => "{}"));
 const hent = async (slug) => { if (!CACHE.has(slug)) CACHE.set(slug, JSON.parse(await readFile(fil(slug), "utf8"))); return CACHE.get(slug); };
 
 // Søgeord i hele sagsteksten, som ord_fund i api/_ord.php, men ved at læse hele ordindekset (avis/ordindeks.mjs)
@@ -52,9 +55,13 @@ const TILMELDTE = [
   { email: "g@test.invalid", kommuner: "Viborg", emner: "", profil: null },
   { email: "h@test.invalid", kommuner: "Københavns Kommune", emner: "Solceller", profil: p({ navn: "Inge", emner: ["byggeri"], ord: ["Kommunehospitalet", "metro"] }) },
   { email: "i@test.invalid", kommuner: "Guldborgsund", emner: "solceller, trafik og klima", profil: null },
+  // Kommuner i to regioner: Gratis får kun regionen for den første, Plus og Pro begge
+  { email: "j@test.invalid", kommuner: "Aarhus, Odense", emner: "Ældre og sundhed, skoler", profil: null, pakke: null },
+  { email: "k@test.invalid", kommuner: "Aarhus, Odense, Aalborg", emner: "", profil: p({ emner: ["aeldre", "social"], ord: ["psykiatri"] }), pakke: "plus" },
+  { email: "l@test.invalid", kommuner: "Herning og København", emner: "budget", profil: null, pakke: "pro" },
 ];
 const AFMELD = "https://sagsvagt.dk/api/afmeld.php?id=1&t=abc";
-const UGER = ["2026-10-19", "2026-10-26"];
+const UGER = ["2026-10-19", "2026-10-26", "2026-12-14"];
 
 // Som forbered() i min/admin.html
 async function jsMail(a, uge) {
@@ -67,7 +74,7 @@ async function jsMail(a, uge) {
   const data = await Promise.all(pr.kommuner.map(async (s) => { const x = await hent(s); return { ...x, sager: x.sager.map((y) => ({ et: [], v: 0, r: 0, ...y, ks: s, kn: navnPaa[s] })) }; }));
   const fund = {};
   for (const s of pr.kommuner) for (const [o, ids] of Object.entries(await fundFor(s, pr.ord, (await hent(s)).sager))) fund[o] = { ...fund[o], ...ids };
-  const m = lavMandagsmail({ data: { emner: data[0].emner, sager: data.flatMap((x) => x.sager), fund }, profil: udenEmner ? { ...pr, emner: Object.keys(EMNER) } : pr, idag: uge, modtager: a.email, afmeld: AFMELD, linkTil: (s) => fraMm(SITE + s.url) });
+  const m = lavMandagsmail({ data: { emner: data[0].emner, sager: data.flatMap((x) => x.sager), fund, niveauer: NIVEAUER }, profil: udenEmner ? { ...pr, emner: Object.keys(EMNER) } : pr, idag: uge, modtager: a.email, afmeld: AFMELD, linkTil: (s) => fraMm(SITE + s.url) });
   return udenEmner ? { ...m, emne: m.emne.replace(/ om dine emner$/, " i din kommune") } : m;
 }
 
@@ -77,13 +84,13 @@ $in = json_decode(stream_get_contents(STDIN), true);
 $cache = [];
 $hent = function ($slug) use (&$cache, $in) { return $cache[$slug] ??= json_decode(file_get_contents($in['filer'][$slug]), true); };
 $ud = [];
-foreach ($in['uger'] as $uge) foreach ($in['tilmeldte'] as $a) $ud[] = mm_mail_til($a, $uge, $in['aabne'], $hent, $in['afmeld'])['mail'];
+foreach ($in['uger'] as $uge) foreach ($in['tilmeldte'] as $a) $ud[] = mm_mail_til($a, $uge, $in['aabne'], $hent, $in['afmeld'], '', $in['niveauer'])['mail'];
 echo json_encode($ud, JSON_UNESCAPED_UNICODE);`;
 const filer = Object.fromEntries(aabne.map((k) => [k.slug, fil(k.slug)]));
 const kort = join(await mkdtemp(join(tmpdir(), "mm-")), "tjek.php");
 await writeFile(kort, php);
 const phpUd = JSON.parse(execFileSync("php", ["-d", "memory_limit=1G", "-d", "display_errors=stderr", kort],
-  { input: JSON.stringify({ uger: UGER, tilmeldte: TILMELDTE, aabne, filer, afmeld: AFMELD }), encoding: "utf8", maxBuffer: 1 << 28 }));
+  { input: JSON.stringify({ uger: UGER, tilmeldte: TILMELDTE, aabne, filer, afmeld: AFMELD, niveauer: NIVEAUER }), encoding: "utf8", maxBuffer: 1 << 28 }));
 
 let i = 0, fejl = 0;
 for (const uge of UGER) for (const a of TILMELDTE) {
@@ -95,5 +102,8 @@ for (const uge of UGER) for (const a of TILMELDTE) {
     console.log(`FORSKEL ${uge} ${a.email} ${k} ved tegn ${n}:\n  JS:  ${JSON.stringify(js[k].slice(Math.max(0, n - 60), n + 80))}\n  PHP: ${JSON.stringify((ph?.[k] || "").slice(Math.max(0, n - 60), n + 80))}`);
   }
 }
-console.log(fejl ? `${fejl} forskelle i ${i} mails.` : `Ens: ${i} mails, ${UGER.length} uger, ${TILMELDTE.length} slags tilmeldte.`);
+// Folketinget og regionerne skal faktisk være med i nogle af mailene, ellers tjekker vi ikke noget
+const medNiveauer = phpUd.filter((m) => /folketinget\/[^"]*\?fra=mm/.test(m?.html || "")).length, medRegion = phpUd.filter((m) => /region\/[^"]*\?fra=mm/.test(m?.html || "")).length;
+if (NIVEAUER.sager?.length && !medNiveauer) { fejl++; console.log("Ingen af mailene har Folketinget med."); }
+console.log(fejl ? `${fejl} forskelle i ${i} mails.` : `Ens: ${i} mails, ${UGER.length} uger, ${TILMELDTE.length} slags tilmeldte (${medNiveauer} med Folketinget, ${medRegion} med en region).`);
 process.exit(fejl ? 1 : 0);

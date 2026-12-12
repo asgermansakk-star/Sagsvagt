@@ -331,6 +331,25 @@ for (const ja of [true, false]) test(`tilmeldingen sender samtykket, når fluebe
   await expect(page.locator(".done-tekst")).toContainText(ja ? "hver mandag" : "ikke sagt ja til mandagsmailen");
 });
 
+// Folketinget og regionerne i Min avis (12/12-2026): ét afsnit pr. niveau med én overskrift efter kommunens sager, højst
+// fem sager, links til Sagsvagts egne sider. Gratis får regionen for den første kommune, Plus regionerne for alle.
+for (const pakke of ["gratis", "plus"]) test(`Min avis viser Folketinget og ${pakke === "plus" ? "regionerne for alle kommuner (Plus)" : "én region (Gratis)"}`, async ({ page }) => {
+  const profil = { navn: "Test", emner: ["aeldre", "social", "skole"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "test@example.test", profil, admin: false, pakke, tilmelding: { kommuner: "Aarhus, Odense", emner: "" },
+    pakker: { aaben: true, liste: { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { navn: "Plus", pris: 29, kommuner: 3 }, pro: { navn: "Pro", pris: 99, kommuner: 10 } } } }) }));
+  await page.goto("/min/");
+  const afsnit = page.locator("#niveauer section");
+  await expect(afsnit.first().locator("h2")).toHaveText("Folketinget");
+  await expect(afsnit.locator("h2")).toHaveText(pakke === "plus" ? ["Folketinget", "Region Midtjylland", "Region Syddanmark"] : ["Folketinget", "Region Midtjylland"]);
+  for (const a of await afsnit.all()) {
+    expect(await a.locator("article").count()).toBeLessThanOrEqual(5);
+    await expect(a.locator("p.dek, .undertekst")).toHaveCount(0);
+  }
+  const links = await page.locator("#niveauer a").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
+  expect(links.length).toBeGreaterThan(0);
+  for (const href of links) expect(href).toMatch(/^\.\.\/(folketinget|region)\/[^/].*\.html$/);
+});
+
 test("mails slås til og fra under Tilpas i Min avis", async ({ page }) => {
   const kald = [];
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };

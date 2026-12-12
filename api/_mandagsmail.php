@@ -90,6 +90,8 @@ function mm_hent_kommune(string $slug): array {
     $fil = $slug === 'koebenhavn' ? "$rod/assets/sager.json" : "$rod/kommune/" . preg_replace('/[^a-z0-9-]/', '', $slug) . '/sager.json';
     return $cache[$slug] ??= (json_decode((string)@file_get_contents($fil), true) ?: ['emner' => [], 'sager' => []]);
 }
+// Folketinget og regionerne (avis/niveauer.mjs), som Min avis henter dem. Mangler filen, får mailen bare ingen af de afsnit.
+function mm_niveauer(): array { return json_decode((string)@file_get_contents(dirname(__DIR__) . '/assets/niveauer.json'), true) ?: []; }
 function mm_aabne(): array { return json_decode((string)@file_get_contents(dirname(__DIR__) . '/kommune/aabne.json'), true) ?: []; }
 
 // Ugens mail til hver tilmeldt, som admin-siden viser dem. Springer over: dem, der allerede har fået eller har en planlagt
@@ -97,11 +99,14 @@ function mm_aabne(): array { return json_decode((string)@file_get_contents(dirna
 function mm_ugens_mails(PDO $db, string $uge): array {
     require_once __DIR__ . '/_mandagsmail_lav.php';
     require_once __DIR__ . '/_spoergeskema.php';
+    require_once __DIR__ . '/_pakker.php';
     $aabne = mm_aabne();
     if (!$aabne) return [];
+    $niveauer = mm_niveauer();
     spoerg_tabeller($db);
+    pakker_tabeller($db); // kolonnen pakke findes først, når _pakker.php har lavet den
     $spoergAktiv = spoerg_aktiv($db);
-    $q = $db->prepare('SELECT a.id, a.email, a.kommuner, a.emner, a.status, a.profil, a.bekraeftet, m.sendt, k.send_efter AS planlagt,
+    $q = $db->prepare('SELECT a.id, a.email, a.kommuner, a.emner, a.status, a.profil, a.pakke, a.bekraeftet, m.sendt, k.send_efter AS planlagt,
         (SELECT MAX(s.sendt) FROM mandagsmail_sendt s WHERE s.abonnent_id = a.id) AS sidst,
         (SELECT COUNT(*) FROM spoergeskema_sendt ss WHERE ss.abonnent_id = a.id AND ss.runde = ?) AS spoerg_vist,
         (SELECT COUNT(*) FROM spoergeskema_svar sv WHERE sv.abonnent_id = a.id AND sv.runde = ?) AS spoerg_svar
@@ -111,7 +116,7 @@ function mm_ugens_mails(PDO $db, string $uge): array {
     $ud = [];
     $fireUger = gmdate('Y-m-d\TH:i:s\Z', strtotime("$uge 00:00:00 UTC") - 27 * 86400);
     foreach ($q->fetchAll() as $a) {
-        $m = mm_mail_til($a, $uge, $aabne, 'mm_hent_kommune', afmeld_link((int)$a['id']), $spoergAktiv && spoerg_med($a) ? spoerg_link((int)$a['id']) : '');
+        $m = mm_mail_til($a, $uge, $aabne, 'mm_hent_kommune', afmeld_link((int)$a['id']), $spoergAktiv && spoerg_med($a) ? spoerg_link((int)$a['id']) : '', $niveauer);
         $n = $m['mail']['antal'];
         $m['spring'] = $a['sendt'] ? 'har fået ugens mail' : ($a['planlagt'] ? 'er allerede planlagt'
             : ($m['type'] === 'Venteliste' ? (($a['sidst'] ?? '') >= $fireUger ? 'ventelistemail inden for 4 uger' : '')

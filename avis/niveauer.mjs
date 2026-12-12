@@ -15,6 +15,8 @@ const RAAD_MAX = 30, SENESTE_MAX = 80;
 export const REGIONER = JSON.parse(await readFile(join(import.meta.dirname, "regioner.json"), "utf8"));
 // Kommunens region (kommuner.json: "Hovedstaden", "Sjælland" …) → regionsrådet fra 2027 (Østdanmark for begge)
 export const regionFor = (kommuneRegion) => REGIONER.find((r) => r.kommuneRegioner.includes(kommuneRegion)) || null;
+// Alle kommuner (avis/kommuner.json) som { slug: regionens slug }, til assets/niveauer.json
+export const kommuneRegioner = (kommuner) => Object.fromEntries(kommuner.map((k) => [k.slug, regionFor(k.region)?.slug]).filter(([, r]) => r));
 
 const HAENDELSE = /^(Fremsættelse|1\. behandling|2\. behandling|3\. behandling|Afstemning)/;
 // Folketingets korte titler slutter med punktum. Det fjernes, men ikke fra en forkortelse som "m.v." eller "osv."
@@ -188,6 +190,8 @@ ${REGIONER.map((r) => `<h2 class="rubrik"><a href="${r.sti}/">${esc(r.kommune)}<
   await writeFile(join(ROD, "assets", "niveauer.json"), JSON.stringify({
     opdateret: IDAG, samling: ft.samling,
     regioner: REGIONER.map((r) => ({ slug: r.slug, navn: r.kommune, url: `region/${r.sti}/`, kommuneRegioner: r.kommuneRegioner })),
+    // Kommunens slug → regionens slug (som regionFor), så Min avis og mandagsmailen (også PHP-udgaven) kan finde læserens region
+    kommuner: kommuneRegioner(kommuner),
     sager: [...ft.sager.map(kort), ...regionSager.filter((s) => !s.rutine).map(kort)],
   }));
   return urls;

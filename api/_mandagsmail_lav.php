@@ -6,6 +6,8 @@
 //   mm_profil($abonnent, $EMNER, $aabneSlugs)                          → profilen (som profilFor)
 //   mm_lav_mandagsmail($data, $profil, $idag, $modtager, $afmeld)      → ['emne', 'preheader', 'html', 'tekst', 'antal']
 //   mm_lav_ventemail($kommuner, $aabne, $idag, $navn, $modtager, $afmeld)
+//   mm_vaelg_niveauer($niveauer, …)                                    → Folketinget og regionerne (som assets/niveauvalg.js)
+// $data['niveauer'] (valgfri): indholdet af assets/niveauer.json; så får mailen afsnit for Folketinget og læserens region(er).
 // $spoerg (sidste parameter): link til spørgeskemaet. Boksen findes kun her på serveren (ikke i JavaScript-udgaven), så
 // uden link er mailen tegn for tegn som før.
 declare(strict_types=1);
@@ -22,6 +24,8 @@ const MM_REDAKTION = 'mansa@sagsvagt.dk';
 const MM_MAIL = MM_SITE . 'assets/mail/';
 // Tre sager pr. sektion: den vigtigste fuldt ud, de næste to kort (kun overskriften). Asger 1/12: "for meget tekst".
 const MM_VIS = 3;
+// Folketinget og regionerne: højst tre sager pr. niveau fra ugen der gik og de næste to uger (som NIVEAU_VIS i JS)
+const MM_NIVEAU_VIS = 3; const MM_NIVEAU_FRA = 7; const MM_NIVEAU_TIL = 14;
 // Faste punkter, der springes over i bydelen
 const MM_RUTINE = '/^(?:spørgsmål fra borgere|borgerhenvendelser|godkendelse af (?:dagsorden|referat)|meddelelser|eventuelt|evt\.|valg af ordstyrer|næste møde)/iu';
 // Emnetegningen til den store sag i hver sektion: samme valg som på sagsvagt.dk (avis/emnebilleder.mjs)
@@ -140,6 +144,8 @@ function mm_profil(array $a, array $EMNER, array $aabne): array {
         'bydel' => (string)($p['bydel'] ?? ''),
         // Kun tilmeldingens kommuner (som profilFor i assets/profil.js): Plus og Pro sættes på admin-siden
         'kommuner' => mm_kommuner_fra_tekst($a['kommuner'] ?? '', $aabne),
+        // Pakken (abonnenter.pakke, som pakke_af i _pakker.php): afgør, hvor mange regioner mailen har med (mm_vaelg_niveauer)
+        'pakke' => in_array($a['pakke'] ?? '', ['plus', 'pro'], true) ? (string)$a['pakke'] : 'gratis',
     ];
 }
 // De kommuner, en tilmeldt skrev, med pænt navn ("aarhus kommune" → "Aarhus"), som skrevne() på admin-siden
@@ -204,6 +210,44 @@ function mm_vaelg_sager(array $data, array $profil, string $idag): array {
     return ['besluttet' => array_slice($sket, 0, MM_VIS), 'flereBesluttet' => max(0, count($sket) - MM_VIS), 'alleSket' => $sket,
         'kommer' => array_slice($kommer, 0, MM_VIS), 'flereKommer' => max(0, count($kommer) - MM_VIS), 'alleKommer' => $kommer,
         'bydel' => $bydel, 'dage' => $dage, 'emner' => $emner, 'ord' => $profil['ord'] ?? []];
+}
+
+// ---------- Folketinget og regionerne (assets/niveauvalg.js) ----------
+// Regionerne for læseren: Gratis får regionen for den første kommune, Plus og Pro regionerne for alle de kommuner, de følger
+// (Asger 12/12-2026). $niveauer['kommuner']: kommunens slug → regionens slug (avis/niveauer.mjs).
+function mm_regioner_for(array $niveauer, array $kommuner, string $pakke): array {
+    $k = in_array($pakke, ['plus', 'pro'], true) ? $kommuner : array_slice($kommuner, 0, 1);
+    $ud = [];
+    foreach ($k as $slug) {
+        $r = $niveauer['kommuner'][$slug] ?? null;
+        if (!is_string($r) || isset($ud[$r])) continue;
+        foreach ($niveauer['regioner'] ?? [] as $x) if (($x['slug'] ?? '') === $r) { $ud[$r] = $x; break; }
+    }
+    return array_values($ud);
+}
+// Sager om læserens emner eller ord (i overskrift og resumé), ingen rutine, nyeste først, højst $max pr. niveau.
+// Folketinget først, derefter regionerne; et niveau uden sager er ikke med. $fra/$til: dage før og efter $idag (null: alle).
+function mm_vaelg_niveauer(array $niveauer, array $emner, array $ord, array $kommuner, string $pakke, int $max, string $idag = '', ?int $fra = null, ?int $til = null): array {
+    if (empty($niveauer['sager'])) return [];
+    $o = array_values(array_filter(array_map(fn($x) => mm_lower(trim((string)$x)), $ord), fn($x) => $x !== ''));
+    $efter = $fra === null ? '' : gmdate('Y-m-d', mm_dag($idag) - $fra * 86400);
+    $foer = $til === null ? '' : gmdate('Y-m-d', mm_dag($idag) + $til * 86400);
+    $mine = function (string $n, ?string $rg = null) use ($niveauer, $emner, $o, $efter, $foer, $max): array {
+        $l = [];
+        foreach ($niveauer['sager'] as $s) {
+            if (($s['n'] ?? '') !== $n || ($rg !== null && ($s['rg'] ?? '') !== $rg) || !empty($s['r'])) continue;
+            if (($efter !== '' && $s['dato'] < $efter) || ($foer !== '' && $s['dato'] > $foer)) continue;
+            $tekst = mm_lower(($s['t'] ?? '') . ' ' . ($s['d'] ?? ''));
+            $mE = array_values(array_filter($emner, fn($id) => in_array($id, $s['e'] ?? [], true)));
+            $mO = array_values(array_filter($o, fn($x) => str_contains($tekst, $x)));
+            if ($mE || $mO) $l[] = $s + ['mE' => $mE, 'mO' => $mO];
+        }
+        usort($l, fn($a, $b) => strcmp($b['dato'], $a['dato'])); // nyeste først
+        return array_slice($l, 0, $max);
+    };
+    $ud = [['slug' => 'ft', 'navn' => 'Folketinget', 'url' => 'folketinget/', 'sager' => $mine('ft')]];
+    foreach (mm_regioner_for($niveauer, $kommuner, $pakke) as $r) $ud[] = ['slug' => $r['slug'], 'navn' => $r['navn'], 'url' => $r['url'], 'sager' => $mine('region', $r['slug'])];
+    return array_values(array_filter($ud, fn($x) => count($x['sager']) > 0));
 }
 
 // ---------- Top og bund ----------
@@ -499,6 +543,14 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
         return mm_nat_blok($lys, $titel, '', $h, $label, $ikon);
     };
 
+    // Folketinget og læserens region(er): et mørkt afsnit hver efter kommunens sager. Linkene går til Sagsvagts egne sider
+    // (url), aldrig til Folketingets eller regionens. Under Folketinget står forslagets nummer ("L 100") i stedet for udvalget,
+    // og udfaldet ("vedtaget") får stort begyndelsesbogstav, når det står alene i tekstudgaven.
+    $kommunerNu = $profil['kommuner'] ?? [];
+    if (!$kommunerNu) { foreach ($data['sager'] as $s) if (!empty($s['ks'])) $kommunerNu[$s['ks']] = $s['ks']; $kommunerNu = array_values($kommunerNu); }
+    $niveauer = array_map(fn($n) => ['sager' => array_map(fn($s) => (($s['n'] ?? '') === 'ft' && !empty($s['nr']) ? ['u' => $s['nr']] : []) + (!empty($s['ud']) ? ['ud' => mm_stor((string)$s['ud'])] : []) + $s, $n['sager'])] + $n,
+        mm_vaelg_niveauer($data['niveauer'] ?? [], $v['emner'], $v['ord'], $kommunerNu, (string)($profil['pakke'] ?? 'gratis'), MM_NIVEAU_VIS, $idag, MM_NIVEAU_FRA, MM_NIVEAU_TIL));
+
     $liste = fn(array $l) => count($l) > 1 ? implode(', ', array_slice($l, 0, -1)) . ' og ' . $l[count($l) - 1] : ($l[0] ?? '');
     $ingen = !$v['besluttet'] && !$v['kommer'] && !$v['bydel'];
     $bydelNavn = mm_hvor((string)($profil['bydel'] ?? ''));
@@ -536,6 +588,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
       . $sektion(true, $v['dage'] === 7 ? 'Besluttet i ugen der gik' : 'Besluttet de seneste to uger', $v['besluttet'], array_slice($v['alleSket'], MM_VIS), true, '', '', MM_MAIL . 'besluttet.png')
       . $sektion(false, 'Det skal de tage stilling til', $v['kommer'], array_slice($v['alleKommer'], MM_VIS), true, $kalender, 'De næste to uger')
       . $sektion(false, 'Fra ' . $bydelNavn, $v['bydel'], [], false, '', '', MM_MAIL . 'bydel-moerk.png')
+      . implode('', array_map(fn($n) => $sektion(false, $n['navn'], $n['sager'], [], false), $niveauer))
       . ($lancer ? mm_feedback_boks() : ($spoerg !== '' ? mm_spoerg_boks($spoerg) : ''))
       . mm_nat_bund($modtager, $afmeld);
 
@@ -550,10 +603,11 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $del = fn(string $t, array $l) => $l ? "\n\n" . mb_strtoupper($t) . "\n\n" . implode("\n\n", array_map($linje, $l)) : '';
     $tekst = "Sagsvagt, uge {$uge}\n\nGod morgen" . ($navn !== '' ? ", {$navn}" : '') . '.' . ($ingen ? ' Der er ingen nye sager om dine emner i denne uge.' : '')
       . ($lancer ? mm_lancering_tekst() : '') . $del('Besluttet', $v['besluttet']) . $del('På dagsordenen de næste to uger', $v['kommer']) . $del('Fra ' . $bydelNavn, $v['bydel'])
+      . implode('', array_map(fn($n) => $del($n['navn'], $n['sager']), $niveauer))
       . ($lancer ? mm_feedback_tekst() : mm_spoerg_tekst($spoerg)) . mm_tekst_bund($afmeld);
 
     return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst,
-        'antal' => ['besluttet' => $nB, 'kommer' => $nK, 'bydel' => count($v['bydel'])]];
+        'antal' => ['besluttet' => $nB, 'kommer' => $nK, 'bydel' => count($v['bydel']), 'niveauer' => array_sum(array_map(fn($n) => count($n['sager']), $niveauer))]];
 }
 
 // ---------- Ventelistemailen (lavVentemail) ----------
@@ -591,8 +645,8 @@ function mm_lav_ventemail(array $kommuner, array $aabne, string $idag, string $n
 }
 
 // ---------- Ugens mail til én tilmeldt (som forbered() på admin-siden) ----------
-// $hent: fn(slug) → kommunens sager-fil som array. Giver ['type' => 'Sager' | 'Sager (alle emner)' | 'Venteliste', 'mail' => …, 'profil' => …].
-function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string $afmeld = '', string $spoerg = ''): array {
+// $hent: fn(slug) → kommunens sager-fil som array. $niveauer: assets/niveauer.json (Folketinget og regionerne), eller []. Giver ['type' => 'Sager' | 'Sager (alle emner)' | 'Venteliste', 'mail' => …, 'profil' => …].
+function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string $afmeld = '', string $spoerg = '', array $niveauer = []): array {
     $slugs = array_column($aabne, 'slug'); $navnPaa = array_column($aabne, 'navn', 'slug');
     $EMNER = $hent('koebenhavn')['emner'];
     $p = mm_profil($a, $EMNER, $slugs);
@@ -608,7 +662,7 @@ function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string
         // Søgeordene findes også inde i sagsteksten (ordindekset), ikke kun i overskrift og resumé
         foreach (ord_fund($slug, $p['ord'], $x['sager']) as $o => $ids) $fund[$o] = ($fund[$o] ?? []) + $ids;
     }
-    $mail = mm_lav_mandagsmail(['emner' => $emner, 'sager' => $sager, 'fund' => $fund], $udenEmner ? ['emner' => array_keys($EMNER)] + $p : $p, $uge, (string)$a['email'], $afmeld, MM_MAIL . 'logo.png', $spoerg);
+    $mail = mm_lav_mandagsmail(['emner' => $emner, 'sager' => $sager, 'fund' => $fund, 'niveauer' => $niveauer], $udenEmner ? ['emner' => array_keys($EMNER)] + $p : $p, $uge, (string)$a['email'], $afmeld, MM_MAIL . 'logo.png', $spoerg);
     if ($udenEmner) $mail['emne'] = preg_replace('/ om dine emner$/u', ' i din kommune', $mail['emne']);
     return ['type' => $udenEmner ? 'Sager (alle emner)' : 'Sager', 'profil' => $p, 'mail' => $mail];
 }

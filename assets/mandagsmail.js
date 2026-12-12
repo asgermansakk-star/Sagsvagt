@@ -11,8 +11,12 @@
 //   modtager: e-mailadressen, der står i bunden af mailen
 //   logo:     adressen på logoet (som standard på sagsvagt.dk)
 //   afmeld:   personligt afmeldingslink (api/afmeld.php); uden link står redaktionens mail
+//   data.niveauer (valgfri): indholdet af assets/niveauer.json. Så får mailen et afsnit for Folketinget og for læserens
+//             region(er) efter kommunens sager (assets/niveauvalg.js). profil.kommuner og profil.pakke afgør regionerne.
 // api/_mandagsmail_lav.php laver den samme mail på serveren. Ret begge; avis/tjek-mandagsmail.mjs sammenligner dem.
 // Giver { emne, preheader, html, tekst, antal }.
+
+import { vaelgNiveauer } from "./niveauvalg.js";
 
 const C = {
   nat: "#0E0F14", kalk: "#E6DFD3", kalkLys: "#EEE8DE", kalkMoerk: "#D9D1C3", muted: "#56535A", rule: "#CFC6B8", brod: "#3E3B40",
@@ -65,6 +69,8 @@ export const fraMm = (url) => { const [sti, ...anker] = url.split("#"); return `
 // Tre sager pr. sektion: den vigtigste fuldt ud, de næste to kort (kun overskriften). Resten ligger i Min avis.
 // (Asger 1/12: "for meget tekst".) Faste punkter som "Spørgsmål fra borgere" springes over i bydelen.
 const VIS = 3;
+// Folketinget og regionerne: højst tre sager pr. niveau fra ugen der gik og de næste to uger (som mm_vaelg_niveauer)
+const NIVEAU_VIS = 3, NIVEAU_FRA = 7, NIVEAU_TIL = 14;
 const RUTINE = /^(?:spørgsmål fra borgere|borgerhenvendelser|godkendelse af (?:dagsorden|referat)|meddelelser|eventuelt|evt\.|valg af ordstyrer|næste møde)/i;
 export function vaelgSager({ data, profil, idag }) {
   const ord = (profil.ord || []).map((o) => o.trim()).filter(Boolean);
@@ -295,6 +301,13 @@ export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, 
       top + liste.map((s, i) => (i > 0 ? natHaar(lys) : "") + (i === 0 && fuld ? sag(s, P) : kortSag(s, P))).join("") + (rest.length ? natFlere(lys, rest, linkTil) : ""), label, ikon);
   };
 
+  // Folketinget og læserens region(er): et mørkt afsnit hver efter kommunens sager. Linkene går til Sagsvagts egne sider
+  // (url), aldrig til Folketingets eller regionens. Under Folketinget står forslagets nummer ("L 100") i stedet for udvalget,
+  // og udfaldet ("vedtaget") får stort begyndelsesbogstav, når det står alene i tekstudgaven.
+  const kommunerNu = (profil.kommuner || []).length ? profil.kommuner : [...new Set(data.sager.map((s) => s.ks).filter(Boolean))];
+  const niveauer = vaelgNiveauer({ niveauer: data.niveauer, emner: v.emner, ord: v.ord, kommuner: kommunerNu, pakke: profil.pakke, max: NIVEAU_VIS, idag, fra: NIVEAU_FRA, til: NIVEAU_TIL })
+    .map((n) => ({ ...n, sager: n.sager.map((s) => ({ ...s, u: s.n === "ft" && s.nr ? s.nr : s.u, ...(s.ud ? { ud: stor(s.ud) } : {}) })) }));
+
   const liste = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} og ${l.at(-1)}` : l[0] || "");
   const ingen = !v.besluttet.length && !v.kommer.length && !v.bydel.length;
   // Ugen der kommer: fem dage fra mailens dag med antallet af sager om dine emner og de udvalg, der behandler dem
@@ -328,6 +341,7 @@ ${natHaar(false)}` : "";
     + sektion(true, v.dage === 7 ? "Besluttet i ugen der gik" : "Besluttet de seneste to uger", v.besluttet, v.alleSket.slice(VIS), true, "", "", `${MAIL}besluttet.png`)
     + sektion(false, "Det skal de tage stilling til", v.kommer, v.alleKommer.slice(VIS), true, kalender, "De næste to uger")
     + sektion(false, `Fra ${hvor(profil.bydel || "")}`, v.bydel, [], false, "", "", `${MAIL}bydel-moerk.png`)
+    + niveauer.map((n) => sektion(false, n.navn, n.sager, [], false)).join("")
     + natBund(modtager, afmeld);
 
   // Ren tekst til mailprogrammer, der ikke viser HTML
@@ -335,9 +349,9 @@ ${natHaar(false)}` : "";
   const del = (t, l) => (l.length ? `\n\n${t.toUpperCase()}\n\n${l.map(linje).join("\n\n")}` : "");
   const tekst = `Sagsvagt, uge ${uge}\n\nGod morgen${navn ? `, ${navn}` : ""}.${ingen ? " Der er ingen nye sager om dine emner i denne uge." : ""}`
     + del("Besluttet", v.besluttet) + del("På dagsordenen de næste to uger", v.kommer) + del(`Fra ${hvor(profil.bydel || "")}`, v.bydel)
-    + tekstBund(afmeld);
+    + niveauer.map((n) => del(n.navn, n.sager)).join("") + tekstBund(afmeld);
 
-  return { emne, preheader, html: nat(html), tekst, antal: { besluttet: nB, kommer: nK, bydel: v.bydel.length } };
+  return { emne, preheader, html: nat(html), tekst, antal: { besluttet: nB, kommer: nK, bydel: v.bydel.length, niveauer: niveauer.reduce((a, n) => a + n.sager.length, 0) } };
 }
 
 // ---------- Ventelistemailen ----------

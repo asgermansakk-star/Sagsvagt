@@ -534,6 +534,7 @@
   .min-front .lead .hl { font-size: var(--t-stor); line-height: 1.08; letter-spacing: -.025em; max-width: 24ch; }
   .min-under { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 8px 0 48px; padding-top: 28px; border-top: 1px solid var(--rule); }
   .min-under .sec-h { margin-top: 0; }
+  .niveauer { display: contents; } /* Folketinget og regionerne står i samme gitter som afsnittene før dem */
   @media (max-width: 900px) { .min-under { grid-template-columns: 1fr; } }
   /* ---------- Nær dig: radaren under Mine sager ----------
      Egen tegning (ingen kortfliser): adressen i midten, ringe for afstanden og punkter for sager, byggesager, høringer og nyheder.
@@ -1076,6 +1077,7 @@
             <h2 id="h-gemte" class="sec-h">Gemte sager <a href="#gemte">Alle</a></h2>
             <div id="gemte-liste"></div>
           </section>
+          <div class="niveauer" id="niveauer"></div>
         </div>
       </div>
 
@@ -1534,6 +1536,8 @@
   /* ---------- Data ---------- */
   // SAGER: sagerne fra de kommuner, man følger. ALLE: også sager fra andre kommuner, man har gemt (opslag efter id).
   // IKKE_AABEN: kommuner fra tilmeldingen, der ikke er åbne endnu ({ navne, tilbage }, tilbage = vi viser København i stedet)
+  // NIVEAUER: Folketinget og regionerne (assets/niveauer.json); VAELG_NIVEAUER: udvalget af dem (assets/niveauvalg.js)
+  let NIVEAUER = null, VAELG_NIVEAUER = null, niveauerKlar = Promise.resolve();
   let SAGER = [], ALLE = new Map(), DATA = {}, KOMMUNE = "København", VALGTE = ["koebenhavn"], FLERE = false, IKKE_AABEN = null, AABNE = [{ navn: "København", slug: "koebenhavn" }];
   const findSag = (id) => ALLE.get(id);
   const lokal = (u) => /Lokaludvalg$/.test(u);
@@ -1621,6 +1625,23 @@
     return `<article class="kort">${billedeLink(s)}<div class="kort-tekst">${handl(s)}${kicker(s)}${hl}${s.st === "besluttet" ? stemmer(s) : ""}${tags(s)}</div></article>`;
   };
   const tom = (tekst) => `<p class="tom">${tekst}</p>`;
+  // En sag fra Folketinget eller regionen som et lille kort. Linket går til Sagsvagts egen side (url), aldrig til ft.dk eller
+  // regionen. Ingen gem- og skriveknap og intet læsevindue: de kender kun kommunernes sager. Under Folketinget står
+  // forslagets nummer ("L 100") i stedet for "Folketinget".
+  const niveauKort = (s) => {
+    const x = { ...s, u: s.n === "ft" && s.nr ? s.nr : s.u, m: { emner: s.mE || [], ord: s.mO || [] } };
+    return `<article class="mini kort"><div class="mini-raekke"><a class="kort-billede" href="${link(x)}" tabindex="-1" aria-hidden="true"><img src="${billede(x)}" alt="" loading="lazy"></a>`
+      + `<div>${kicker(x)}<h3 class="hl"><a href="${link(x)}">${esc(x.t)}</a></h3></div></div></article>`;
+  };
+  // Folketinget og læserens region(er) efter kommunens sager: sager om dine emner og ord, nyeste først, højst 5 pr. niveau.
+  // Gratis får regionen for den første kommune, Plus og Pro regionerne for alle kommunerne (pakken fra api/mig.php, som
+  // mandagsmailen læser fra abonnenter.pakke). Ét afsnit pr. niveau med én overskrift; intet afsnit uden sager.
+  const pakkeNu = () => (server?.pakke === "plus" || server?.pakke === "pro" ? server.pakke : "gratis");
+  function tegnNiveauer() {
+    const l = VAELG_NIVEAUER ? VAELG_NIVEAUER({ niveauer: NIVEAUER, emner: profil.emner, ord: profil.ord, kommuner: VALGTE, pakke: pakkeNu(), max: 5, idag: IDAG }) : [];
+    $("#niveauer").innerHTML = l.map((n, i) => `<section aria-labelledby="h-niv-${i}" data-niveau="${esc(n.slug)}"><h2 id="h-niv-${i}" class="sec-h">${esc(n.navn)}</h2>`
+      + `<div>${n.sager.map(niveauKort).join("")}</div></section>`).join("");
+  }
   // Tom tilstand (fix/sag 6/12-2026): et Lucide-streg-ikon i en blød rund flade, den ene linje og en pille-knap til næste skridt
   const TOM_IKON = {
     stjerne: '<path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
@@ -1725,6 +1746,7 @@
     $("#gemte-antal").textContent = g.length; $("#gemte-antal").hidden = !g.length;
     $("#gemte-liste").innerHTML = g.length ? g.slice(0, 5).map((s) => kortet(s, "mini")).join("") : tom("Tryk på stjernen ved en sag for at gemme den her.");
     tegnGemte();
+    tegnNiveauer();
 
     tegnListe(mine);
     tegnDebat();
@@ -1888,9 +1910,10 @@
      Samme skabelon som den rigtige mail (assets/mandagsmail.js), med din profil og den kommende mandag. */
   async function visMail() {
     const { lavMandagsmail } = await import("../assets/mandagsmail.js");
+    await niveauerKlar;
     const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
     const mandag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const mail = lavMandagsmail({ data: DATA, profil, idag: mandag, modtager: bruger.email, linkTil: link, logo: new URL("../assets/mail/logo.png", location.href).href });
+    const mail = lavMandagsmail({ data: { ...DATA, niveauer: NIVEAUER }, profil: { ...profil, kommuner: VALGTE, pakke: pakkeNu() }, idag: mandag, modtager: bruger.email, linkTil: link, logo: new URL("../assets/mail/logo.png", location.href).href });
     $("#mail-emne").textContent = `Emne: ${mail.emne}`;
     $("#mail-ramme").srcdoc = mail.html;
   }
@@ -2526,6 +2549,11 @@
     FUND = fund; DATA.fund = fund;
     if (!$("#avis").hidden) tegn();
   }
+  // Folketinget og regionerne hentes ved siden af og venter ikke på kommunernes sager (og omvendt). Mangler de, vises
+  // Min avis bare uden de afsnit. Er avisen allerede tegnet, tegnes afsnittene, når de er her.
+  niveauerKlar = Promise.all([hent("../assets/niveauer.json"), import("../assets/niveauvalg.js")])
+    .then(([n, m]) => { NIVEAUER = n; VAELG_NIVEAUER = m.vaelgNiveauer; if (!$("#avis").hidden) tegnNiveauer(); })
+    .catch((e) => console.warn("Folketinget og regionerne:", e.message));
   Promise.all([hent("../kommune/aabne.json").catch(() => AABNE), hent("indlaeg.json").catch(() => ({ indlaeg: [] }))])
     .then(async ([aabne, debat]) => {
       AABNE = aabne; INDLAEG = debat.indlaeg || [];

@@ -45,5 +45,7 @@ export function profilFor(a, EMNER, aabne) {
     ord: Array.isArray(p.ord) ? p.ord : ordFraTekst(a.emner, EMNER),
     bydel: p.bydel || "",
     kommuner: kommunerFraTekst(a.kommuner, aabne),
+    // Pakken (abonnenter.pakke, som pakke_af i api/_pakker.php): afgør, hvor mange regioner mailen har med (assets/niveauvalg.js)
+    pakke: a.pakke === "plus" || a.pakke === "pro" ? a.pakke : "gratis",
   };
 }

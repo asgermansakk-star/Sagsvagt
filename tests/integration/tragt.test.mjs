@@ -128,3 +128,24 @@ test("Pro-valget følger med, også når linket bruges i en anden browser og adg
   assert.equal(b.status, 303);
   assert.match(b.headers.get("location"), /^\.\.\/min\/adgang\.html\?token=[0-9a-f]{64}#pakke=pro$/);
 });
+
+// Folketinget og regionerne i mandagsmailen (12/12-2026): Gratis får regionen for den første kommune, Plus og Pro for alle,
+// og pakken kommer fra tilmeldingen (abonnenter.pakke). Samme regler som assets/niveauvalg.js (tests/unit/niveauvalg.test.mjs).
+test("mailen på serveren: Gratis får én region, Plus flere, og linkene går til Sagsvagt", () => {
+  const n = { regioner: [{ slug: "region-midtjylland", navn: "Region Midtjylland", url: "region/midtjylland/" }, { slug: "region-syddanmark", navn: "Region Syddanmark", url: "region/syddanmark/" }],
+    kommuner: { aarhus: "region-midtjylland", herning: "region-midtjylland", odense: "region-syddanmark" },
+    sager: [{ id: "ft-1", t: "Om ældre", d: "", u: "Folketinget", dato: "2026-12-12", st: "behandlet", e: ["aeldre"], url: "folketinget/l1.html", k: "https://www.ft.dk/l1", n: "ft", nr: "L 1", r: 0 },
+      { id: "rm-1", t: "Sundhed i Midt", d: "", u: "Regionsrådet", dato: "2026-12-11", st: "besluttet", e: ["aeldre"], url: "region/midtjylland/rm-1.html", k: "https://rm.example/1", n: "region", rg: "region-midtjylland", r: 0 },
+      { id: "rs-1", t: "Sundhed i Syd", d: "", u: "Regionsrådet", dato: "2026-12-11", st: "besluttet", e: ["aeldre"], url: "region/syddanmark/rs-1.html", k: "https://rs.example/1", n: "region", rg: "region-syddanmark", r: 0 }] };
+  const mail = (pakke) => JSON.parse(kaldPhp(`require '_mandagsmail_lav.php';
+    $p = mm_profil(['kommuner' => 'Aarhus, Herning, Odense', 'emner' => 'Ældre og sundhed', 'pakke' => ${JSON.stringify(pakke)}], ['aeldre' => ['navn' => 'Ældre og sundhed']], ['aarhus', 'herning', 'odense']);
+    $m = mm_lav_mandagsmail(['emner' => ['aeldre' => ['navn' => 'Ældre og sundhed']], 'sager' => [], 'niveauer' => json_decode(${JSON.stringify(JSON.stringify(n))}, true)], $p, '2026-12-14');
+    echo json_encode(['pakke' => $p['pakke'], 'html' => $m['html'], 'tekst' => $m['tekst'], 'antal' => $m['antal']], JSON_UNESCAPED_UNICODE);`));
+  const gratis = mail(null), plus = mail("plus");
+  assert.equal(gratis.pakke, "gratis"); assert.equal(plus.pakke, "plus");
+  assert.match(gratis.html, /Region Midtjylland<\/h2>/); assert.doesNotMatch(gratis.html, /Region Syddanmark/);
+  assert.match(plus.html, /Region Midtjylland<\/h2>/); assert.match(plus.html, /Region Syddanmark<\/h2>/);
+  assert.deepEqual([gratis.antal.niveauer, plus.antal.niveauer], [2, 3]);
+  assert.match(plus.html, /href="https:\/\/sagsvagt\.dk\/folketinget\/l1\.html\?fra=mm"/);
+  for (const t of [plus.html, plus.tekst]) assert.doesNotMatch(t, /ft\.dk|rm\.example|rs\.example/);
+});
