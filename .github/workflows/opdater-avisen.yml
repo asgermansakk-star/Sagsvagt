@@ -151,12 +151,21 @@ jobs:
       # Politikerne, man kan følge (avis/politikere.mjs): Folketingets medlemmer med udvalg og seneste forslag (oda.ft.dk, ca. 360
       # kald, 2-3 minutter), Københavns Borgerrepræsentation (kk.dk, 3 sider) og regionsrådene (regionernes egne sider).
       # Fejler en kilde, bruges sidste udgave i data/politikere/.
+      # Kun én gang i døgnet: hentes kun, når filens "hentet" er over 20 timer gammel, så Folketingets server ikke får
+      # 360 kald ved hver af de seks planlagte kørsler. Starter man robotten selv eller skriver [hent], hentes der altid.
       - name: Hent politikerne
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
         continue-on-error: true
+        env:
+          ALTID: ${{ github.event_name != 'schedule' }}
         run: |
-          node avis/hent-politikere.mjs || echo "::warning::Folketingets eller Københavns politikere blev ikke hentet"
-          node avis/hent-politikere-regioner.mjs || echo "::warning::Regionsrådenes politikere blev ikke hentet"
+          gammel() { [ "$ALTID" = "true" ] || node -e 'const f=process.argv[1];let t=0;try{t=Date.parse(JSON.parse(require("fs").readFileSync(f,"utf8")).hentet)||0}catch{}process.exit(Date.now()-t>20*3600e3?0:1)' "$1"; }
+          if gammel data/politikere/ft.json; then
+            node avis/hent-politikere.mjs || echo "::warning::Folketingets eller Københavns politikere blev ikke hentet"
+          else echo "Folketingets og Københavns politikere er hentet inden for 20 timer"; fi
+          if gammel data/politikere/regioner.json; then
+            node avis/hent-politikere-regioner.mjs || echo "::warning::Regionsrådenes politikere blev ikke hentet"
+          else echo "Regionsrådenes politikere er hentet inden for 20 timer"; fi
 
       # Kommuner med Åben Dagsorden (Glostrup og Syddjurs) læses som HTML fra portalen, ikke som PDF,
       # så de hentes også, når PDF-parseren fejler.
