@@ -22,7 +22,8 @@ export const parti = (navn = "") => { const p = PARTIER.find(([re]) => re.test(n
 const initial = (navn) => navn.replace(/\(.*?\)/g, "").trim().split(/\s+/).filter(Boolean).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
 export const navnSlug = (s) => s.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ð/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const stort = (s) => s ? s[0].toUpperCase() + s.slice(1) : "";
-const kortNavn = (p) => p.replace(/, Danmarks Liberale Parti$/, "").replace(/^Socialistisk Folkeparti$/, "SF");
+// Partiets navn i den korte form, kilderne bruger forskellige ("SF - Socialistisk Folkeparti", "Enhedslisten - De Rød-Grønne")
+const kortNavn = (p) => p.replace(/, Danmarks Liberale Parti$/, "").replace(/^(SF|Enhedslisten) - .*$/, "$1").replace(/^Socialistisk Folkeparti$/, "SF");
 
 // Navnet nævnt i sagens tekst, uden deltager- og afbudslister ("Karina Vestergård Madsen (Ø), Charlotte Lund (Ø), …")
 const LISTE = /(?:[A-ZÆØÅ][\p{L}.\-]+(?: [A-ZÆØÅ][\p{L}.\-]+){1,4} \([A-ZÆØÅ]{1,3}\)[,;]?\s*(?:og\s+)?){2,}/gu;
@@ -63,7 +64,7 @@ const FOELG_JS = (rod) => `<script src="${rod}assets/foelg.js" defer></script>`;
 // En politikers side
 function politikerSide(m, { niveau, forsamling, rod, sti, seneste, fraUdvalg, H }) {
   const { bogstav } = parti(m.parti);
-  const meta = [m.parti ? `<span>${H.esc(kortNavn(m.parti))}${bogstav ? ` <b>(${bogstav})</b>` : ""}</span>` : "<span>Uden for partierne</span>", m.titel ? `<span>${H.esc(stort(m.titel))}</span>` : `<span>${H.esc(m.kreds || forsamling)}</span>`].join(" · ");
+  const meta = [m.parti ? `<span>${H.esc(kortNavn(m.parti))}${bogstav ? `&nbsp;<b>(${bogstav})</b>` : ""}</span>` : "<span>Uden for partierne</span>", m.titel ? `<span>${H.esc(stort(m.titel))}</span>` : `<span>${H.esc(m.kreds || forsamling)}</span>`].join(" · ");
   const udvalg = (m.udvalg || []).map((u) => `<button type="button" class="pl-udv" data-foelg="udv:${niveau}:${H.esc(u)}" aria-pressed="false"><span class="pl-plus">${I.plus}</span><span class="pl-chk">${I.check}</span>${H.esc(u)}</button>`).join("");
   const liste = seneste.length ? `<section class="pl-sek" aria-labelledby="pl-nyt"><h2 class="rubrik" id="pl-nyt">Det seneste</h2><div class="celler">${seneste.join("")}</div></section>` : "";
   const udv = fraUdvalg.length ? `<section class="pl-sek" aria-labelledby="pl-udv-h"><h2 class="rubrik" id="pl-udv-h">${seneste.length ? "Fra udvalgene" : "Det seneste fra udvalgene"}</h2><div class="celler">${fraUdvalg.join("")}</div></section>` : "";
