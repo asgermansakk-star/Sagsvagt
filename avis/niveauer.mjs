@@ -182,7 +182,7 @@ ${arkiv ? `<p class="region-arkiv"><a href="arkiv.html">Se alle ${liste.length} 
   await writeFile(join(ROD, "region", "index.html"), side({
     titel: "Regionerne – Sagsvagt", beskrivelse: "Nyt fra regionsrådene i Nordjylland, Midtjylland, Syddanmark og Østdanmark.", sti: "region/", rod: "../", aktiv: "region",
     indhold: `<div class="wrap"><div class="listing"><h1>Regionerne</h1><ul class="chips">${REGIONER.map((r) => `<li><a href="${r.sti}/">${esc(r.kommune)} <span style="opacity:.6">(${prRegion.get(r.slug).filter((s) => !s.rutine).length})</span></a></li>`).join("")}</ul>
-${REGIONER.map((r) => `<h2 class="rubrik"><a href="${r.sti}/">${esc(r.kommune)}</a></h2><p class="lille">${esc(kommunerI(r).join(", "))}</p>`).join("\n")}</div></div>`,
+${REGIONER.map((r) => `<h2 class="rubrik"><a href="${r.sti}/">${esc(r.kommune)}</a></h2><p class="lille region-kommuner">${esc(kommunerI(r).join(", "))}</p>`).join("\n")}</div></div>`,
   }));
   urls.push("region/");
 
