@@ -5,7 +5,18 @@
 // Start: npm run lokal   (http://127.0.0.1:4400/min/)
 export const LOKAL_EMAIL = "mansa@sagsvagt.dk";
 const COOKIE = "sv_lokal";
-const PAKKER = { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { navn: "Plus", pris: 29, kommuner: 3 }, pro: { navn: "Pro", pris: 99, kommuner: 10 } };
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+const PAKKER = { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { navn: "Plus", pris: 29, kommuner: 3 }, pro: { navn: "Pro", pris: 99, kommuner: 10, region: true } };
+// Regionerne med deres åbne kommuner, som pakker_regioner() i api/_pakker.php
+function regioner() {
+  const rod = join(import.meta.dirname, ".."), laes = (f) => { try { return JSON.parse(readFileSync(join(rod, f), "utf8")); } catch { return null; } };
+  const n = laes("assets/niveauer.json") || {}, aabne = laes("kommune/aabne.json") || [], ud = {};
+  for (const r of n.regioner || []) ud[r.slug] = { navn: r.navn, kommuner: [] };
+  for (const k of aabne) { const r = n.kommuner?.[k.slug]; if (r && ud[r]) ud[r].kommuner.push(k.slug); }
+  return Object.fromEntries(Object.entries(ud).filter(([, r]) => r.kommuner.length));
+}
+const navnPaa = (slug) => { try { return JSON.parse(readFileSync(join(import.meta.dirname, "..", "kommune/aabne.json"), "utf8")).find((k) => k.slug === slug)?.navn || slug; } catch { return slug; } };
 let profil = null, mails = { mandag: true, andre: false }, pakke = "gratis";
 
 const laesKrop = (req) => new Promise((ok) => { let d = ""; req.on("data", (c) => (d += c)); req.on("end", () => { try { ok(JSON.parse(d || "{}")); } catch { ok({}); } }); });
@@ -29,7 +40,7 @@ export async function lokalLogin(req, res, sti) {
   if (fil === "mig.php") {
     if (!inde) { json(res, 401, { fejl: "Ikke logget ind" }); return true; }
     json(res, 200, { email: LOKAL_EMAIL, bekraeftet: true, bekraeft_senest: null, profil, tilmelding: { kommuner: "København", emner: "", rolle: "" },
-      mails, admin: true, pakke, fortryd_til: null, pakker: { aaben: true, liste: PAKKER } });
+      mails, admin: true, pakke, fortryd_til: null, pakker: { aaben: true, liste: PAKKER, regioner: regioner() } });
     return true;
   }
   if (!inde) return false;
@@ -39,7 +50,11 @@ export async function lokalLogin(req, res, sti) {
   const data = await laesKrop(req);
   if (fil === "profil.php") { profil = data; json(res, 200, { ok: true }); return true; }
   if (fil === "samtykke.php") { mails = { mandag: !!data.mandag, andre: !!data.andre }; json(res, 200, { mails }); return true; }
-  if (fil === "pakke.php") { pakke = PAKKER[data.pakke] ? data.pakke : "gratis"; json(res, 200, { ok: true, pakke, kommuner: data.kommuner || [], fortrudt: false, fortryd_til: null }); return true; }
+  if (fil === "pakke.php") {
+    pakke = PAKKER[data.pakke] ? data.pakke : "gratis";
+    const slugs = data.region ? regioner()[data.region]?.kommuner || [] : data.kommuner || [];
+    json(res, 200, { ok: true, pakke, kommuner: slugs.map(navnPaa).join(", "), fortrudt: false, fortryd_til: null }); return true;
+  }
   if (fil === "slet-konto.php") { json(res, 403, { fejl: "Redaktionens konto kan ikke slettes." }); return true; }
   json(res, 200, { ok: true });
   return true;

@@ -25,8 +25,24 @@ begraens('pakke:' . $b['id'], 30, 3600);
 $aabne = pakker_kommuner();
 $slugs = array_values(array_unique(array_filter(array_map('strval', is_array($d['kommuner'] ?? null) ? $d['kommuner'] : []), fn($s) => isset($aabne[$s]))));
 $maks = PAKKER[$ny]['kommuner'];
+// Pro: læseren vælger en region (region) og får alle dens åbne kommuner. Uden region (Skift betaling, Fortsæt, eller en Pro fra
+// før regionerne) må listen kun være kommuner, læseren allerede har, eller kommuner i én region. Kan regionerne ikke læses,
+// gælder grænsen i PAKKER som før
+$iRegionen = false;
+if (!empty(PAKKER[$ny]['region']) && ($regioner = pakker_regioner())) {
+    $region = (string)($d['region'] ?? '');
+    if ($region !== '') {
+        if (!isset($regioner[$region])) fejl(400, 'Vælg en region.');
+        $slugs = $regioner[$region]['kommuner'];
+    } elseif ($slugs) {
+        $har = array_map('trim', explode(',', (string)$b['kommuner']));
+        $iEn = array_filter($regioner, fn($r) => !array_diff($slugs, $r['kommuner']));
+        if (array_diff(array_map(fn($s) => $aabne[$s], $slugs), $har) && !$iEn) fejl(400, PAKKER[$ny]['navn'] . ' giver alle kommuner i én region. Vælg en region.');
+    }
+    $iRegionen = true;
+}
 if (!$slugs) fejl(400, 'Vælg mindst én kommune.');
-if (count($slugs) > $maks) fejl(400, PAKKER[$ny]['navn'] . " giver op til $maks " . ($maks === 1 ? 'kommune' : 'kommuner') . '.');
+if (!$iRegionen && count($slugs) > $maks) fejl(400, PAKKER[$ny]['navn'] . " giver op til $maks " . ($maks === 1 ? 'kommune' : 'kommuner') . '.');
 $kommuner = implode(', ', array_map(fn($s) => $aabne[$s], $slugs));
 $fakturaTil = mb_substr(trim((string)($d['faktura_til'] ?? '')), 0, 200);
 $fortrudt = $ny === 'gratis' && pakke_kan_fortryde($b);

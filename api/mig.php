@@ -28,7 +28,7 @@ svar(200, [
     'pakke_slut' => $b['pakke_slut'] ?? null, 'slut_kommune' => $b['slut_kommune'] ?? null,
     'pakke_gave' => !empty($b['pakke_gave']),
     // kort: nye bestillinger betales med MobilePay (api/_betaling.php). betaling: læserens aktive aftale, så Min avis kan vise Skift betaling
-    'pakker' => ['aaben' => pakker_aaben($db), 'liste' => PAKKER, 'kort' => betal_slaaet_til()],
+    'pakker' => ['aaben' => pakker_aaben($db), 'liste' => PAKKER, 'kort' => betal_slaaet_til(), 'regioner' => pakker_regioner()],
     'betaling' => ($a = betal_aktiv($db, (int)$b['id'])) ? ['metode' => $a['metode'], 'fejl' => (int)$a['fejl'] > 0] : null,
     'betaling_venter' => betal_venter($db, (int)$b['id']),
 ]);

@@ -8,12 +8,22 @@
 declare(strict_types=1);
 require_once __DIR__ . '/_bootstrap.php';
 
-// Pris pr. måned inkl. moms og det største antal kommuner
+// Pris pr. måned inkl. moms og det største antal kommuner. region: læseren vælger en region og får alle dens kommuner
+// (Pro, Asger 13/12-2026). 'kommuner' gælder så kun, hvis regionerne ikke kan læses (pakker_regioner er tom)
 const PAKKER = [
     'gratis' => ['navn' => 'Gratis', 'pris' => 0, 'kommuner' => 1],
     'plus' => ['navn' => 'Plus', 'pris' => 29, 'kommuner' => 3],
-    'pro' => ['navn' => 'Pro', 'pris' => 99, 'kommuner' => 10],
+    'pro' => ['navn' => 'Pro', 'pris' => 99, 'kommuner' => 10, 'region' => true],
 ];
+// Regionerne med deres åbne kommuner, til Pro: [regionens slug => ['navn' => 'Region Midtjylland', 'kommuner' => [slugs]]].
+// Kommunernes region står i assets/niveauer.json (avis/niveauer.mjs), kommunerne i samme rækkefølge som kommune/aabne.json
+function pakker_regioner(): array {
+    $n = json_decode((string)@file_get_contents(__DIR__ . '/../assets/niveauer.json'), true) ?: [];
+    $ud = [];
+    foreach ($n['regioner'] ?? [] as $r) $ud[$r['slug']] = ['navn' => $r['navn'], 'kommuner' => []];
+    foreach (array_keys(pakker_kommuner()) as $k) { $r = $n['kommuner'][$k] ?? null; if ($r && isset($ud[$r])) $ud[$r]['kommuner'][] = $k; }
+    return array_filter($ud, fn($r) => $r['kommuner']);
+}
 
 function pakker_tabeller(PDO $db): void {
     // pakke: NULL er Gratis. pakke_fra: første dag i pakken (fakturaen regnes derfra). faktura_til: navn, firma eller CVR på fakturaen

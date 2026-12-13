@@ -350,18 +350,20 @@ for (const pakke of ["gratis", "plus"]) test(`Min avis viser Folketinget og ${pa
   for (const href of links) expect(href).toMatch(/^\.\.\/(folketinget|region)\/[^/].*\.html$/);
 });
 
-// Flere kommuner med Plus og Pro (13/12-2026): første besøg efter skiftet åbner kommunevalget af sig selv én gang,
+// Flere kommuner med Plus (13/12-2026): første besøg efter skiftet åbner kommunevalget af sig selv én gang,
 // knappen "Tilføj kommune" står i toppen, så længe der er plads til flere, og min/#kommuner (fx fra kvitteringen) åbner det.
-test("Plus og Pro kan let tilføje flere kommuner", async ({ page }) => {
+const PAKKER_TEST = { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { navn: "Plus", pris: 29, kommuner: 3 }, pro: { navn: "Pro", pris: 99, kommuner: 10, region: true } };
+const REGIONER_TEST = { "region-midtjylland": { navn: "Region Midtjylland", kommuner: ["aarhus", "favrskov", "horsens"] }, "region-nordjylland": { navn: "Region Nordjylland", kommuner: ["aalborg"] } };
+test("Plus kan let tilføje flere kommuner", async ({ page }) => {
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
-  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "pro@example.test", profil, admin: false, pakke: "pro", tilmelding: { kommuner: "Aarhus", emner: "" },
-    pakker: { aaben: true, liste: { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { navn: "Plus", pris: 29, kommuner: 3 }, pro: { navn: "Pro", pris: 99, kommuner: 10 } } } }) }));
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "plus@example.test", profil, admin: false, pakke: "plus", tilmelding: { kommuner: "Aarhus", emner: "" },
+    pakker: { aaben: true, liste: PAKKER_TEST, regioner: REGIONER_TEST } }) }));
   await page.goto("/min/");
   const panel = page.locator("#panel"), knap = page.locator("#tilfoej-k");
   await expect(panel).toBeVisible();
-  await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Pro. Vælg op til 10 kommuner");
+  await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Plus. Vælg op til 3 kommuner");
   await expect(page.locator(".pv-soeg input")).toBeVisible();
-  await expect(knap).toHaveText(/Tilføj kommune\s*1 af 10/);
+  await expect(knap).toHaveText(/Tilføj kommune\s*1 af 3/);
   // Kun første gang
   await page.reload();
   await expect(page.locator("#ed-h")).not.toBeEmpty();
@@ -372,7 +374,33 @@ test("Plus og Pro kan let tilføje flere kommuner", async ({ page }) => {
   // Direkte link
   await page.goto("/min/#kommuner");
   await expect(panel).toBeVisible();
-  await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Pro. Vælg op til 10 kommuner");
+  await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Plus. Vælg op til 3 kommuner");
+});
+
+// Pro med en region (Asger 13/12-2026): man vælger en region og får alle dens kommuner. En Pro med kommuner fra før
+// (eller en gave med én kommune) bliver bedt om at vælge en region; valget gemmes med det samme.
+test("Pro vælger en region og får alle dens kommuner", async ({ page }) => {
+  const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
+  let kommuner = "Aarhus", sendt = null;
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "pro@example.test", profil, admin: false, pakke: "pro", tilmelding: { kommuner, emner: "" },
+    pakker: { aaben: true, liste: PAKKER_TEST, regioner: REGIONER_TEST } }) }));
+  await page.route("**/api/pakke.php", (r) => { sendt = r.request().postDataJSON(); kommuner = "Aarhus, Favrskov, Horsens";
+    return r.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, pakke: "pro", kommuner, fortrudt: false, fortryd_til: null, pakke_slut: null }) }); });
+  await page.goto("/min/");
+  await expect(page.locator("#panel")).toBeVisible();
+  await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Pro. Vælg din region");
+  await expect(page.locator("#tilfoej-k")).toHaveText(/^\s*Vælg din region\s*$/);
+  await expect(page.locator("#p-kommune-hint")).toContainText("Du følger nu Aarhus. Pro giver alle kommuner i en region.");
+  await expect(page.locator("#p-navn")).not.toBeFocused();
+  await expect(page.locator('#p-kommuner input[name="p-region"]')).toHaveCount(2);
+  await expect(page.locator('#p-kommuner input[name="p-region"]:checked')).toHaveCount(0);
+  await page.locator("#p-kommuner label", { hasText: "Region Midtjylland" }).click();
+  await expect.poll(() => sendt?.region).toBe("region-midtjylland");
+  expect(sendt.pakke).toBe("pro");
+  await expect(page.locator("#p-kommune-titel")).toHaveText("Region Midtjylland (Pro)");
+  await expect(page.locator("#p-region-liste")).toHaveText("Aarhus, Favrskov, Horsens");
+  await expect(page.locator("#tilfoej-k")).toBeHidden();
+  await expect(page.locator("#p-pakke-svar")).toHaveText("Gemt.");
 });
 
 test("mails slås til og fra under Tilpas i Min avis", async ({ page }) => {
