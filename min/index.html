@@ -550,6 +550,13 @@
   .min-front .lead .hl { font-size: var(--t-stor); line-height: 1.08; letter-spacing: -.025em; max-width: 24ch; }
   .min-under { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 8px 0 48px; padding-top: 28px; border-top: 1px solid var(--rule); }
   .min-under .sec-h { margin-top: 0; }
+  /* Politikere og udvalg, man følger (assets/foelg.js på politikernes sider, assets/politikere.json) */
+  .foelger-sek .fl-r { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--a-kant, rgba(14,15,20,.08)); }
+  .foelger-sek .fl-r:last-child { border-bottom: 0; }
+  .fl-m { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--p); color: #E6DFD3; font: 700 1.125rem/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+  .fl-m.udv { background: rgba(40,55,122,.12); color: var(--indigo, #28377A); font-size: .8125rem; }
+  .fl-t { min-width: 0; } .fl-t b { display: block; font-weight: 600; } .fl-t b a { text-decoration: none; color: inherit; }
+  .fl-t p { margin: 2px 0 0; font-size: .9375rem; line-height: 1.4; } .fl-t p a { color: inherit; } .fl-t small { display: block; color: var(--muted); font-size: .8125rem; margin-top: 2px; }
   .niveauer { display: contents; } /* Folketinget og regionerne står i samme gitter som afsnittene før dem */
   @media (max-width: 900px) { .min-under { grid-template-columns: 1fr; } }
   /* ---------- Nær dig: radaren under Mine sager ----------
@@ -1095,6 +1102,7 @@
             <h2 id="h-gemte" class="sec-h">Gemte sager <a href="#gemte">Alle</a></h2>
             <div id="gemte-liste"></div>
           </section>
+          <section class="foelger-sek" id="foelger" aria-labelledby="h-foelger" hidden></section>
           <div class="niveauer" id="niveauer"></div>
         </div>
       </div>
@@ -1534,6 +1542,7 @@
   // Før kunne man kun vælge én kommune (profil.kommune); nu er det en liste
   if (!Array.isArray(profil.kommuner) || (!profil.kommuner.length && profil.kommune)) profil.kommuner = profil.kommune ? [profil.kommune] : [];
   delete profil.kommune;
+  try { const f = localStorage.getItem("sv-foelg-senere"); if (f && server) { profil.foelger = [f, ...(profil.foelger || []).filter((x) => x !== f)].slice(0, 60); localStorage.removeItem("sv-foelg-senere"); setTimeout(() => gem(), 0); } } catch (e) {}
   let tGem;
   const gem = () => {
     gemt(PKEY, profil);
@@ -1646,6 +1655,22 @@
   // En sag fra Folketinget eller regionen som et lille kort. Linket går til Sagsvagts egen side (url), aldrig til ft.dk eller
   // regionen. Ingen gem- og skriveknap og intet læsevindue: de kender kun kommunernes sager. Under Folketinget står
   // forslagets nummer ("L 100") i stedet for "Folketinget".
+  // Politikere og udvalg, læseren følger: navnet og det nyeste fra dem (assets/politikere.json, hentes kun når der er nogen)
+  let POLITIKERE = null, politikereHentes = null;
+  function tegnFoelger() {
+    const f = profil.foelger || [], el = $("#foelger");
+    if (!el) return;
+    if (!f.length) { el.hidden = true; return; }
+    if (!POLITIKERE) { politikereHentes ||= hent("../assets/politikere.json").then((d) => { POLITIKERE = d; tegnFoelger(); }).catch(() => {}); return; }
+    const raekker = f.map((id) => [id, POLITIKERE[id]]).filter(([, x]) => x).slice(0, 12).map(([id, x]) => {
+      const udv = id.startsWith("udv:"), s = (x.s || [])[0];
+      const navn = udv ? esc(x.n) : `<a href="../${esc(x.url)}">${esc(x.n)}</a>`;
+      const nyt = s ? `<p>${s.url ? `<a href="../${esc(s.url)}">${esc(s.t)}</a>` : esc(s.t)}</p><small>${esc([s.k, s.d ? dato(s.d, { day: "numeric", month: "long" }) : ""].filter(Boolean).join(" · "))}</small>` : `<small>Intet nyt endnu</small>`;
+      return `<div class="fl-r">${udv ? `<span class="fl-m udv" aria-hidden="true">Udv</span>` : `<span class="fl-m" style="--p:${esc(x.f)}" aria-hidden="true">${esc(x.b || x.n[0])}</span>`}<div class="fl-t"><b>${navn}</b>${nyt}</div></div>`;
+    });
+    el.hidden = !raekker.length;
+    el.innerHTML = `<h2 id="h-foelger" class="sec-h">Du følger</h2><div>${raekker.join("")}</div>`;
+  }
   const niveauKort = (s) => {
     const x = { ...s, u: s.n === "ft" && s.nr ? s.nr : s.u, m: { emner: s.mE || [], ord: s.mO || [] } };
     return `<article class="mini kort"><div class="mini-raekke"><a class="kort-billede" href="${link(x)}" tabindex="-1" aria-hidden="true"><img src="${billede(x)}" alt="" loading="lazy"></a>`
@@ -1656,6 +1681,7 @@
   // mandagsmailen læser fra abonnenter.pakke). Ét afsnit pr. niveau med én overskrift; intet afsnit uden sager.
   const pakkeNu = () => (server?.pakke === "plus" || server?.pakke === "pro" ? server.pakke : "gratis");
   function tegnNiveauer() {
+    tegnFoelger();
     const l = VAELG_NIVEAUER ? VAELG_NIVEAUER({ niveauer: NIVEAUER, emner: profil.emner, ord: profil.ord, kommuner: VALGTE, pakke: pakkeNu(), max: 5, idag: IDAG }) : [];
     $("#niveauer").innerHTML = l.map((n, i) => `<section aria-labelledby="h-niv-${i}" data-niveau="${esc(n.slug)}"><h2 id="h-niv-${i}" class="sec-h">${esc(n.navn)}</h2>`
       + `<div>${n.sager.map(niveauKort).join("")}</div></section>`).join("");
@@ -2451,7 +2477,7 @@
       gem(); tegn(); if ($("#laes").open) laesSag.opdater?.();
     } else if (t.dataset.fane) { fane = t.dataset.fane; vist = 20; tegnListe(); }
     else if (t.id === "flere") { vist += 20; tegnListe(); }
-    else if (t.id === "p-nulstil") { profil = { ...STANDARD, gemte: profil.gemte, velkommen: profil.velkommen, kommuner: profil.kommuner, ikon: profil.ikon, adresse: profil.adresse }; gem(); fyldPanel(); tegn(); }
+    else if (t.id === "p-nulstil") { profil = { ...STANDARD, gemte: profil.gemte, velkommen: profil.velkommen, kommuner: profil.kommuner, ikon: profil.ikon, adresse: profil.adresse, foelger: profil.foelger }; gem(); fyldPanel(); tegn(); }
     else if (t.dataset.tilpas !== undefined) {
       // Fra Konto-menuen eller en tekst: gå til forsiden, åbn Tilpas og rul hen til det (efter visSide har rullet til toppen)
       e.preventDefault(); $("#panel").hidden = true; vend();

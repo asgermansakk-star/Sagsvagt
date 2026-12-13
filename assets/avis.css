@@ -1278,3 +1278,5 @@ main > .wrap > .article .kf > h2 { display: flex; align-items: center; justify-c
   .soeg-side .soeg-kommune select { min-height: 44px; }
 }
 #resultater > * { scroll-margin-bottom: 96px; }
+/* Link til politikerne (avis/politikere.mjs) over udvalgene og sagerne: én mørk pille */
+.chips.pl-link a { background: var(--nat); color: var(--kalk); box-shadow: none; white-space: normal; max-width: 100%; }

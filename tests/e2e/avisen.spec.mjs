@@ -403,6 +403,47 @@ test("Pro vælger en region og får alle dens kommuner", async ({ page }) => {
   await expect(page.locator("#p-pakke-svar")).toHaveText("Gemt.");
 });
 
+// Følg en politiker (Asger 13/12-2026): en side pr. folketingsmedlem, medlem af Borgerrepræsentationen og regionsrådene.
+// Følg gemmes i profilen (api/profil.php, "foelger"), og Min avis viser det nyeste fra dem under "Du følger".
+test("man kan følge et folketingsmedlem og et udvalg, og Min avis viser dem", async ({ page }) => {
+  const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true, foelger: [] };
+  let gemt = null;
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "f@example.test", profil, admin: false, pakke: "gratis", tilmelding: { kommuner: "København", emner: "" }, pakker: { aaben: false } }) }));
+  await page.route("**/api/profil.php", (r) => { gemt = r.request().postDataJSON(); return r.fulfill({ contentType: "application/json", body: '{"ok":true}' }); });
+  await page.goto("/folketinget/politikere/rosa-lund.html");
+  await expect(page.locator("h1")).toHaveText("Rosa Lund");
+  await expect(page.locator(".pl-meta")).toContainText("Enhedslisten (Ø)");
+  await expect(page.locator(".pl-parti")).toHaveText("Ø");
+  const foelg = page.locator(".pl-foelg");
+  await expect(foelg).toHaveAttribute("aria-pressed", "false");
+  await foelg.click();
+  await expect(foelg).toHaveText("Du følger");
+  await expect.poll(() => gemt?.foelger).toEqual(["ft-110"]);
+  expect(gemt.emner).toEqual(["trafik"], "resten af profilen sendes med, så intet går tabt");
+  const udv = page.locator(".pl-udv", { hasText: "Retsudvalget" });
+  await udv.click();
+  await expect(udv).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => gemt?.foelger).toEqual(["udv:ft:Retsudvalget", "ft-110"]);
+  // Min avis
+  profil.foelger = ["ft-110"];
+  await page.goto("/min/");
+  await expect(page.locator("#foelger")).toBeVisible();
+  await expect(page.locator("#foelger")).toContainText("Rosa Lund");
+});
+
+test("oversigten over Borgerrepræsentationen kan søges, og Følg uden login fører til Min avis (uden login)", async ({ page }) => {
+  await page.goto("/kommune/koebenhavn/politikere/");
+  const raekker = page.locator(".pl-liste li:not([hidden])");
+  expect(await raekker.count()).toBeGreaterThan(50);
+  await page.locator(".pl-soeg input").fill("barfod");
+  await expect(raekker).toHaveCount(1);
+  await raekker.first().locator("a").click();
+  await expect(page.locator("h1")).toHaveText("Line Barfod");
+  await page.locator(".pl-foelg").click();
+  await expect(page).toHaveURL(/\/min\//);
+  expect(await page.evaluate(() => localStorage.getItem("sv-foelg-senere"))).toBe("kbh-line-barfod");
+});
+
 test("mails slås til og fra under Tilpas i Min avis", async ({ page }) => {
   const kald = [];
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };

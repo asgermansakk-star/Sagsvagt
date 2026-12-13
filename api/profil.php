@@ -1,5 +1,5 @@
 <?php
-// Gemmer Min avis-profilen (navn, emner, egne ord, bydel, adresse, gemte sager og ikon) på serveren.
+// Gemmer Min avis-profilen (navn, emner, egne ord, bydel, adresse, gemte sager, politikere man følger og ikon) på serveren.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
 
@@ -14,6 +14,8 @@ $profil = [
     'bydel' => mb_substr(trim((string)($d['bydel'] ?? '')), 0, 100),
     'gemte' => $tekster($d['gemte'] ?? [], 300, 120),
     'velkommen' => !empty($d['velkommen']),
+    // Politikere og udvalg, læseren følger (assets/foelg.js): id'er som "ft-110", "kbh-line-barfod" og "udv:kbh:Socialudvalget"
+    'foelger' => $tekster($d['foelger'] ?? [], 60, 120),
     // Kommunerne gemmes ikke her: de står i tilmeldingen og ændres kun af redaktionen (Plus og Pro, se priser.html).
     // Profilikonet (id i Min avis): kun bogstaver, tal og bindestreg
     'ikon' => substr(preg_replace('/[^a-z0-9-]/', '', (string)($d['ikon'] ?? '')), 0, 20),

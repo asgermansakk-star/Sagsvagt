@@ -148,6 +148,16 @@ jobs:
         continue-on-error: true
         run: node avis/hent-ft.mjs
 
+      # Politikerne, man kan følge (avis/politikere.mjs): Folketingets medlemmer med udvalg og seneste forslag (oda.ft.dk, ca. 360
+      # kald, 2-3 minutter), Københavns Borgerrepræsentation (kk.dk, 3 sider) og regionsrådene (regionernes egne sider).
+      # Fejler en kilde, bruges sidste udgave i data/politikere/.
+      - name: Hent politikerne
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[hent]')
+        continue-on-error: true
+        run: |
+          node avis/hent-politikere.mjs || echo "::warning::Folketingets eller Københavns politikere blev ikke hentet"
+          node avis/hent-politikere-regioner.mjs || echo "::warning::Regionsrådenes politikere blev ikke hentet"
+
       # Kommuner med Åben Dagsorden (Glostrup og Syddjurs) læses som HTML fra portalen, ikke som PDF,
       # så de hentes også, når PDF-parseren fejler.
       - name: Hent nye sager fra andre kommuner (Åben Dagsorden)

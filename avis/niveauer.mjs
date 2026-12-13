@@ -8,10 +8,13 @@
 // Partineutralitet (planens afsnit 5): Folketingets egne resuméer og afstemningstekster vises uændret, uden egne vinkler.
 // Beslutningsforslag står for sig under lovforslagene og aldrig øverst, så partier med mange forslag ikke fylder mest.
 import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { EMNER, emnerFor, forklar } from "./beriget.mjs";
 
 const RAAD_MAX = 30, SENESTE_MAX = 80;
+// Er der sider for forsamlingens politikere (avis/politikere.mjs)? Så linker oversigten til dem
+const harPolitikere = (hvem) => { try { const f = join(import.meta.dirname, "..", "data", "politikere", hvem === "ft" ? "ft.json" : "regioner.json"); const d = JSON.parse(readFileSync(f, "utf8")); return hvem === "ft" ? !!d.medlemmer?.length : !!d.regioner?.[hvem]?.medlemmer?.length; } catch { return false; } };
 export const REGIONER = JSON.parse(await readFile(join(import.meta.dirname, "regioner.json"), "utf8"));
 // Kommunens region (kommuner.json: "Hovedstaden", "Sjælland" …) → regionsrådet fra 2027 (Østdanmark for begge)
 export const regionFor = (kommuneRegion) => REGIONER.find((r) => r.kommuneRegioner.includes(kommuneRegion)) || null;
@@ -109,7 +112,7 @@ export async function bygNiveauer({ ft, regionSager, kommuner }, H) {
   await writeFile(join(ROD, "folketinget", "index.html"), side({
     titel: "Folketinget – Sagsvagt", beskrivelse: "Lovforslag og beslutningsforslag i Folketinget: det, der skal behandles, og det, der er stemt om. Med Folketingets egne resuméer.",
     sti: "folketinget/", rod: "../", aktiv: "folketinget",
-    indhold: `<div class="wrap"><div class="listing"><h1>Folketinget</h1>
+    indhold: `<div class="wrap"><div class="listing"><h1>Folketinget</h1>${harPolitikere("ft") ? `<ul class="chips pl-link"><li><a href="politikere/">Følg et folketingsmedlem</a></li></ul>` : ""}
 ${sek("De næste 14 dage", "ft-kommer", kommer, "Der står ingen lovforslag på dagsordenen de næste 14 dage.")}
 ${sek("Stemt om de sidste 14 dage", "ft-stemt", stemt, "Folketinget har ikke stemt om lovforslag de sidste 14 dage.")}
 ${sek(`Alle lovforslag i samlingen ${esc(ft.samling)}`, "ft-l", L, "Ingen lovforslag endnu.")}
@@ -171,7 +174,7 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
     await writeFile(join(ROD, "region", r.sti, "index.html"), side({
       titel: `${r.kommune} – Sagsvagt`, beskrivelse: `Sager og beslutninger fra regionsrådet og udvalgene i ${r.kommune}, hentet fra regionens dagsordener og referater.`,
       sti: `region/${r.sti}/`, rod: "../../", aktiv: "region",
-      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="../">Alle regioner</a></p><h1>${esc(r.kommune)}</h1>
+      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="../">Alle regioner</a></p><h1>${esc(r.kommune)}</h1>${harPolitikere(r.slug) ? `<ul class="chips pl-link"><li><a href="politikere/">Følg en politiker i regionsrådet</a></li></ul>` : ""}
 <p class="lille region-kommuner">Kommuner: ${esc(kommunerI(r).join(", "))}</p>
 ${raad.length ? `<h2 class="rubrik">Regionsrådet</h2>${flereListe(raad.map(linje))}` : ""}
 <h2 class="rubrik">${arkiv ? "Seneste sager" : "Alle sager"}</h2>${liste.length ? flereListe(liste.slice(0, SENESTE_MAX).map(linje)) : "<p>Ingen sager endnu.</p>"}

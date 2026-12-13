@@ -160,7 +160,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
   const udvalg = Object.keys(prUdvalg).sort((a, b) => Math.max(...prUdvalg[b].map((s) => s.vaegt)) - Math.max(...prUdvalg[a].map((s) => s.vaegt)) || a.localeCompare(b, "da"));
   await skriv(`${R}/udvalg.html`, {
     titel: `Udvalg i ${k.kommune} – Sagsvagt`, beskrivelse: `Byrådet og udvalgene i ${k.kommune}.`, rod: "../../", aktiv: "k-udvalg",
-    indhold: `<div class="wrap"><div class="listing"><h1>Udvalg i ${esc(k.kommune)}</h1><ul class="chips">${udvalg.map((u) => `<li><a href="${udvalgUrl(u)}">${esc(u)} <span style="opacity:.6">(${prUdvalg[u].length})</span></a></li>`).join("")}</ul></div></div>`,
+    indhold: `<div class="wrap"><div class="listing"><h1>Udvalg i ${esc(k.kommune)}</h1>${k.slug === "koebenhavn" ? `<ul class="chips pl-link"><li><a href="../../kommune/koebenhavn/politikere/">Følg en politiker i Borgerrepræsentationen</a></li></ul>` : ""}<ul class="chips">${udvalg.map((u) => `<li><a href="${udvalgUrl(u)}">${esc(u)} <span style="opacity:.6">(${prUdvalg[u].length})</span></a></li>`).join("")}</ul></div></div>`,
   });
 
   // Møder: ét møde er et udvalg på en dato, som på Københavns moeder.html

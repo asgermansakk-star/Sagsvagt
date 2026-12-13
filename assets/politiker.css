@@ -1,0 +1,51 @@
+/* Politikere, man kan følge (avis/politikere.mjs, Asger 13/12-2026). Kortet øverst er altid mørkt, også i nattemaet,
+   så farverne i det står fast. Partimærket (listebogstavet i partiets farve) står, indtil politikerne har sendt portrætter. */
+.pl{max-width:760px;margin:0 auto;padding-top:32px}
+.pl-hero{position:relative;margin-top:8px;overflow:hidden;border-radius:28px;padding:32px;color:#E6DFD3;background:radial-gradient(70% 60% at 0% 0%,rgba(93,107,168,.38),transparent 70%),radial-gradient(60% 55% at 100% 100%,rgba(176,74,80,.30),transparent 70%),#0E0F14;box-shadow:0 30px 60px -36px rgba(14,15,20,.7)}
+.pl-top{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.pl-navn{flex:1 1 0;min-width:0}
+.pl h1{text-wrap:balance}
+.pl-parti{flex:none;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(80% 80% at 30% 20%,rgba(255,255,255,.16),transparent 60%),var(--p);box-shadow:inset 0 0 0 1px rgba(230,223,211,.22),0 12px 28px -14px var(--p)}
+.pl-parti span{font:700 3.5rem/1 var(--rund,system-ui);color:#E6DFD3;transform:translateY(-.02em)}
+.pl-meta span:first-child{white-space:nowrap}
+.pl-meta b{font-weight:600;color:#E6DFD3}
+.pl-meta{margin:0 0 6px;font-size:.875rem;font-weight:500;color:rgba(230,223,211,.72)}
+.pl h1{margin:0;font:600 clamp(2.5rem,7vw,3.5rem)/1 ui-serif,"New York","Iowan Old Style",Georgia,serif;letter-spacing:-.01em;color:#E6DFD3}
+.pl-foelg{flex:none;margin:0;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px 0 20px;border:0;border-radius:999px;background:#E6DFD3;color:#0E0F14;font-family:inherit;font-size:1.0625rem;font-weight:600;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),background .2s}
+.pl-foelg:active{transform:scale(.97)}
+.pl-foelg .ring{display:none}
+.pl-foelg[aria-pressed=true]{background:rgba(230,223,211,.14);color:#E6DFD3;box-shadow:inset 0 0 0 1px rgba(230,223,211,.35)}
+.pl-foelg[aria-pressed=true] .ring{display:inline}.pl-foelg[aria-pressed=true] .bell{display:none}
+.pl-udvh{margin:28px 0 12px;font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:rgba(230,223,211,.6)}
+.pl-udvs{display:flex;flex-wrap:wrap;gap:8px}
+.pl-udv{display:inline-flex;align-items:center;text-wrap:balance;max-width:100%;padding-top:8px!important;padding-bottom:8px!important;gap:6px;min-height:40px;padding:0 16px 0 12px;border:0;border-radius:20px;background:rgba(230,223,211,.1);box-shadow:inset 0 0 0 1px rgba(230,223,211,.22);color:#E6DFD3;font-family:inherit;font-size:.9375rem;font-weight:500;line-height:1.2;cursor:pointer;text-align:left}
+.pl-udv svg{width:16px;height:16px}.pl-udv .pl-chk{display:none}
+.pl-udv[aria-pressed=true]{background:#B7BBD8;color:#0E0F14;box-shadow:none}
+.pl-udv[aria-pressed=true] .pl-chk{display:inline-flex}.pl-udv[aria-pressed=true] .pl-plus{display:none}
+.pl-sek{margin:40px 0 0}
+.pl-r{display:flex;gap:16px;align-items:flex-start}
+.pl-ik{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-top:2px}
+.pl-ik.q{background:rgba(40,55,122,.1);color:var(--indigo)}.pl-ik.f{background:rgba(138,36,48,.1);color:var(--vin)}
+.pl-r .status{color:var(--indigo)}.pl-ik.f + div .status{color:var(--vin)}.pl-ik.s{background:rgba(14,15,20,.06);color:var(--muted)}.pl-ik.s + div .status{color:var(--muted)}
+@media (min-width:1000px){.pl-hero{margin-top:40px}}
+@media (prefers-color-scheme:dark){.pl-hero{box-shadow:inset 0 0 0 1px rgba(230,223,211,.1),0 30px 60px -36px rgba(0,0,0,.8)}}
+:root.nat .pl-hero{box-shadow:inset 0 0 0 1px rgba(230,223,211,.1),0 30px 60px -36px rgba(0,0,0,.8)}
+@media (max-width:360px){.pl-parti{width:56px!important;height:56px!important}.pl-parti span{font-size:1.75rem!important}.pl h1{font-size:1.875rem!important}}
+@media (max-width:600px){.pl-top{gap:16px}.pl h1{font-size:2.25rem;line-height:1.05}.pl-hero{padding:24px 20px;border-radius:24px}.pl-top{gap:16px}.pl-parti{width:80px;height:80px}.pl-parti span{font-size:2.5rem}.pl-foelg{order:3;width:100%;justify-content:center;margin-top:8px}}
+.pl-parti.ingen span,.pl-mini.ingen span{font-size:2rem;letter-spacing:.02em}
+.pl-sek .celler{margin-top:12px}
+.pl-tom{margin:32px 0 0;color:var(--muted)}
+.pl-tilbage{margin:32px 0 0;font-size:.9375rem}.pl-tilbage a{color:var(--muted)}
+/* Oversigten */
+.pl-oversigt h1{margin:24px 0 16px;font:600 clamp(2rem,6vw,2.75rem)/1.05 ui-serif,"New York","Iowan Old Style",Georgia,serif;color:var(--tekst,var(--nat))}
+.pl-soeg{display:block;margin:0 0 32px}.pl-soeg input{width:100%;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--a-flade);box-shadow:inset 0 0 0 1px var(--a-kant);font:inherit;font-size:1.0625rem;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pl-gruppe{margin:0 0 32px}.pl-gruppe .rubrik span{font-weight:500}
+.pl-liste{list-style:none;margin:12px 0 0;padding:4px 20px;border-radius:22px;background:var(--a-flade);box-shadow:inset 0 0 0 1px var(--a-kant),0 18px 40px -30px rgba(14,15,20,.45);display:grid;grid-template-columns:1fr}
+.pl-liste li a{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 0;border-bottom:1px solid var(--a-kant);text-decoration:none;color:inherit}
+.pl-liste li:last-child a{border-bottom:0}
+@media (min-width:760px){.pl-liste{grid-template-columns:1fr 1fr;column-gap:32px}.pl-liste li:nth-last-child(2):nth-child(odd) a{border-bottom:0}}
+.pl-mini{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--p)}
+.pl-mini span{font:700 1.25rem/1 var(--rund,system-ui);color:#E6DFD3}.pl-mini.ingen span{font-size:.9375rem}
+.pl-ln{display:flex;flex-direction:column;min-width:0}.pl-ln b{font-weight:600;font-size:1.0625rem;line-height:1.3}.pl-ln small{font-size:.875rem;color:var(--muted);line-height:1.35}
+.pl-foelg[data-ude]{background:#E6DFD3}
