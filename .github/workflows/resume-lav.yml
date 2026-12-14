@@ -30,6 +30,8 @@ jobs:
           RELEVANS_NOEGLE: ${{ secrets.RELEVANS_NOEGLE }}
           RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
           RESUME_DOLLAR: "2"
+          # Skriv også resuméer efter ældre regler om (avis/resume-lav.mjs), dem med fejl først. På en resume/…-gren: en prøve på 40.
+          RESUME_OMSKRIV: ${{ vars.RESUME_OMSKRIV || '40' }}
       - uses: actions/upload-artifact@v4
         if: always() # også når kørslen fejler, så det, der nåede at blive skrevet, ikke går tabt
         with:
