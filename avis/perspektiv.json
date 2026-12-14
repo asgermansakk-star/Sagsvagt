@@ -29526,52 +29526,58 @@
    ]
   },
   "naestved-2026-12-14-oekonomiudvalget-10": {
-   "type": "dagsorden",
+   "type": "referat",
    "v": 2,
-   "lavet": "2026-12-12",
-   "hverdag": "Du mærker ikke noget direkte i hverdagen. Sagen handler om, at Næstved sammen med 15 andre kommuner stifter et fælles it-selskab til drift af server og netværk, med start senest 1. januar 2028. Selskabet stiftes med 400.000 kr. i kapital, som er afsat i budgettet.",
+   "lavet": "2026-12-14",
+   "hverdag": "Du mærker ikke noget direkte i hverdagen. Sagen handler om, at Næstved sammen med 15 andre kommuner stifter et fælles it-driftsselskab for server- og netværksdrift, som skal overtage driften senest 1. januar 2028. Selskabet stiftes med 400.000 kr. i kapital, som allerede er afsat i budgettet.",
    "berorer": [
     "Kommunens it-medarbejdere",
-    "Ansatte i kommunen, der bruger it-systemer"
+    "Kommunens it-sikkerhed og drift"
    ],
    "for": [
     {
-     "tekst": "Kan give bedre cybersikkerhed, fordi den basale it-drift samles og professionaliseres.",
+     "tekst": "Giver stærkere cybersikkerhed, fordi den basale it-drift samles og professionaliseres i ét selskab.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "Øget cybersikkerhed gennem professionalisering"
     },
     {
-     "tekst": "Kan gøre det lettere at skaffe medarbejdere til den basale it-drift, når opgaven samles i ét selskab.",
+     "tekst": "Kan gøre det lettere at skaffe it-medarbejdere, når driften samles i et større fagligt miljø.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "At samling af den basale IT-drift kan afhjælpe rekrutteringsudfordringer"
     },
     {
-     "tekst": "Begrænser kommunens økonomiske risiko, fordi kommunen kun hæfter med sin indskudte kapital.",
+     "tekst": "Koster ikke ekstra nu, da kapitalindskuddet allerede ligger inden for det afsatte budget.",
      "grundlag": "sagen",
-     "kilde": "Ejeraftalen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "kommunens kapitalindskud finansieres inden for det afsatte budget til IT-fællesskabet."
+    },
+    {
+     "tekst": "Begrænser kommunens risiko, fordi kommunen kun hæfter med sin indskudte kapital.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
      "daekning": "Kommuner hæfter alene med deres indskudte kapital. Ingen kommune hæfter personligt for selskabets forpligtelser"
     }
    ],
    "imod": [
     {
-     "tekst": "Giver Næstved mindre direkte indflydelse, fordi kommunen kun har én af 16 stemmer, og flere beslutninger kræver flertal.",
+     "tekst": "Giver Næstved begrænset indflydelse, da hver kommune kun har én stemme blandt 16, og store beslutninger kan vedtages uden Næstved.",
      "grundlag": "sagen",
-     "kilde": "Ejeraftalen",
+     "kilde": "Forvaltningen",
      "daekning": "Beslutninger om fastlæggelse af sikkerhedsniveau, flerårigt budgetoverslag etc. vedtages af kommunerne (ejerne) med kvalificeret flertal – svarende til 11 kommuner ud af 16 kommuner"
     },
     {
-     "tekst": "Giver uklarhed om udgifterne, fordi omkostningerne til selve stiftelsen endnu ikke er opgjort.",
+     "tekst": "Har ukendte omkostninger, fordi udgifterne til selve stiftelsen endnu ikke er opgjort.",
      "grundlag": "sagen",
-     "kilde": "Stiftelsesdokumentet",
+     "kilde": "Forvaltningen",
      "daekning": "omkostninger for stiftelse af selskab endnu ikke er opgjort"
     },
     {
-     "tekst": "Kan give tidspres, fordi stiftelsen kræver godkendelse i alle 16 kommuner inden udgangen af 2026.",
+     "tekst": "Giver en midlertidig løsning på ledelsen, da kravet om en ekstern bestyrelsesformand kan fraviges, og en direktør først er på plads omkring 1. marts 2027.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
-     "daekning": "stiftelsen forudsætter godkendelse i alle 16 kommuner inden udgangen af 2026"
+     "daekning": "kan således fraviges i en midlertidig periode, indtil der er fundet en ekstern bestyrelsesformand."
     }
    ]
   },
@@ -29673,31 +29679,31 @@
    ]
   },
   "naestved-2026-12-14-oekonomiudvalget-18": {
-   "type": "dagsorden",
+   "type": "referat",
    "v": 2,
-   "lavet": "2026-12-12",
-   "hverdag": "Næstved Kommune får 9.156.055 kr. i 2027 fra Sundhedsråd Midt- og Vestsjælland mod at levere bestemte sundhedsindsatser. Pengene går til sygepleje og lindring i hjemmet samt til indsatser for unge og nikotin, overvægtige børn, udsatte voksne og overgange mellem sygehus og kommune. Det er udgiftsneutralt for kommunekassen, så det koster ikke borgerne ekstra.",
+   "lavet": "2026-12-14",
+   "hverdag": "Næstved Kommune får 9.156.055 kr. i 2027 fra det nye Sundhedsråd Midt- og Vestsjælland og forpligter sig til at bruge pengene på bestemte sundhedsindsatser. Har du brug for sygepleje i dit hjem, skal kommunen leve op til nye kvalitetskrav fra 1. januar 2027. Har du børn eller unge, kan du møde indsatser mod nikotin og overvægt. Det koster ikke kommunekassen noget.",
    "berorer": [
-    "Borgere, der får sygepleje eller lindring i eget hjem",
-    "Overvægtige børn og unge i Næstved",
+    "Borgere med sygepleje i eget hjem",
+    "Overvægtige børn og unge",
     "Unge, der bruger tobak og nikotin",
-    "Udsatte voksne og borgere, der udskrives fra sygehus"
+    "Udsatte voksne og borgere, der skal mellem sygehus og kommune"
    ],
    "for": [
     {
-     "tekst": "Giver kommunen 9,16 mio. kr. i 2027 uden at belaste kommunekassen, fordi udgifter og indtægter er lige store.",
+     "tekst": "Giver kommunen penge til sygepleje og indsatser uden at belaste kommunekassen, fordi udgifter og indtægter er lige store.",
      "grundlag": "sagen",
      "kilde": "Økonomiafsnittet",
      "daekning": "med en udgiftsbevilling og en tilsvarende indtægtsbevilling på i alt 9.156.055 kr. (udgiftsneutralt for kommunekassen)"
     },
     {
-     "tekst": "Sikrer penge til at opfylde nye nationale kvalitetskrav for sygepleje og lindring i hjemmet fra 1. januar 2027.",
+     "tekst": "Sikrer penge til at leve op til de nationale kvalitetskrav for sygepleje og basal palliation i borgerens hjem fra 2027.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
-     "daekning": "Kvalitetsstandarden for kommunal sygepleje og basal palliation træder i kraft den 1. januar 2027."
+     "daekning": "De bundne-midler skal finansiere de bindende krav."
     },
     {
-     "tekst": "Giver varig finansiering til to indsatser, og fire år til indsatsen for overvægtige børn og unge, så det er lettere at ansætte folk og planlægge langsigtet.",
+     "tekst": "Giver varig finansiering til to indsatser og fire år til indsatsen for overvægtige børn, hvilket gør det lettere at planlægge og ansætte.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "Indsatsen for overvægtige børn og unge foreslås fastholdt i en 4-årig periode fra 2027-2030"
@@ -29705,22 +29711,22 @@
    ],
    "imod": [
     {
-     "tekst": "Giver usikkerhed for indsatser, der som udgangspunkt kun er bevilget for ét år ad gangen, og kommunerne har selv peget på, at det gør rekruttering svær.",
+     "tekst": "Kommunen binder sig til aftaler, mens selve aftaledokumentet endnu ikke er færdigt og først sendes ud med referatet.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Aftaledokumentet er under endelig udarbejdelse i KKR og sendes ud med referatet."
+    },
+    {
+     "tekst": "Giver usikkerhed om, hvordan indsatserne følges op, fordi opfølgningsmodellen endnu ikke kendes.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "Den nærmere opfølgningsmodel kendes endnu ikke"
+    },
+    {
+     "tekst": "Giver kun penge til de lokale indsatser for ét år ad gangen som udgangspunkt, hvilket gør rekruttering og drift sværere.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "Kommunerne har gjort Sundhedsrådet opmærksom på, at 1-årige bevillinger er udfordrende af hensyn til rekruttering og udmøntning af indsatserne m.v."
-    },
-    {
-     "tekst": "Binder kommunen til en aftale, der ikke er færdig, og til en opfølgningsmodel, som endnu ikke kendes.",
-     "grundlag": "sagen",
-     "kilde": "Forvaltningen",
-     "daekning": "Den nærmere opfølgningsmodel kendes endnu ikke, men det forventes, at Sundhedsrådet skal have tilbagemeldinger om status og effekt af indsatserne."
-    },
-    {
-     "tekst": "Kan blive dyrt, hvis opgaverne bliver større end pengene, fordi kommunen selv skal dække det, der ikke dækkes af tilskuddet.",
-     "grundlag": "debatten",
-     "kilde": "Fra debatten",
-     "daekning": ""
     }
    ]
   },
@@ -29788,62 +29794,62 @@
    ]
   },
   "naestved-2026-12-14-oekonomiudvalget-20": {
-   "type": "dagsorden",
+   "type": "referat",
    "v": 2,
-   "lavet": "2026-12-12",
-   "hverdag": "Næstved Kommune har fem børn og unge med meget store støttebehov anbragt i tilbud, der ikke er godkendt til dem, til ca. 26,7 mio. kr. om året. Sagen afgør, om kommunen selv bygger et tilbud med mindst 10 pladser (ca. 36 mio. kr. i årlig drift og 10-20 mio. kr. i anlæg), eller venter på en fælles løsning med de andre kommuner og regionen. Et eget tilbud kan tidligst stå klar om 11-15 måneder, en fælles løsning om 18-24 måneder.",
+   "lavet": "2026-12-14",
+   "hverdag": "Næstved har fem børn og unge med meget store støttebehov anbragt i tilbud, der ikke er godkendt til dem, og det koster ca. 26,7 mio. kr. om året. Økonomiudvalget anbefalede ikke, at kommunen selv bygger et tilbud med 10 pladser, men anbefalede at søge en fælles løsning med de andre kommuner og regionen. Den tager ca. 18-24 måneder, og Byrådet tager endelig stilling den 21. december 2026.",
    "berorer": [
-    "Børn og unge med omfattende støttebehov i Næstved",
-    "Familier til anbragte børn",
-    "Medarbejdere på børne- og ungeområdet"
+    "Børn og unge med omfattende støttebehov og deres familier",
+    "Medarbejdere i anbringelsestilbud",
+    "Borgere, der betaler via kommunens budget"
    ],
    "for": [
     {
-     "tekst": "Et eget tilbud gør kommunen mindre afhængig af ledige pladser hos andre, når et barn akut mangler en anbringelse.",
+     "tekst": "Eget tilbud gør kommunen mindre afhængig af ledige pladser hos andre, når et barn akut mangler et sted at være.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "Formålet er at gøre kommunen mindre afhængig af, om der er en ledig plads hos andre, når et barn eller en ung har akut behov for et tilbud."
     },
     {
-     "tekst": "Et eget tilbud kan komme hurtigere end den fælles løsning, nemlig om ca. 11-15 måneder mod 18-24 måneder.",
+     "tekst": "Eget tilbud kan gøre en del af de meget dyre enkeltløsninger på det eksterne marked overflødige.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
-     "daekning": "Administrationens foreløbige vurdering er, at et kommunalt tilbud vil kunne etableres inden for ca. 11-15 måneder."
+     "daekning": "Omvendt kan egen kapacitet mindske behovet for meget omkostningstunge individuelle løsninger på det eksterne marked"
     },
     {
-     "tekst": "Den fælles KKR-løsning giver et større tilbud, hvor anlægsudgifter og tomgangsrisiko deles mellem flere kommuner, og Næstved skal ikke selv bygge.",
+     "tekst": "En fælles løsning med de andre kommuner giver et større grundlag, så anlæg og risiko for tomme pladser deles, og Næstved ikke selv skal bygge.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
-     "daekning": "Næstved Kommune skal i denne model ikke selv stå for etableringen af anlægget."
+     "daekning": "kan dermed give mulighed for at etablere et tilbud, hvor anlægsomkostninger, tomgangsrisiko mm. deles mellem flere kommuner."
     },
     {
-     "tekst": "Det er muligt at arbejde med begge spor samtidig, så kommunen både får eget tilbud og deltager i den fælles proces.",
+     "tekst": "Man kan vælge begge spor på én gang: eget tilbud og deltagelse i den fælles proces, så man ikke venter på alene den ene løsning.",
      "grundlag": "partier",
-     "kilde": "Socialdemokratiet (A)",
-     "daekning": "A, B og Ø stemte for indstillingspunkt 1.A, da vi ønsker en kombinationsløsning, hvor Næstved Kommune både arbejder videre med eget kommunalt tilbud (1.A) og deltager i den fælles KKR-proces (1.B)."
+     "kilde": "Socialdemokratiet (A), Radikale Venstre (B) og Enhedslisten (Ø)",
+     "daekning": "vi ønsker en kombinationsløsning, hvor Næstved Kommune både arbejder videre med eget kommunalt tilbud (1.A) og deltager i den fælles KKR-proces (1.B)."
     }
    ],
    "imod": [
     {
-     "tekst": "Et eget tilbud kan koste kommunen mere, hvis den ikke kan sælge de to pladser til andre kommuner som forudsat.",
+     "tekst": "Eget tilbud er dyrt og risikabelt: det kræver 10 pladser, og hvis de to pladser ikke sælges til andre kommuner, må Næstved selv betale mere.",
      "grundlag": "sagen",
      "kilde": "Økonomiafsnittet",
      "daekning": "Hvis kommunen ikke kan sælge pladser som forudsat, skal Næstved Kommune selv finansiere en større del af den samlede drift."
     },
     {
-     "tekst": "Anlægget på 10-20 mio. kr. vil føre til udskudte anlægsprojekter andre steder i kommunen.",
-     "grundlag": "sagen",
-     "kilde": "Økonomiafsnittet",
-     "daekning": "Administrationen vil i givet fald komme med et forslag til finansiering, som vil medføre en udskydelse af øvrige anlægsprojekter."
-    },
-    {
-     "tekst": "Et eget tilbud løser ikke problemet med det samme, og kommunen skal fortsat finde enkeltløsninger i mellemtiden.",
+     "tekst": "Eget tilbud løser ikke problemet med det samme, da det tager ca. 11-15 måneder, og imens må kommunen finde enkeltløsninger.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "En beslutning om at etablere egen kapacitet vil derfor ikke løse den aktuelle kapacitetsudfordring umiddelbart."
     },
     {
-     "tekst": "Den fælles løsning tager længere tid og afhænger af politiske beslutninger i 17 kommuner og regionen.",
+     "tekst": "Anlægget på 10-20 mio. kr. vil udskyde andre anlægsprojekter i kommunen.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "Administrationen vil i givet fald komme med et forslag til finansiering, som vil medføre en udskydelse af øvrige anlægsprojekter."
+    },
+    {
+     "tekst": "Den fælles løsning tager længere tid og afhænger af politiske beslutninger i 17 kommuner og regionen, så Næstved må klare behovene med nuværende rammer i længere tid.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "Ulempen er først og fremmest den længere tidshorisont og afhængigheden af politiske beslutninger på tværs af kommunerne og regionen."
@@ -33887,31 +33893,37 @@
    ]
   },
   "naestved-2026-12-14-oekonomiudvalget-29": {
-   "type": "dagsorden",
+   "type": "referat",
    "v": 2,
-   "lavet": "2026-12-13",
-   "hverdag": "Gadefesten Næstved flytter i 2027 fra Jernbanegade til Havnegade og bliver en festival med entré den 30. april og 1. maj 2027. Bor eller kører du ved Havnegade, kan der blive delvise spærringer og omkørsel i op til fem dage. Kommunen skal beslutte at give 500.000 kr. i 2027 og tage stilling til 400.000 kr. i 2028 og 300.000 kr. i 2029.",
+   "lavet": "2026-12-14",
+   "hverdag": "Gadefesten flytter i 2027 fra Jernbanegade til Havnegade i Næstved og bliver med entré. Udvalget gav 300.000 kr. fra eventpuljen til festen 30. april og 1. maj 2027, mod de ansøgte 500.000 kr. Bor eller kører du ved Havnegade, kan der komme delvise spærringer og omkørsel i op til fem dage, men Havnegade skal være spærret så kort tid som muligt.",
    "berorer": [
-    "Beboere og bilister omkring Havnegade i Næstved",
-    "Restauranter, caféer og hoteller i Næstved",
-    "Frivillige i foreninger",
-    "Unge og voksne festivalgæster"
+    "Beboere og virksomheder ved Havnegade",
+    "Bilister i Næstved centrum",
+    "Gæster til Gadefesten",
+    "Restauranter, caféer og hoteller i Næstved"
    ],
    "for": [
     {
-     "tekst": "Giver erhvervslivet mere aktivitet, fordi gæster forventes at bruge penge i restauranter, caféer og hoteller.",
+     "tekst": "Giver byens erhverv mere omsætning, fordi festen ventes at trække gæster til restauranter, caféer og overnatning.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "Festivalen forventes at skabe øget omsætning hos lokale virksomheder inden for handel, restauration og overnatning."
     },
     {
-     "tekst": "Giver bedre styr på gæsterne, fordi entré og Havnegade muliggør pladsindretning, publikumsflow og faciliteter som toiletter og affaldssortering.",
+     "tekst": "Giver bedre kontrol med de mange gæster, fordi entré og en større økonomi gør det muligt at planlægge pladsindretning, publikumsflow og servicefaciliteter.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "Med entré og en større økonomi vil festivallen også kunne arbejde målrettet med pladsindretning,"
     },
     {
-     "tekst": "Støtten er en mindre del af budgettet og falder over tid, så festivalen selv bærer størstedelen af udgifterne.",
+     "tekst": "Styrker fællesskabet, fordi festen bygger på omkring 300 frivillige og lokale samarbejdspartnere.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Arrangørerne forventer cirka 8.000 deltagere og omkring 300 frivillige"
+    },
+    {
+     "tekst": "Er ikke afhængig af kommunen alene, fordi støtten kun udgør omkring 19 % af et budget på ca. 2,7 mio. kr. i 2027.",
      "grundlag": "sagen",
      "kilde": "Økonomiafsnittet",
      "daekning": "Det samlede budget i 2027 forventes at være på ca. 2.7 mio. kr., hvoraf støtte fra eventpuljen vil udgøre omtrent 19 % i"
@@ -33919,22 +33931,22 @@
    ],
    "imod": [
     {
-     "tekst": "Giver gener for trafikken, fordi Havnegade kan få delvise spærringer og omkørsel i op mod fem dage.",
+     "tekst": "Giver gener for trafikken, fordi festen i Havnegade kræver delvise spærringer og omkørsel i op mod fem dage.",
      "grundlag": "sagen",
      "kilde": "Forvaltningen",
      "daekning": "En afholdelse af Gadefesten i Havnegade vil betyde et behov for delvise spærringer og omkørsel i op mod fem dage."
     },
     {
-     "tekst": "Lægger beslag på det meste af puljen, så der er mindre til de øvrige ansøgere i 2027.",
+     "tekst": "Lægger beslag på en begrænset pulje, så der bliver færre penge til de andre ansøgere til eventpuljen.",
      "grundlag": "sagen",
      "kilde": "Økonomiafsnittet",
-     "daekning": "Følges administrationens indstilling, vil der være bevillinger på samlet 1.568.200 kr. Der vil dermed være cirka"
+     "daekning": "Administrationen oplyser, at der er i alt er 13 ansøgninger til eventpuljen på dette Økonomiudvalgsmøde."
     },
     {
-     "tekst": "Giver naboer risiko for henvendelser og rod, så kommunen vil kræve oprydning og en modtagelse for borgerhenvendelser under festen.",
+     "tekst": "Giver risiko for rod og støj, fordi festen tidligere er fulgt op af en faktura for oprydning, som udvalget kræver betalt.",
      "grundlag": "sagen",
-     "kilde": "Forvaltningen",
-     "daekning": "Gadefesten sikrer oprydning efter kommende gadefester og at"
+     "kilde": "Økonomiudvalget",
+     "daekning": "Ansøgningen støttes med 300.000 kr. under forudsætning af, at de betaler deres faktura for oprydning i 2026."
     }
    ]
   },
@@ -35427,6 +35439,351 @@
      "grundlag": "debatten",
      "kilde": "Fra debatten",
      "daekning": ""
+    }
+   ]
+  },
+  "furesoe-2026-12-16-byraadet-8": {
+   "type": "dagsorden",
+   "v": 2,
+   "lavet": "2026-12-14",
+   "hverdag": "Bor du i rækkehusene ved Frugthegnet, Humlehaven, Folehaven, Horsebakken eller Hestehaven i Farum, kan du få lov til at bygge til, men kun inden for faste rammer. Du kan bygge 38, 58 eller 64 m² til, og kiphøjden må blive 4,25 meter. Nu sendes forslaget kun i 8 ugers høring, og der holdes et offentligt borgermøde.",
+   "berorer": [
+    "Ejere af rækkehuse ved Frugthegnet, Humlehaven og Folehaven",
+    "Ejere af rækkehuse ved Horsebakken og Hestehaven",
+    "Naboer til rækkehusområdet i Farum"
+   ],
+   "for": [
+    {
+     "tekst": "Bevarer områdets ensartede udtryk og grønne karakter, som borgerne ønskede, fordi reglerne om tag, facade, materialer og levende hegn videreføres.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Borgerinddragelsen har vist et klart ønske om at bevare områdets eksisterende arkitektoniske udtryk og grønne karakter."
+    },
+    {
+     "tekst": "Giver ejerne mulighed for at bygge til og forny huset, fordi højere kip gør tagrenovering og energiforbedringer mulige.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "som muliggør tagrenovering og konstruktive forbedringer, herunder tilpasninger til gældende energikrav i bygningsreglementet"
+    },
+    {
+     "tekst": "Får reglerne til at passe til virkeligheden med parkering, da kravet sænkes til 1 eller 0 p-pladser pr. bolig der, hvor man allerede parkerer sådan i dag.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "justerer bestemmelserne for parkering, så de stemmer overens med eksisterende parkeringsforhold"
+    }
+   ],
+   "imod": [
+    {
+     "tekst": "Kan give højere grundskyld, fordi mulig udbygning kan hæve grundværdien. Vurderingsstyrelsens vejledende eksempel er ca. 1.200 kr. om året for en standardgrund.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "En ændring af en bebyggelsesprocent kan påvirke grundværdien af de berørte ejendomme, da den afspejler det byggeretlige potentiale på grunden."
+    },
+    {
+     "tekst": "Giver bebyggelse op til lige under 26 % mod 20 % i dag, så der bliver tættere bebygget.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Rækkehusområdet er i dag udbygget til hvad der svarer til en bebyggelsesprocent på 20%"
+    }
+   ]
+  },
+  "frederikssund-2026-12-16-byraadet-192": {
+   "type": "dagsorden",
+   "v": 2,
+   "lavet": "2026-12-14",
+   "hverdag": "Bor du eller har du pårørende på de midlertidige pladser på De Tre Ege, får I et større fællesareal på ca. 85 m2 mod i dag ca. 65 m2. Det sker i 2027, når afdelingen skal huse 10 borgere. Ombygningen koster 1,426 mio. kr., som flyttes fra planerne om at flytte Forebyggelse og Træning til Frederikssund Hospital.",
+   "berorer": [
+    "Borgere på de midlertidige pladser på De Tre Ege",
+    "Pårørende til borgerne på pladserne",
+    "Medarbejderne på de midlertidige pladser"
+   ],
+   "for": [
+    {
+     "tekst": "Giver plads til, at alle 10 beboere kan spise og se tv samtidig, hvilket det nuværende fællesareal ikke kan rumme.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Alle beboere vil derfor ikke kunne spise samtidig i fællesarealerne, ligesom alle beboere ikke vil kunne se fjernsyn samtidig."
+    },
+    {
+     "tekst": "Bruger penge, der alligevel ikke kan bruges efter planen, fordi flytningen af Forebyggelse og Træning til hospitalet er pauseret på grund af sundhedsreformen.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Flytningen af dele af Forebyggelse og Træning til hospitalet er pauseret på grund af sundhedsreformen"
+    },
+    {
+     "tekst": "Udvidelsen sker inden for afdelingens eksisterende rammer og påvirker ikke byggeriet af de tre nye stuer.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "En forbedring af fællesarealet berører andre dele af bygningen og har derfor ikke indvirkning på planerne for bygning af de tre nye stuer på afdelingen."
+    }
+   ],
+   "imod": [
+    {
+     "tekst": "Gør personalekontoret mindre, så der ikke længere er plads til fx møder i afdelingen.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar fra medarbejderne",
+     "daekning": "Derudover betyder reduktion af personalerummet, at det fx ikke længere er muligt at holde møder i afdelingen."
+    },
+    {
+     "tekst": "Er mindre end det, medarbejderne ønskede, nemlig en større ombygning hvor rummet åbnes helt op.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar fra medarbejderne",
+     "daekning": "havde ønsket en større ombygning på afdelingen, hvor rummet åbnes helt op og vaskerum og depot flyttes."
+    },
+    {
+     "tekst": "Lægger øget pres på anlægsrammen i 2027, fordi 1.426.000 kr. rykkes frem fra 2028 og skal finansieres ved første budgetopfølgning.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "vil det medføre øget pres på anlægsrammen i 2027, svarende til bruttoanlægsudgifter for 1.426.000 kr."
+    }
+   ]
+  },
+  "holbaek-2026-12-16-kommunalbestyrelsen-6": {
+   "type": "dagsorden",
+   "v": 2,
+   "lavet": "2026-12-14",
+   "hverdag": "Kommunen bruger 550.000 kr. fra bæredygtighedspuljen, som blev til overs, da flagermusundersøgelsen blev fravalgt i juni. 400.000 kr. går til et læringsrum for børn og unge i Vallestrup Levende Grundvandspark, og 150.000 kr. går til flere vandhuller og mindre vådområder. Har du børn på Vipperød Skole, kan de komme med i forløbene.",
+   "berorer": [
+    "Elever på Vipperød Skole og andre skoler i Holbæk",
+    "Lærere, der skal bruge læringsforløbene",
+    "Lodsejere, der kan få et vandhul eller vådområde",
+    "Borgere, der bruger Vallestrup Levende Grundvandspark"
+   ],
+   "for": [
+    {
+     "tekst": "Passer til budgetaftalen, som siger, at der særligt skal prioriteres indsatser, der får vandet tilbage i landskabet.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "i budgetaftalen 2026-2029 fremgår, at der særligt skal prioriteres indsatser og midler til at få vandet tilbage i landskabet"
+    },
+    {
+     "tekst": "Giver et første konkret projekt i Vallestrup efter samarbejdsaftalen om parken, og inddrager børn og unge samt flere organisationer.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Projektet kan blive det første konkrete projekt, der sætter handling bag den samarbejdsaftale om Vallestrup Grundvandspark"
+    },
+    {
+     "tekst": "Udvider puljen til vandhuller og vådområder fra 500.000 til 650.000 kr., og potentialet er ifølge forvaltningen stort.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Det første vandhul på privat areal er allerede etableret og potentialet er stort."
+    },
+    {
+     "tekst": "Skaber mere og bedre natur for planter og dyr.",
+     "grundlag": "sagen",
+     "kilde": "Miljø- og klimaafsnittet",
+     "daekning": "Vand skaber liv, og de våde projekter skaber dermed bedre og mere natur for planter og dyr."
+    }
+   ],
+   "imod": [
+    {
+     "tekst": "Pengene bør ikke gå til Vallestrup-projektet, men til borgerdrevne projekter i stedet.",
+     "grundlag": "partier",
+     "kilde": "Dansk Folkeparti (O)",
+     "daekning": "ønsker, at der ikke afsættes midler til \"projekt Vallestrup Levende Grundvandspark som læringsrum for børn og unge\" fra denne pulje, og at midlerne i stedet anvendes til borgerdrevne projekter"
+    },
+    {
+     "tekst": "Lokalfora, foreninger og virksomheder bør selv kunne søge om penge til at få vandet tilbage i landskabet.",
+     "grundlag": "partier",
+     "kilde": "Venstre (V)",
+     "daekning": "Således at lokalfora, foreninger samt virksomheder kan ansøge om midler til at \"få vandet tilbage i landskabet.\""
+    },
+    {
+     "tekst": "Nogle projekter mangler tilladelser eller aftaler og kan blive udskudt til 2027, og beløbene er kun estimater.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Der tages forbehold for, at nogle projekter mangler de nødvendige tilladelser/aftaler, og derfor kan blive udskudt til 2027."
+    },
+    {
+     "tekst": "Giver små, men løbende driftsudgifter for kommunen ved vådområder på kommunal jord.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "Der forventes mindre, afledte driftsudgifter på de mindre vådområder der anlægges på kommunal jord."
+    }
+   ]
+  },
+  "lejre-2026-12-14-kommunalbestyrelsen-14": {
+   "type": "dagsorden",
+   "v": 2,
+   "lavet": "2026-12-14",
+   "hverdag": "Bor du på Botilbuddet Solvang, får I ét fælles køkken og et caféområde i stedet for to nedslidte køkkener, hvor der laves mad til hele huset. Du kan stadig spise i din egen lejlighed. Kommunen bruger 1,5 mio. kr. i 2027 og betaler dem tilbage med 500.000 kr. om året i 2027-2029 fra Solvangs budget.",
+   "berorer": [
+    "Beboerne på Solvang (30 personer)",
+    "Medarbejdere på Solvang",
+    "Beboere med dyr husleje, især yngre førtidspensionister"
+   ],
+   "for": [
+    {
+     "tekst": "Giver et mere tidssvarende køkken, hvor de nuværende nedslidte køkkener, som fødevaretilsynet har påtalt, kan erstattes.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Køkkenerne er godkendt af fødevaremyndighederne, men er nedslidte, hvilket er blevet påtalt af fødevaretilsynet."
+    },
+    {
+     "tekst": "Giver bedre udnyttelse af medarbejdernes tid og mindre madspild, fordi indkøb og madlavning samles ét sted.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "bedre ressourceudnyttelse, herunder at indkøb kan samles og planlægges bedre."
+    },
+    {
+     "tekst": "Giver beboerne mere medindflydelse på madlavningen og en bedre ramme for sund og varieret kost.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "større grad af beboerinvolvering i madlavningen"
+    },
+    {
+     "tekst": "Undgår huslejestigning for en økonomisk sårbar gruppe, fordi kommunen betaler i stedet for boligafdelingen.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "Finansiering via boligafdelingens økonomi vil derfor kunne medføre et yderligere huslejepres for en økonomisk sårbar beboergruppe."
+    }
+   ],
+   "imod": [
+    {
+     "tekst": "Koster kommunen 1,3-1,5 mio. kr. i etablering, og kommunen bærer også fremtidig drift og vedligeholdelse af køkkenet.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "Det er således Lejre Kommune, der afholder både etableringsomkostningerne og de fremtidige drifts- og vedligeholdelsesomkostninger."
+    },
+    {
+     "tekst": "Kræver nedskæring af Solvangs budget med 500.000 kr. årligt i tre år, hvilket kan mærkes i den daglige drift.",
+     "grundlag": "sagen",
+     "kilde": "Indstillingen",
+     "daekning": "at finansieringen tilbageføres til kassebeholdningen ved en reduktion af bevilling 6.20.34 Solvang med 500.000 kr. årligt i 2027-2029."
+    },
+    {
+     "tekst": "Indebærer risiko for, at gevinsterne udebliver, hvis koordinering, individuelle hensyn og beboernes selvbestemmelse ikke passes.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "For at realisere gevinsterne er det dog vigtigt at være opmærksom på udfordringerne ved implementeringen"
+    },
+    {
+     "tekst": "Betaler kommunen alene, selvom køkkenet ligger i boligafdelingens bygning, og der endnu ikke er svar på, om afdelingen kan bidrage.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "Trods flere henvendelser har kommunen endnu ikke modtaget en tilbagemelding fra DAB-Lejerbo om, hvorvidt der kan ydes et bidrag fra afdelingens henlæggelser."
+    }
+   ]
+  },
+  "bornholm-2026-12-17-kommunalbestyrelsen-6": {
+   "type": "dagsorden",
+   "v": 2,
+   "lavet": "2026-12-14",
+   "hverdag": "Kommunalbestyrelsen skal beslutte, hvordan pengene til de bornholmske skoler fordeles fra skoleåret 2027/2028. Der kommer ikke flere penge, men en ny fordeling mellem en grundtildeling og en tildeling til specialundervisning, støtte og læringsmiljøer. Går du på en skole, der får færre penge, er reduktionen under 2 pct. af skolens nuværende tildeling.",
+   "berorer": [
+    "Elever og forældre på Bornholms folkeskoler",
+    "Mindre skoler og skoler med særlige opgaver",
+    "Elever, der har brug for støtte eller specialundervisning",
+    "Skolebestyrelser og skoleledere"
+   ],
+   "for": [
+    {
+     "tekst": "Gør fordelingen af penge lettere at forstå, fordi skolernes opgaver kobles tydeligere til tildelingen.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar fra skolebestyrelserne og Handicaprådet",
+     "daekning": "Flere høringsparter tilkendegiver, at den foreslåede model opleves som mere gennemskuelig og lettere at forstå end de tidligere modeller."
+    },
+    {
+     "tekst": "Giver mulighed for at styrke almenskolens læringsmiljøer, fordi penge sparet på specialtilbud kan føres tilbage til almenområdet.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "eventuelle frigjorte midler som følge af reducerede udgifter til segregerede specialtilbud skal kunne føres tilbage til almenområdet."
+    },
+    {
+     "tekst": "Beskytter almenskolerne mod nedskæringer, hvis udgifterne på specialområdet stiger.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Omvendt skal stigende udgifter på specialområdet ikke medføre en reduktion i almenskolernes tildeling."
+    },
+    {
+     "tekst": "Kan håndteres uden overgangsordning, fordi ingen skole mister mere end 2 pct.",
+     "grundlag": "sagen",
+     "kilde": "Økonomiafsnittet",
+     "daekning": "De skoler, der får reduceret deres tildeling, oplever en reduktion på mindre end 2 pct. af deres nuværende tildeling."
+    }
+   ],
+   "imod": [
+    {
+     "tekst": "Giver ikke flere penge til inklusion, så ambitionerne skal løses ved at omfordele de eksisterende ressourcer.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar fra skolebestyrelserne og Handicaprådet",
+     "daekning": "Samtidig udtrykkes der bred bekymring for, om de økonomiske rammer er tilstrækkelige til at realisere ambitionerne"
+    },
+    {
+     "tekst": "Kan ramme mindre skoler og skoler med særlige opgaver hårdt, og deres økonomiske bæredygtighed er et opmærksomhedspunkt.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar fra skolebestyrelserne og Handicaprådet",
+     "daekning": "Der peges på, at modellen kan få væsentlige konsekvenser for særligt mindre skoler og skoler med særlige opgaver eller organisering."
+    },
+    {
+     "tekst": "Lader nogle forudsætninger stå uklare, fx beregningsgrundlaget og finansieringen af stigende udgifter på specialområdet.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar fra skolebestyrelserne og Handicaprådet",
+     "daekning": "Flere høringsparter efterspørger yderligere gennemsigtighed omkring modellens beregningsgrundlag"
+    }
+   ]
+  },
+  "dragoer-2026-12-17-kommunalbestyrelsen-3": {
+   "type": "dagsorden",
+   "v": 2,
+   "lavet": "2026-12-14",
+   "hverdag": "Kommunalbestyrelsen skal endeligt vedtage Lokalplan 88 for området ved Dragør Golfklub. De tre gårde Somafryd, Skovgård og Kærholm bliver udpeget som bevaringsværdige, og golfklubben får faste byggefelter til fremtidig udvikling. Bor du tæt på, kan du fortsat bruge de offentlige stier, som ikke må nedlægges.",
+   "berorer": [
+    "Ejere af gårdene Somafryd, Skovgård og Kærholm",
+    "Medlemmer og gæster i Dragør Golfklub",
+    "Naboer til golfbanen",
+    "Brugere af de offentlige stier i området"
+   ],
+   "for": [
+    {
+     "tekst": "Sikrer med bindende regler, at de tre gårde bevares. Tidligere har bevaring kun været en intention uden bindende bestemmelser.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Da den hidtidige intention ikke har været sikret gennem bindende bestemmelser, udpeges gårdbebyggelserne i Lokalplan 88 som bevaringsværdige"
+    },
+    {
+     "tekst": "Giver golfklubben klare rammer for udvikling og gør sagsbehandlingen mere forudsigelig, fordi mange forhold ikke længere kræver en særskilt landzonetilladelse.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Bonusvirkningen skal bidrage til at skabe et mere sammenhængende og forudsigeligt plangrundlag for områdets anvendelse og udvikling samt reducere behovet for særskilte landzonetilladelser."
+    },
+    {
+     "tekst": "Tager hensyn til naboer og friluftsliv: Offentlige stier bevares, og en overdækket drivingrange forventes at dæmpe støj.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Lokalplanen giver mulighed for en overdækket drivingrange, som forventes at reducere støjen."
+    },
+    {
+     "tekst": "Er justeret efter høringen: Reglerne om vedligeholdelse af gårde og beplantning er præciseret, og kravet til stammeomkreds på nye træer er sænket til 10-12 cm.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Præcisere §§ 8.7 og 8.8 om vedligeholdelse og reducere kravet til stammeomkreds i § 8.10 til 10-12 cm."
+    }
+   ],
+   "imod": [
+    {
+     "tekst": "Kan begrænse gårdejernes frihed til at vedligeholde og renovere, fordi bevaringsbestemmelserne er bindende. Det var en bekymring i høringen.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar",
+     "daekning": "Bekymring for, at bevaringsbestemmelserne begrænser mulighederne for vedligeholdelse og renovering."
+    },
+    {
+     "tekst": "Giver golfklubben mulighed for at bygge og ændre terræn uden separat landzonetilladelse, hvilket nogle høringssvar er bekymrede for.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar",
+     "daekning": "Bekymring for lokalplanens bonusvirkning og ønske om klarere rammer for parkering."
+    },
+    {
+     "tekst": "Lader støjspørgsmålet stå delvist åbent, da driftstider ikke reguleres i lokalplanen, selv om naboer har rejst støj i høringen.",
+     "grundlag": "sagen",
+     "kilde": "Forvaltningen",
+     "daekning": "Driftstider reguleres ikke i lokalplanen, men har tidligere været drøftet med Tårnby Kommunes miljøafdeling."
+    },
+    {
+     "tekst": "Giver usikkerhed om Lufthavnsdiget, fordi en anden linjeføring kan påvirke området, mens lokalplanen vedtages alligevel.",
+     "grundlag": "sagen",
+     "kilde": "Høringssvar",
+     "daekning": "Bekymring for, at en alternativ linjeføring af Lufthavnsdiget kan påvirke lokalplanområdet."
     }
    ]
   }

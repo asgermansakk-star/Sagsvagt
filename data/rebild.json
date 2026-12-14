@@ -663,6 +663,14 @@
    "dato": "2026-12-14",
    "punkter": 2,
    "parser": 3
+  },
+  "fad4c717-ed1f-4269-90aa-ac5d2a3ae778": {
+   "lastmod": "2026-12-14",
+   "type": "referat",
+   "udvalg": "Økonomiudvalget",
+   "dato": "2026-12-14",
+   "punkter": 2,
+   "parser": 3
   }
  },
  "sager": {
@@ -14504,15 +14512,19 @@
    "kommune": "Rebild",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-14",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 1,
-   "kilde": "https://dagsordener.rebild.dk/vis?id=ea4d7465-28f2-466b-b748-81387d53971f",
-   "hentet": "2026-12-11T18:30:59.542Z",
+   "kilde": "https://dagsordener.rebild.dk/vis?id=fad4c717-ed1f-4269-90aa-ac5d2a3ae778",
+   "hentet": "2026-12-14T17:41:49.410Z",
    "titel": "Beslutningssag: Godkendelse af dagsorden",
    "afsnit": [
     {
      "titel": "Indstilling",
      "tekst": "Forvaltningen indstiller, at Økonomiudvalget godkender dagsordenen."
+    },
+    {
+     "titel": "Beslutning",
+     "tekst": "Godkendt."
     }
    ],
    "bilag": []
@@ -14522,18 +14534,23 @@
    "kommune": "Rebild",
    "udvalg": "Økonomiudvalget",
    "dato": "2026-12-14",
-   "type": "dagsorden",
+   "type": "referat",
    "nr": 3,
-   "kilde": "https://dagsordener.rebild.dk/vis?id=ea4d7465-28f2-466b-b748-81387d53971f",
-   "hentet": "2026-12-11T18:30:59.542Z",
+   "kilde": "https://dagsordener.rebild.dk/vis?id=fad4c717-ed1f-4269-90aa-ac5d2a3ae778",
+   "hentet": "2026-12-14T17:41:49.410Z",
    "titel": "Digitalt underskriftsark",
-   "afsnit": [],
+   "afsnit": [
+    {
+     "titel": "Beslutning",
+     "tekst": "Deltog i mødet:\nJesper Greth\nPeter Hansen\nMartin Kyvsgaard\nBjarne Laustsen\nJeppe Ugilt\nMartin Søe-Jensen\nBirgitte Wilsted Simonsen\n\nFraværende:\nIngen"
+    }
+   ],
    "bilag": []
   }
  },
  "sitemaps": {
   "https://dagsordener.rebild.dk/Sitemap/ForCommittee?committeeId=7e6615ef-4cee-4c5d-9bee-6cc16f43bebd": {
-   "senest": "2026-12-11",
+   "senest": "2026-12-14",
    "tjekket": "2026-12-14"
   },
   "https://dagsordener.rebild.dk/Sitemap/ForCommittee?committeeId=631824d1-0394-4bb5-b976-d6db3bd851cc": {
@@ -14594,6 +14611,6 @@
   }
  },
  "parser": 3,
- "opdateret": "2026-12-14T08:04:45.428Z",
+ "opdateret": "2026-12-14T17:41:49.411Z",
  "kommune": "Rebild"
 }
