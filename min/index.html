@@ -374,6 +374,17 @@
   .tilfoej-k b { font-weight: inherit; }
   .tilfoej-k span:empty { display: none; }
   .tilfoej-k span { color: rgba(230,223,211,.7); font-weight: 500; font-variant-numeric: tabular-nums; }
+  /* Vælg kommune (Asger 14/12-2026: "Gør det lettere at vælge kommune man vil se, også selvom man har plus eller pro"):
+     en pille med kommunen, man ser, og et indbygget valg ovenpå (telefonens eget hjul), ved siden af Tilføj kommune */
+  .k-raekke { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .k-raekke .tilfoej-k { margin-top: 0; }
+  .k-raekke:not(:has(> :not([hidden]))) { display: none; }
+  .vis-k { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; padding: 0 14px; border-radius: 999px; background: var(--kalk); color: var(--nat); font: 600 .9375rem/1 var(--rund, var(--sans)); cursor: pointer; }
+  .vis-k[hidden] { display: none; }
+  .vis-k svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .vis-k b { font-weight: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vis-k select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .vis-k:focus-within { outline: 3px solid var(--kalk); outline-offset: 3px; }
   #pakke-felt { scroll-margin-top: 24px; }
   @media (max-width: 999px) { #pakke-felt { scroll-margin-top: calc(100px + env(safe-area-inset-top)); } }
   @media (max-width: 720px) { #pakke-felt { scroll-margin-top: calc(80px + env(safe-area-inset-top)); } }
@@ -1021,7 +1032,10 @@
           <p class="kicker" id="ed-kicker"></p>
           <h1 id="ed-h"></h1>
           <p class="sum" id="ed-sum"></p>
+          <div class="k-raekke">
+          <label class="vis-k" id="vis-k" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><b id="vis-k-tekst"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="vis-k-valg" aria-label="Vælg kommune, du vil se"></select></label>
           <a class="tilfoej-k" id="tilfoej-k" href="#kommuner" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b id="tilfoej-k-tekst">Tilføj kommune</b><span id="tilfoej-k-tal"></span></a>
+          </div>
           <div class="ed-tal" id="ed-tal"></div>
         </div>
         <div>
@@ -1566,6 +1580,12 @@
   // NIVEAUER: Folketinget og regionerne (assets/niveauer.json); VAELG_NIVEAUER: udvalget af dem (assets/niveauvalg.js)
   let NIVEAUER = null, VAELG_NIVEAUER = null, niveauerKlar = Promise.resolve();
   let SAGER = [], ALLE = new Map(), DATA = {}, KOMMUNE = "København", VALGTE = ["koebenhavn"], FLERE = false, IKKE_AABEN = null, AABNE = [{ navn: "København", slug: "koebenhavn" }];
+  // Følger man flere kommuner, kan man se én ad gangen (vælgeren i toppen). FOLGT: [slug, data] for alle, man følger;
+  // FOLGT_SAGER: deres sager. SAGER, DATA, FLERE og KOMMUNE gælder det, man ser (VIST); Folketinget og regionerne følger
+  // stadig alle kommunerne (VALGTE), som pakken giver. VIS_K huskes på enheden.
+  let FOLGT = [], FOLGT_SAGER = [], VIST = VALGTE, VIS_K = "";
+  const VKEY = `sv-vis-k:${bruger.email}`;
+  try { VIS_K = localStorage.getItem(VKEY) || ""; } catch {}
   const findSag = (id) => ALLE.get(id);
   const lokal = (u) => /Lokaludvalg$/.test(u);
   const bydelNavn = (u) => u.replace(/\s*Lokaludvalg$/, "");
@@ -1594,7 +1614,7 @@
   const STK = { kommer: "k", besluttet: "b", behandlet: "h" };
   let SIDST = null;
   function sidstBesoeg() {
-    const nu = { tid: Date.now(), ks: VALGTE, st: Object.fromEntries(SAGER.map((s) => [s.id, STK[s.st]])) };
+    const nu = { tid: Date.now(), ks: VALGTE, st: Object.fromEntries(FOLGT_SAGER.map((s) => [s.id, STK[s.st]])) };
     const g = gemt(SKEY) || {};
     const forrige = g.nu && nu.tid - g.nu.tid > 3 * 36e5 ? g.nu : g.forrige;
     gemt(SKEY, { forrige, nu });
@@ -1736,6 +1756,7 @@
       : "Vælg de emner, du vil følge, så samler vi sagerne her.";
     if (IKKE_AABEN) $("#ed-sum").innerHTML += ` <br>${esc(IKKE_AABEN.navne.join(" og "))} er ikke ${IKKE_AABEN.navne.length > 1 ? "åbne" : "åben"} i Sagsvagt endnu`
       + (IKKE_AABEN.tilbage ? ", så du ser København indtil da." : `. Vi giver besked, når ${IKKE_AABEN.navne.length > 1 ? "de åbner" : "den åbner"}.`);
+    tegnVisK();
     { const maks = pladsTil(); $("#tilfoej-k").hidden = !maks; $("#tilfoej-k-tekst").textContent = maks === "region" ? "Vælg din region" : "Tilføj kommune";
       $("#tilfoej-k-tal").textContent = maks && maks !== "region" ? `${VALGTE.length} af ${maks}` : ""; }
     tegnTop(nBesl, nKom, kommende);
@@ -2272,7 +2293,7 @@
     $("#p-navn").value = profil.navn;
     $("#p-ord").value = profil.ord.join(", ");
     $("#p-adr").innerHTML = adresseFelt("panel");
-    const bydele = [...new Set(SAGER.map((s) => s.u).filter(lokal))].sort((a, b) => a.localeCompare(b, "da"));
+    const bydele = [...new Set(FOLGT_SAGER.map((s) => s.u).filter(lokal))].sort((a, b) => a.localeCompare(b, "da"));
     $("#p-bydel").innerHTML = `<option value="">Vælg bydel …</option>` + bydele.map((u) => `<option value="${esc(u)}"${u === profil.bydel ? " selected" : ""}>${esc(bydelNavn(u))}</option>`).join("");
     // Kun København har lokaludvalg; i andre kommuner skjules bydelen
     $("#p-bydel").parentElement.hidden = $("#h-bydel").parentElement.hidden = !bydele.length;
@@ -2501,6 +2522,13 @@
   $("#p-navn").addEventListener("input", (e) => { profil.navn = e.target.value.slice(0, 40); gem(); tegn(); });
   $("#p-ord").addEventListener("change", (e) => { profil.ord = e.target.value.split(",").map((o) => o.trim()).filter((o) => o.length > 1).slice(0, 12); gem(); tegn(); hentFund(); });
   $("#p-bydel").addEventListener("change", (e) => { profil.bydel = e.target.value; gem(); tegn(); });
+  $("#vis-k-valg").addEventListener("change", (e) => {
+    const v = e.target.value;
+    if (v === "@andre") { location.href = "../kommune/"; return; }
+    visKommune(v);
+    try { VIS_K ? localStorage.setItem(VKEY, VIS_K) : localStorage.removeItem(VKEY); } catch {}
+    vist = 20; tegn();
+  });
   $("#p-ikon").addEventListener("change", (e) => { profil.ikon = e.target.value; gem(); tegnAvatar(); });
   // "Ryd søgningen" i den tomme tilstand: tøm feltet, vis alle dine sager igen og sæt markøren i feltet
   document.addEventListener("click", (e) => { if (!e.target.closest?.("[data-ryd]")) return; e.preventDefault(); $("#soeg").value = ""; soeg = ""; vist = 20; tegnListe(); $("#soeg").focus(); });
@@ -2622,14 +2650,36 @@
     // Gemte sager fra kommuner, man ikke følger lige nu, hentes også, så de ikke forsvinder fra Gemte
     const andre = [...new Set(profil.gemte.map(kommuneAf).filter((s) => s && !slugs.includes(s)))];
     const gemte = (await Promise.all(andre.map((s) => hentKommune(s).catch(() => null)))).filter(Boolean);
-    SAGER = valgte.flatMap((d) => d.sager);
-    DATA = { ...valgte[0], sager: SAGER, moeder: valgte.flatMap((d) => d.moeder).sort((a, b) => a.dato.localeCompare(b.dato)) };
+    FOLGT = slugs.map((s, i) => [s, valgte[i]]); FOLGT_SAGER = valgte.flatMap((d) => d.sager);
     ALLE = new Map([...valgte, ...gemte].flatMap((d) => d.sager).map((s) => [s.id, s]));
     EMNER = valgte[0].emner || {};
-    VALGTE = slugs; FLERE = slugs.length > 1;
-    KOMMUNE = slugs.length <= 2 ? slugs.map(navnPaa).join(" og ") : `${slugs.length} kommuner`;
+    VALGTE = slugs;
+    visKommune(VIS_K);
     profil.emner = profil.emner.filter((id) => EMNER[id]);
-    if (profil.bydel && !SAGER.some((s) => s.u === profil.bydel)) profil.bydel = "";
+    if (profil.bydel && !FOLGT_SAGER.some((s) => s.u === profil.bydel)) profil.bydel = "";
+    // Menuen og kommuneoversigten (kommune/) viser dine kommuner øverst
+    try { localStorage.setItem("sv-mine-k", JSON.stringify(slugs.map((s) => ({ s, n: navnPaa(s) })))); } catch {}
+  }
+  // Se én af de kommuner, man følger ("" = dem alle). En kommune, man ikke følger længere, giver alle.
+  function visKommune(slug) {
+    VIS_K = slug && VALGTE.includes(slug) && VALGTE.length > 1 ? slug : "";
+    VIST = VIS_K ? [VIS_K] : VALGTE;
+    const d = FOLGT.filter(([s]) => VIST.includes(s)).map(([, x]) => x);
+    SAGER = d.flatMap((x) => x.sager);
+    DATA = { ...d[0], sager: SAGER, moeder: d.flatMap((x) => x.moeder).sort((a, b) => a.dato.localeCompare(b.dato)), fund: FUND };
+    FLERE = VIST.length > 1;
+    KOMMUNE = VIST.length <= 2 ? VIST.map(navnPaa).join(" og ") : `${VIST.length} kommuner`;
+  }
+  // Vælgeren: alle kommuner, man følger, hver for sig, og "Andre kommuner", der fører til oversigten (kommune/).
+  // Gratis med én kommune får kun det sidste, så man også let kan læse en anden kommunes avis.
+  function tegnVisK() {
+    const alle = VALGTE.length === 2 ? "Begge kommuner" : `Alle ${VALGTE.length} kommuner`;
+    const liste = [...VALGTE].sort((a, b) => navnPaa(a).localeCompare(navnPaa(b), "da"));
+    $("#vis-k").hidden = AABNE.length < 2;
+    $("#vis-k-tekst").textContent = VIS_K ? navnPaa(VIS_K) : FLERE ? alle : navnPaa(VALGTE[0]);
+    $("#vis-k-valg").innerHTML = (FLERE || VIS_K ? `<option value="">${esc(alle)}</option>` : "")
+      + liste.map((s) => `<option value="${esc(s)}"${(VIS_K || (!FLERE && VALGTE[0])) === s ? " selected" : ""}>${esc(navnPaa(s))}</option>`).join("")
+      + `<option value="@andre">Andre kommuner …</option>`;
   }
   // Dine ord søges også i hele sagsteksten. Serveren svarer med sagernes plads i kommunens sager.json; passer antallet
   // ikke (indekset er fra en anden kørsel), bruges kun overskrift og resumé. Avisen tegnes igen, når fundene er her.

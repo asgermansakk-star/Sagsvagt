@@ -144,6 +144,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
     sti: "kommune/", rod: "../", aktiv: "kommune",
     indhold: `<div class="wrap"><div class="listing kommune-side">
   <h1>Sagsvagt i din kommune</h1>
+  <section class="dine-k" id="dine-k" hidden><h2 class="region-h">Dine kommuner</h2><ul class="chips"></ul><p><a href="../min/#kommuner">Følg flere kommuner i Min avis</a></p></section>
   <label class="k-soeg"><span>Find din kommune</span><input type="search" id="k-soeg" placeholder="Skriv fx Aarhus eller Køge" autocomplete="off"></label>
   <p class="k-ingen" id="k-ingen" hidden>Ingen kommuner passer. Tjek stavemåden.</p>
   ${REGIONER.map((r) => `<section class="region"><h2 class="region-h">Region ${r}</h2>${chips(kommuner.filter((k) => k.region === r).sort((a, b) => a.navn.localeCompare(b.navn, "da")))}</section>`).join("\n  ")}
@@ -153,9 +154,27 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   .k-soeg span { display: block; font-size: .8125rem; font-weight: 700; margin-bottom: 6px; }
   .k-soeg input { width: 100%; font: inherit; font-size: 1.0625rem; }
   .k-ingen { color: var(--muted); }
+  .dine-k { margin-top: 22px; }
+  .dine-k[hidden] { display: none; }
+  .dine-k p { margin: 10px 0 0; font-size: .9375rem; }
   .region[hidden], .region li[hidden], .k-ingen[hidden] { display: none; }
 </style>
 <script>
+  // Logget ind: de kommuner, man følger (gemt af Min avis i sv-mine-k), står øverst, så man hurtigt kan skifte mellem dem
+  (function () {
+    try {
+      var mine = localStorage.getItem("sv-inde") && JSON.parse(localStorage.getItem("sv-mine-k") || "null");
+      if (!Array.isArray(mine) || !mine.length) return;
+      var boks = document.getElementById("dine-k"), ul = boks.querySelector("ul");
+      mine.forEach(function (k) {
+        if (!k || !/^[a-z0-9-]+$/.test(k.s)) return;
+        var li = document.createElement("li"), a = document.createElement("a");
+        a.href = k.s === "koebenhavn" ? "../index.html" : k.s + ".html"; a.textContent = k.n || k.s;
+        li.appendChild(a); ul.appendChild(li);
+      });
+      boks.hidden = !ul.children.length;
+    } catch (e) {}
+  })();
   // Filtrér kommunerne, mens man skriver; Enter går til den første, der passer
   (function () {
     var felt = document.getElementById("k-soeg"), links = [].slice.call(document.querySelectorAll(".region .chips a"));

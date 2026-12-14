@@ -377,6 +377,48 @@ test("Plus kan let tilføje flere kommuner", async ({ page }) => {
   await expect(page.locator("#p-kommune-titel")).toHaveText("Du har Plus. Vælg op til 3 kommuner");
 });
 
+// Vælg kommune (Asger 14/12-2026: "Gør det lettere at vælge kommune man vil se, også selvom man har plus eller pro"):
+// følger man flere, kan man se én ad gangen fra pillen i toppen, og valget huskes. "Andre kommuner" fører til oversigten.
+test("Plus kan se én kommune ad gangen og skifte tilbage til alle", async ({ page }) => {
+  const profil = { navn: "Test", emner: ["trafik", "byggeri", "klima", "skole"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "vk@example.test", profil, admin: false, pakke: "plus", tilmelding: { kommuner: "Aarhus, Odense", emner: "" },
+    pakker: { aaben: true, liste: PAKKER_TEST, regioner: REGIONER_TEST } }) }));
+  await page.addInitScript(() => { try { localStorage.setItem("sv-pakke-vist:vk@example.test", "plus"); } catch {} });
+  await page.goto("/min/");
+  const pille = page.locator("#vis-k"), valg = page.locator("#vis-k-valg");
+  const sager = () => page.locator("#avis [data-laes]").evaluateAll((l) => [...new Set(l.map((a) => a.dataset.laes.split("-")[0]))].sort());
+  await expect(pille).toBeVisible();
+  await expect(pille).toContainText("Begge kommuner");
+  await expect(valg.locator("option")).toHaveText(["Begge kommuner", "Odense", "Aarhus", "Andre kommuner …"]); // dansk orden: Aa som Å
+  await expect.poll(sager).toEqual(["aarhus", "odense"]);
+  await valg.selectOption("odense");
+  await expect(pille).toContainText("Odense");
+  await expect.poll(sager).toEqual(["odense"]);
+  await expect(page.locator("#ed-kicker")).not.toContainText("Aarhus");
+  await page.reload();
+  await expect(pille).toContainText("Odense");
+  await expect(valg).toHaveValue("odense");
+  await expect.poll(sager).toEqual(["odense"]);
+  await valg.selectOption("");
+  await expect(pille).toContainText("Begge kommuner");
+  await expect.poll(sager).toEqual(["aarhus", "odense"]);
+  await valg.selectOption("@andre");
+  await expect(page).toHaveURL(/\/kommune\/$/);
+  await expect(page.locator("#dine-k .chips a")).toHaveText(["Aarhus", "Odense"]);
+});
+
+// Gratis med én kommune: pillen viser kommunen og fører til de andre kommuners aviser; menuen sender ikke længere til en mail
+test("Gratis kan let komme til en anden kommunes avis", async ({ page }) => {
+  const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "g@example.test", profil, admin: false, pakke: "gratis", tilmelding: { kommuner: "København", emner: "" }, pakker: { aaben: false } }) }));
+  await page.goto("/min/");
+  await expect(page.locator("#vis-k")).toContainText("København");
+  await expect(page.locator("#vis-k-valg option")).toHaveText(["København", "Andre kommuner …"]);
+  await page.goto("/index.html");
+  await expect(page.locator('#mig a[href$="kommune/"]')).toHaveCount(1);
+  await expect(page.locator('#mig a[href^="mailto:"]')).toHaveCount(0);
+});
+
 // Pro med en region (Asger 13/12-2026): man vælger en region og får alle dens kommuner. En Pro med kommuner fra før
 // (eller en gave med én kommune) bliver bedt om at vælge en region; valget gemmes med det samme.
 test("Pro vælger en region og får alle dens kommuner", async ({ page }) => {
