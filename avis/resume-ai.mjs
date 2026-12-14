@@ -20,7 +20,7 @@ Skriv om sagen, så en elev i 9. klasse eller en, der aldrig har fulgt politik, 
 
 Regler:
 - Korte sætninger, helst under 15 ord. Almindelige ord.
-- Skriv aldrig disse fagord, heller ikke i overskriften: forvaltning (skriv "kommunen" eller "kommunens medarbejdere"; navne som Økonomiforvaltningen må gerne stå), indstilling (skriv "forslaget"), ændringsforslag (skriv "forslag om at ændre"), bevilling (skriv "penge"), kommuneplantillæg (skriv "en ændring af kommuneplanen"), anlægsudgift (skriv "penge til byggeri"), "tog til efterretning" (skriv "fik orienteringen" eller "noterede sig"), tiltrådte (skriv "sagde ja til"), udmøntning (skriv "hvordan pengene skal bruges"), screening, belyse, matrikel, at-punkt, protokolbemærkning og herunder. Kan et andet fagord ikke undgås, så forklar det i samme sætning.
+- Skriv aldrig disse fagord, heller ikke i overskriften: forvaltning (skriv "kommunen" eller "kommunens medarbejdere"; navne som Økonomiforvaltningen må gerne stå), indstilling (skriv "forslaget"), ændringsforslag (skriv "forslag om at ændre"), bevilling (skriv "penge"), kommuneplantillæg (skriv "en ændring af kommuneplanen"), anlægsudgift (skriv "penge til byggeri"), "tog til efterretning" (skriv "fik orienteringen" eller "noterede sig"), tiltrådte (skriv "sagde ja til"), udmøntning (skriv "hvordan pengene skal bruges"), bevilgede (skriv "gav"), varetager (skriv "står for"), indskyde (skriv "sætte penge i"), screening, belyse, matrikel, at-punkt, protokolbemærkning og herunder. Kan et andet fagord ikke undgås, så forklar det i samme sætning.
 - Nævner du Borgerrepræsentationen, så skriv første gang "Borgerrepræsentationen (Københavns byråd)".
 - Skriv kommunens forkortelser ud, fx BIU, KL, MKB og ØU. Navne på firmaer, foreninger og partier må gerne stå, som de er.
 - Begynd med det, der betyder mest for borgerne: hvad sagen handler om, og hvad den ændrer.
@@ -33,6 +33,8 @@ Regler:
 
 Regler for status (den vigtigste linje):
 - Højst to korte sætninger. Skriv kun beslutningen, ikke hvad referatet viser eller ikke viser om mødet eller afstemningen.
+- Var der en afstemning, så skriv stemmetallet, fx "8 stemte for og 2 imod". Det tæller med i de to sætninger.
+- Skriv en dagsorden som det, politikerne skal tage stilling til, fx "Udvalget skal tage stilling til, om ...".
 - "Type: referat" betyder, at mødet er holdt. Skriv aldrig "ikke besluttet endnu" om et referat.
 - Står der et afsnit "Beslutning", så skriv status ud fra det. Blev et ændringsforslag stemt ned, så bland det ikke sammen med selve beslutningen.
 - Har et referat ikke noget afsnit "Beslutning", så skriv præcis: "Referatet viser ikke, hvad der blev besluttet." Gæt ikke ud fra indstillingen.
@@ -64,7 +66,7 @@ export function sagsTekst(s) {
 export const FAGORD = ["indstilling", "forvaltning", "screening", "belyse", "hensyntagen", "bevilling", "kommuneplantillæg", "temalokalplan", "matrikel",
   "vvm", "miljøkonsekvensrapport", "at-punkt", "protokolbemærkning", "ændringsforslag", "implementering", "parkeringsnorm", "etageareal",
   "bebyggelsesprocent", "jf.", "mhp.", "herunder", "henblik", "endelig vedtagelse", "rammeaftale", "anlægsudgift", "driftsudgift",
-  "efterretning", "tiltrådt", "tiltræd", "udmønt"];
+  "efterretning", "tiltrådt", "tiltræd", "udmønt", "bevilg", "varetag", "indskyde"];
 // Kommunens egne forkortelser, som en læser ikke kender. De må kun stå i en parentes efter det fulde navn: "Teknik- og Miljøforvaltningen (TMF)"
 export const FORKORTELSER = ["BR", "ØU", "BIU", "KFU", "SOU", "SUU", "TMU", "BUU", "BEU", "KTF", "TMF", "BUF", "ØKF", "SOF", "SUF", "KFF", "BIF", "BEF", "MKB", "KL", "ÆF", "AMU", "MED"];
 // Sætninger om referatet i stedet for om beslutningen
@@ -114,7 +116,7 @@ export function problemer(r, t) {
 export async function skriv(client, model, s, messages = [{ role: "user", content: sagsTekst(s) }]) {
   const svar = await client.messages.create({
     model,
-    max_tokens: 4000,
+    max_tokens: 8000, // 4000 blev en enkelt gang for lidt (prøven 14/12)
     output_config: { effort: "medium", format: { type: "json_schema", schema: SKEMA } },
     system: SYSTEM,
     messages,
