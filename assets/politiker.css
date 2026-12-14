@@ -49,3 +49,4 @@
 .pl-mini span{font:700 1.25rem/1 var(--rund,system-ui);color:#E6DFD3}.pl-mini.ingen span{font-size:.9375rem}
 .pl-ln{display:flex;flex-direction:column;min-width:0}.pl-ln b{font-weight:600;font-size:1.0625rem;line-height:1.3}.pl-ln small{font-size:.875rem;color:var(--muted);line-height:1.35}
 .pl-foelg[data-ude]{background:#E6DFD3}
+.pl-alle{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 4px -4px;font-weight:600;font-size:.9375rem;color:var(--muted);text-decoration:none}.pl-alle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pl-alle:hover{color:inherit}

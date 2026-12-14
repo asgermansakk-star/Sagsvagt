@@ -106,7 +106,8 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
   ${m("min/", "Log ind", "konto", "", " mig-ud")}
   ${m("vagt.html?fra=menu#tilmeld", "Skriv dig op", "mail", "", " mig-ud")}
   <div class="gm-streg"></div>
-  ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`)}${nat ? `
+  ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`)}
+  ${m("politikere/", "Politikere", "udvalg")}${nat ? `
   <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
   <div class="gm-streg"></div>
   <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a><a href="${rod}erhverv.html">Erhverv</a><a href="${rod}privatliv.html">Privatliv</a></p>

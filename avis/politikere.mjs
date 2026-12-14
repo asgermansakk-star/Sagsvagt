@@ -58,6 +58,7 @@ function ftRaekke(x, ftUrls, samling, rod, H) {
 }
 const sagRaekke = (s, rod, H) => `<article class="pl-r"><span class="pl-ik s">${I.fil}</span><div><p class="kicker"><span class="status">${H.esc(s.udvalg)}</span> · ${H.kortDato(s.dato)}</p><h2 class="hl"><a href="${rod}${s.url}">${H.esc(s.titel)}</a></h2></div></article>`;
 
+const PIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
 const CSS = (rod) => `<link rel="stylesheet" href="${rod}assets/politiker.css">`;
 const FOELG_JS = (rod) => `<script src="${rod}assets/foelg.js" defer></script>`;
 
@@ -93,10 +94,22 @@ function oversigt(medlemmer, { forsamling, titel, rod, sti, aktiv, H }) {
   }).join("");
   return H.side({
     titel: `${titel} – Sagsvagt`, beskrivelse: `Følg politikerne i ${forsamling} på Sagsvagt: ${medlemmer.length} medlemmer.`, sti, rod, aktiv,
-    indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl pl-oversigt"><h1>${H.esc(titel)}</h1>
+    indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl pl-oversigt"><a class="pl-alle" href="${rod}politikere/">${PIL}Alle politikere</a><h1>${H.esc(titel)}</h1>
 <label class="pl-soeg"><span class="sr">Find en politiker</span><input type="search" placeholder="Find en politiker" autocomplete="off" enterkeyhint="search"></label>
 ${sekt}<p class="pl-tom" hidden>Ingen med det navn.</p></div></div>
 <script>(function(){var i=document.querySelector(".pl-soeg input"),t=document.querySelector(".pl-oversigt .pl-tom");i.addEventListener("input",function(){var q=i.value.trim().toLowerCase(),n=0;document.querySelectorAll(".pl-liste li").forEach(function(l){var v=!q||l.dataset.navn.indexOf(q)>=0;l.hidden=!v;if(v)n++});document.querySelectorAll(".pl-gruppe").forEach(function(g){g.hidden=!g.querySelector("li:not([hidden])")});t.hidden=n>0})})();</script>`,
+  });
+}
+
+// Samlesiden: Folketinget, kommunerne og regionerne, hver med antal medlemmer
+function samleside(samlet, H) {
+  const rod = "../", grupper = ["Folketinget", "Kommuner", "Regioner"].map((g) => [g, samlet.filter((x) => x.gruppe === g)]).filter(([, l]) => l.length);
+  return H.side({
+    titel: "Politikere – Sagsvagt", beskrivelse: "Følg politikerne i Folketinget, Københavns Borgerrepræsentation og regionsrådene på Sagsvagt.", sti: "politikere/", rod, aktiv: "politikere",
+    indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl pl-oversigt"><h1>Politikere</h1>
+${grupper.map(([g, l]) => `<section class="pl-gruppe">${l.length > 1 || g !== l[0].navn ? `<h2 class="rubrik">${H.esc(g)}</h2>` : ""}<ul class="pl-liste">${l.map((x) =>
+  `<li><a href="${rod}${x.sti}"><span class="pl-ln"><b>${H.esc(x.navn)}</b><small>${x.forsamling ? `${H.esc(x.forsamling)} · ` : ""}${x.antal} medlemmer</small></span></a></li>`).join("")}</ul></section>`).join("")}
+</div></div>`,
   });
 }
 
@@ -105,7 +118,7 @@ const laes = async (fil) => existsSync(fil) ? JSON.parse(await readFile(fil, "ut
 export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
   const { ROD } = H;
   const DATA = join(ROD, "data", "politikere");
-  const urls = [], til = {}; // til: assets/politikere.json (id → kort om politikeren og det seneste, til Min avis)
+  const urls = [], til = {}, samlet = []; // samlet: forsamlingerne til samlesiden politikere/ // til: assets/politikere.json (id → kort om politikeren og det seneste, til Min avis)
   // Forslagets nummer ("l55") → sidens adresse i samlingen (folketinget/20261/l55.html, avis/niveauer.mjs)
   const ftUrls = new Map(ft.sager.map((s) => [s.nummer.replace(/\s+/g, "").toLowerCase(), s.url]));
   const samling = (ft.samling || "").match(/(\d{4})-?\d{2}/) ? ft.samling.replace(/^(\d{4}).*?(\d)\.? ?samling.*$/i, "$1$2").replace(/\D/g, "") : "";
@@ -131,6 +144,7 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
     for (const m of ftData.medlemmer) for (const u of m.udvalg) til[`udv:ft:${u}`] ||= { n: u, s: [] };
     await writeFile(join(dir, "index.html"), oversigt(ftData.medlemmer, { forsamling: "Folketinget", titel: "Folketingets medlemmer", rod: "../../", sti: "folketinget/politikere/", aktiv: "folketinget", H }));
     urls.push("folketinget/politikere/");
+    samlet.push({ gruppe: "Folketinget", navn: "Folketinget", sti: "folketinget/politikere/", antal: ftData.medlemmer.length });
   }
 
   // København
@@ -152,6 +166,7 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
     udvTil("kbh", kkSager, [...new Set(kbh.medlemmer.flatMap((m) => m.udvalg))]);
     await writeFile(join(dir, "index.html"), oversigt(kbh.medlemmer, { forsamling: "Borgerrepræsentationen", titel: "Borgerrepræsentationen", rod, sti: "kommune/koebenhavn/politikere/", aktiv: "", H }));
     urls.push("kommune/koebenhavn/politikere/");
+    samlet.push({ gruppe: "Kommuner", navn: "København", forsamling: "Borgerrepræsentationen", sti: "kommune/koebenhavn/politikere/", antal: kbh.medlemmer.length });
   }
 
   // Regionsrådene
@@ -176,8 +191,14 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
     }
     await writeFile(join(dir, "index.html"), oversigt(d.medlemmer.map((m0, i) => ({ ...m0, slug: slugs[i], titel: (m0.roller || [])[0] || "" })), { forsamling: `Regionsrådet i ${r.kommune}`, titel: `Regionsrådet i ${r.kommune}`, rod, sti: `region/${r.sti}/politikere/`, aktiv: "region", H }));
     urls.push(`region/${r.sti}/politikere/`);
+    samlet.push({ gruppe: "Regioner", navn: r.kommune, forsamling: "Regionsrådet", sti: `region/${r.sti}/politikere/`, antal: d.medlemmer.length });
   }
 
+  if (samlet.length) {
+    await mkdir(join(ROD, "politikere"), { recursive: true });
+    await writeFile(join(ROD, "politikere", "index.html"), samleside(samlet, H));
+    urls.push("politikere/");
+  }
   await writeFile(join(ROD, "assets", "politikere.json"), JSON.stringify(til));
   return urls;
 }
