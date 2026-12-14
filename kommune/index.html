@@ -34,6 +34,7 @@
 <main id="indhold">
 <div class="wrap"><div class="listing kommune-side">
   <h1>Sagsvagt i din kommune</h1>
+  <section class="dine-k" id="dine-k" hidden><h2 class="region-h">Dine kommuner</h2><ul class="chips"></ul><p><a href="../min/#kommuner">Følg flere kommuner i Min avis</a></p></section>
   <label class="k-soeg"><span>Find din kommune</span><input type="search" id="k-soeg" placeholder="Skriv fx Aarhus eller Køge" autocomplete="off"></label>
   <p class="k-ingen" id="k-ingen" hidden>Ingen kommuner passer. Tjek stavemåden.</p>
   <section class="region"><h2 class="region-h">Region Hovedstaden</h2><ul class="chips"><li><a href="albertslund.html">Albertslund</a></li><li><a href="alleroed.html">Allerød</a></li><li><a href="ballerup.html">Ballerup</a></li><li><a href="bornholm.html">Bornholm</a></li><li><a href="broendby.html">Brøndby</a></li><li><a href="dragoer.html">Dragør</a></li><li><a href="egedal.html">Egedal</a></li><li><a href="fredensborg.html">Fredensborg</a></li><li><a href="frederiksberg.html">Frederiksberg</a></li><li><a href="frederikssund.html">Frederikssund</a></li><li><a href="furesoe.html">Furesø</a></li><li><a href="gentofte.html">Gentofte</a></li><li><a href="gladsaxe.html">Gladsaxe</a></li><li><a href="glostrup.html">Glostrup</a></li><li><a href="gribskov.html">Gribskov</a></li><li><a href="halsnaes.html">Halsnæs</a></li><li><a href="helsingoer.html">Helsingør</a></li><li><a href="herlev.html">Herlev</a></li><li><a href="hilleroed.html">Hillerød</a></li><li><a href="hvidovre.html">Hvidovre</a></li><li><a href="hoeje-taastrup.html">Høje-Taastrup</a></li><li><a href="hoersholm.html">Hørsholm</a></li><li><a href="ishoej.html">Ishøj <span class="paa-vej">på vej</span></a></li><li><a href="../index.html">København</a></li><li><a href="lyngby-taarbaek.html">Lyngby-Taarbæk</a></li><li><a href="rudersdal.html">Rudersdal</a></li><li><a href="roedovre.html">Rødovre</a></li><li><a href="taarnby.html">Tårnby</a></li><li><a href="vallensbaek.html">Vallensbæk</a></li></ul></section>
@@ -57,9 +58,27 @@
   .k-soeg span { display: block; font-size: .8125rem; font-weight: 700; margin-bottom: 6px; }
   .k-soeg input { width: 100%; font: inherit; font-size: 1.0625rem; }
   .k-ingen { color: var(--muted); }
+  .dine-k { margin-top: 22px; }
+  .dine-k[hidden] { display: none; }
+  .dine-k p { margin: 10px 0 0; font-size: .9375rem; }
   .region[hidden], .region li[hidden], .k-ingen[hidden] { display: none; }
 </style>
 <script>
+  // Logget ind: de kommuner, man følger (gemt af Min avis i sv-mine-k), står øverst, så man hurtigt kan skifte mellem dem
+  (function () {
+    try {
+      var mine = localStorage.getItem("sv-inde") && JSON.parse(localStorage.getItem("sv-mine-k") || "null");
+      if (!Array.isArray(mine) || !mine.length) return;
+      var boks = document.getElementById("dine-k"), ul = boks.querySelector("ul");
+      mine.forEach(function (k) {
+        if (!k || !/^[a-z0-9-]+$/.test(k.s)) return;
+        var li = document.createElement("li"), a = document.createElement("a");
+        a.href = k.s === "koebenhavn" ? "../index.html" : k.s + ".html"; a.textContent = k.n || k.s;
+        li.appendChild(a); ul.appendChild(li);
+      });
+      boks.hidden = !ul.children.length;
+    } catch (e) {}
+  })();
   // Filtrér kommunerne, mens man skriver; Enter går til den første, der passer
   (function () {
     var felt = document.getElementById("k-soeg"), links = [].slice.call(document.querySelectorAll(".region .chips a"));
