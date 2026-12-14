@@ -9,11 +9,12 @@
 // Kør: RELEVANS_NOEGLE=… node avis/resume-lav.mjs
 //   RESUME_MAKS=50     højst så mange sager i denne kørsel (standard: alle)
 //   RESUME_DOLLAR=2    stop, når kørslen har brugt så mange dollar (standard 2)
+//   RESUME_OMSKRIV=100 skriv også så mange resuméer om, der er skrevet efter de gamle regler (dem, de nye tjek finder fejl i, først)
 //   TOER=1             vis kun, hvilke sager der ville blive skrevet       TOER=2  brug et opdigtet svar i stedet for AI
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { klient, opsaetningsfejl } from "./claude.mjs";
-import { RUTINE, skrivMedTjek, falskKlient } from "./resume-ai.mjs";
+import { RUTINE, REGLER, skrivMedTjek, falskKlient, tjek, problemer, sagsTekst } from "./resume-ai.mjs";
 import { resumeForaeldet } from "./resume.mjs";
 
 const ROD = join(import.meta.dirname, "..");
@@ -22,6 +23,7 @@ const MODEL = "claude-haiku-5-5";
 const FRA = process.env.RESUME_FRA || "2026-11-01";
 const MAKS = Number(process.env.RESUME_MAKS) || Infinity;
 const DOLLAR = Number(process.env.RESUME_DOLLAR) || 2;
+const OMSKRIV = Number(process.env.RESUME_OMSKRIV) || 0;
 const ARBEJDERE = 6;
 
 async function gem(data) {
@@ -37,7 +39,16 @@ async function main() {
     .filter((s) => s.dato >= FRA && !RUTINE.test(s.titel) && s.afsnit?.length && resumeForaeldet(data.sager[s.id], s))
     .sort((a, b) => b.dato.localeCompare(a.dato) || a.id.localeCompare(b.id)) // nyeste først
     .slice(0, MAKS);
-  console.log(`${mangler.length} sager mangler et resumé (fra ${FRA}).`);
+  // Resuméer efter ældre regler (uden "regler" eller med et lavere nummer) skrives kun om, når RESUME_OMSKRIV er sat.
+  // De, som de nuværende tjek finder fejl i, kommer først.
+  const nye = new Set(mangler.map((s) => s.id));
+  const omskriv = OMSKRIV ? sager
+    .filter((s) => !nye.has(s.id) && s.afsnit?.length && data.sager[s.id]?.model && (data.sager[s.id].regler || 1) < REGLER)
+    .map((s) => ({ s, fejl: problemer(data.sager[s.id], tjek(data.sager[s.id], sagsTekst(s))).length }))
+    .sort((a, b) => b.fejl - a.fejl || b.s.dato.localeCompare(a.s.dato) || a.s.id.localeCompare(b.s.id))
+    .slice(0, OMSKRIV).map((x) => x.s) : [];
+  mangler.push(...omskriv);
+  console.log(`${mangler.length - omskriv.length} sager mangler et resumé (fra ${FRA}).${OMSKRIV ? ` ${omskriv.length} skrives om efter de nye regler.` : ""}`);
   if (process.env.TOER === "1") return;
 
   const client = process.env.TOER === "2" ? falskKlient() : klient();
@@ -52,7 +63,7 @@ async function main() {
         brugt += r.pris; ok++; if (r.forsoeg > 1) rettet++;
         if (r.problemer.length) tilbage.push(`${s.id}: ${r.problemer.join(" ")}`);
         data.sager[s.id] = {
-          type: s.type, lavet: new Date().toISOString().slice(0, 10), model: MODEL, overskrift: r.overskrift, resume: r.resume,
+          type: s.type, lavet: new Date().toISOString().slice(0, 10), model: MODEL, regler: REGLER, overskrift: r.overskrift, resume: r.resume,
           status: r.status, ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.problemer.length ? { problemer: r.problemer } : {}),
         };
         if (++siden >= 25) { siden = 0; await gem(data); }

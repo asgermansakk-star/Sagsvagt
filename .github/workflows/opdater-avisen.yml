@@ -223,6 +223,8 @@ jobs:
           RELEVANS_NOEGLE: ${{ secrets.RELEVANS_NOEGLE }}
           RELEVANS_ARBEJDSRUM: ${{ vars.RELEVANS_ARBEJDSRUM }}
           RESUME_DOLLAR: ${{ vars.RESUME_DOLLAR || '0.5' }}
+          # Antal gamle resuméer, der skrives om efter de nye regler pr. kørsel (avis/resume-lav.mjs). 0 = ingen; Asger vælger.
+          RESUME_OMSKRIV: ${{ vars.RESUME_OMSKRIV_NAT || '0' }}
 
       # "Det skrev medierne" (avis/medier.mjs): lokale mediers RSS matches med sagerne, og kun overskrift, medie, dato og link
       # gemmes i data/medier.json. Feedene har kun det seneste døgn, så den kører hver gang. Fejler et feed, bygges avisen som før.

@@ -9,7 +9,7 @@ export const SKEMA = {
   properties: {
     overskrift: { type: "string", description: "Titel i almindeligt sprog, højst 10 ord. Siger ligeud, hvad sagen handler om. Intet billedsprog." },
     resume: { type: "array", items: { type: "string" }, description: "2-3 korte afsnit, hvert med 1-3 korte sætninger. Højst 80 ord i alt." },
-    status: { type: "string", description: "Én til to sætninger om, hvad der blev besluttet. Følg reglerne om status." },
+    status: { type: "string", description: "Højst to korte sætninger om, hvad der blev besluttet. Følg reglerne om status." },
     naeste: { type: "string", description: "Én sætning om, hvad der sker nu. Tom tekst, hvis sagen ikke siger det." },
   },
 };
@@ -20,7 +20,9 @@ Skriv om sagen, så en elev i 9. klasse eller en, der aldrig har fulgt politik, 
 
 Regler:
 - Korte sætninger, helst under 15 ord. Almindelige ord.
-- Skriv aldrig disse fagord, heller ikke i overskriften: forvaltning (skriv "kommunen" eller "kommunens medarbejdere"; navne som Økonomiforvaltningen må gerne stå), indstilling (skriv "forslaget"), ændringsforslag (skriv "forslag om at ændre"), bevilling (skriv "penge"), kommuneplantillæg (skriv "en ændring af kommuneplanen"), anlægsudgift (skriv "penge til byggeri"), screening, belyse, matrikel, at-punkt, protokolbemærkning og herunder. Kan et andet fagord ikke undgås, så forklar det i samme sætning.
+- Skriv aldrig disse fagord, heller ikke i overskriften: forvaltning (skriv "kommunen" eller "kommunens medarbejdere"; navne som Økonomiforvaltningen må gerne stå), indstilling (skriv "forslaget"), ændringsforslag (skriv "forslag om at ændre"), bevilling (skriv "penge"), kommuneplantillæg (skriv "en ændring af kommuneplanen"), anlægsudgift (skriv "penge til byggeri"), "tog til efterretning" (skriv "fik orienteringen" eller "noterede sig"), tiltrådte (skriv "sagde ja til"), udmøntning (skriv "hvordan pengene skal bruges"), screening, belyse, matrikel, at-punkt, protokolbemærkning og herunder. Kan et andet fagord ikke undgås, så forklar det i samme sætning.
+- Nævner du Borgerrepræsentationen, så skriv første gang "Borgerrepræsentationen (Københavns byråd)".
+- Skriv kommunens forkortelser ud, fx BIU, KL, MKB og ØU. Navne på firmaer, foreninger og partier må gerne stå, som de er.
 - Begynd med det, der betyder mest for borgerne: hvad sagen handler om, og hvad den ændrer.
 - Skriv kun det, der står i sagen. Find ikke på tal, datoer, navne, steder eller grunde. Alle tal skal stå i sagen.
 - Ingen holdninger og ingen vurderinger. Er der partier for og imod, så sig hvem, uden at give den ene side mere plads.
@@ -30,12 +32,22 @@ Regler:
 - Overskriften siger ligeud, hvad sagen handler om. Intet billedsprog, og kald ikke et møde noget andet, end det er.
 
 Regler for status (den vigtigste linje):
+- Højst to korte sætninger. Skriv kun beslutningen, ikke hvad referatet viser eller ikke viser om mødet eller afstemningen.
 - "Type: referat" betyder, at mødet er holdt. Skriv aldrig "ikke besluttet endnu" om et referat.
 - Står der et afsnit "Beslutning", så skriv status ud fra det. Blev et ændringsforslag stemt ned, så bland det ikke sammen med selve beslutningen.
 - Har et referat ikke noget afsnit "Beslutning", så skriv præcis: "Referatet viser ikke, hvad der blev besluttet." Gæt ikke ud fra indstillingen.
 - Anbefaler et udvalg sagen videre, så skriv, at udvalget anbefalede den, og hvem der beslutter til sidst, hvis sagen siger det.
 - "Type: dagsorden" betyder, at politikerne skal tage stilling på mødet. Skriv, hvad de skal tage stilling til.
-- Er der en høring, så skriv fristen, og at borgerne kan svare, hvis sagen siger det.`;
+- Er der en høring, så skriv fristen, og at borgerne kan svare, hvis sagen siger det.
+
+Regler for "næste":
+- "Dato" er mødets dato. Det, der sker næste gang, ligger efter den dato. Skriv aldrig om noget, der allerede er sket på eller før mødet, som om det kommer.
+- "(2. behandling)" i titlen betyder, at det er sidste gang, sagen behandles. Skriv ikke, at den skal behandles igen.
+- Står det ikke i sagen, hvad der sker nu, så lad "næste" være tom.`;
+
+// Reglernes nummer gemmes på hvert resumé, så resuméer efter ældre regler kan findes og skrives om (resume-lav.mjs).
+// 1: 3/12-2026. 2: 14/12-2026, bl.a. ingen "til efterretning", status højst to sætninger, forkortelser skrevet ud og "næste" efter mødet.
+export const REGLER = 2;
 
 export const RUTINE = /godkendelse af dagsorden|meddelelser|eventuelt|lukket punkt|godkendelse af referat|^orientering fra|^siden sidst|^formanden|^næste møde/i;
 
@@ -51,7 +63,18 @@ export function sagsTekst(s) {
 // Automatiske tjek af et resumé
 export const FAGORD = ["indstilling", "forvaltning", "screening", "belyse", "hensyntagen", "bevilling", "kommuneplantillæg", "temalokalplan", "matrikel",
   "vvm", "miljøkonsekvensrapport", "at-punkt", "protokolbemærkning", "ændringsforslag", "implementering", "parkeringsnorm", "etageareal",
-  "bebyggelsesprocent", "jf.", "mhp.", "herunder", "henblik", "endelig vedtagelse", "rammeaftale", "anlægsudgift", "driftsudgift"];
+  "bebyggelsesprocent", "jf.", "mhp.", "herunder", "henblik", "endelig vedtagelse", "rammeaftale", "anlægsudgift", "driftsudgift",
+  "efterretning", "tiltrådt", "tiltræd", "udmønt"];
+// Kommunens egne forkortelser, som en læser ikke kender. De må kun stå i en parentes efter det fulde navn: "Teknik- og Miljøforvaltningen (TMF)"
+export const FORKORTELSER = ["BR", "ØU", "BIU", "KFU", "SOU", "SUU", "TMU", "BUU", "BEU", "KTF", "TMF", "BUF", "ØKF", "SOF", "SUF", "KFF", "BIF", "BEF", "MKB", "KL", "ÆF", "AMU", "MED"];
+// Sætninger om referatet i stedet for om beslutningen
+const META = /mødet er holdt|referatet viser ikke, hvordan|referatet viser, at/i;
+const MDR = { januar: 1, februar: 2, marts: 3, april: 4, maj: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, december: 12 };
+// Datoer skrevet som "19. november" eller "19. november 2026", som ÅÅÅÅ-MM-DD (uden år: mødets år)
+export function datoerI(t, aar) {
+  return [...t.matchAll(/(\d{1,2})\. (januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december)(?: (\d{4}))?/g)]
+    .map((m) => `${m[3] || aar}-${String(MDR[m[2]]).padStart(2, "0")}-${m[1].padStart(2, "0")}`);
+}
 export function tjek(r, kilde) {
   const tekst = [r.overskrift, ...r.resume, r.status, r.naeste].join(" ");
   const kildeTal = new Set((kilde.match(/\d[\d.,]*/g) || []).map((x) => x.replace(/[.,]$/, "").replace(/\./g, "")));
@@ -65,7 +88,13 @@ export function tjek(r, kilde) {
   const ord = broed.split(/\s+/).filter(Boolean);
   const lange = ord.filter((o) => o.replace(/[^a-zæøåA-ZÆØÅ]/g, "").length > 6).length;
   const lix = Math.round(ord.length / saetninger + (100 * lange) / Math.max(1, ord.length));
-  return { fremmedeTal, fagord, ordPrSaetning: Math.round((ord.length / saetninger) * 10) / 10, lix, ord: ord.length };
+  const forkortelser = FORKORTELSER.filter((f) => new RegExp(`(^|[^(\\p{L}])${f}(?![\\p{L})])`, "u").test(tekst));
+  const statusSaetninger = (r.status.match(/[.!?](\s|$)/g) || []).length;
+  const meta = META.test(r.status);
+  // Et referat er et møde, der er holdt: "næste" må ikke handle om mødets egen dag eller tiden før
+  const dato = kilde.match(/^Dato: (\d{4}-\d{2}-\d{2})/m)?.[1], referat = /^Type: referat/m.test(kilde);
+  const fortid = dato && referat && r.naeste ? datoerI(r.naeste, dato.slice(0, 4)).filter((d) => d <= dato) : [];
+  return { fremmedeTal, fagord, forkortelser, statusSaetninger, meta, fortid, ordPrSaetning: Math.round((ord.length / saetninger) * 10) / 10, lix, ord: ord.length };
 }
 
 // Det, der skal rettes i et resumé, i ord, modellen kan bruge, når den skriver om
@@ -75,6 +104,10 @@ export function problemer(r, t) {
     ...t.fagord.map((o) => `Ordet "${o}" er et fagord. Skriv et almindeligt ord i stedet.`),
     ...(r.resume.length > 3 ? [`Resuméet har ${r.resume.length} afsnit. Skriv højst 3.`] : []),
     ...(t.ord > 90 ? [`Resuméet har ${t.ord} ord. Skriv højst 80.`] : []),
+    ...(t.forkortelser || []).map((f) => `Forkortelsen ${f} kender læseren ikke. Skriv navnet helt ud.`),
+    ...(t.statusSaetninger > 2 ? [`Status har ${t.statusSaetninger} sætninger. Skriv højst to korte.`] : []),
+    ...(t.meta ? ["Status skal kun sige, hvad der blev besluttet, ikke hvad referatet viser om mødet eller afstemningen."] : []),
+    ...(t.fortid?.length ? [`"Næste" nævner ${t.fortid.join(", ")}, som ikke ligger efter mødet. Skriv kun, hvad der sker efter mødet, eller lad "næste" være tom.`] : []),
   ];
 }
 
