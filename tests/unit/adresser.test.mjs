@@ -24,6 +24,7 @@ test("en sag, der får nyt punktnummer i samme møde, sender den gamle adresse v
   const flyttet = await readFile(join(mappe, "aeroe-2026-11-17-teknik-3.html"), "utf8");
   assert.match(flyttet, /http-equiv="refresh" content="0; url=\.\.\/sag\/aeroe-2026-11-17-teknik-5\.html"/);
   assert.match(flyttet, /noindex/);
+  assert.match(flyttet, /rel="canonical" href="https:\/\/[^"]+\/sag\/aeroe-2026-11-17-teknik-5\.html"/, "canonical er absolut");
   const vaek = await readFile(join(mappe, "aeroe-2026-11-17-teknik-4.html"), "utf8");
   assert.doesNotMatch(vaek, /refresh/);
   assert.match(vaek, /Noget, der er væk/);

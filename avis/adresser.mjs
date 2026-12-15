@@ -45,13 +45,16 @@ export function findNy(navn, titel, nyeSager, slug) {
   return nyeSager.find((s) => { const n = slug(s.id); return n !== navn && n.replace(/-\d+$/, "") === moede && [s.titel, s.kommunensTitel].some((t) => t && ren(t) === titel); }) || null;
 }
 
+const SITE_URL = (process.env.SITE_URL || "https://sagsvagt.dk/").replace(/\/?$/, "/");
+
 export function flyttetSide({ titel, til, kilde, rod = "../" }) {
   const hvor = til ? `${rod}${til}` : "";
+  const kanonisk = til ? SITE_URL + til : ""; // absolut, så Google ikke skal regne den relative sti ud
   return `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="${FLYTTET}" content="${esc(til || "")}">
 <meta name="robots" content="noindex">
-${hvor ? `<link rel="canonical" href="${esc(hvor)}"><meta http-equiv="refresh" content="0; url=${esc(hvor)}">` : ""}
+${hvor ? `<link rel="canonical" href="${esc(kanonisk)}"><meta http-equiv="refresh" content="0; url=${esc(hvor)}">` : ""}
 <title>${esc(titel || "Sagen er flyttet")} – Sagsvagt</title>
 <style>body{font:18px/1.5 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem}</style></head>
 <body><h1>${esc(titel || "Sagen findes ikke længere")}</h1>
