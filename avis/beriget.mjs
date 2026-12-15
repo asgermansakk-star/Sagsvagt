@@ -113,6 +113,11 @@ const ORDBOG = [
   ["miljøkonsekvensrapport(?:en)?", "En rapport om, hvordan et stort projekt påvirker natur, miljø og naboer."],
 ];
 const ORDBOG_RE = ORDBOG.map(([o, f]) => [new RegExp(`(?<![${BOGSTAV}])(${o})(?![${BOGSTAV}])`, "i"), f]);
+// Svære ord i en tekst med forklaringen, til skolereferatet (avis/skole.mjs): hvert ord én gang, i ordbogens rækkefølge
+// Ordet står i grundform ("indstilling" for "indstillingen"); forklaringerne står én gang i ORDBOG_FORKLARING
+const grundform = (o) => o.replace(/\(\?:[^)]*\)\??/g, "");
+export const ORDBOG_FORKLARING = Object.fromEntries(ORDBOG.map(([o, f]) => [grundform(o), f]));
+export const ordliste = (tekst = "") => ORDBOG.filter((_, i) => ORDBOG_RE[i][0].test(tekst)).map(([o]) => grundform(o));
 // Sætter forklaringer på i færdig, escapet HTML: kun i tekst (ikke i tags eller links), første forekomst af hvert ord
 // Højst `max` forklaringer pr. side, så teksten ikke drukner i prikkede ord
 export function forklar(html, escAttr, max = 4) {

@@ -110,7 +110,7 @@ test("emnerne hos Folketinget og regionerne er de samme id'er som kommunernes", 
     for (const e of emnerFor(t)) assert.ok(ider.includes(e), `${e} fra "${t}"`);
   const s = ftSag({ id: "ft-20261-L1", nummer: "L 1", type: "Lovforslag", titel: "om kollektiv trafik.", fuld_titel: "", resume: "Busser og tog.", afstemning: "", trin: [], emner: [], kilde: "https://www.ft.dk/x", dato: IDAG }, IDAG);
   assert.ok(s.emner.length && s.emner.every((e) => ider.includes(e)));
-  assert.equal(s.url, "folketinget/l1.html");
+  assert.equal(s.url, "folketinget/20261/l1.html");
 });
 
 test("koblingen kommune → region i assets/niveauer.json dækker alle 98 kommuner", async () => {

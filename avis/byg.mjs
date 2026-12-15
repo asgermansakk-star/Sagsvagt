@@ -25,6 +25,8 @@ import { laesPerspektiv, perspektivBokse } from "./perspektiv.mjs";
 import { skrivSitemap } from "./sitemap.mjs";
 import { sagTitler, sagDatoer, skalNoindex } from "./seo.mjs";
 import { bygNiveauer, laesFolketinget, laesRegioner, regionAdresser } from "./niveauer.mjs";
+import { bygSkole } from "./skole.mjs";
+import { tidligereSider, gemForsvundne, skrivForsvundne } from "./adresser.mjs";
 import { bygPolitikere } from "./politikere.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
 
@@ -218,6 +220,8 @@ export function berig(s) {
   };
 }
 const publicerbar = (s) => !STOEJ.test(renTitel(s.titel)) && !/fortrolig/i.test(s.titel) && s.afsnit.reduce((n, a) => n + a.tekst.length, 0) > 250;
+// En sag, der allerede har haft en side: kun kravet om tekstens længde springes over
+const udgivetFoer = (s) => !STOEJ.test(renTitel(s.titel)) && !/fortrolig/i.test(s.titel);
 
 // ---------- Skabeloner ----------
 // Menuen er glaspanelet med de fire faner (glasMenu i avis/nyforside.mjs), Asger 7/12-2026.
@@ -678,7 +682,10 @@ async function main() {
   const RESUME = await laesResume(); // Resumé i almindeligt sprog (avis/resume.mjs)
   const MEDIER = await laesMedier(); // "Det skrev medierne" (avis/medier.mjs)
   const PERSPEKTIV = await laesPerspektiv(); // "Hvad betyder det for dig?" og "For og imod" (avis/perspektiv.mjs)
-  const alleSager = alle.filter(publicerbar).map(berig).map((s) => {
+  // Faste adresser (avis/adresser.mjs): en sag, der havde en side i sidste kørsel, får en side igen, også hvis referatet
+  // har kortere tekst end dagsordenen (så linket i en lektion eller en mail ikke giver fejl 404)
+  const tidligere = await tidligereSider(join(ROD, "sag"));
+  const alleSager = alle.filter((s) => publicerbar(s) || (tidligere.has(slug(s.id)) && udgivetFoer(s))).map(berig).map((s) => {
     const r = red.sager?.[s.id];
     return medResume(r?.overskrift ? { ...s, kommunensTitel: s.titel, titel: r.overskrift.trim(), dek: (r.underrubrik || s.dek).trim() } : s, RESUME);
   }).sort((a, b) => b.dato.localeCompare(a.dato) || a.nr - b.nr);
@@ -712,6 +719,8 @@ async function main() {
   // Listernes miniaturer bruger små udgaver af billedet (avis/smaabilleder.mjs); width/height holder pladsen, til billedet er hentet
   const smaa = await bygSmaa(ROD, sager.map(billedeSti));
   const lilleBillede = (s, rod) => `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" ${smaaAttr(billedeSti(s), rod, smaa)} width="128" height="72" alt="" loading="lazy"></a>`;
+  // Sider for sager, der ikke kommer igen, læses, før mappen tømmes, og skrives som "flyttet" efter sagssiderne
+  const forsvundne = await gemForsvundne(join(ROD, "sag"), tidligere, new Set(alleSager.map((s) => slug(s.id))));
   for (const dir of ["sag", "udvalg", "bydel", "emne"]) { await rm(join(ROD, dir), { recursive: true, force: true }); await mkdir(join(ROD, dir), { recursive: true }); }
 
   // Forside
@@ -828,6 +837,11 @@ async function main() {
       noindex: skalNoindex(s), // rutinesager, orienteringspunkter og politikerhåndbogen: tynde sider, som ikke skal i Google
     }));
   }
+  // Forsvundne sager: den gamle adresse sender videre til sagens nye id eller fortæller, at sagen er væk (avis/adresser.mjs).
+  // Kortet over gamle id'er (assets/adresser.json) bruger Sæt Dagsordenen til sine links.
+  const adresseKort = await skrivForsvundne(join(ROD, "sag"), forsvundne, alleSager, { slug });
+  await writeFile(join(ROD, "assets", "adresser.json"), JSON.stringify({ opdateret: IDAG, om: "Gamle sags-id'er: nyt id, eller null når sagen er væk hos kommunen. Adressen er sag/<id>.html.", sager: adresseKort }));
+  console.log(`Faste adresser: ${Object.values(adresseKort).filter(Boolean).length} sendes videre, ${Object.values(adresseKort).filter((x) => !x).length} sager er væk`);
 
   // Udvalgs- og bydelssider
   const liste = (s, medUdvalg = false) => `<article class="med-billede">${lilleBillede(s, "../")}<div>${kicker(s, "../", medUdvalg)}<h2 class="hl"><a href="../${s.url}">${esc(s.titel)}</a></h2>${stemmeMini(s, esc)}</div></article>`;
@@ -1010,6 +1024,10 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   const ft = await laesFolketinget(ROD, IDAG);
   const niveauUrls = await bygNiveauer({ ft, regionSager, kommuner: Object.values(KOMMUNE) }, { ...H, afsnitTilHtml, kortFortalt, fejlLink, DEL_SCRIPT, delRad });
   console.log(`Folketinget: ${ft.sager.length} sager. Regionerne: ${regionSager.length} sager`);
+  // Skolereferatet til Sæt Dagsordenens undervisning (avis/skole.mjs): assets/skole.json, uden AI
+  const skole = await bygSkole(ROD, { kommuneSager: alleSager, ftSager: ft.sager, regionSager, perspektiv: PERSPEKTIV, resumeer: RESUME, idag: IDAG, site: SITE_URL,
+    filnavn: (x) => (x.niveau === "ft" ? "folketinget" : x.niveau === "region" ? slug(x.kommune) : KOMMUNE[x.kommune]?.slug || slug(x.kommune)) });
+  console.log(`Skolereferater: ${skole.length} sager, ${skole.filter((x) => x.sikker).length} med sikker beslutning`);
   // Politikere, man kan følge (avis/politikere.mjs): Folketinget, Borgerrepræsentationen og regionsrådene
   const politikerUrls = await bygPolitikere({ ft, kkSager: sager, regionSager }, H);
   console.log(`Politikere: ${politikerUrls.length} sider`);

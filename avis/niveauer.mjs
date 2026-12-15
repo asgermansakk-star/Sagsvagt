@@ -11,6 +11,7 @@ import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { EMNER, emnerFor, forklar } from "./beriget.mjs";
+import { FLYTTET, flyttetSide } from "./adresser.mjs";
 
 const RAAD_MAX = 30, SENESTE_MAX = 80;
 // Er der sider for forsamlingens politikere (avis/politikere.mjs)? Så linker oversigten til dem
@@ -25,6 +26,11 @@ const HAENDELSE = /^(Fremsættelse|1\. behandling|2\. behandling|3\. behandling|
 // Folketingets korte titler slutter med punktum. Det fjernes, men ikke fra en forkortelse som "m.v." eller "osv."
 export const udenPunktum = (t) => (t = t.trim(), /(\p{L}\.\p{L}+\.|\b(?:mv|osv|etc|jf|ca|nr)\.)$/iu.test(t) ? t : t.replace(/\.$/, ""));
 const nr = (s) => s.nummer.replace(/\s+/g, "").toLowerCase();
+// Samlingen står i adressen (folketinget/20261/l55.html), så L 1 i næste samling ikke overskriver L 1 i denne (skoleplanen,
+// trin 3, 15/12-2026). Samlingens kode står i sagens id ("ft-20261-L55", avis/hent-ft.mjs).
+export const samlingKode = (s) => s.id.split("-")[1];
+// Før 15/12-2026 hed adresserne folketinget/l55.html uden samling. De peger for altid på samlingen 2026-27.
+export const FOER_SAMLING = "20261";
 
 // Folketingets sag i samme form som kommunernes, så lister, Min avis og mailen kan vise den
 export function ftSag(s, idag) {
@@ -40,7 +46,7 @@ export function ftSag(s, idag) {
     status: udfald ? "besluttet" : naeste && naeste.dato >= idag ? "kommer" : "behandlet",
     titel: udenPunktum(s.titel.replace(/^./, (c) => c.toUpperCase())),
     emner: s.emner?.length ? s.emner : emnerFor(`${s.titel} ${s.fuld_titel || ""} ${s.resume || ""}`),
-    url: `folketinget/${nr(s)}.html`,
+    url: `folketinget/${samlingKode(s)}/${nr(s)}.html`,
     dek: (s.resume || "").split(/\n\s*\n/)[0].slice(0, 300),
   };
 }
@@ -68,7 +74,15 @@ export const regionAdresser = (s) => {
 
 export async function bygNiveauer({ ft, regionSager, kommuner }, H) {
   const { ROD, IDAG, SITE_URL, esc, side, datoTekst, kortDato, ugedag, stor, flereListe, afsnitTilHtml, kortFortalt, fejlLink, DEL_SCRIPT, delRad } = H;
-  for (const dir of ["folketinget", "region"]) { await rm(join(ROD, dir), { recursive: true, force: true }); await mkdir(join(ROD, dir), { recursive: true }); }
+  // Tidligere samlingers sider (folketinget/<kode>/) og de gamle adresser uden samling bliver stående; resten bygges igen
+  const nu = new Set(ft.sager.map(samlingKode));
+  await mkdir(join(ROD, "folketinget"), { recursive: true });
+  for (const f of await readdir(join(ROD, "folketinget"))) {
+    if (/^\d{5}$/.test(f) && !nu.has(f)) continue;
+    if (f.endsWith(".html") && (await readFile(join(ROD, "folketinget", f), "utf8")).includes(FLYTTET)) continue;
+    await rm(join(ROD, "folketinget", f), { recursive: true, force: true });
+  }
+  await rm(join(ROD, "region"), { recursive: true, force: true }); await mkdir(join(ROD, "region"), { recursive: true });
   const tags = (s) => s.emner.length ? `<p class="emner">${s.emner.map((id) => `<span class="emne-tag ${EMNER[id].f}">${esc(EMNER[id].navn)}</span>`).join("")}</p>` : "";
   const urls = [];
 
@@ -81,9 +95,12 @@ export async function bygNiveauer({ ft, regionSager, kommuner }, H) {
   const afstemningHtml = (t) => t ? `<section class="ft-afst" aria-labelledby="afst-h"><h2 id="afst-h">Afstemningen</h2>${t.trim().split(/\n+/).map((l) => `<p>${esc(l.trim())}</p>`).join("")}<p class="lille">Folketingets egen tekst. Partierne står i den rækkefølge, Folketinget skriver dem.</p></section>` : "";
   const tidslinje = (s) => s.trin?.length ? `<section aria-labelledby="trin-h"><h2 id="trin-h">Behandlingen i Folketinget</h2><ul class="ft-trin">${s.trin.filter((t) => HAENDELSE.test(t.titel) || /Betænkning/.test(t.titel)).map((t) => `<li${t.dato > IDAG ? ' class="kommer"' : ""}><b>${esc(t.titel)}</b> <span>${stor(ugedag(t.dato))} ${datoTekst(t.dato)}</span></li>`).join("")}</ul></section>` : "";
   for (const s of ft.sager) {
+    await mkdir(join(ROD, "folketinget", samlingKode(s)), { recursive: true });
+    // Den gamle adresse uden samling sender videre (kun samlingen 2026-27, se FOER_SAMLING)
+    if (samlingKode(s) === FOER_SAMLING) await writeFile(join(ROD, "folketinget", `${nr(s)}.html`), flyttetSide({ titel: `${s.nummer}: ${s.titel}`, til: s.url }));
     const artikel = `<article>
       <header>
-        ${ftKicker(s, "../")}
+        ${ftKicker(s, "../../")}
         <h1 class="hl">${esc(s.titel)}</h1>
         ${tags(s)}
       </header>
@@ -98,8 +115,8 @@ export async function bygNiveauer({ ft, regionSager, kommuner }, H) {
     </article>`;
     await writeFile(join(ROD, s.url), side({
       titel: `${s.nummer}: ${s.titel} – Folketinget – Sagsvagt`.slice(0, 160), beskrivelse: (s.dek || s.fuld_titel).slice(0, 300),
-      sti: s.url, rod: "../", ogType: "article", aktiv: "folketinget",
-      indhold: `<div class="wrap"><div class="article">${artikel.replace("<!--del-->", delRad(SITE_URL + s.url, s.titel))}<aside class="side"><h2 class="rubrik">Folketinget</h2><p><a href="../folketinget/">Det sker i Folketinget</a></p></aside></div></div>${DEL_SCRIPT}`,
+      sti: s.url, rod: "../../", ogType: "article", aktiv: "folketinget",
+      indhold: `<div class="wrap"><div class="article">${artikel.replace("<!--del-->", delRad(SITE_URL + s.url, s.titel))}<aside class="side"><h2 class="rubrik">Folketinget</h2><p><a href="../../folketinget/">Det sker i Folketinget</a></p></aside></div></div>${DEL_SCRIPT}`,
     }));
     urls.push(s.url);
   }

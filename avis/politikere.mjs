@@ -51,7 +51,7 @@ export const maerke = (p, navn, kl = "pl-parti") => { const { bogstav, farve } =
 // Folketingets forslag og spørgsmål: lov- og beslutningsforslag har deres egen side på Sagsvagt, spørgsmål linker til ft.dk
 function ftRaekke(x, ftUrls, samling, rod, H) {
   const nr = x.nr.replace(/\s+/g, "").toLowerCase();
-  const egen = ftUrls.has(`folketinget/${nr}.html`) ? `${rod}folketinget/${nr}.html` : "";
+  const egen = ftUrls.has(nr) ? `${rod}${ftUrls.get(nr)}` : "";
   const url = egen || (x.type === "Spørgsmål" && samling ? `https://www.ft.dk/samling/${samling}/spoergsmaal/${nr}/index.htm` : "");
   const q = x.type === "Spørgsmål";
   return `<article class="pl-r"><span class="pl-ik ${q ? "q" : "f"}">${q ? I.spm : I.fil}</span><div><p class="kicker"><span class="status">${H.esc(x.type)} ${H.esc(x.nr)}</span> · ${H.kortDato(x.dato)}</p><h2 class="hl">${url ? `<a href="${url}">${H.esc(stort(x.titel.replace(/\.$/, "")))}</a>` : H.esc(stort(x.titel.replace(/\.$/, "")))}</h2></div></article>`;
@@ -106,7 +106,8 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
   const { ROD } = H;
   const DATA = join(ROD, "data", "politikere");
   const urls = [], til = {}; // til: assets/politikere.json (id → kort om politikeren og det seneste, til Min avis)
-  const ftUrls = new Set(ft.sager.map((s) => s.url));
+  // Forslagets nummer ("l55") → sidens adresse i samlingen (folketinget/20261/l55.html, avis/niveauer.mjs)
+  const ftUrls = new Map(ft.sager.map((s) => [s.nummer.replace(/\s+/g, "").toLowerCase(), s.url]));
   const samling = (ft.samling || "").match(/(\d{4})-?\d{2}/) ? ft.samling.replace(/^(\d{4}).*?(\d)\.? ?samling.*$/i, "$1$2").replace(/\D/g, "") : "";
   const jsonKort = (m, side, seneste) => ({ n: m.navn, p: m.parti || "", b: parti(m.parti).bogstav, f: parti(m.parti).farve, url: side, s: seneste.slice(0, 3) });
 
@@ -125,7 +126,7 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
       const seneste = m.seneste.map((x) => ftRaekke(x, ftUrls, samling, "../../", H));
       await writeFile(join(ROD, sti), politikerSide(m, { niveau: "ft", forsamling: "Folketinget", rod: "../../", sti, seneste, fraUdvalg: [], H }));
       urls.push(sti);
-      til[m.id] = jsonKort(m, sti, m.seneste.map((x) => ({ t: stort(x.titel.replace(/\.$/, "")), d: x.dato, k: `${x.type} ${x.nr}`, url: ftUrls.has(`folketinget/${x.nr.replace(/\s+/g, "").toLowerCase()}.html`) ? `folketinget/${x.nr.replace(/\s+/g, "").toLowerCase()}.html` : "" })));
+      til[m.id] = jsonKort(m, sti, m.seneste.map((x) => ({ t: stort(x.titel.replace(/\.$/, "")), d: x.dato, k: `${x.type} ${x.nr}`, url: ftUrls.get(x.nr.replace(/\s+/g, "").toLowerCase()) || "" })));
     }
     for (const m of ftData.medlemmer) for (const u of m.udvalg) til[`udv:ft:${u}`] ||= { n: u, s: [] };
     await writeFile(join(dir, "index.html"), oversigt(ftData.medlemmer, { forsamling: "Folketinget", titel: "Folketingets medlemmer", rod: "../../", sti: "folketinget/politikere/", aktiv: "folketinget", H }));

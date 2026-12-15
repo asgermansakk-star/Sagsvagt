@@ -15,7 +15,7 @@ test("Folketinget: et vedtaget lovforslag er besluttet på datoen for den senest
   assert.equal(s.status, "besluttet");
   assert.equal(s.udfald, "vedtaget");
   assert.equal(s.dato, "2026-12-03");
-  assert.equal(s.url, "folketinget/l55.html");
+  assert.equal(s.url, "folketinget/20261/l55.html", "samlingen står i adressen (skoleplanen, trin 3)");
   assert.equal(s.titel, "Om pligt til at oprette afklaringspladser", "stort begyndelsesbogstav og intet punktum til sidst");
   assert.equal(s.dek, "Det foreslås at forpligte kommunerne.", "første afsnit af Folketingets resumé");
 });
@@ -28,7 +28,7 @@ test("Folketinget: et forslag med en kommende behandling er på dagsordenen, og 
   assert.equal(s.dato, "2027-01-05", "en kommende sag står med datoen, den kommer på, ikke datoen for sidste behandling");
   const forkastet = ftSag(L({ type: "Beslutningsforslag", nummer: "B 12", afstemning: "Forslaget er forkastet.", trin: [trin("1. behandling", "2026-11-01")] }), "2026-12-10");
   assert.equal(forkastet.udfald, "forkastet");
-  assert.equal(forkastet.url, "folketinget/b12.html");
+  assert.equal(forkastet.url, "folketinget/20261/b12.html");
 });
 
 test("Regionerne: hver kommune hører til ét af de fire regionsråd, Hovedstaden og Sjælland til Østdanmark", async () => {
