@@ -47,3 +47,42 @@ test("'BESLUTNINGER' (Aarhus) og 'Indstilling og beslutning' tæller stadig som 
   assert.equal(berig(sag({ kommune: "Aarhus", afsnit: [{ titel: "BESLUTNINGER", tekst: "Godkendt." }] })).beslutning, "Godkendt.");
   assert.equal(berig(sag({ kommune: "Furesø", afsnit: [{ titel: "Indstilling og beslutning", tekst: "Godkendt." }] })).beslutning, "Godkendt.");
 });
+
+// Rester efter beslutningen (målt til skoleplanen 15/12-2026, rigtige tekster fra data/)
+const besl = (kommune, tekst, mere = {}) => berig(sag({ kommune, afsnit: [{ titel: "Beslutning", tekst }], ...mere }));
+
+test("sagens næste afsnit, der er klistret på beslutningen, skæres fra (Middelfart, Silkeborg, Ringsted)", () => {
+  assert.equal(besl("Middelfart", "Godkendt.\nLinda Johnsen deltog ikke i sagens behandling (afbud).\nAfbud: Linda Johnsen\n\nPræsentation\nDenne sagsfremstilling giver en status på kommunens kapitalforvaltning.\n\nForvaltningen indstiller\nAt orienteringen bliver taget til efterretning.").statusTekst, "Godkendt.");
+  assert.equal(besl("Silkeborg", "Dagsorden godkendt.\nAfbud: Martin Husted, Carsten Baun\n\nBeskrivelse af sagen\nDagsordenen skal godkendes.").beslutning, "Dagsorden godkendt.\nAfbud: Martin Husted, Carsten Baun");
+  const r = besl("Ringsted", "Godkendt.\nStedfortræder Jess Friis\n\nAfbud: Aladdin Yildirim (Stedfortræder: Jess Friis)\n\nIndhold\n\nom høring\nOrientering\n\nBY=Byråd, ØK=Økonomiudvalg");
+  assert.doesNotMatch(r.beslutning, /om høring|BY=Byråd/);
+  assert.equal(r.statusTekst, "Godkendt.");
+});
+
+test("kun en overskrift ('Fremstilling', Roskilde) er ingen beslutning: sagen står som behandlet", () => {
+  const s = besl("Roskilde", "Fremstilling");
+  assert.equal(s.beslutning, "");
+  assert.equal(s.status, "behandlet");
+  assert.equal(besl("Roskilde", "Drøftet.\n\nFremstilling").beslutning, "Drøftet.");
+});
+
+test("Dragør: kun mødets egen beslutning, når alle udvalgenes står i ét afsnit", () => {
+  const tekst = ": BY-, MILJØ- OG KLIMAUDVALGET DEN 05-11-2026\nAnbefales over for ØU/KB.\nJerrik Walløe (C) var indkaldt som stedfortræder for Ole Hansen (A).\n\n: ØKONOMIUDVALGET DEN 19-11-2026\nAnbefales over for KB.\nTrine Søe (C) var ikke til stede.\n\nSagsfremstilling:\nEfter at den lokale vandindvinding i Dragør er lukket …";
+  const s = besl("Dragør", tekst, { dato: "2026-11-19" });
+  assert.equal(s.beslutning, "Anbefales over for KB.\nTrine Søe (C) var ikke til stede.");
+  assert.equal(s.statusTekst, "Anbefales over for KB.");
+  assert.match(besl("Dragør", tekst, { dato: "2026-11-05" }).beslutning, /^Anbefales over for ØU\/KB\./);
+});
+
+test("noter om stedfortrædere og fravær står ikke i kortformen, heller ikke over to linjer (Helsingør, Faxe, Hillerød)", () => {
+  assert.equal(besl("Helsingør", "Steen Boldsen (C) var mødt som stedfortræder for Janus Kyhl (C). Harun Avdal (A) var\nmødt som stedfortræder for Menderes Acikel (A).\n-------------------------------Æ stillede ændringsforslag om, at aldersgrænsen skal være 18 år.\nFor stemte: Æ (1) og O (1).\nForslaget blev forkastet.\n-----------------------------Økonomi- og Erhvervsudvalgets indstilling godkendt.\nFraværende:\nMenderes Acikel\nJanus Kyhl").statusTekst, "Økonomi- og Erhvervsudvalgets indstilling godkendt.");
+  assert.equal(besl("Faxe", "Godkendt.\nFraværende:\nPeter Munch (V).\nSom stedfortræder deltog Ole Vive (V).").statusTekst, "Godkendt.");
+  assert.equal(besl("Hillerød", "Folkeoplysningsudvalget godkendte indstillingen.\nStedfortræder: Morten Meldgaard (C)\nSusanne Sandholt, Michael Albrechtsen, Henriette Døssing (C) og Lotte Reffs.").statusTekst, "Folkeoplysningsudvalget godkendte indstillingen.");
+});
+
+test("en afgørelse forsvinder aldrig, selvom den nævner stedfortrædere eller inhabilitet (Hillerød, Viborg, Ringsted)", () => {
+  assert.equal(besl("Hillerød", "Kommunalbestyrelsen godkendte stedfortræderne.\nStedfortrædere: Stefan S. Madsen (C), Morten Bille (V)").statusTekst, "Kommunalbestyrelsen godkendte stedfortræderne.");
+  assert.match(besl("Viborg", "Sagen blev ved mødets start taget af dagsordenen, da Økonomi- og Erhvervsudvalget\ngrundet fravær og inhabilitet ikke var beslutningsdygtigt i sagen.\nFraværende:\nMads Panny\nLone Langballe").statusTekst, /^Sagen blev ved mødets start taget af dagsordenen/);
+  assert.match(besl("Ringsted", "Dagsorden og tillægsdagsorden godkendes med bemærkning om, at punkt 16 udsættes,\nidet der er bestilt en ekstern undersøgelse af forholdene omkring inhabilitet.\nEj til stede: Benjamin Pedersen").statusTekst, /^Dagsorden og tillægsdagsorden godkendes/);
+  assert.match(besl("Vordingborg", "Fraværende: Ingen\nEt flertal i udvalget bestående af Kristina Themsen (V), Gitte Corell (F) og Camila\nWestengen Bro (I) tiltræder indstillingen.").statusTekst, /^Et flertal i udvalget/);
+});

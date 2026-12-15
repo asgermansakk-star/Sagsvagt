@@ -118,6 +118,27 @@ function udenUnderskrift(t) {
   return dele.join("\n\n").trim();
 }
 
+// Rester efter beslutningen, som PDF-læseren har klistret på (målt til skoleplanen 15/12-2026): sagens næste afsnit står
+// efter en tom linje med sin overskrift alene på linjen. Middelfarts "Præsentation", Silkeborgs, Sorøs og Stevns'
+// "Beskrivelse af sagen", Roskildes "Fremstilling", Dragørs "Sagsfremstilling:", Ringsteds tabel "Indhold / om høring" og
+// Halsnæs' "FRA FAGUDVALG" (de tidligere udvalgs beslutninger).
+const AFSNITSHOVED = "(?:Præsentation|Beskrivelse af sagen|Sagsbeskrivelse|Sagsfremstilling|Sagens indhold|Fremstilling|Indhold[ \\t]*\\n+[ \\t]*om høring|Forvaltningen indstiller|Administrationen indstiller|FRA FAGUDVALG)[ \\t]*:?[ \\t]*";
+const LIMET = new RegExp(`\\n[ \\t]*\\n[ \\t]*${AFSNITSHOVED}(?:\\n[\\s\\S]*)?$`);
+// Står der kun en overskrift (Roskildes "Fremstilling"), har PDF-læseren mistet beslutningen, og sagen vises som behandlet
+const KUN_HOVED = new RegExp(`^\\s*${AFSNITSHOVED}$`);
+// Dragør skriver alle udvalgenes beslutninger i ét afsnit (": BY-, MILJØ- OG KLIMAUDVALGET DEN 05-11-2026\nAnbefales …
+// \n\n: ØKONOMIUDVALGET DEN 19-11-2026\nAnbefales over for KB."). Vi viser kun mødets egen (samme dato), ellers den sidste.
+const UDVALGSHOVED = /^[ \t]*:[ \t]*[A-ZÆØÅ][^\n]*? DEN (\d{2})-(\d{2})-(\d{4})[ \t]*$/gm;
+export function renBeslutning(t, dato = "") {
+  // Helsingørs skillelinjer mellem afstemningerne ("--------------Radikale Venstre stillede …") bliver til linjeskift
+  t = t.replace(LIMET, "").replace(/-{5,}/g, "\n");
+  if (KUN_HOVED.test(t)) return "";
+  const hoveder = [...t.matchAll(UDVALGSHOVED)];
+  if (!hoveder.length) return t.trim();
+  const blokke = hoveder.map((h, i) => ({ dato: `${h[3]}-${h[2]}-${h[1]}`, tekst: t.slice(h.index + h[0].length, hoveder[i + 1]?.index ?? t.length).trim() }));
+  return (blokke.find((b) => b.dato === dato) || blokke.at(-1)).tekst;
+}
+
 export function berig(s) {
   s.afsnit = s.afsnit.map((a) => (/beslutning/i.test(a.titel) ? a : { ...a, tekst: udenUnderskrift(a.tekst) }));
   const titel = renTitel(udenPraefiks(s.titel, KODER.get(s.kommune)));
@@ -130,7 +151,8 @@ export function berig(s) {
   // Rester, der ikke er en del af beslutningen: Lollands tabel "Behandlingsplan" (By, Øke, Bskf, x … og forklaringen),
   // der altid står efter beslutningen, og Aalborgs links "Læs sagsbeskrivelsen til punkt 9 (PDF)" og "Video til punkt 9"
   beslutning = beslutning.replace(/\n*^Behandlingsplan[ \t]*$[\s\S]*/m, "")
-    .replace(/^[ \t]*(?:Læs sagsbeskrivelsen til punkt \d+ \(PDF\)|Video til punkt \d+)[ \t]*$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+    .replace(/^[ \t]*(?:Læs sagsbeskrivelsen til punkt \d+ \(PDF\)|Video til punkt \d+)[ \t]*$/gm, "").replace(/\n{3,}/g, "\n\n");
+  beslutning = renBeslutning(beslutning, s.dato);
   // Selve udfaldet: "Indstillingen blev godkendt med 37 stemmer mod 12" e.l.
   const UDFALD = "godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|udsat|oversendt|taget til efterretning|tilbagesendt|standset|trukket|drøftet";
   // (?<![a-zæøå]) sikrer, at "Ændringsforslaget blev forkastet" ikke læses som "Forslaget blev forkastet"
@@ -441,13 +463,20 @@ export function kortFortalt(s) {
 
 // Beslutningen i kort form, når der ikke er et klart udfald ("Indstillingen blev godkendt …"). Lokaludvalg skriver ofte
 // først, hvem der forlod mødet, og bagefter lange navnelister; noterne springes over, og listerne bliver til tal.
-const PROCEDURE = /forlader mødet|forlod mødet|forlader lokalet|deltog ikke|deltager ikke|var fraværende|er fraværende|inhabil|ankom|kom til mødet|deltog fra|deltog under/i;
+const PROCEDURE = /forlader mødet|forlod mødet|forlader lokalet|deltog ikke|deltager ikke|var fraværende|er fraværende|inhabil|ankom|kom til mødet|deltog fra|deltog under|(?:deltog|deltager|mødt|indkaldt) som stedfortræder|som stedfortræder deltog|ikke til stede|ej til stede/i;
 const LISTE = /^(?:følgende stemte for|for stemte|stemte for|for|imod stemte|stemte imod|imod|undlader|undlod(?: at stemme)?|hverken for eller imod)\s*:\s*/i;
+// En linje med kun navne og partibogstaver: "Peter Munch (V)." eller "Henriette Døssing (C), Susanne Due Kristensen (A) og Dan Riise (V)."
+const NAVNELINJE = /^(?:[A-ZÆØÅ][\wæøåÆØÅéü.-]*(?:\s+[A-ZÆØÅ][\wæøåÆØÅéü.-]*)*(?:\s*\([A-ZÆØÅ]{1,2}\))?(?:,\s*|\s+og\s+)?)+\.?$/;
+// En sætning, der siger, hvad der blev besluttet, er aldrig en mødenote, selvom den nævner inhabilitet eller stedfortrædere
+const AFGOERELSE = /\b(godkend|vedt[ao]g|anbefal|tiltr[æå]d|forkast|efterretning|besluttede|udsæt|af dagsordenen|beslutningsdygtig|udgår|trukket)/i;
 function kortBeslutning(t, max = 520) {
   const tal = { for: new Set(), imod: new Set(), undlod: new Set() };
   const lister = { for: 0, imod: 0, undlod: 0 }; // flere lister af samme slags = flere afstemninger, så tæller vi ikke
-  let liste = null;
+  let liste = null, note = false;
   const linjer = [];
+  // En sætning, der fortsætter på næste linje ("Harun Avdal (A) var\nmødt som stedfortræder"), samles først, så noten kan
+  // springes over som én sætning
+  t = t.replace(/([^.!?:\n])[ \t]*\n[ \t]*(?=[a-zæøå])/g, "$1 ");
   for (const l of t.split("\n").map((x) => x.trim())) {
     const m = l.match(LISTE);
     if (m) {
@@ -462,9 +491,14 @@ function kortBeslutning(t, max = 520) {
     if (!l) { liste = null; linjer.push(""); continue; }
     liste = null;
     // Mødenoter som "Fraværende: Henrik Hertz (C)" eller "Afbud: …" er ikke en del af beslutningen
-    if (/^(?:fraværende|afbud|ikke til stede)\b[^:]{0,30}:/i.test(l)) continue;
+    // Navnelisten kan fortsætte på næste linje ("Fraværende:\nPeter Munch (V)."), og den springes også over
+    if (/^(?:fraværende|afbud|ikke til stede|ej til stede|stedfortrædere?)\b[^:]{0,30}:|^stedfortræder\b/i.test(l)) { note = /:\s*$/.test(l) ? "tom" : "liste"; continue; }
+    // Kun navne (med partibogstav, eller lige efter en overskrift som "Fraværende:" uden navne), aldrig en afgørelse
+    if (note && NAVNELINJE.test(l) && !AFGOERELSE.test(l) && (note === "tom" || /\([A-ZÆØÅ]{1,2}\)/.test(l))) continue;
+    note = false;
     // Sætning for sætning, for beslutningen og noten kan stå på samme linje ("Tiltrådte indstillingen. X deltog ikke.")
-    const ren = l.split(/(?<=[.!?])\s+/).filter((x) => !(PROCEDURE.test(x) && x.length < 200)).join(" ");
+    // (et forbogstav som "Stefan S. Madsen" slutter ikke en sætning)
+    const ren = l.split(/(?<=[^A-ZÆØÅ][.!?])\s+/).filter((x) => !(PROCEDURE.test(x) && x.length < 200 && !AFGOERELSE.test(x))).join(" ");
     if (ren) linjer.push(ren);
   }
   // Partiforkortelser ("For: A, B, Ø") er ikke navnelister; dem viser afstemningen i forvejen
