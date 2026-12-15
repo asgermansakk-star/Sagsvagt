@@ -10,6 +10,7 @@ import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { REGIONER } from "./niveauer.mjs";
+import { laesUdtalelser, lavKobler } from "./udtalelser.mjs";
 
 // Partiets listebogstav og farve (partiernes kendte farver). Genkendes på navnet, som hver kilde staver forskelligt.
 export const PARTIER = [
@@ -42,6 +43,8 @@ const I = {
   plus: ikon('<path d="M5 12h14"/><path d="M12 5v14"/>'), check: ikon('<path d="M20 6 9 17l-5-5"/>'),
   spm: ikon('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>'),
   fil: ikon('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'),
+  udt: ikon('<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'),
+  ud: ikon('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
   sag: ikon('<path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/>'),
 };
 
@@ -58,18 +61,23 @@ function ftRaekke(x, ftUrls, samling, rod, H) {
 }
 const sagRaekke = (s, rod, H) => `<article class="pl-r"><span class="pl-ik s">${I.fil}</span><div><p class="kicker"><span class="status">${H.esc(s.udvalg)}</span> · ${H.kortDato(s.dato)}</p><h2 class="hl"><a href="${rod}${s.url}">${H.esc(s.titel)}</a></h2></div></article>`;
 
+// Partiets egne pressemeddelelser (Ritzau), hvor politikeren er nævnt: kort indledning og sagen, de handler om, hvis Sagsvagt kan finde den
+const kortTekst = (t, max = 340) => { if (t.length <= max) return t; let u = ""; for (const x of t.match(/[^.!?]+[.!?]+(\s|$)/g) || []) { if ((u + x).length > max) break; u += x; } return u.trim() || t.slice(0, max).replace(/\s+\S*$/, "") + " …"; };
+const udtRaekke = (x, farve, rod, H) => `<article class="pl-r"><span class="pl-ik u" style="--p:${farve}">${I.udt}</span><div><p class="kicker"><span class="status">Pressemeddelelse</span> · ${H.kortDato(x.dato)}</p><h2 class="hl"><a href="${H.esc(x.link)}" rel="noopener">${H.esc(x.titel)}<span class="pl-ud">${I.ud}</span></a></h2>${x.indledning ? `<p class="pl-ind">${H.esc(kortTekst(x.indledning))}</p>` : ""}${x.sag ? `<p class="pl-om">Om sagen <a href="${rod}${x.sag.url}">${H.esc(x.sag.titel)}</a></p>` : ""}</div></article>`;
+
 const PIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
 const CSS = (rod) => `<link rel="stylesheet" href="${rod}assets/politiker.css">`;
 const FOELG_JS = (rod) => `<script src="${rod}assets/foelg.js" defer></script>`;
 
 // En politikers side
-function politikerSide(m, { niveau, forsamling, rod, sti, seneste, fraUdvalg, H }) {
+function politikerSide(m, { niveau, forsamling, rod, sti, seneste, fraUdvalg, udtalt = [], H }) {
   const { bogstav } = parti(m.parti);
   const meta = [m.parti ? `<span>${H.esc(kortNavn(m.parti))}${bogstav ? `&nbsp;<b>(${bogstav})</b>` : ""}</span>` : "<span>Uden for partierne</span>", m.titel ? `<span>${H.esc(stort(m.titel))}</span>` : `<span>${H.esc(m.kreds || forsamling)}</span>`].join(" · ");
   const udvalg = (m.udvalg || []).map((u) => `<button type="button" class="pl-udv" data-foelg="udv:${niveau}:${H.esc(u)}" aria-pressed="false"><span class="pl-plus">${I.plus}</span><span class="pl-chk">${I.check}</span>${H.esc(u)}</button>`).join("");
+  const sagt = udtalt.length ? `<section class="pl-sek" aria-labelledby="pl-sagt"><h2 class="rubrik" id="pl-sagt">Det har ${H.esc(m.navn.split(" ")[0])} sagt</h2><p class="pl-under">Partiets egne pressemeddelelser, hvor ${H.esc(m.navn.split(" ")[0])} er nævnt. Hentet fra Ritzau.</p><div class="celler">${udtalt.join("")}</div></section>` : "";
   const liste = seneste.length ? `<section class="pl-sek" aria-labelledby="pl-nyt"><h2 class="rubrik" id="pl-nyt">Det seneste</h2><div class="celler">${seneste.join("")}</div></section>` : "";
   const udv = fraUdvalg.length ? `<section class="pl-sek" aria-labelledby="pl-udv-h"><h2 class="rubrik" id="pl-udv-h">${seneste.length ? "Fra udvalgene" : "Det seneste fra udvalgene"}</h2><div class="celler">${fraUdvalg.join("")}</div></section>` : "";
-  const tom = !liste && !udv ? `<p class="pl-tom">Ingen sager endnu. Følger du, kommer de nye i Min avis.</p>` : "";
+  const tom = !sagt && !liste && !udv ? `<p class="pl-tom">Ingen sager endnu. Følger du, kommer de nye i Min avis.</p>` : "";
   return H.side({
     titel: `${m.navn} (${bogstav || kortNavn(m.parti) || "uden for partierne"}) – ${forsamling} – Sagsvagt`, beskrivelse: `Følg ${m.navn}${m.parti ? `, ${kortNavn(m.parti)}` : ""}, i ${forsamling}: forslag, spørgsmål og sager på Sagsvagt.`.slice(0, 300),
     sti, rod, aktiv: niveau === "ft" ? "folketinget" : niveau === "kbh" ? "" : "region",
@@ -77,7 +85,7 @@ function politikerSide(m, { niveau, forsamling, rod, sti, seneste, fraUdvalg, H 
 <section class="pl-hero"><div class="pl-top">${maerke(m.parti, m.navn)}<div class="pl-navn"><p class="pl-meta">${meta}</p><h1>${H.esc(m.navn)}</h1></div>
 <button type="button" class="pl-foelg" data-foelg="${H.esc(m.id)}" data-navn="${H.esc(m.navn)}" aria-pressed="false"><span class="bell">${I.klokke}</span><span class="ring">${I.ring}</span><span class="t">Følg</span></button></div>
 ${udvalg ? `<p class="pl-udvh">Udvalg</p><div class="pl-udvs">${udvalg}</div>` : ""}</section>
-${liste}${udv}${tom}
+${sagt}${liste}${udv}${tom}
 <p class="pl-tilbage"><a href="./">Alle i ${H.esc(forsamling)}</a></p>
 </div></div>${FOELG_JS(rod)}`,
   });
@@ -156,10 +164,16 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
     // Kun de politiske udvalg: lokaludvalg, råd og kunstudvalg nævner ofte andre med samme navn
     const POL = new Set(["Borgerrepræsentationen", ...kbh.medlemmer.flatMap((m) => m.udvalg)]);
     const kkPol = kkSager.filter((s) => POL.has(s.udvalg));
+    // Pressemeddelelserne: hver kobles til den sag, der passer bedst (samme ord og tid omkring mødet), hvis der er en
+    const meddelelser = (await laesUdtalelser()).meddelelser, kobl = lavKobler(kkSager, kbh.medlemmer.map((m) => m.navn)), fra = meddelelser.reduce((a, x) => (x.dato < a ? x.dato : a), "9999");
+    const bedst = new Map();
+    for (const s of kkSager) if (s.dato >= fra) for (const x of kobl(s, meddelelser)) if (!bedst.has(x.id) || bedst.get(x.id).point < x.point) bedst.set(x.id, { point: x.point, sag: s });
     for (const m of kbh.medlemmer) {
       const sti = `kommune/koebenhavn/politikere/${m.slug}.html`;
       const egne = iSager(m, kkPol), udv = egne.length >= 3 ? [] : fraUdv(m, kkSager).filter((s) => !egne.includes(s));
-      await writeFile(join(ROD, sti), politikerSide({ ...m, kreds: "Borgerrepræsentationen" }, { niveau: "kbh", forsamling: "Borgerrepræsentationen", rod, sti, seneste: egne.map((s) => sagRaekke(s, rod, H)), fraUdvalg: udv.map((s) => sagRaekke(s, rod, H)), H }));
+      // Kun partiets egne meddelelser: andre partiers kan nævne politikeren for at kritisere hende eller ham
+      const udt = meddelelser.filter((x) => x.navne.includes(m.id) && parti(x.parti).bogstav === parti(m.parti).bogstav).sort((a, b) => b.dato.localeCompare(a.dato)).slice(0, 6);
+      await writeFile(join(ROD, sti), politikerSide({ ...m, kreds: "Borgerrepræsentationen" }, { niveau: "kbh", forsamling: "Borgerrepræsentationen", rod, sti, seneste: egne.map((s) => sagRaekke(s, rod, H)), fraUdvalg: udv.map((s) => sagRaekke(s, rod, H)), udtalt: udt.map((x) => udtRaekke({ ...x, sag: bedst.get(x.id)?.sag }, parti(m.parti).farve, rod, H)), H }));
       urls.push(sti);
       til[m.id] = jsonKort(m, sti, egne.map((s) => ({ t: s.titel, d: s.dato, k: s.udvalg, url: s.url })));
     }
