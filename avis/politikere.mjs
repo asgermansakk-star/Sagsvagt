@@ -7,7 +7,7 @@
 // hvor politikeren er nævnt i dagsordenen eller referatet, uden deltagerlisterne ("I mødet deltog: …"). Er der ingen,
 // vises udvalgenes seneste sager, så siden aldrig står tom.
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REGIONER } from "./niveauer.mjs";
 import { laesUdtalelser, lavKobler } from "./udtalelser.mjs";
@@ -91,13 +91,24 @@ ${sagt}${liste}${udv}${tom}
   });
 }
 
+// Partiets plads på oversigten, så et klik på partiet i en afstemning lander ved dets medlemmer (Asger 15/12-2026)
+export const partiAnker = (b) => `parti-${navnSlug(b)}`;
+// Link fra partiet i en afstemning til medlemmerne: kun i København, hvor Sagsvagt har Borgerrepræsentationens medlemsliste,
+// og kun for partier, der har medlemmer på listen. Andre kommuner har ingen liste endnu, så der står partiet uden link.
+export function kbhPartiLinks() {
+  let kbh = null;
+  try { kbh = JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "politikere", "kbh.json"), "utf8")); } catch {}
+  const har = new Set((kbh?.medlemmer || []).map((m) => parti(m.parti).bogstav).filter(Boolean));
+  return (b) => (b && har.has(b) ? `/kommune/koebenhavn/politikere/#${partiAnker(b)}` : "");
+}
+
 // Oversigten: partierne efter størrelse, medlemmerne efter navn, og et søgefelt
 function oversigt(medlemmer, { forsamling, titel, rod, sti, aktiv, H }) {
   const grupper = new Map();
   for (const m of medlemmer) { const k = m.parti || "Uden for partierne"; if (!grupper.has(k)) grupper.set(k, []); grupper.get(k).push(m); }
   const sekt = [...grupper].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "da")).map(([p, l]) => {
     const { bogstav } = parti(p);
-    return `<section class="pl-gruppe"><h2 class="rubrik">${H.esc(kortNavn(p))}${bogstav ? ` (${bogstav})` : ""}<span>${l.length}</span></h2><ul class="pl-liste">${l.map((m) =>
+    return `<section class="pl-gruppe"${bogstav ? ` id="${partiAnker(bogstav)}"` : ""}><h2 class="rubrik">${H.esc(kortNavn(p))}${bogstav ? ` (${bogstav})` : ""}<span>${l.length}</span></h2><ul class="pl-liste">${l.map((m) =>
       `<li data-navn="${H.esc(m.navn.toLowerCase())}"><a href="${m.slug}.html">${maerke(m.parti, m.navn, "pl-mini")}<span class="pl-ln"><b>${H.esc(m.navn)}</b><small>${H.esc(stort(m.titel || m.kreds || (m.udvalg || [])[0] || forsamling))}</small></span></a></li>`).join("")}</ul></section>`;
   }).join("");
   return H.side({

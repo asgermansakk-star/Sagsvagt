@@ -27,7 +27,7 @@ import { sagTitler, sagDatoer, skalNoindex } from "./seo.mjs";
 import { bygNiveauer, laesFolketinget, laesRegioner, regionAdresser } from "./niveauer.mjs";
 import { bygSkole } from "./skole.mjs";
 import { tidligereSider, gemForsvundne, skrivForsvundne } from "./adresser.mjs";
-import { bygPolitikere } from "./politikere.mjs";
+import { bygPolitikere, kbhPartiLinks } from "./politikere.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
 
 const ROD = join(import.meta.dirname, "..");
@@ -439,14 +439,20 @@ const emneLinks = (s, rod) => s.emner.length
   ? `<p class="emner">${s.emner.map((id) => `<a class="emne-tag ${EMNER[id].f}" href="${rod}${emneSti(s)}${id}.html">${esc(EMNER[id].navn)}</a>`).join("")}</p>` : "";
 
 // Afstemning: bjælke med stemmetal og partierne med navn. Alle partier vises ens (partineutralt).
-const partiListe = (tekst) => deltagere(tekst).map((p) => `<span class="parti">${p.b ? `<b>${esc(p.b)}</b> ` : ""}${esc(p.navn)}</span>`).join("");
+// Et klik på partiet fører til dets medlemmer i Borgerrepræsentationen (Asger 15/12-2026). Kun i København, ikke i lokaludvalgene.
+const KBH_PARTI = kbhPartiLinks();
+const partiLink = (s) => (erKK(s) && !erLokaludvalg(s.udvalg) ? KBH_PARTI : () => "");
+const partiListe = (tekst, s) => deltagere(tekst).map((p) => {
+  const href = partiLink(s)(p.b), ind = `${p.b ? `<b>${esc(p.b)}</b> ` : ""}${esc(p.navn)}`;
+  return href ? `<a class="parti parti-link" href="${href}" title="Se partiets medlemmer">${ind}</a>` : `<span class="parti">${ind}</span>`;
+}).join("");
 function afstemning(s) {
   const t = s.tal, st = s.stemmer;
   if (!t && !st) return "";
   const bjaelke = t && t.for + t.imod + (t.undlod || 0) > 0
     ? `<div class="afst-bar" role="img" aria-label="${t.for} for, ${t.imod} imod${t.undlod ? `, ${t.undlod} undlod` : ""}"><span class="for" style="flex:${t.for}"></span><span class="imod" style="flex:${t.imod}"></span>${t.undlod ? `<span class="undl" style="flex:${t.undlod}"></span>` : ""}</div>`
       + `<p class="afst-tal"><span><b>${t.for}</b> for</span><span><b>${t.imod}</b> imod</span>${t.undlod != null ? `<span><b>${t.undlod}</b> undlod</span>` : ""}</p>` : "";
-  return `<div class="afst">${bjaelke}${st ? `<dl class="afst-p"><div><dt>For</dt><dd>${partiListe(st.for)}</dd></div><div><dt>Imod</dt><dd>${partiListe(st.imod)}</dd></div>${st.undlod ? `<div><dt>Undlod</dt><dd>${partiListe(st.undlod)}</dd></div>` : ""}</dl>` : ""}</div>`;
+  return `<div class="afst">${bjaelke}${st ? `<dl class="afst-p"><div><dt>For</dt><dd>${partiListe(st.for, s)}</dd></div><div><dt>Imod</dt><dd>${partiListe(st.imod, s)}</dd></div>${st.undlod ? `<div><dt>Undlod</dt><dd>${partiListe(st.undlod, s)}</dd></div>` : ""}</dl>` : ""}</div>`;
 }
 
 // Kort fortalt: forslaget, hvem der beslutter, hvornår, status og næste skridt, øverst på sagen
@@ -803,7 +809,7 @@ async function main() {
       <div class="body">
         ${forklar(kortFortalt(s), esc, 3)}
         ${fejlLink(s)}
-        ${stemmeGrafik(s, esc)}
+        ${stemmeGrafik(s, esc, partiLink(s))}
         ${perspektivBokse(s, PERSPEKTIV, esc)}
         ${hvadKanDuGoere(s)}
         ${vejBoks(s, vej, H)}

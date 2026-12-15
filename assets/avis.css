@@ -281,6 +281,10 @@ p { margin: 0; }
 .afst-p dd { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .parti { display: inline-flex; align-items: center; font-size: var(--fodnote); font-weight: 600; padding: 4px 10px 4px 4px; border-radius: 99px; background: var(--kalk); white-space: nowrap; }
 .parti:not(:has(b)) { padding-left: 10px; }
+/* Partiet i en afstemning fører til partiets medlemmer (kun hvor Sagsvagt har medlemslisten) */
+a.parti { color: inherit; text-decoration: none; transition: box-shadow .15s ease-out; }
+a.parti:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
+a.parti:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .parti b { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; border-radius: 99px; background: var(--nat); color: var(--kalk); font-size: var(--billedtekst); margin-right: 6px; }
 .afst-bogst { margin: 6px 0 0; font-size: var(--fodnote); font-weight: 500; line-height: 1.5; }
 .afst-bogst abbr { text-decoration: none; border-bottom: 1px dotted var(--muted); cursor: help; }

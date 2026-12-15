@@ -61,3 +61,8 @@
 @media (prefers-color-scheme:dark){.pl-ik.u{background:color-mix(in srgb,var(--p) 30%,transparent);color:color-mix(in srgb,var(--p) 45%,#fff)}.pl-ik.u + div .status{color:color-mix(in srgb,var(--p) 45%,#fff)}}
 :root.nat .pl-ik.u{background:color-mix(in srgb,var(--p) 30%,transparent);color:color-mix(in srgb,var(--p) 45%,#fff)}
 :root.nat .pl-ik.u + div .status{color:color-mix(in srgb,var(--p) 45%,#fff)}
+/* Fra et parti i en afstemning (sag → #parti-x): partiet lander under sidehovedet og lyser kort op */
+.pl-gruppe{scroll-margin-top:96px;border-radius:16px}
+.pl-gruppe:target{animation:pl-mark 2.4s ease-out}
+@keyframes pl-mark{from{background:rgba(40,55,122,.12);box-shadow:0 0 0 12px rgba(40,55,122,.12)}to{background:transparent;box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:reduce){.pl-gruppe:target{animation:none;background:rgba(40,55,122,.08);box-shadow:0 0 0 12px rgba(40,55,122,.08)}}

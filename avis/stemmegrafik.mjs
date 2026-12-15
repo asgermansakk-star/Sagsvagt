@@ -101,17 +101,20 @@ function vælg(s) {
 }
 
 // ---------- HTML ----------
-const knap = (x, esc) => x.b
+// link(b): partiets medlemsliste, hvis Sagsvagt har én (ellers ""), så knappen fører til partiets medlemmer
+const knap = (x, esc, link = () => "") => x.b && link(x.b)
+  ? `<li class="sg-knap sg-link" style="--pf:${PARTIFARVER[x.b] || "#56535A"};--pt:${tekstFarve(PARTIFARVER[x.b] || "#56535A")}"><a href="${link(x.b)}" title="${esc(`${x.navn}${x.medlemmer ? `: ${x.medlemmer.join(", ")}` : ""}. Se partiets medlemmer`)}" aria-label="${esc(`${x.navn}, se partiets medlemmer`)}"><span aria-hidden="true">${esc(x.b)}</span></a></li>`
+  : x.b
   ? `<li class="sg-knap" style="--pf:${PARTIFARVER[x.b] || "#56535A"};--pt:${tekstFarve(PARTIFARVER[x.b] || "#56535A")}" title="${esc(x.navn + (x.medlemmer ? `: ${x.medlemmer.join(", ")}` : ""))}" aria-label="${esc(x.navn + (x.medlemmer ? `, ${x.medlemmer.length} medlem${x.medlemmer.length > 1 ? "mer" : ""}` : ""))}"><span aria-hidden="true">${esc(x.b)}${x.medlemmer ? `<sup class="sg-ant">${x.medlemmer.length}</sup>` : ""}</span></li>`
   : `<li class="sg-knap sg-person">${esc(x.navn)}</li>`;
 const bar = (v, cls, esc) => {
   const { for: f, imod: i, undlod: u } = v.tal, seg = [["for", f], ["imod", i], ["undlod", u || 0]].filter(([, n]) => n > 0);
   return `<div class="sg-bar ${cls}" role="img" aria-label="${esc(lang(v))}">${seg.map(([k, n]) => `<span class="sg-${k}" style="flex-grow:${n}"></span>`).join("")}</div>`;
 };
-const grupper = (v, esc) => [["for", "For"], ["imod", "Imod"], ["undlod", "Undlod"]].filter(([k]) => v.lister[k].length)
-  .map(([k, navn]) => `<div class="sg-gruppe sg-g-${k}"><p class="sg-gh">${navn}</p><ul class="sg-knapper">${v.lister[k].map((x) => knap(x, esc)).join("")}</ul></div>`).join("");
+const grupper = (v, esc, link) => [["for", "For"], ["imod", "Imod"], ["undlod", "Undlod"]].filter(([k]) => v.lister[k].length)
+  .map(([k, navn]) => `<div class="sg-gruppe sg-g-${k}"><p class="sg-gh">${navn}</p><ul class="sg-knapper">${v.lister[k].map((x) => knap(x, esc, link)).join("")}</ul></div>`).join("");
 
-export function stemmeGrafik(s, esc) {
+export function stemmeGrafik(s, esc, link) {
   const r = vælg(s); if (!r) return "";
   const v = r.hoved, { for: f, imod: i, undlod: u } = v.tal;
   if (f + i + (u || 0) === 0) return "";
@@ -120,14 +123,14 @@ export function stemmeGrafik(s, esc) {
     .map(([k, n, x]) => `<li class="sg-t sg-t-${k}"><span class="sg-prik" aria-hidden="true"></span>${n} <b>${x}</b></li>`).join("");
   const små = r.andre.slice(0, 3).map((a) => {
     const antal = a.lister.for.length + a.lister.imod.length + a.lister.undlod.length;
-    return `<div class="sg-lille"><div class="sg-lh"><span class="sg-lnavn">${esc(a.nr || "Ændringsforslag")}</span> <span class="sg-lud sg-ud-${a.vandt || "x"}">${ord(a)} ${esc(tekstTal(a))}</span></div>${bar(a, "sg-bar-lille", esc)}${antal && antal <= 12 ? `<div class="sg-lknapper">${grupper(a, esc)}</div>` : ""}</div>`;
+    return `<div class="sg-lille"><div class="sg-lh"><span class="sg-lnavn">${esc(a.nr || "Ændringsforslag")}</span> <span class="sg-lud sg-ud-${a.vandt || "x"}">${ord(a)} ${esc(tekstTal(a))}</span></div>${bar(a, "sg-bar-lille", esc)}${antal && antal <= 12 ? `<div class="sg-lknapper">${grupper(a, esc, link)}</div>` : ""}</div>`;
   }).join("");
   const flere = r.andre.length > 3 ? `<p class="sg-flere">og ${r.andre.length - 3} afstemning${r.andre.length - 3 > 1 ? "er" : ""} mere om ændringsforslag i beslutningen</p>` : "";
   return `<section class="sg" aria-label="Afstemning">
 <p class="sg-udfald sg-ud-${v.vandt || "x"}">${v.aendring ? `<span class="sg-for-hvad">${esc(v.nr ? `Ændringsforslag ${v.nr}` : "Ændringsforslag")}</span> ` : ""}<b>${ord(v)}</b> ${esc(tekstTal(v))}${enstemmig ? ` <span class="sg-enig">enstemmigt</span>` : ""}</p>
 ${bar(v, "", esc)}
 <ul class="sg-tal">${tal}</ul>
-${grupper(v, esc) ? `<div class="sg-grupper">${grupper(v, esc)}</div>` : ""}
+${grupper(v, esc, link) ? `<div class="sg-grupper">${grupper(v, esc, link)}</div>` : ""}
 ${v.partier ? `<p class="sg-note">Tallene viser antal partier, ikke stemmer.</p>` : ""}
 ${små ? `<div class="sg-smaa"><p class="sg-sh">${v.aendring ? "Andre afstemninger" : "Afstemninger om ændringsforslag"}</p>${små}${flere}</div>` : ""}
 </section>`;
