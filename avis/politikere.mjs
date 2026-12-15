@@ -11,6 +11,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REGIONER } from "./niveauer.mjs";
 import { laesUdtalelser, lavKobler } from "./udtalelser.mjs";
+import { partiUdtalelser } from "./partiudtalelser.mjs";
+import { deltagere, PARTIER as PARTINAVNE } from "./beriget.mjs";
+// Ritzau-pressemeddelelserne vises ikke, før Asger har afklaret Ritzaus vilkår (Sagsvagt 15/12-2026). Sæt til true, når de er.
+const RITZAU = false;
 
 // Partiets listebogstav og farve (partiernes kendte farver). Genkendes på navnet, som hver kilde staver forskelligt.
 export const PARTIER = [
@@ -93,13 +97,58 @@ ${sagt}${liste}${udv}${tom}
 
 // Partiets plads på oversigten, så et klik på partiet i en afstemning lander ved dets medlemmer (Asger 15/12-2026)
 export const partiAnker = (b) => `parti-${navnSlug(b)}`;
-// Link fra partiet i en afstemning til medlemmerne: kun i København, hvor Sagsvagt har Borgerrepræsentationens medlemsliste,
-// og kun for partier, der har medlemmer på listen. Andre kommuner har ingen liste endnu, så der står partiet uden link.
+// Link fra partiet i en afstemning til partiets side om sagen (medlemmerne og det, partiet har sagt om sagen):
+// kun i København, hvor Sagsvagt har Borgerrepræsentationens medlemsliste, og kun for partier med medlemmer på listen.
+// Andre kommuner har ingen liste endnu, så der står partiet uden link. Hvert link, der bruges, huskes i PARTI_SIDER,
+// og bygPolitikere laver netop de sider bagefter.
+export const PARTI_SIDER = new Map();
+export const partiSagSti = (s, b) => `${s.url.replace(/\.html$/, "")}/parti-${navnSlug(b)}.html`;
 export function kbhPartiLinks() {
   let kbh = null;
   try { kbh = JSON.parse(readFileSync(join(import.meta.dirname, "..", "data", "politikere", "kbh.json"), "utf8")); } catch {}
   const har = new Set((kbh?.medlemmer || []).map((m) => parti(m.parti).bogstav).filter(Boolean));
-  return (b) => (b && har.has(b) ? `/kommune/koebenhavn/politikere/#${partiAnker(b)}` : "");
+  return (s, b) => {
+    if (!b || !har.has(b) || !s?.url) return "";
+    PARTI_SIDER.set(`${s.id}|${b}`, { s, b });
+    return `/${partiSagSti(s, b)}`;
+  };
+}
+
+// Partiets side om én sag: hvordan partiet stemte, det partiet har sagt om sagen i kommunens referat, og medlemmerne
+const CITAT = ikon('<path d="M14 14a2 2 0 0 0 2-2V8h-2"/><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M8 14a2 2 0 0 0 2-2V8H8"/>');
+const STEMTE = { for: "Stemte for", imod: "Stemte imod", undlod: "Undlod at stemme" };
+// Referaterne knækker linjer midt i sætninger: et afsnit uden punktum til sidst hører sammen med det næste
+const afsnitAf = (t) => t.split(/\n{2,}/).map((x) => x.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean)
+  .reduce((l, x) => { if (l.length && !/[.!?:;”"]$/.test(l.at(-1)) && !/^•/.test(x)) l[l.length - 1] += ` ${x}`; else l.push(x); return l; }, []);
+function partiSagSide({ s, b, medlemmer, udtalelser, andre, H }) {
+  const rod = "../../", sti = partiSagSti(s, b), navn = PARTINAVNE[b] || b, { farve } = parti(medlemmer[0]?.parti || navn);
+  const st = s.stemmer ? ["for", "imod", "undlod"].find((k) => deltagere(s.stemmer[k] || "").some((p) => p.b === b)) : "";
+  const moede = (l) => l.filter((m) => m.forum).map((m) => `${H.esc(m.forum)}${m.dato ? ` ${H.kortDato(m.dato)}` : ""}`).join(" og ");
+  const kort = udtalelser.map((u) => {
+    const med = u.partier.filter((x) => x !== b);
+    return `<article class="pl-r ps-u"><span class="pl-ik u" style="--p:${farve}">${CITAT}</span><div><p class="kicker"><span class="status">${H.esc(u.type)}${u.nr ? ` ${H.esc(u.nr)}` : ""}</span>${moede(u.moeder) ? ` · ${moede(u.moeder)}` : ""}</p>
+<blockquote class="ps-citat">${afsnitAf(u.tekst).map((x) => `<p>${H.esc(x)}</p>`).join("")}</blockquote>
+${med.length ? `<p class="ps-med">Sammen med ${med.map((x) => `<span class="parti"><b>${H.esc(x)}</b> ${H.esc(PARTINAVNE[x] || x)}</span>`).join(" ")}</p>` : ""}${u.udfald ? `<p class="ps-udfald">${H.esc(u.udfald)}</p>` : ""}</div></article>`;
+  }).join("");
+  const sagt = kort
+    ? `<div class="celler">${kort}</div>${s.kilde ? `<p class="ps-kilde">Fra kommunens referat, ordret. <a href="${H.esc(s.kilde)}" rel="nofollow">Se sagen hos kommunen <span aria-hidden="true">↗</span></a></p>` : ""}`
+    : `<p class="pl-tom">${H.esc(navn)} har ikke afgivet protokolbemærkninger eller ændringsforslag i sagen, så vidt kommunens referat viser.</p>`;
+  const andreL = andre.length ? `<p class="ps-andre">Andre partier har sagt noget om sagen: ${andre.map((x) => `<a class="parti parti-link" href="/${partiSagSti(s, x)}"><b>${H.esc(x)}</b> ${H.esc(PARTINAVNE[x] || x)}</a>`).join(" ")}</p>` : "";
+  const folk = medlemmer.map((m) => {
+    const noter = [(m.udvalg || []).includes(s.udvalg) ? `Sidder i ${s.udvalg}` : "", naevnt(m.navn, s) ? "Nævnt i sagen" : ""].filter(Boolean);
+    return `<li data-navn="${H.esc(m.navn.toLowerCase())}"><a href="${rod}kommune/koebenhavn/politikere/${m.slug}.html">${maerke(m.parti, m.navn, "pl-mini")}<span class="pl-ln"><b>${H.esc(m.navn)}</b><small>${H.esc(noter.join(" · ") || stort(m.titel || (m.udvalg || [])[0] || "Borgerrepræsentationen"))}</small></span></a></li>`;
+  }).join("");
+  return H.side({
+    titel: `${navn} om ${s.titel}`.slice(0, 120) + " – Sagsvagt", beskrivelse: `Sådan stemte ${navn}, og det har partiet sagt om sagen i kommunens referat.`, sti, rod, aktiv: "", noindex: true,
+    indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl ps">
+<p class="ps-tilbage"><a href="${rod}${s.url}">${PIL}Tilbage til sagen</a></p>
+<section class="pl-hero"><div class="pl-top">${maerke(medlemmer[0]?.parti || navn, navn)}<div class="pl-navn"><p class="pl-meta"><span>${H.esc(s.udvalg)} · ${H.kortDato(s.dato)}</span></p><h1>${H.esc(navn)}</h1></div></div>
+${st ? `<p class="ps-stemte ps-${st}">${STEMTE[st]}</p>` : ""}<p class="ps-sag"><a href="${rod}${s.url}">${H.esc(s.titel)}</a></p></section>
+<section class="pl-sek" aria-labelledby="ps-sagt"><h2 class="rubrik" id="ps-sagt">Det har partiet sagt om sagen</h2>${sagt}${andreL}</section>
+<section class="pl-sek" aria-labelledby="ps-folk"><h2 class="rubrik" id="ps-folk">${medlemmer.length === 1 ? "Partiets medlem" : `Partiets ${medlemmer.length} medlemmer`} i Borgerrepræsentationen</h2><ul class="pl-liste">${folk}</ul></section>
+<p class="pl-tilbage"><a href="${rod}kommune/koebenhavn/politikere/#${partiAnker(b)}">Alle partier i Borgerrepræsentationen</a></p>
+</div></div>`,
+  });
 }
 
 // Oversigten: partierne efter størrelse, medlemmerne efter navn, og et søgefelt
@@ -176,19 +225,35 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
     const POL = new Set(["Borgerrepræsentationen", ...kbh.medlemmer.flatMap((m) => m.udvalg)]);
     const kkPol = kkSager.filter((s) => POL.has(s.udvalg));
     // Pressemeddelelserne: hver kobles til den sag, der passer bedst (samme ord og tid omkring mødet), hvis der er en
-    const meddelelser = (await laesUdtalelser()).meddelelser, kobl = lavKobler(kkSager, kbh.medlemmer.map((m) => m.navn)), fra = meddelelser.reduce((a, x) => (x.dato < a ? x.dato : a), "9999");
+    const meddelelser = RITZAU ? (await laesUdtalelser()).meddelelser : [], kobl = lavKobler(kkSager, kbh.medlemmer.map((m) => m.navn)), fra = meddelelser.reduce((a, x) => (x.dato < a ? x.dato : a), "9999");
     const bedst = new Map();
     for (const s of kkSager) if (s.dato >= fra) for (const x of kobl(s, meddelelser)) if (!bedst.has(x.id) || bedst.get(x.id).point < x.point) bedst.set(x.id, { point: x.point, sag: s });
     for (const m of kbh.medlemmer) {
       const sti = `kommune/koebenhavn/politikere/${m.slug}.html`;
       const egne = iSager(m, kkPol), udv = egne.length >= 3 ? [] : fraUdv(m, kkSager).filter((s) => !egne.includes(s));
       // Kun partiets egne meddelelser: andre partiers kan nævne politikeren for at kritisere hende eller ham
-      const udt = meddelelser.filter((x) => x.navne.includes(m.id) && parti(x.parti).bogstav === parti(m.parti).bogstav).sort((a, b) => b.dato.localeCompare(a.dato)).slice(0, 6);
+      const udt = !RITZAU ? [] : meddelelser.filter((x) => x.navne.includes(m.id) && parti(x.parti).bogstav === parti(m.parti).bogstav).sort((a, b) => b.dato.localeCompare(a.dato)).slice(0, 6);
       await writeFile(join(ROD, sti), politikerSide({ ...m, kreds: "Borgerrepræsentationen" }, { niveau: "kbh", forsamling: "Borgerrepræsentationen", rod, sti, seneste: egne.map((s) => sagRaekke(s, rod, H)), fraUdvalg: udv.map((s) => sagRaekke(s, rod, H)), udtalt: udt.map((x) => udtRaekke({ ...x, sag: bedst.get(x.id)?.sag }, parti(m.parti).farve, rod, H)), H }));
       urls.push(sti);
       til[m.id] = jsonKort(m, sti, egne.map((s) => ({ t: s.titel, d: s.dato, k: s.udvalg, url: s.url })));
     }
     udvTil("kbh", kkSager, [...new Set(kbh.medlemmer.flatMap((m) => m.udvalg))]);
+    // Partiernes sider om de enkelte sager (et klik på partiet i afstemningen). Ikke i sitemap: de gentager sagens referat.
+    const prSag = new Map();
+    for (const { s, b } of PARTI_SIDER.values()) { if (!prSag.has(s.id)) prSag.set(s.id, { s, partier: [] }); prSag.get(s.id).partier.push(b); }
+    let nSider = 0, nMedSagt = 0;
+    for (const { s, partier } of prSag.values()) {
+      const alle = partiUdtalelser(s);
+      await mkdir(join(ROD, s.url.replace(/\.html$/, "")), { recursive: true });
+      for (const b of partier) {
+        const udtalelser = alle.filter((u) => u.partier.includes(b));
+        const andre = partier.filter((x) => x !== b && alle.some((u) => u.partier.includes(x)));
+        const medlemmer = kbh.medlemmer.filter((m) => !m.suppleant && parti(m.parti).bogstav === b).sort((x, y) => x.navn.localeCompare(y.navn, "da"));
+        await writeFile(join(ROD, partiSagSti(s, b)), partiSagSide({ s, b, medlemmer, udtalelser, andre, H }));
+        nSider++; if (udtalelser.length) nMedSagt++;
+      }
+    }
+    console.log(`Partisider om sager: ${nSider} (${nMedSagt} med udtalelser fra referatet), ${prSag.size} sager`);
     await writeFile(join(dir, "index.html"), oversigt(kbh.medlemmer, { forsamling: "Borgerrepræsentationen", titel: "Borgerrepræsentationen", rod, sti: "kommune/koebenhavn/politikere/", aktiv: "", H }));
     urls.push("kommune/koebenhavn/politikere/");
     samlet.push({ gruppe: "Kommuner", navn: "København", forsamling: "Borgerrepræsentationen", sti: "kommune/koebenhavn/politikere/", antal: kbh.medlemmer.length });

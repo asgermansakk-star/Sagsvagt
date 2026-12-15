@@ -103,7 +103,7 @@ function vælg(s) {
 // ---------- HTML ----------
 // link(b): partiets medlemsliste, hvis Sagsvagt har én (ellers ""), så knappen fører til partiets medlemmer
 const knap = (x, esc, link = () => "") => x.b && link(x.b)
-  ? `<li class="sg-knap sg-link" style="--pf:${PARTIFARVER[x.b] || "#56535A"};--pt:${tekstFarve(PARTIFARVER[x.b] || "#56535A")}"><a href="${link(x.b)}" title="${esc(`${x.navn}${x.medlemmer ? `: ${x.medlemmer.join(", ")}` : ""}. Se partiets medlemmer`)}" aria-label="${esc(`${x.navn}, se partiets medlemmer`)}"><span aria-hidden="true">${esc(x.b)}</span></a></li>`
+  ? `<li class="sg-knap sg-link" style="--pf:${PARTIFARVER[x.b] || "#56535A"};--pt:${tekstFarve(PARTIFARVER[x.b] || "#56535A")}"><a href="${link(x.b)}" title="${esc(`${x.navn}${x.medlemmer ? `: ${x.medlemmer.join(", ")}` : ""}. Partiet om sagen og dets medlemmer`)}" aria-label="${esc(`${x.navn}: partiet om sagen og dets medlemmer`)}"><span aria-hidden="true">${esc(x.b)}</span></a></li>`
   : x.b
   ? `<li class="sg-knap" style="--pf:${PARTIFARVER[x.b] || "#56535A"};--pt:${tekstFarve(PARTIFARVER[x.b] || "#56535A")}" title="${esc(x.navn + (x.medlemmer ? `: ${x.medlemmer.join(", ")}` : ""))}" aria-label="${esc(x.navn + (x.medlemmer ? `, ${x.medlemmer.length} medlem${x.medlemmer.length > 1 ? "mer" : ""}` : ""))}"><span aria-hidden="true">${esc(x.b)}${x.medlemmer ? `<sup class="sg-ant">${x.medlemmer.length}</sup>` : ""}</span></li>`
   : `<li class="sg-knap sg-person">${esc(x.navn)}</li>`;

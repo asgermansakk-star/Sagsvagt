@@ -66,3 +66,25 @@
 .pl-gruppe:target{animation:pl-mark 2.4s ease-out}
 @keyframes pl-mark{from{background:rgba(40,55,122,.12);box-shadow:0 0 0 12px rgba(40,55,122,.12)}to{background:transparent;box-shadow:0 0 0 12px transparent}}
 @media (prefers-reduced-motion:reduce){.pl-gruppe:target{animation:none;background:rgba(40,55,122,.08);box-shadow:0 0 0 12px rgba(40,55,122,.08)}}
+/* Partiets side om én sag (sag/<sag>/parti-x.html): stemmen, partiets egne ord fra referatet og medlemmerne */
+.ps-tilbage{margin:0 0 12px;font-size:.9375rem}
+.ps-tilbage a{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--muted);text-decoration:none;font-weight:500}
+.ps-tilbage svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ps-stemte{display:inline-flex;align-items:center;margin:24px 0 0;min-height:36px;padding:0 16px;border-radius:999px;font-weight:600;font-size:.9375rem;background:rgba(230,223,211,.12);box-shadow:inset 0 0 0 1px rgba(230,223,211,.28)}
+.ps-stemte::before{content:"";width:10px;height:10px;border-radius:50%;margin-right:10px;background:#B7BBD8}
+.ps-stemte.ps-imod::before{background:#DCA9A5}.ps-stemte.ps-undlod::before{background:rgba(230,223,211,.5)}
+.ps-sag{margin:16px 0 0;font:500 1.0625rem/1.45 var(--rund,system-ui);text-wrap:pretty}
+.ps-sag a{color:#E6DFD3;text-decoration:underline;text-decoration-color:rgba(230,223,211,.4);text-underline-offset:4px}
+.ps-citat{margin:10px 0 0;padding:0 0 0 16px;border-left:3px solid color-mix(in srgb,var(--p,#28377A) 55%,transparent);font-size:1rem;line-height:1.55}
+.ps-citat p{margin:0 0 10px}.ps-citat p:last-child{margin:0}
+.ps-med{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.875rem;color:var(--muted)}
+.ps-udfald{margin:10px 0 0;font-size:.875rem;font-weight:600;color:var(--muted)}
+.ps-u{padding:20px 0}
+.ps-kilde{margin:12px 0 0;font-size:.875rem;color:var(--muted)}.ps-kilde a{color:inherit;font-weight:600}
+.ps-andre{margin:20px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.9375rem;color:var(--muted)}
+.ps .pl-liste small{text-wrap:pretty}
+/* Partinavne er lange ("Det Konservative Folkeparti"): mindre mærke og overskrift, så ordene ikke knækker */
+.ps .pl-top{gap:16px}
+.ps .pl-parti{width:64px;height:64px}.ps .pl-parti span{font-size:2rem}
+.ps h1{font-size:clamp(1.75rem,6.5vw,2.75rem);line-height:1.05;overflow-wrap:normal;hyphens:manual}
+@media (max-width:480px){.ps-u .pl-ik{display:none}.ps-citat{padding-left:12px}}

@@ -439,12 +439,13 @@ const emneLinks = (s, rod) => s.emner.length
   ? `<p class="emner">${s.emner.map((id) => `<a class="emne-tag ${EMNER[id].f}" href="${rod}${emneSti(s)}${id}.html">${esc(EMNER[id].navn)}</a>`).join("")}</p>` : "";
 
 // Afstemning: bjælke med stemmetal og partierne med navn. Alle partier vises ens (partineutralt).
-// Et klik på partiet fører til dets medlemmer i Borgerrepræsentationen (Asger 15/12-2026). Kun i København, ikke i lokaludvalgene.
+// Et klik på partiet fører til partiets side om sagen: medlemmerne i Borgerrepræsentationen og det, partiet har sagt om sagen
+// i kommunens referat (Asger 15/12-2026). Kun i København, ikke i lokaludvalgene.
 const KBH_PARTI = kbhPartiLinks();
-const partiLink = (s) => (erKK(s) && !erLokaludvalg(s.udvalg) ? KBH_PARTI : () => "");
+const partiLink = (s) => (erKK(s) && !erLokaludvalg(s.udvalg) ? (b) => KBH_PARTI(s, b) : () => "");
 const partiListe = (tekst, s) => deltagere(tekst).map((p) => {
   const href = partiLink(s)(p.b), ind = `${p.b ? `<b>${esc(p.b)}</b> ` : ""}${esc(p.navn)}`;
-  return href ? `<a class="parti parti-link" href="${href}" title="Se partiets medlemmer">${ind}</a>` : `<span class="parti">${ind}</span>`;
+  return href ? `<a class="parti parti-link" href="${href}" title="Partiet om sagen og dets medlemmer">${ind}</a>` : `<span class="parti">${ind}</span>`;
 }).join("");
 function afstemning(s) {
   const t = s.tal, st = s.stemmer;
