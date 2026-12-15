@@ -88,3 +88,7 @@
 .ps .pl-parti{width:64px;height:64px}.ps .pl-parti span{font-size:2rem}
 .ps h1{font-size:clamp(1.75rem,6.5vw,2.75rem);line-height:1.05;overflow-wrap:normal;hyphens:manual}
 @media (max-width:480px){.ps-u .pl-ik{display:none}.ps-citat{padding-left:12px}}
+/* Smalle skærme (320–400 px): mindre mærke og en overskrift, der skalerer med bredden, så "Konservative" og "Enhedslisten" kan stå hele */
+@media (max-width:400px){.ps .pl-hero{padding:24px}.ps .pl-top{gap:12px}.ps .pl-parti{width:52px;height:52px}.ps .pl-parti span{font-size:1.625rem}.ps h1{font-size:clamp(1.5rem,7.4vw,1.875rem)!important}}
+/* Ét langt ord ("Socialdemokratiet") kan ikke knække mellem ord: skriften følger bredden, så ordet står helt */
+.ps h1.ps-lang{font-size:clamp(1.125rem,6vw,2.5rem)!important}

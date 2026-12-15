@@ -142,7 +142,7 @@ ${med.length ? `<p class="ps-med">Sammen med ${med.map((x) => `<span class="part
     titel: `${navn} om ${s.titel}`.slice(0, 120) + " – Sagsvagt", beskrivelse: `Sådan stemte ${navn}, og det har partiet sagt om sagen i kommunens referat.`, sti, rod, aktiv: "", noindex: true,
     indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl ps">
 <p class="ps-tilbage"><a href="${rod}${s.url}">${PIL}Tilbage til sagen</a></p>
-<section class="pl-hero"><div class="pl-top">${maerke(medlemmer[0]?.parti || navn, navn)}<div class="pl-navn"><p class="pl-meta"><span>${H.esc(s.udvalg)} · ${H.kortDato(s.dato)}</span></p><h1>${H.esc(navn)}</h1></div></div>
+<section class="pl-hero"><div class="pl-top">${maerke(medlemmer[0]?.parti || navn, navn)}<div class="pl-navn"><p class="pl-meta"><span>${H.esc(s.udvalg)} · ${H.kortDato(s.dato)}</span></p><h1${Math.max(...navn.split(" ").map((w) => w.length)) > 12 ? ' class="ps-lang"' : ""}>${H.esc(navn)}</h1></div></div>
 ${st ? `<p class="ps-stemte ps-${st}">${STEMTE[st]}</p>` : ""}<p class="ps-sag"><a href="${rod}${s.url}">${H.esc(s.titel)}</a></p></section>
 <section class="pl-sek" aria-labelledby="ps-sagt"><h2 class="rubrik" id="ps-sagt">Det har partiet sagt om sagen</h2>${sagt}${andreL}</section>
 <section class="pl-sek" aria-labelledby="ps-folk"><h2 class="rubrik" id="ps-folk">${medlemmer.length === 1 ? "Partiets medlem" : `Partiets ${medlemmer.length} medlemmer`} i Borgerrepræsentationen</h2><ul class="pl-liste">${folk}</ul></section>
