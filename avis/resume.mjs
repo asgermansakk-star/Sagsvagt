@@ -29,7 +29,7 @@ export function resumeKandidater(kk, andre, resumeer, { fra, fraAlle, rutine }) 
 export function medResume(s, resumeer) {
   const r = resumeer[s.id];
   if (resumeForaeldet(r, s) || !Array.isArray(r.resume) || !r.resume.length) return s;
-  return { ...s, resume: r.resume, ...(r.status ? { resumeStatus: r.status } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: r.overskrift.trim() } : {}) };
+  return { ...s, resume: r.resume, ...(r.status ? { resumeStatus: r.status } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.lavet ? { resumeLavet: String(r.lavet).slice(0, 10) } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: r.overskrift.trim() } : {}) };
 }
 
 export function resumeBoks(s, esc) {

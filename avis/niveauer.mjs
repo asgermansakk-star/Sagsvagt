@@ -73,7 +73,7 @@ export const regionAdresser = (s) => {
 };
 
 export async function bygNiveauer({ ft, regionSager, kommuner }, H) {
-  const { ROD, IDAG, SITE_URL, esc, side, datoTekst, kortDato, ugedag, stor, flereListe, afsnitTilHtml, kortFortalt, fejlLink, DEL_SCRIPT, delRad } = H;
+  const { ROD, IDAG, SITE_URL, esc, side, datoTekst, kortDato, ugedag, stor, flereListe, afsnitTilHtml, fejlLink, DEL_SCRIPT, delRad } = H;
   // Tidligere samlingers sider (folketinget/<kode>/) og de gamle adresser uden samling bliver stående; resten bygges igen
   const nu = new Set(ft.sager.map(samlingKode));
   await mkdir(join(ROD, "folketinget"), { recursive: true });
@@ -147,6 +147,12 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
   };
   for (const s of regionSager) {
     const krop = s.afsnit.filter((a) => a.titel !== "Resumé" && !/beslutning/i.test(a.titel));
+    // Samme opstilling som kommunernes sager (avis/sagsside.mjs): faner, referatet, status, nøgletal, partierne og hele sagen
+    const ss = H.sagsside(s, {
+      esc, idag: IDAG, status: H.statusDel(s), hvor: s.udvalg, sted: s.kommune, kildeNavn: "regionens", helKilde: "Regionens egen tekst", ugedag, datoTekst,
+      overblik: fejlLink(s),
+      hel: forklar(krop.map((a) => `<h2>${esc(a.titel)}</h2>\n${afsnitTilHtml(a.tekst)}`).join("\n") + (s.status === "besluttet" ? `<h2 id="beslutning">Beslutning</h2>\n${afsnitTilHtml(s.beslutning)}` : ""), esc),
+    });
     const artikel = `<article>
       <header>
         ${rKicker(s, "../../")}
@@ -154,12 +160,7 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
         ${tags(s)}
       </header>
       <div class="body">
-        ${forklar(kortFortalt(s), esc, 3)}
-        ${fejlLink(s)}
-        <details class="hel-sag">
-          <summary>Læs hele sagen <span>Regionens egen tekst</span></summary>
-        ${forklar(krop.map((a) => `<h2>${esc(a.titel)}</h2>\n${afsnitTilHtml(a.tekst)}`).join("\n") + (s.status === "besluttet" ? `<h2 id="beslutning">Beslutning</h2>\n${afsnitTilHtml(s.beslutning)}` : ""), esc)}
-        </details>
+        ${ss.krop}
         <p class="source">Kilde: ${esc(s.kommune)}, ${esc(s.udvalg)}, ${s.type === "referat" ? "referat" : "dagsorden"} fra mødet ${ugedag(s.dato)} ${datoTekst(s.dato)}, punkt ${s.nr}. <a href="${esc(s.kilde)}" rel="nofollow">Læs den originale sag hos regionen</a>.</p>
         <!--del-->
       </div>
@@ -168,7 +169,7 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
     await writeFile(join(ROD, s.url), side({
       titel: `${s.titel} – ${s.kommune} – Sagsvagt`.slice(0, 160), beskrivelse: (s.dek || s.titel).slice(0, 300),
       sti: s.url, rod: "../../", ogType: "article", aktiv: "region", noindex: s.rutine,
-      indhold: `<div class="wrap"><div class="article">${artikel.replace("<!--del-->", delRad(SITE_URL + s.url, s.titel))}<aside class="side"><h2 class="rubrik">${esc(s.kommune)}</h2><p><a href="./">Flere sager fra regionsrådet</a></p></aside></div></div>${DEL_SCRIPT}`,
+      indhold: `<div class="wrap"><div class="article">${artikel.replace("<!--del-->", delRad(SITE_URL + s.url, s.titel))}<aside class="side"><h2 class="rubrik">${esc(s.kommune)}</h2><p><a href="./">Flere sager fra regionsrådet</a></p></aside></div></div>${DEL_SCRIPT}<script src="../../assets/sagsside.js" defer></script>`,
     }));
     if (!s.rutine) urls.push(s.url);
   }

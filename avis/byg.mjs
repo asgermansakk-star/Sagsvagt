@@ -9,7 +9,8 @@ import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
 import { bygSmaa, smaaAttr } from "./smaabilleder.mjs";
-import { stemmeGrafik, stemmeMini } from "./stemmegrafik.mjs";
+import { stemmeMini } from "./stemmegrafik.mjs";
+import { sagsside } from "./sagsside.mjs";
 import { hoeringsMaerke, laesLaeserfotos, laeserfotoFigur, fotoSideIndhold, bygLuftfotos, luftfotoFigur } from "./grafik.mjs";
 import { spoergeskemaIndhold } from "./spoergeskema.mjs";
 import { findSteder, stedLinks, bygSteder, delRad, DEL_SCRIPT } from "./steder.mjs";
@@ -19,9 +20,9 @@ import { nyForside, glasMenu } from "./nyforside.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
-import { laesForenklet, forenkletBoks } from "./forenklet.mjs";
+import { laesForenklet } from "./forenklet.mjs";
 import { laesResume, medResume, resumeBoks } from "./resume.mjs";
-import { laesPerspektiv, perspektivBokse } from "./perspektiv.mjs";
+import { laesPerspektiv, hverdagBoks, forImodBoks } from "./perspektiv.mjs";
 import { skrivSitemap } from "./sitemap.mjs";
 import { sagTitler, sagDatoer, skalNoindex } from "./seo.mjs";
 import { bygNiveauer, laesFolketinget, laesRegioner, regionAdresser } from "./niveauer.mjs";
@@ -456,13 +457,20 @@ function afstemning(s) {
   return `<div class="afst">${bjaelke}${st ? `<dl class="afst-p"><div><dt>For</dt><dd>${partiListe(st.for, s)}</dd></div><div><dt>Imod</dt><dd>${partiListe(st.imod, s)}</dd></div>${st.undlod ? `<div><dt>Undlod</dt><dd>${partiListe(st.undlod, s)}</dd></div>` : ""}</dl>` : ""}</div>`;
 }
 
+// Statuslinjen for en besluttet sag: AI-resuméets status, udfaldet eller beslutningen forkortet, og et link til hele
+// beslutningen, når den er forkortet. Bruges i "Kort fortalt" og i Status og næste skridt på sagssiden (avis/sagsside.mjs).
+export function statusDel(s) {
+  if (s.status !== "besluttet") return { tekst: "", link: "" };
+  const tekst = s.resumeStatus || s.udfald || s.statusTekst || kortBeslutning(s.beslutning);
+  return { tekst, link: s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, tekst) };
+}
 // Kort fortalt: forslaget, hvem der beslutter, hvornår, status og næste skridt, øverst på sagen
 export function kortFortalt(s) {
   const r = [];
   if (s.punkter.length && !s.resume) r.push(["Forslaget", `<ul>${s.punkter.slice(0, 3).map((p) => `<li>${esc(saetninger(p, 240))}</li>`).join("")}</ul>${s.punkter.length > 3 ? `<p class="kf-mere">Og ${s.punkter.length - 3} punkter mere i indstillingen herunder.</p>` : ""}`]);
   r.push(["Hvem", `${esc(erKK(s) ? hvorNavn(s.udvalg) : `${s.udvalg}, ${kommunensNavn(s)}`)}${s.videre ? `<span class="kf-videre">Går videre til ${esc(s.videre)}</span>` : ""}`]);
   r.push(["Hvornår", `${stor(ugedag(s.dato))} ${datoTekst(s.dato)}`]);
-  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(s.resumeStatus || s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}${s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, s.udfald || s.statusTekst || kortBeslutning(s.beslutning))}`
+  r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(statusDel(s).tekst)}${statusDel(s).link}`
     : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Politikerne tager stilling til sagen på mødet.` : `<b class="status">Behandlet.</b> Politikerne har haft sagen på mødet, men kommunen har ikke lagt beslutningen ud endnu.`]);
   if (s.naeste) r.push(["Næste skridt", esc(s.naeste)]);
   // Mærket og kilden (Asger 9/12-2026, efter citymeetings.nyc): "AI-resumé" ved overskriften, når teksten er skrevet med AI,
@@ -708,7 +716,10 @@ async function main() {
   }
   console.log(`${alle.length} punkter, ${sager.length} publiceres i København${andre.length ? `, ${andre.length} i andre kommuner` : ""}`);
 
-  const H = { ROD, IDAG, SITE_URL, esc, side, kicker, emneLinks, hvorNavn, stor, kortDato, datoTekst, ugedag, slug, saetninger, erLokaludvalg, bydel, vagtBoks, notits, topHistorie, sagGitter, flereListe, EMNER, MDR, d };
+  // Natkortet bag referatet på sagssiden: kommunens eget (assets/natkort/<slug>.jpg); regionerne har intet og får den mørke flade
+  const NATKORT = new Set((await readdir(join(ROD, "assets", "natkort"))).filter((f) => f.endsWith(".jpg")));
+  const natkort = (s) => { const k = erKK(s) ? "koebenhavn" : KOMMUNE[s.kommune]?.slug; return k && NATKORT.has(`${k}.jpg`) ? `/assets/natkort/${k}.jpg` : ""; };
+  const H = { ROD, IDAG, SITE_URL, esc, side, sagsside, statusDel, natkort, kicker, emneLinks, hvorNavn, stor, kortDato, datoTekst, ugedag, slug, saetninger, erLokaludvalg, bydel, vagtBoks, notits, topHistorie, sagGitter, flereListe, EMNER, MDR, d };
   const { prSted, stederFor } = await findSteder(sager, ROD); // gader, pladser og parker (avis/steder.mjs)
   // Grafik: plankort (lokalplaner), stedkort (gader og steder), luftfoto (kun med nøgle), godkendte læserfotos.
   // Øverst på sagen står plankortet, ellers stedkortet, ellers emnets illustration (assets/emner/).
@@ -792,6 +803,15 @@ async function main() {
   for (const s of alleSager) {
     const krop = s.afsnit.filter((a) => a.titel !== "Resumé" && !/beslutning/i.test(a.titel));
     const relateret = prKommuneUdvalg.get(`${s.kommune}|${s.udvalg}`).filter((x) => x !== s).slice(0, 5);
+    // Sagssiden som i Nordnet (avis/sagsside.mjs): faner, referatet, status, nøgletal, partierne og hele sagen
+    const ss = sagsside(s, {
+      esc, idag: IDAG, link: partiLink(s), natkort: natkort(s), forenklet: FORENKLET[s.id]?.type === s.type ? FORENKLET[s.id] : null,
+      status: statusDel(s), hvor: erKK(s) ? hvorNavn(s.udvalg) : s.udvalg, sted: kommunensNavn(s), kildeNavn: "kommunens", ugedag, datoTekst,
+      overblik: hverdagBoks(s, PERSPEKTIV, esc) + hvadKanDuGoere(s) + vejBoks(s, vej, H) + medieBoks(s, MEDIER) + fejlLink(s),
+      partier: forImodBoks(s, PERSPEKTIV, esc),
+      hel: forklar(krop.map((a) => `<h2>${esc(a.titel)}</h2>\n${afsnitTilHtml(a.tekst)}`).join("\n") + (s.status === "besluttet" ? `<h2 id="beslutning">Beslutning</h2>\n${afsnitTilHtml(s.beslutning)}` : ""), esc)
+        + (s.bilag.length ? `<h2>Bilag</h2><ul class="files">${s.bilag.map((b) => `<li>${/^https?:\/\//i.test(b.url || "") ? `<a href="${esc(b.url)}" rel="nofollow">${esc(b.navn)}</a>` : esc(b.navn)}</li>`).join("")}</ul>` : ""),
+    });
     // Article til søgemaskinerne: billede, Sagsvagt som forfatter og udgiver, og datoer, der aldrig ligger i fremtiden (avis/seo.mjs)
     const sagsvagt = { "@type": "Organization", "@id": "https://sagsvagt.dk/#organisation", name: "Sagsvagt", url: SITE_URL };
     const jsonld = { "@context": "https://schema.org", "@type": "Article", headline: s.titel.slice(0, 110), ...sagDatoer(s, IDAG), inLanguage: "da", isBasedOn: s.kilde,
@@ -805,21 +825,9 @@ async function main() {
         <!--foelg-->
         ${topBillede(s, "../")}
         ${flereBilleder(s, "../")}
-        ${s.resume ? "" : forenkletBoks(s, FORENKLET, esc)}
       </header>
       <div class="body">
-        ${forklar(kortFortalt(s), esc, 3)}
-        ${fejlLink(s)}
-        ${stemmeGrafik(s, esc, partiLink(s))}
-        ${perspektivBokse(s, PERSPEKTIV, esc)}
-        ${hvadKanDuGoere(s)}
-        ${vejBoks(s, vej, H)}
-        ${medieBoks(s, MEDIER)}
-        <details class="hel-sag">
-          <summary>Læs hele sagen <span>Kommunens egen tekst</span></summary>
-        ${forklar(krop.map((a) => `<h2>${esc(a.titel)}</h2>\n${afsnitTilHtml(a.tekst)}`).join("\n") + (s.status === "besluttet" ? `<h2 id="beslutning">Beslutning</h2>\n${afsnitTilHtml(s.beslutning)}` : ""), esc)}
-        ${s.bilag.length ? `<h2>Bilag</h2><ul class="files">${s.bilag.map((b) => `<li>${/^https?:\/\//i.test(b.url || "") ? `<a href="${esc(b.url)}" rel="nofollow">${esc(b.navn)}</a>` : esc(b.navn)}</li>`).join("")}</ul>` : ""}
-        </details>
+        ${ss.krop}
         <p class="source">Kilde: ${esc(kommunensNavn(s))}, ${esc(s.udvalg)}, ${s.type === "referat" ? "referat" : "dagsorden"} fra mødet ${ugedag(s.dato)} ${datoTekst(s.dato)}, punkt ${s.nr}. <a href="${esc(s.kilde)}" rel="nofollow">Læs den originale sag hos kommunen</a>.${s.kommunensTitel ? ` Kommunens titel: ${esc(s.kommunensTitel)}.` : ""}</p>
         ${erKK(s) ? stedLinks(stederFor(s), "../", H) : (() => { const ks = KSTED.get(s.kommune), m = `kommune/${KOMMUNE[s.kommune]?.slug}/`; return ks ? stedLinks(ks.byFor(s), "../", H, `${m}bydel/`, "Bydele i sagen:") + stedLinks(ks.stederFor(s), "../", H, `${m}sted/`) : ""; })()}
         <!--del-->
@@ -837,7 +845,7 @@ async function main() {
     </aside>
   </div>
 </div>
-<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>${DEL_SCRIPT}${AABN_SCRIPT}`;
+<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>${DEL_SCRIPT}${AABN_SCRIPT}<script src="../assets/sagsside.js" defer></script>`;
     await writeFile(join(ROD, s.url), side({
       titel: seo.get(s).titel, beskrivelse: seo.get(s).beskrivelse,
       sti: s.url, rod: "../", indhold, ogType: "article", ogBillede: delebilleder.get(s.id), kommune: erKK(s) ? null : KOMMUNE[s.kommune],

@@ -88,8 +88,9 @@ const lang = (v) => {
   return `${ord(v)}: ${f} ${enhed} for, ${i} imod${u != null ? `, ${u} undlod` : ""}`;
 };
 
-// Hovedafstemningen: den sidste, der ikke er et ændringsforslag; findes ingen, er det den sidste
-function vælg(s) {
+// Hovedafstemningen: den sidste, der ikke er et ændringsforslag; findes ingen, er det den sidste.
+// Sagssiden (avis/sagsside.mjs) bruger den også til nøgletallene og partirækkerne.
+export function vælg(s) {
   const rå = s.afstemninger;
   if (!rå.length) return null;
   const alle = rå.map((a) => læs(a, null));

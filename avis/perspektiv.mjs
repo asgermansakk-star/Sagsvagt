@@ -31,7 +31,10 @@ export async function laesPerspektiv() {
 
 // ---------- Visning (bruges af byg.mjs) ----------
 const GRUNDLAG = { sagen: "Fra sagen", partier: "Fra referatet", debatten: "Fra debatten" };
-export function perspektivBokse(s, P, esc) {
+// Sagssiden (avis/sagsside.mjs) sætter "Hvad betyder det for dig?" under Overblik og "For og imod" under Partier
+export const hverdagBoks = (s, P, esc) => perspektivBokse(s, P, esc, "hverdag");
+export const forImodBoks = (s, P, esc) => perspektivBokse(s, P, esc, "forImod");
+export function perspektivBokse(s, P, esc, kun = "") {
   const p = P[s.id];
   if (!p || p.type !== s.type) return "";
   const arg = (a) => `<li><span class="fi-tekst">${esc(a.tekst)}</span>${a.daekning ? `<q class="fi-daekning">${esc(a.daekning)}</q>` : ""}${a.kilde || a.grundlag ? `<span class="fi-kilde${a.grundlag === "debatten" ? " debat" : ""}">${esc(a.kilde || GRUNDLAG[a.grundlag] || "")}</span>` : ""}</li>`;
@@ -50,7 +53,7 @@ export function perspektivBokse(s, P, esc) {
           </div>
           <p class="kf-mere">Argumenterne er samlet af Sagsvagt med hjælp fra AI ud fra kommunens egen tekst${debat ? '. Punkter mærket "Fra debatten" står ikke i sagen, men er almindelige argumenter for og imod den slags beslutninger' : ""}. De er ikke Sagsvagts holdning. Læs hele sagen herunder.</p>
         </section>` : "";
-  return hverdag + forImod;
+  return kun === "hverdag" ? hverdag : kun === "forImod" ? forImod : hverdag + forImod;
 }
 
 // ---------- Udvælgelse ----------
