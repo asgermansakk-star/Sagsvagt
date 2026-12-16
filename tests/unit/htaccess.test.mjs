@@ -30,8 +30,21 @@ const maxAge = (cc) => Number(cc?.match(/max-age=(\d+)/)?.[1] ?? NaN);
 
 test("www.sagsvagt.dk sendes videre til https://sagsvagt.dk med sti og forespørgsel (301)", () => {
   assert.match(R, /<If "tolower\(%\{HTTP_HOST\}\) == 'www\.sagsvagt\.dk'">\s*\n\s*Redirect 301 "https:\/\/sagsvagt\.dk%\{REQUEST_URI\}"\s*\n\s*<\/If>/);
-  // mod_alias og ikke mod_rewrite: RewriteRule i .htaccess kræver FollowSymLinks og giver ellers 403 på hele sitet
-  assert.doesNotMatch(R, /RewriteRule|RewriteEngine/);
+});
+
+// Pæne adresser (16/12-2026): mod_rewrite i .htaccess kræver FollowSymLinks og giver ellers 403 på hele sitet (derfor
+// stod her før, at der slet ingen RewriteRule måtte være). Nu: kun med FollowSymLinks, kun i <IfModule>, og 301 kun på
+// det, browseren selv bad om (THE_REQUEST), så der ikke opstår en løkke.
+test("pæne adresser: mod_rewrite kun med FollowSymLinks og uden løkke", () => {
+  assert.match(R, /^Options \+FollowSymLinks -MultiViews$/m);
+  const blok = R.match(/<IfModule mod_rewrite\.c>([\s\S]*?)<\/IfModule>/)?.[1] ?? "";
+  assert.ok(blok, "reglerne står i <IfModule mod_rewrite.c>");
+  assert.equal(R.replace(/<IfModule mod_rewrite\.c>[\s\S]*?<\/IfModule>/, "").match(/Rewrite\w+/g), null, "ingen Rewrite-linjer uden for blokken");
+  // Hver 301 bygger på THE_REQUEST (eller er skråstreg-reglen, der kun gælder noget, der ikke er en mappe)
+  const regler = blok.split(/(?<=RewriteRule [^\n]+)\n/).filter((r) => /RewriteRule/.test(r));
+  for (const r of regler.filter((r) => /R=301/.test(r))) assert.match(r, /THE_REQUEST|REQUEST_FILENAME\} !-d/, r);
+  // Forsiden, offline-siden og fejlsiden beholder .html (samme liste som BEHOLD i avis/rene-adresser.mjs)
+  assert.match(blok, /!\^\(\?:index\|vagt\|offline\|404\|kommune\/koebenhavn\)\$/);
 });
 
 test("den gamle Københavnside sendes med 301 til samme sted som dens meta refresh", async () => {

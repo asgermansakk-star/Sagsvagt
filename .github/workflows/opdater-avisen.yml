@@ -352,6 +352,13 @@ jobs:
             ./ _deploy/
           echo "Filer til upload: $(find _deploy -type f | wc -l)"
 
+      # Pæne adresser uden .html (Asger 16/12-2026): links, kanoniske adresser og sitemaps i _deploy/ skrives om til
+      # /sag/x i stedet for /sag/x.html (avis/rene-adresser.mjs). .htaccess viser sag/x.html på /sag/x og sender de gamle
+      # adresser videre med 301. Repoet beholder .html, så siderne virker lokalt og i testene. Første gang ændres alle sider,
+      # så uploaden tager flere kørsler; de gamle adresser virker hele tiden.
+      - name: Pæne adresser i de offentlige filer
+        run: node avis/rene-adresser.mjs _deploy
+
       # Uploaden er delt i bidder med hver sin tilstandsfil. Hver bid gemmer, hvad der ligger på serveren, når den er
       # færdig, så en kørsel, der rammer tidsgrænsen, ikke starter forfra næste gang. De ~21.500 sagssider og de lige
       # så mange sags-json'er tager ellers over 5 timer, når alle sider ændres på én gang (nyt layout, 25/10-2026).

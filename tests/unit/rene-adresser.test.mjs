@@ -1,0 +1,45 @@
+// Pæne adresser uden .html (avis/rene-adresser.mjs, Asger 16/12-2026)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renAdresse, renHtml, renTekst } from "../../avis/rene-adresser.mjs";
+
+test("Relative, rod- og fulde adresser mister .html; ?forespørgsel og #anker bliver", () => {
+  assert.equal(renAdresse("../sag/x.html", "sag/y.html"), "../sag/x");
+  assert.equal(renAdresse("/priser.html?fra=mail#top", "sag/y.html"), "/priser?fra=mail#top");
+  assert.equal(renAdresse("https://sagsvagt.dk/sag/x.html"), "https://sagsvagt.dk/sag/x");
+  assert.equal(renAdresse("x.html#a", "kommune/vejle/y.html"), "x#a");
+});
+
+test("Forsiden, offline- og fejlsiden, andre sider og api/ røres ikke", () => {
+  for (const [u, fil] of [["index.html", "priser.html"], ["../index.html", "sag/x.html"], ["/vagt.html", "x.html"], ["/offline.html", "x.html"],
+    ["404.html", "x.html"], ["../kommune/koebenhavn.html", "sag/x.html"], ["https://andre.dk/x.html", "x.html"], ["mailto:a@b.dk?body=x.html", "x.html"],
+    ["/api/x.html", "x.html"], ["../assets/avis.css", "sag/x.html"], ["#indhold", "x.html"], ["../../x.html", "sag/x.html"]]) {
+    assert.equal(renAdresse(u, fil), u, u);
+  }
+});
+
+test("En undermappes forside bliver til mappen; findes en mappe med samme navn, beholder siden .html", () => {
+  assert.equal(renAdresse("udvalg/index.html", "priser.html"), "udvalg/");
+  assert.equal(renAdresse("index.html", "udvalg/x.html"), "./");
+  const mapper = new Set(["kommune/vejle", "erhverv"]);
+  assert.equal(renAdresse("../kommune/vejle.html", "sag/x.html", mapper), "../kommune/vejle.html");
+  assert.equal(renAdresse("/erhverv.html", "x.html", mapper), "/erhverv.html");
+  assert.equal(renAdresse("../kommune/vejle/byraadet.html", "sag/x.html", mapper), "../kommune/vejle/byraadet");
+});
+
+test("HTML: href, kanonisk adresse, og:url og delelinks skrives om, men scripts med relative adresser røres ikke", () => {
+  const ind = `<link rel="canonical" href="https://sagsvagt.dk/sag/x.html"><meta property="og:url" content="https://sagsvagt.dk/sag/x.html">
+<a href='../priser.html'>p</a><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fsagsvagt.dk%2Fsag%2Fx.html%3Ffra%3Dfb">d</a>
+<script>x.href=rod+"kommune/"+s+".html"</script>`;
+  const ud = renHtml(ind, "sag/x.html", new Set());
+  assert.match(ud, /canonical" href="https:\/\/sagsvagt\.dk\/sag\/x"/);
+  assert.match(ud, /og:url" content="https:\/\/sagsvagt\.dk\/sag\/x"/);
+  assert.match(ud, /href='\.\.\/priser'/);
+  assert.match(ud, /u=https%3A%2F%2Fsagsvagt\.dk%2Fsag%2Fx%3Ffra%3Dfb/);
+  assert.match(ud, /"kommune\/"\+s\+"\.html"/);
+});
+
+test("Sitemaps: fulde adresser mister .html, men ikke forsiden", () => {
+  assert.equal(renTekst("<loc>https://sagsvagt.dk/sag/x.html</loc><loc>https://sagsvagt.dk/index.html</loc>", new Set()),
+    "<loc>https://sagsvagt.dk/sag/x</loc><loc>https://sagsvagt.dk/index.html</loc>");
+});

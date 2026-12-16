@@ -3,6 +3,12 @@
 # tillader Simply ikke Options her, giver det fejl 403/500, men kun i denne mappe. Omdirigeringen tager kun det, browseren selv
 # bad om (THE_REQUEST), ikke serverens egne opslag, så der ikke opstår en løkke. Mappen slettes, når prøven er afgjort.
 Options +FollowSymLinks -MultiViews
+# Prøve 3 (16/12-2026): må vi slå DirectorySlash fra, når der findes en side med samme navn som en mappe (mappe.txt og
+# mappe/, som kommune/vejle.html og kommune/vejle/)? Kræver AllowOverride Indexes hos Simply. Virker det, viser
+# /adresseprove/mappe teksten fra mappe.txt; ellers giver mappen fejl 500 eller sender videre til /adresseprove/mappe/.
+<If "-f '%{REQUEST_FILENAME}.txt'">
+  DirectorySlash Off
+</If>
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /adresseprove/
@@ -13,7 +19,6 @@ Options +FollowSymLinks -MultiViews
   RewriteRule ^(.+)/$ /adresseprove/$1 [R=301,L]
   # Kun når hele adressen svarer til en fil (ingen PATH_INFO som /foo efter side), ellers løber reglen i ring.
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{PATH_INFO} ^$
   RewriteCond %{REQUEST_FILENAME}.txt -f
   RewriteRule ^(.*[^/])$ $1.txt [L]

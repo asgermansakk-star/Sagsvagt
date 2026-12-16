@@ -9,6 +9,9 @@ DirectoryIndex vagt.html index.html
 # Sidernes tekst er escapet, så den kan ikke indeholde direktiver.
 Options -Includes +IncludesNOEXEC
 AddOutputFilter INCLUDES .html
+# mod_rewrite (pæne adresser, se nedenfor) kræver FollowSymLinks; uden den giver hele sitet fejl 403. Prøvet hos Simply
+# i adresseprove/ 12/12-2026. MultiViews er slået fra, så Apache ikke selv gætter på filer (gav 404 i prøve 1).
+Options +FollowSymLinks -MultiViews
 # Egen side for adresser, der ikke findes (bygges af avis/byg.mjs)
 ErrorDocument 404 /404.html
 # Tekstfiler (robots.txt, llms.txt) er UTF-8; uden det viser nogle browsere æ, ø og å forkert. Kræver samme tilladelse som
@@ -31,6 +34,41 @@ ErrorDocument 404 /404.html
   </If>
   # Den gamle Københavnside er avisens forside (filen kommune/koebenhavn.html med meta refresh bliver som reserve)
   Redirect 301 /kommune/koebenhavn.html /index.html
+  # Også den pæne adresse (Redirect alene ville også tage /kommune/koebenhavn/politikere/ med)
+  RedirectMatch 301 ^/kommune/koebenhavn$ /index.html
+</IfModule>
+
+# Pæne adresser uden .html (Asger 16/12-2026, efter prøven i adresseprove/ 10.-12/12): /sag/x viser sag/x.html, og
+# /sag/x.html sendes videre til /sag/x med 301. Linkene skrives om i _deploy/ (avis/rene-adresser.mjs). mod_rewrite kræver
+# FollowSymLinks (Options-linjen øverst; prøvet hos Simply i adresseprove/ 12/12). Forsiden (vagt.html og /index.html),
+# offline.html, 404.html og kommune/koebenhavn.html beholder .html (samme liste som BEHOLD i rene-adresser.mjs).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  # 1. Browseren bad selv om x.html (THE_REQUEST, ikke serverens egne opslag, så der ikke opstår en løkke): 301 til x.
+  #    Kun GET og HEAD, så en formular, der sender til en .html, ikke mister sine data. ?forespørgslen følger med.
+  # En undermappes forside: /udvalg/index.html → /udvalg/
+  RewriteCond %{THE_REQUEST} "^(?:GET|HEAD) /(.+/)index\.html(?:[?\s])"
+  RewriteCond %1 !^(?:api|adresseprove)/
+  RewriteRule ^ /%1 [R=301,L,NE]
+  # Alle andre sider: /sag/x.html → /sag/x
+  #    Ikke når der findes en mappe med samme navn (kommune/vejle.html og kommune/vejle/): dér sender Apache /kommune/vejle
+  #    videre til mappen (DirectorySlash), så den side beholder .html, til prøve 3 i adresseprove/ viser, om det kan slås fra.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteCond %{REQUEST_FILENAME} ^(.+)\.html$
+  RewriteCond %1 !-d
+  RewriteCond %{THE_REQUEST} "^(?:GET|HEAD) /([^?\s]*?)\.html(?:[?\s])"
+  RewriteCond %1 !^(?:index|vagt|offline|404|kommune/koebenhavn)$
+  RewriteCond %1 !^(?:api|adresseprove)/
+  RewriteRule ^ /%1 [R=301,L,NE]
+  # 2. Skråstreg til sidst på noget, der ikke er en mappe (priser/): 301 til priser. Uden den gav det fejl 500 i prøven.
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L,NE]
+  # 3. /x viser x.html, når den findes. Også når der findes en mappe med samme navn (kommune/vejle.html og kommune/vejle/):
+  #    så vinder siden, og mappens egne sider nås stadig med skråstreg. PATH_INFO skal være tom, ellers løber reglen i ring.
+  RewriteCond %{PATH_INFO} ^$
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.*[^/])$ $1.html [L]
 </IfModule>
 
 # Cachen styres af Cache-Control-reglerne nedenfor, ikke af serverens standard
@@ -76,7 +114,7 @@ ErrorDocument 404 /404.html
 
   # Andre sider må ikke vise Sagsvagt i en ramme (beskytter login og Min avis mod "clickjacking").
   # Undtagelse: boksene (boks.html og boks/), som andre hjemmesider netop skal kunne indlejre.
-  <If "%{REQUEST_URI} !~ m#^/boks(\.html|/)#">
+  <If "%{REQUEST_URI} !~ m#^/boks(\.html|/|$)#">
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Content-Security-Policy "frame-ancestors 'self'"
   </If>
