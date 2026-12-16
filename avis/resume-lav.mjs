@@ -1,6 +1,7 @@
 // Robotten, der skriver resuméer i almindeligt sprog (Asger 3/12-2026: "Ja byg det", efter prøven med Haiku i to runder).
-// Skriver et resumé til hver sag fra København fra RESUME_FRA (standard 1/11-2026), som ikke allerede har et resumé af
-// samme type (dagsorden/referat). Bliver en dagsorden til et referat, eller kommer beslutningen i et referat, der manglede
+// Skriver et resumé til hver sag fra København fra RESUME_FRA (standard 1/11-2026) og fra de andre kommuner fra
+// RESUME_FRA_ALLE (standard 17/12-2026; Asger 16/12: "ja, fremover", gamle sider bygges ikke om), som ikke allerede har et
+// resumé af samme type (dagsorden/referat). Bliver en dagsorden til et referat, eller kommer beslutningen i et referat, der manglede
 // den, skrives resuméet om. Resuméer, der allerede er der, også de fem, der blev skrevet i hånden 2/12, bliver stående.
 //
 // Hvert resumé tjekkes (tal, der ikke står i sagen, fagord, længde), og modellen får én chance for at rette det
@@ -11,16 +12,17 @@
 //   RESUME_DOLLAR=2    stop, når kørslen har brugt så mange dollar (standard 2)
 //   RESUME_OMSKRIV=100 skriv også så mange resuméer om, der er skrevet efter de gamle regler (dem, de nye tjek finder fejl i, først)
 //   TOER=1             vis kun, hvilke sager der ville blive skrevet       TOER=2  brug et opdigtet svar i stedet for AI
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { klient, opsaetningsfejl } from "./claude.mjs";
 import { RUTINE, REGLER, skrivMedTjek, falskKlient, tjek, problemer, sagsTekst } from "./resume-ai.mjs";
-import { resumeForaeldet } from "./resume.mjs";
+import { resumeKandidater } from "./resume.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const FIL = join(ROD, "avis", "resume.json");
 const MODEL = "claude-haiku-5-5";
 const FRA = process.env.RESUME_FRA || "2026-11-01";
+const FRA_ALLE = process.env.RESUME_FRA_ALLE || "2026-12-17";
 const MAKS = Number(process.env.RESUME_MAKS) || Infinity;
 const DOLLAR = Number(process.env.RESUME_DOLLAR) || 2;
 const OMSKRIV = Number(process.env.RESUME_OMSKRIV) || 0;
@@ -33,12 +35,16 @@ async function gem(data) {
 
 async function main() {
   const data = JSON.parse(await readFile(FIL, "utf8"));
-  const sager = Object.values(JSON.parse(await readFile(join(ROD, "data", "kk.json"), "utf8")).sager);
-  const mangler = sager
-    // Også resuméer skrevet, før referatets beslutning kom (resume.mjs: resumeForaeldet). Samme beløbsgrænse som før.
-    .filter((s) => s.dato >= FRA && !RUTINE.test(s.titel) && s.afsnit?.length && resumeForaeldet(data.sager[s.id], s))
-    .sort((a, b) => b.dato.localeCompare(a.dato) || a.id.localeCompare(b.id)) // nyeste først
-    .slice(0, MAKS);
+  const kk = Object.values(JSON.parse(await readFile(join(ROD, "data", "kk.json"), "utf8")).sager);
+  // De andre kommuners sager (data/<kommune>.json, som avis/byg.mjs læser dem); filer uden sager springes over
+  const andre = [];
+  for (const f of (await readdir(join(ROD, "data"))).filter((f) => f.endsWith(".json") && f !== "kk.json" && f !== "folketinget.json").sort()) {
+    let d; try { d = JSON.parse(await readFile(join(ROD, "data", f), "utf8")); } catch { continue; }
+    if (d?.sager && typeof d.sager === "object" && !Array.isArray(d.sager)) andre.push(...Object.values(d.sager).filter((s) => s?.id && s.dato));
+  }
+  const sager = [...kk, ...andre];
+  // Også resuméer skrevet, før referatets beslutning kom (resume.mjs: resumeForaeldet). Samme beløbsgrænse som før.
+  const mangler = resumeKandidater(kk, andre, data.sager, { fra: FRA, fraAlle: FRA_ALLE, rutine: RUTINE }).slice(0, MAKS);
   // Resuméer efter ældre regler (uden "regler" eller med et lavere nummer) skrives kun om, når RESUME_OMSKRIV er sat.
   // De, som de nuværende tjek finder fejl i, kommer først.
   const nye = new Set(mangler.map((s) => s.id));
@@ -48,7 +54,7 @@ async function main() {
     .sort((a, b) => b.fejl - a.fejl || b.s.dato.localeCompare(a.s.dato) || a.s.id.localeCompare(b.s.id))
     .slice(0, OMSKRIV).map((x) => x.s) : [];
   mangler.push(...omskriv);
-  console.log(`${mangler.length - omskriv.length} sager mangler et resumé (fra ${FRA}).${OMSKRIV ? ` ${omskriv.length} skrives om efter de nye regler.` : ""}`);
+  console.log(`${mangler.length - omskriv.length} sager mangler et resumé (København fra ${FRA}, de andre kommuner fra ${FRA_ALLE}).${OMSKRIV ? ` ${omskriv.length} skrives om efter de nye regler.` : ""}`);
   if (process.env.TOER === "1") return;
 
   const client = process.env.TOER === "2" ? falskKlient() : klient();

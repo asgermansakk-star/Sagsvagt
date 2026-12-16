@@ -48,3 +48,17 @@ test("Et resumé med fejl bliver rettet én gang", async () => {
   assert.equal(v.forsoeg, 2);
   assert.deepEqual(v.problemer, []);
 });
+
+test("Resuméer i alle kommuner kun fremover: København fra 1/11, de andre fra 17/12, gamle sider røres ikke", async () => {
+  const { resumeKandidater } = await import("../../avis/resume.mjs");
+  const { RUTINE } = await import("../../avis/resume-ai.mjs");
+  const sag = (id, dato, x = {}) => ({ id, dato, type: "dagsorden", titel: "Ny skole", afsnit: [{ titel: "Sagsfremstilling", tekst: "Tekst." }], ...x });
+  const kk = [sag("kk-gammel", "2026-10-31"), sag("kk-ny", "2026-11-20"), sag("kk-har", "2026-12-01")];
+  const andre = [sag("vejle-foer", "2026-12-16"), sag("vejle-efter", "2026-12-17"), sag("vejle-senere", "2027-01-05"),
+    sag("vejle-rutine", "2027-01-05", { titel: "Godkendelse af dagsorden" }), sag("vejle-tom", "2027-01-05", { afsnit: [] }),
+    sag("vejle-referat", "2026-12-18", { type: "referat" })];
+  const resumeer = { "kk-har": { type: "dagsorden", resume: ["x"] }, "vejle-referat": { type: "dagsorden", resume: ["x"] } };
+  const ids = resumeKandidater(kk, andre, resumeer, { fra: "2026-11-01", fraAlle: "2026-12-17", rutine: RUTINE }).map((s) => s.id);
+  // København først, så nyeste først; dagsordenens resumé skrives om, når referatet kommer
+  assert.deepEqual(ids, ["kk-ny", "vejle-senere", "vejle-referat", "vejle-efter"]);
+});
