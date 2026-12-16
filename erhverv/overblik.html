@@ -39,6 +39,7 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .eks{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px 4px 4px;font:600 11.5px var(--sans);color:rgba(230,223,211,.85)}
 /* Eksemplet (erhverv.html → Eksempel): mærket står i toppen i alle bredder, også på mobil */
 .eks[hidden]{display:none}
+.eks a{color:var(--kalk);text-decoration:underline;text-underline-offset:3px;padding:4px 6px;white-space:nowrap}
 .eks b{border-radius:999px;padding:4px 10px;background:var(--rosen);color:var(--nat);font:700 12px var(--sans);letter-spacing:.01em}
 
 /* Lagene på kortet */
@@ -365,9 +366,15 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
     $(".side").innerHTML = '<section class="kort fejlside"><h1>Siden kunne ikke åbnes</h1><p>' + esc(t) + '</p><p><a href="../erhverv.html">Om Sagsvagt Erhverv</a></p></section>';
     $(".under") && ($(".under").hidden = true); $(".alle").hidden = true;
   }
-  if (NOEGLE) api({ handling: "rapport" }).then(tegn).catch(function (e) { visFejl(e.message || "Siden kunne ikke hentes. Prøv igen om lidt."); });
-  else fetch("overblik-eksempel.json").then(function (r) { if (!r.ok) throw new Error("Eksemplet kunne ikke hentes."); return r.json(); }).then(tegn)
-    .catch(function (e) { visFejl(e.message || "Eksemplet kunne ikke hentes."); });
+  var medNoegle = function () { api({ handling: "rapport" }).then(tegn).catch(function (e) { visFejl(e.message || "Siden kunne ikke hentes. Prøv igen om lidt."); }); };
+  var eksempel = function () { fetch("overblik-eksempel.json").then(function (r) { if (!r.ok) throw new Error("Eksemplet kunne ikke hentes."); return r.json(); }).then(tegn)
+    .catch(function (e) { visFejl(e.message || "Eksemplet kunne ikke hentes."); }); };
+  // Uden link: er man logget ind med en konto, der har adgang, giver serveren kundens nøgle (api/erhverv.php, handling login).
+  // Ellers vises eksemplet med "Log ind" i mærket.
+  if (NOEGLE) medNoegle();
+  else api({ handling: "login" }).then(function (j) {
+    NOEGLE = j.k; history.replaceState(null, "", "#k=" + j.k + (location.hash.length > 1 ? "&" + location.hash.slice(1) : "")); medNoegle();
+  }).catch(eksempel);
 
   // api/erhverv.php sender typerne som {"signaler:plan": navn}, eksemplet som {signaler: [{id, navn}]}
   function typerListe(t) {
@@ -433,7 +440,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
     $("#ini").textContent = k.firma.slice(0, 2).toUpperCase();
     $("#kom-n").textContent = k.kommuner.map(function (x) { return x.navn; }).join(", ");
     if (!d.eksempel && k.status === "proeve") fortsaet(k);
-    if (d.eksempel) { $("#eks").hidden = false; $("#eks").innerHTML = "<b>Eksempel</b><span>med rigtige sager fra " + esc(dato(idag)) + "</span>"; }
+    if (d.eksempel) { $("#eks").hidden = false; $("#eks").innerHTML = "<b>Eksempel</b><span>med rigtige sager fra " + esc(dato(idag)) + "</span>" + '<a href="../min/?til=' + encodeURIComponent("/erhverv/overblik.html") + '">Log ind</a>'; }
 
     // ---- Kortet og nålene ----
     // Forhåndsvisningen er det statiske natkort fra repoet. Leaflet (også fra repoet) lægger billedet som et lag, så nålene kan følge zoom.

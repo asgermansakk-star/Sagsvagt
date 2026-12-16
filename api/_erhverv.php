@@ -81,6 +81,25 @@ function er_kunde(PDO $db, string $noegle, bool $kunAktive = true): ?array {
     $q = $db->prepare('SELECT * FROM erhverv_kunder WHERE id = ? AND version = ?' . ($kunAktive ? ' AND ' . er_kan() : '')); $q->execute([(int)$m[1], (int)$m[2]]);
     return $q->fetch() ?: null;
 }
+// Login (api/erhverv.php, handling login): en bekræftet konto, hvis e-mail er kundens eller en af modtagerne, åbner kundens side
+// uden linket. Redaktionen (admins i _konfig.php) får første gang en intern kunde med alle åbne kommuner og begge produkter.
+// Den får ingen mails (mail = 0) og kommer ikke på fakturaen (ingen pris). Sættes den på pause eller stoppes i admin, oprettes
+// den ikke igen.
+function er_kunde_for_konto(PDO $db, array $b): ?array {
+    if (empty($b['bekraeftet'])) return null;
+    $email = ren_email((string)$b['email']);
+    if ($email === '') return null;
+    foreach ($db->query('SELECT * FROM erhverv_kunder WHERE ' . er_kan() . " ORDER BY status = 'aktiv' DESC, id")->fetchAll() as $k)
+        if (in_array($email, er_modtagere($k), true)) return $k;
+    if (!er_admin($b)) return null;
+    $q = $db->prepare('SELECT COUNT(*) FROM erhverv_kunder WHERE email = ?'); $q->execute([$email]);
+    if ((int)$q->fetchColumn() > 0) return null;
+    $kommuner = implode(',', array_map(fn($x) => (string)$x['slug'], er_indeks()['kommuner'] ?? []));
+    $db->prepare('INSERT INTO erhverv_kunder (firma, kontakt, email, produkt, kommuner, ord, status, noter, mail, varsel, oprettet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)')
+        ->execute(['Sagsvagt (redaktionen)', '', $email, 'begge', $kommuner, '', 'aktiv', 'Intern adgang for redaktionen, oprettet ved login på Erhverv. Ingen mails, ingen faktura.', nu()]);
+    $q = $db->prepare('SELECT * FROM erhverv_kunder WHERE id = ?'); $q->execute([(int)$db->lastInsertId()]);
+    return $q->fetch() ?: null;
+}
 function er_afmeld_link(int $id): string { global $K; return $K['site_url'] . "api/erhverv-afmeld.php?id=$id&t=" . signatur("erhverv-afmeld:$id"); }
 function er_liste(string $s): array { return array_values(array_filter(array_map('trim', explode(',', $s)), fn($x) => $x !== '')); }
 function er_brancher(array $kunde): array { return array_values(array_intersect(er_liste((string)($kunde['brancher'] ?? '')), ER_BRANCHER)); }

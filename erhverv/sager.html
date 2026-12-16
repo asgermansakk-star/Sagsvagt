@@ -1068,10 +1068,15 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
   }
 
   // ---------- Hent data: nøgle, SV_EKSEMPEL eller eksempelfilen (til sidst, så alt ovenfor er sat op) ----------
-  if (noegle) api({ handling: "rapport" }).then(function (j) { start(j, false); }).catch(function (e) { visFejl(e.message); });
+  var medNoegle = function () { api({ handling: "rapport" }).then(function (j) { start(j, false); }).catch(function (e) { visFejl(e.message); }); };
+  var eksempel = function () { fetch("overblik-eksempel.json").then(function (r) { if (!r.ok) throw new Error("Eksemplet kunne ikke hentes."); return r.json(); })
+    .then(function (j) { start(j, true); }).catch(function (e) { visFejl(e.message || "Eksemplet kunne ikke hentes."); }); };
+  // Uden link: logget ind med en konto, der har adgang, giver kundens nøgle (api/erhverv.php, handling login); ellers eksemplet
+  if (noegle) medNoegle();
   else if (window.SV_EKSEMPEL) start(window.SV_EKSEMPEL, true);
-  else fetch("overblik-eksempel.json").then(function (r) { if (!r.ok) throw new Error("Eksemplet kunne ikke hentes."); return r.json(); })
-    .then(function (j) { start(j, true); }).catch(function (e) { visFejl(e.message || "Eksemplet kunne ikke hentes."); });
+  else api({ handling: "login" }).then(function (j) {
+    noegle = j.k; history.replaceState(null, "", "#k=" + j.k + (location.hash.length > 1 ? "&" + location.hash.slice(1) : "")); medNoegle();
+  }).catch(eksempel);
 })();
 </script>
 </body>

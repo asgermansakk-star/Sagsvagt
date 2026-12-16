@@ -343,3 +343,46 @@ test("salgssiden: en prøve, der findes i forvejen, får de nye valg; en betalen
   assert.equal(ra.kommuner, "vejle,kolding,laesoe"); assert.equal(ra.produkt, "signaler"); assert.equal(ra.brancher, "rådgiver,entreprenør");
   assert.deepEqual(a.kommuner, ["Vejle", "Kolding", "laesoe"]);
 });
+
+test("login uden link: kundens konto får kundens nøgle, redaktionen en intern kunde uden mails, andre ingen adgang", async () => {
+  // Testdatabasen er SQLite; en adresse kan allerede stå der fra en tidligere test
+  const konto = (email, bekraeftet = true) => kaldPhp(`${PHP} db()->prepare("INSERT OR REPLACE INTO abonnenter (email, status, oprettet, adgangskode, bekraeftet) VALUES (?, 'aktiv', '2026-12-01T00:00:00Z', ?, ?)")
+    ->execute(['${email}', password_hash('hemmelig-kode-1', PASSWORD_DEFAULT), ${bekraeftet ? "'2026-12-01T00:00:00Z'" : "null"}]);`);
+  const logInd = async (email) => {
+    const r = await fetch(URL_ + "api/login.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify({ email, adgangskode: "hemmelig-kode-1" }) });
+    assert.equal(r.status, 200, email);
+    return r.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
+  };
+  const login = (cookie = "") => fetch(URL_ + "api/erhverv.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api", cookie }, body: JSON.stringify({ handling: "login" }) });
+
+  // Ikke logget ind
+  assert.equal((await login()).status, 401);
+  // Kundens egen e-mail: samme nøgle som linket
+  konto("kunde@example.test");
+  const k = await login(await logInd("kunde@example.test"));
+  assert.equal(k.status, 200);
+  assert.equal((await k.json()).k, noegle);
+  // En anden konto har ingen adgang
+  konto("fremmed@example.test");
+  assert.equal((await login(await logInd("fremmed@example.test"))).status, 403);
+  // Redaktionen, men ikke bekræftet: ingen adgang, og der oprettes ingen kunde
+  konto("a@example.test", false);
+  assert.equal((await login(await logInd("a@example.test"))).status, 403);
+  // Bekræftet redaktion: en intern kunde med alle åbne kommuner, begge produkter, ingen mails og ingen pris
+  kaldPhp(`${PHP} db()->exec("UPDATE abonnenter SET bekraeftet = '2026-12-01T00:00:00Z' WHERE email = 'a@example.test'");`);
+  const c = await logInd("a@example.test");
+  const a = await login(c);
+  assert.equal(a.status, 200);
+  const nA = (await a.json()).k;
+  const intern = JSON.parse(kaldPhp(`${PHP} echo json_encode(db()->query("SELECT * FROM erhverv_kunder WHERE email = 'a@example.test'")->fetchAll());`));
+  assert.equal(intern.length, 1);
+  assert.deepEqual([intern[0].kommuner, intern[0].produkt, intern[0].status, +intern[0].mail, intern[0].pris], ["vejle,kolding", "begge", "aktiv", 0, null]);
+  // Næste login giver den samme, uden en ny kunde; og nøglen åbner rapporten
+  assert.equal((await (await login(c)).json()).k, nA);
+  assert.equal(JSON.parse(kaldPhp(`${PHP} echo db()->query("SELECT COUNT(*) FROM erhverv_kunder WHERE email = 'a@example.test'")->fetchColumn();`)), 1);
+  assert.equal((await post({ k: nA, handling: "rapport" })).status, 200);
+  // Sat på pause i admin: ingen adgang, og den oprettes ikke igen
+  kaldPhp(`${PHP} db()->exec("UPDATE erhverv_kunder SET status = 'pause' WHERE email = 'a@example.test'");`);
+  assert.equal((await login(c)).status, 403);
+  assert.equal(JSON.parse(kaldPhp(`${PHP} echo db()->query("SELECT COUNT(*) FROM erhverv_kunder WHERE email = 'a@example.test'")->fetchColumn();`)), 1);
+});

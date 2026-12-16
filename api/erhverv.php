@@ -4,6 +4,7 @@
 //            Plus overblikket: tilJer, maaske, aaben og kommuner (api/_erhverv.php, "Overblikket").
 //   vurder:  kunden markerer et signal som relevant (ja), ikke relevant (nej) eller fjerner markeringen ('').
 //   mail:    kunden slår den ugentlige mail til eller fra.
+//   login:   logget ind på en konto med kundens e-mail (eller redaktionen): svarer med kundens nøgle (api/_erhverv.php, er_kunde_for_konto).
 //   fortsaet: kunden i prøve trykker "Vi vil gerne fortsætte" og udfylder faktureringsoplysningerne (CVR, fakturamail, EAN,
 //            reference, kontakt, betaling pr. måned eller år). De gemmes i erhverv_bestillinger, og Asger får en mail med svar-til kunden.
 declare(strict_types=1);
@@ -13,6 +14,14 @@ require __DIR__ . '/_erhverv.php';
 $d = kraev_post();
 begraens('erhverv:' . ip_noegle(), 120, 600);
 $db = db(); er_tabeller($db);
+// Logget ind uden link: kontoen giver kundens nøgle, og siden fortsætter med den som med linket
+if (($d['handling'] ?? '') === 'login') {
+    $b = bruger();
+    if (!$b) fejl(401, 'Ikke logget ind.');
+    $k = er_kunde_for_konto($db, $b);
+    if (!$k) fejl(403, 'Kontoen ' . $b['email'] . ' har ikke adgang til Sagsvagt Erhverv. Skriv til mansa@sagsvagt.dk, så åbner vi for den.');
+    svar(200, ['k' => er_noegle($k)]);
+}
 $kunde = er_kunde($db, (string)($d['k'] ?? ''));
 if (!$kunde) {
     // Udløbet prøve eller ikke bekræftet endnu: sig det, i stedet for at linket ikke virker
