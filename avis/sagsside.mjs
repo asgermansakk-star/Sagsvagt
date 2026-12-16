@@ -187,10 +187,9 @@ export function sagsside(s, o) {
     : s.punkter?.length > (s.dek ? 0 : 1) ? `<ul>${s.punkter.slice(s.dek ? 0 : 1).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "";
   const referat = foerste ? `<div class="ss-hoved"><h2 id="ai-h">${ai ? "Referat" : "Kort fortalt"}</h2>${s.resumeLavet ? `<time datetime="${esc(s.resumeLavet)}" data-siden>${esc(kortDato(s.resumeLavet))}</time>` : ""}</div>
 <div class="ss-ai${o.natkort ? "" : " uden-kort"}"${o.natkort ? ` style="--ss-nk:url(${esc(o.natkort)})"` : ""}>
-${ai ? `<button class="ai-maerke" type="button" aria-expanded="false" aria-controls="ai-forkl" aria-label="Hvordan er referatet lavet?">${ikon("ai")}</button>` : ""}<p>${esc(foerste)}</p>
+${ai ? `<button class="ai-maerke" type="button" aria-expanded="false" aria-controls="ai-forkl" aria-describedby="ai-forkl" aria-label="Hvordan er referatet lavet?">${ikon("ai")}</button><div class="ai-forkl" id="ai-forkl" hidden><p><strong>Skrevet med AI.</strong> En AI har læst ${o.kildeNavn || "kommunens"} ${s.type === "referat" ? "referat" : "dagsorden"} og skrevet det kort og i hverdagssprog. Den kan tage fejl, så tjek altid ${kilde ? `<a href="${esc(kilde)}" rel="nofollow">sagen på ${esc(vaert)}${ikon("ud")}</a>` : "sagen hos kommunen"}.</p></div>` : ""}<p>${esc(foerste)}</p>
 ${resten ? `<details><summary>${ai ? "Læs hele referatet" : s.dek ? "Se forslaget" : "Se hele forslaget"}${ikon("pil")}</summary>${resten}</details>` : ""}
-${ai ? `<div class="ai-forkl" id="ai-forkl" hidden><p><strong>Skrevet med AI.</strong> En AI har læst ${o.kildeNavn || "kommunens"} ${s.type === "referat" ? "referat" : "dagsorden"} og skrevet det kort og i hverdagssprog. Den kan tage fejl, så tjek altid ${kilde ? `<a href="${esc(kilde)}" rel="nofollow">sagen på ${esc(vaert)}${ikon("ud")}</a>` : "sagen hos kommunen"}.</p></div>`
-    : `<p class="ss-ai-kilde">Fra ${o.kildeNavn || "kommunens"} egen tekst.</p>`}
+${ai ? "" : `<p class="ss-ai-kilde">Fra ${o.kildeNavn || "kommunens"} egen tekst.</p>`}
 </div>` : "";
 
   // ---------- Informationen ----------
