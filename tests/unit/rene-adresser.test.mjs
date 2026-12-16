@@ -18,20 +18,25 @@ test("Forsiden, offline- og fejlsiden, andre sider og api/ røres ikke", () => {
   }
 });
 
-test("En undermappes forside bliver til mappen; findes en mappe med samme navn, beholder siden .html", () => {
+test("En undermappes forside bliver til mappen; sider med samme navn som en mappe får også den pæne adresse", () => {
   assert.equal(renAdresse("udvalg/index.html", "priser.html"), "udvalg/");
   assert.equal(renAdresse("index.html", "udvalg/x.html"), "./");
-  const mapper = new Set(["kommune/vejle", "erhverv"]);
-  assert.equal(renAdresse("../kommune/vejle.html", "sag/x.html", mapper), "../kommune/vejle.html");
-  assert.equal(renAdresse("/erhverv.html", "x.html", mapper), "/erhverv.html");
-  assert.equal(renAdresse("../kommune/vejle/byraadet.html", "sag/x.html", mapper), "../kommune/vejle/byraadet");
+  // .htaccess slår DirectorySlash fra for dem (prøve 3 virkede hos Simply 16/12-2026)
+  assert.equal(renAdresse("../kommune/vejle.html", "sag/x.html"), "../kommune/vejle");
+  assert.equal(renAdresse("/erhverv.html", "x.html"), "/erhverv");
+  assert.equal(renAdresse("../kommune/vejle/byraadet.html", "sag/x.html"), "../kommune/vejle/byraadet");
+});
+
+test("Adresser med æ, ø, å eller %-koder beholder .html (som i .htaccess)", () => {
+  assert.equal(renAdresse("../sag/kk-2026-10-29-amager-øst-lokaludvalg-6.html", "sag/x.html"), "../sag/kk-2026-10-29-amager-øst-lokaludvalg-6.html");
+  assert.equal(renAdresse("../sag/amager-%C3%B8st.html", "sag/x.html"), "../sag/amager-%C3%B8st.html");
 });
 
 test("HTML: href, kanonisk adresse, og:url og delelinks skrives om, men scripts med relative adresser røres ikke", () => {
   const ind = `<link rel="canonical" href="https://sagsvagt.dk/sag/x.html"><meta property="og:url" content="https://sagsvagt.dk/sag/x.html">
 <a href='../priser.html'>p</a><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fsagsvagt.dk%2Fsag%2Fx.html%3Ffra%3Dfb">d</a>
 <script>x.href=rod+"kommune/"+s+".html"</script>`;
-  const ud = renHtml(ind, "sag/x.html", new Set());
+  const ud = renHtml(ind, "sag/x.html");
   assert.match(ud, /canonical" href="https:\/\/sagsvagt\.dk\/sag\/x"/);
   assert.match(ud, /og:url" content="https:\/\/sagsvagt\.dk\/sag\/x"/);
   assert.match(ud, /href='\.\.\/priser'/);
@@ -40,6 +45,6 @@ test("HTML: href, kanonisk adresse, og:url og delelinks skrives om, men scripts 
 });
 
 test("Sitemaps: fulde adresser mister .html, men ikke forsiden", () => {
-  assert.equal(renTekst("<loc>https://sagsvagt.dk/sag/x.html</loc><loc>https://sagsvagt.dk/index.html</loc>", new Set()),
+  assert.equal(renTekst("<loc>https://sagsvagt.dk/sag/x.html</loc><loc>https://sagsvagt.dk/index.html</loc>"),
     "<loc>https://sagsvagt.dk/sag/x</loc><loc>https://sagsvagt.dk/index.html</loc>");
 });

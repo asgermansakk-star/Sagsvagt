@@ -16,20 +16,20 @@ export const BEHOLD = new Set(["index.html", "vagt.html", "offline.html", "404.h
 const UDENFOR = /^(api|adresseprove)\//;
 
 // Én adresse: den pæne form, eller adressen uændret. fil er sidens sti i forhold til roden (fx "sag/x.html").
-// mapper: mapper på sitet. Findes der en mappe med samme navn som siden (kommune/vejle.html og kommune/vejle/, erhverv.html
-// og erhverv/), beholder siden .html: ellers sender Apache (DirectorySlash) /kommune/vejle videre til mappen. Det kan
-// slås fra med "DirectorySlash Off", men det prøves først i adresseprove/ (prøve 3), da Simply måske ikke tillader det.
-export function renAdresse(url, fil = "index.html", mapper = new Set()) {
+// Sider med samme navn som en mappe (kommune/vejle.html og kommune/vejle/) får også den pæne adresse: .htaccess slår
+// DirectorySlash fra for dem (prøve 3 i adresseprove/ virkede hos Simply 16/12-2026). Adresser med andet end ASCII
+// (æ, ø, å eller %-koder) beholder .html, ligesom i .htaccess.
+export function renAdresse(url, fil = "index.html") {
   const m = /^([^?#]*)([?#].*)?$/.exec(url);
   let sti = m[1];
   const rest = m[2] || "";
-  if (!sti.endsWith(".html")) return url;
+  if (!sti.endsWith(".html") || /[^\x21-\x7e]|%/.test(sti)) return url;
   let fuld; // stien fra roden
   if (sti.startsWith(SITE_URL)) fuld = sti.slice(SITE_URL.length);
   else if (/^[a-z][a-z0-9+.-]*:|^\/\//i.test(sti)) return url; // andre sider og mailto: osv.
   else if (sti.startsWith("/")) fuld = sti.slice(1);
   else fuld = posix.normalize(posix.join(posix.dirname(fil), sti));
-  if (fuld.startsWith("../") || BEHOLD.has(fuld) || UDENFOR.test(fuld) || mapper.has(fuld.slice(0, -".html".length))) return url;
+  if (fuld.startsWith("../") || BEHOLD.has(fuld) || UDENFOR.test(fuld)) return url;
   if (posix.basename(fuld) === "index.html") {
     // En undermappes forside: udvalg/index.html → udvalg/ (og "index.html" inde i mappen → "./")
     sti = sti.slice(0, -"index.html".length);
@@ -45,21 +45,21 @@ const ENC_RE = new RegExp(`${ENC}[A-Za-z0-9%._~-]*?\\.html(?=%3F|%23|&|"|'|$)`, 
 
 // En HTML-side: href-attributter (alle former), og ellers kun fulde adresser på sitet (kanonisk, og:url, JSON-LD,
 // delelinks). Relative adresser i scripts røres ikke; dem sender serveren videre.
-export function renHtml(html, fil, mapper) {
+export function renHtml(html, fil) {
   return html
-    .replace(/(\shref=)(["'])([^"']*)\2/g, (_, a, q, u) => a + q + renAdresse(u, fil, mapper) + q)
-    .replace(ABS_RE, (u) => renAdresse(u, fil, mapper))
-    .replace(ENC_RE, (u) => encodeURIComponent(renAdresse(decodeURIComponent(u), fil, mapper)));
+    .replace(/(\shref=)(["'])([^"']*)\2/g, (_, a, q, u) => a + q + renAdresse(u, fil) + q)
+    .replace(ABS_RE, (u) => renAdresse(u, fil))
+    .replace(ENC_RE, (u) => encodeURIComponent(renAdresse(decodeURIComponent(u), fil)));
 }
 
 // Sitemaps og llms.txt: kun fulde adresser på sitet
-export const renTekst = (t, mapper) => t.replace(ABS_RE, (u) => renAdresse(u, "index.html", mapper));
+export const renTekst = (t) => t.replace(ABS_RE, (u) => renAdresse(u));
 
-async function filer(rod, dir = "", ud = { filer: [], mapper: new Set() }) {
+async function filer(rod, dir = "", ud = []) {
   for (const e of await readdir(join(rod, dir), { withFileTypes: true })) {
     const sti = dir ? `${dir}/${e.name}` : e.name;
-    if (e.isDirectory()) { ud.mapper.add(sti); if (!UDENFOR.test(`${sti}/`)) await filer(rod, sti, ud); }
-    else ud.filer.push(sti);
+    if (e.isDirectory()) { if (!UDENFOR.test(`${sti}/`)) await filer(rod, sti, ud); }
+    else ud.push(sti);
   }
   return ud;
 }
@@ -68,12 +68,11 @@ async function main() {
   const rod = process.argv[2];
   if (!rod) throw new Error("Brug: node avis/rene-adresser.mjs <mappe>");
   let set = 0, aendret = 0;
-  const { filer: alle, mapper } = await filer(rod);
-  for (const f of alle) {
+  for (const f of await filer(rod)) {
     const html = f.endsWith(".html"), tekst = /^sitemap[^/]*\.xml$|^llms\.txt$/.test(f);
     if (!html && !tekst) continue;
     const foer = await readFile(join(rod, f), "utf8");
-    const efter = html ? renHtml(foer, f, mapper) : renTekst(foer, mapper);
+    const efter = html ? renHtml(foer, f) : renTekst(foer);
     set++;
     if (efter !== foer) { aendret++; await writeFile(join(rod, f), efter); }
   }

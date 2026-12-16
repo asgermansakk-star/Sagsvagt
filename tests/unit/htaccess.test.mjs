@@ -45,6 +45,9 @@ test("pæne adresser: mod_rewrite kun med FollowSymLinks og uden løkke", () => 
   for (const r of regler.filter((r) => /R=301/.test(r))) assert.match(r, /THE_REQUEST|REQUEST_FILENAME\} !-d/, r);
   // Forsiden, offline-siden og fejlsiden beholder .html (samme liste som BEHOLD i avis/rene-adresser.mjs)
   assert.match(blok, /!\^\(\?:index\|vagt\|offline\|404\|kommune\/koebenhavn\)\$/);
+  // DirectorySlash slås kun fra, når der findes en side med samme navn som mappen (prøve 3, 16/12-2026)
+  assert.match(R, /<If "-f '%\{REQUEST_FILENAME\}\.html'">\s*\n\s*DirectorySlash Off\s*\n\s*<\/If>/);
+  assert.equal(R.match(/DirectorySlash/g).length, 1, "DirectorySlash står kun ét sted");
 });
 
 test("den gamle Københavnside sendes med 301 til samme sted som dens meta refresh", async () => {

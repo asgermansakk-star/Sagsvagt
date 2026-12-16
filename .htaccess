@@ -42,22 +42,30 @@ ErrorDocument 404 /404.html
 # /sag/x.html sendes videre til /sag/x med 301. Linkene skrives om i _deploy/ (avis/rene-adresser.mjs). mod_rewrite kræver
 # FollowSymLinks (Options-linjen øverst; prøvet hos Simply i adresseprove/ 12/12). Forsiden (vagt.html og /index.html),
 # offline.html, 404.html og kommune/koebenhavn.html beholder .html (samme liste som BEHOLD i rene-adresser.mjs).
+# Findes der en side med samme navn som en mappe (kommune/vejle.html og kommune/vejle/, erhverv.html og erhverv/), skal
+# /kommune/vejle vise siden og ikke sendes videre til mappen (DirectorySlash). Prøve 3 i adresseprove/ viste 16/12, at
+# Simply tillader det. Mapper uden en side med samme navn (/min → /min/) sendes videre som før.
+<If "-f '%{REQUEST_FILENAME}.html'">
+  DirectorySlash Off
+</If>
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
   # 1. Browseren bad selv om x.html (THE_REQUEST, ikke serverens egne opslag, så der ikke opstår en løkke): 301 til x.
   #    Kun GET og HEAD, så en formular, der sender til en .html, ikke mister sine data. ?forespørgslen følger med.
   # En undermappes forside: /udvalg/index.html → /udvalg/
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteCond %{THE_REQUEST} "^(?:GET|HEAD) /(.+/)index\.html(?:[?\s])"
   RewriteCond %1 !^(?:api|adresseprove)/
   RewriteRule ^ /%1 [R=301,L,NE]
-  # Alle andre sider: /sag/x.html → /sag/x
-  #    Ikke når der findes en mappe med samme navn (kommune/vejle.html og kommune/vejle/): dér sender Apache /kommune/vejle
-  #    videre til mappen (DirectorySlash), så den side beholder .html, til prøve 3 i adresseprove/ viser, om det kan slås fra.
+  # Alle andre sider: /sag/x.html → /sag/x. Kun adresser uden %-tegn (æ, ø, å): en gammel fil på serveren med ø i navnet
+  #    blev sendt videre til en adresse, der gav 404 (Testpipeline 16/12), så de beholder .html.
+  #    Kun på browserens egen forespørgsel (REDIRECT_STATUS tom): ellers sendte en manglende x.html, der viser 404.html
+  #    (ErrorDocument), videre til /x med 301 og så 404.
+  RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteCond %{REQUEST_FILENAME} -f
-  RewriteCond %{REQUEST_FILENAME} ^(.+)\.html$
-  RewriteCond %1 !-d
-  RewriteCond %{THE_REQUEST} "^(?:GET|HEAD) /([^?\s]*?)\.html(?:[?\s])"
+  RewriteCond %{THE_REQUEST} "^(?:GET|HEAD) /([^?\s%]*?)\.html(?:[?\s])"
   RewriteCond %1 !^(?:index|vagt|offline|404|kommune/koebenhavn)$
   RewriteCond %1 !^(?:api|adresseprove)/
   RewriteRule ^ /%1 [R=301,L,NE]
