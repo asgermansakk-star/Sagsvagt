@@ -55,6 +55,19 @@ const I = {
 // Partimærket: listebogstavet i partiets farve (eller initialerne, når partiet ikke har et bogstav)
 export const maerke = (p, navn, kl = "pl-parti") => { const { bogstav, farve } = parti(p); return `<span class="${kl}${bogstav ? "" : " ingen"}" style="--p:${farve}" role="img" aria-label="${p ? `${p}${bogstav ? `, liste ${bogstav}` : ""}` : "Uden for partierne"}"><span>${bogstav || initial(navn)}</span></span>`; };
 
+// Politikerens foto med kreditlinje (Asger 16/12-2026): kun fra institutioner, der har sagt ja; hentes af
+// avis/hent-politikerfotos.mjs til assets/politikere/. Uden foto står partimærket som før.
+const FOTOS_FIL = join(import.meta.dirname, "..", "assets", "politikere", "fotos.json");
+export const FOTOS = existsSync(FOTOS_FIL) ? JSON.parse(readFileSync(FOTOS_FIL, "utf8")) : {};
+export const foto = (m, rod, H) => {
+  const f = FOTOS[m.id];
+  if (!f) return { billede: maerke(m.parti, m.navn), kredit: "" };
+  return {
+    billede: `<span class="pl-foto"><img src="${rod}assets/politikere/foto/${H.esc(f.fil)}" alt="${H.esc(m.navn)}" width="112" height="112" decoding="async">${maerke(m.parti, m.navn, "pl-parti pl-parti-lille")}</span>`,
+    kredit: `<p class="pl-kredit">${H.esc(f.kredit)}</p>`,
+  };
+};
+
 // Folketingets forslag og spørgsmål: lov- og beslutningsforslag har deres egen side på Sagsvagt, spørgsmål linker til ft.dk
 function ftRaekke(x, ftUrls, samling, rod, H) {
   const nr = x.nr.replace(/\s+/g, "").toLowerCase();
@@ -81,14 +94,15 @@ function politikerSide(m, { niveau, forsamling, rod, sti, seneste, fraUdvalg, ud
   const sagt = udtalt.length ? `<section class="pl-sek" aria-labelledby="pl-sagt"><h2 class="rubrik" id="pl-sagt">Det har ${H.esc(m.navn.split(" ")[0])} sagt</h2><p class="pl-under">Partiets egne pressemeddelelser, hvor ${H.esc(m.navn.split(" ")[0])} er nævnt. Hentet fra Ritzau.</p><div class="celler">${udtalt.join("")}</div></section>` : "";
   const liste = seneste.length ? `<section class="pl-sek" aria-labelledby="pl-nyt"><h2 class="rubrik" id="pl-nyt">Det seneste</h2><div class="celler">${seneste.join("")}</div></section>` : "";
   const udv = fraUdvalg.length ? `<section class="pl-sek" aria-labelledby="pl-udv-h"><h2 class="rubrik" id="pl-udv-h">${seneste.length ? "Fra udvalgene" : "Det seneste fra udvalgene"}</h2><div class="celler">${fraUdvalg.join("")}</div></section>` : "";
+  const fb = foto(m, rod, H);
   const tom = !sagt && !liste && !udv ? `<p class="pl-tom">Ingen sager endnu. Følger du, kommer de nye i Min avis.</p>` : "";
   return H.side({
     titel: `${m.navn} (${bogstav || kortNavn(m.parti) || "uden for partierne"}) – ${forsamling} – Sagsvagt`, beskrivelse: `Følg ${m.navn}${m.parti ? `, ${kortNavn(m.parti)}` : ""}, i ${forsamling}: forslag, spørgsmål og sager på Sagsvagt.`.slice(0, 300),
     sti, rod, aktiv: niveau === "ft" ? "folketinget" : niveau === "kbh" ? "" : "region",
     indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl">
-<section class="pl-hero"><div class="pl-top">${maerke(m.parti, m.navn)}<div class="pl-navn"><p class="pl-meta">${meta}</p><h1>${H.esc(m.navn)}</h1></div>
+<section class="pl-hero"><div class="pl-top">${fb.billede}<div class="pl-navn"><p class="pl-meta">${meta}</p><h1>${H.esc(m.navn)}</h1></div>
 <button type="button" class="pl-foelg" data-foelg="${H.esc(m.id)}" data-navn="${H.esc(m.navn)}" aria-pressed="false"><span class="bell">${I.klokke}</span><span class="ring">${I.ring}</span><span class="t">Følg</span></button></div>
-${udvalg ? `<p class="pl-udvh">Udvalg</p><div class="pl-udvs">${udvalg}</div>` : ""}</section>
+${udvalg ? `<p class="pl-udvh">Udvalg</p><div class="pl-udvs">${udvalg}</div>` : ""}${fb.kredit}</section>
 ${sagt}${liste}${udv}${tom}
 <p class="pl-tilbage"><a href="./">Alle i ${H.esc(forsamling)}</a></p>
 </div></div>${FOELG_JS(rod)}`,

@@ -92,3 +92,11 @@
 @media (max-width:400px){.ps .pl-hero{padding:24px}.ps .pl-top{gap:12px}.ps .pl-parti{width:52px;height:52px}.ps .pl-parti span{font-size:1.625rem}.ps h1{font-size:clamp(1.5rem,7.4vw,1.875rem)!important}}
 /* Ét langt ord ("Socialdemokratiet") kan ikke knække mellem ord: skriften følger bredden, så ordet står helt */
 .ps h1.ps-lang{font-size:clamp(1.125rem,6vw,2.5rem)!important}
+/* Foto med kreditlinje (16/12-2026): rundt som partimærket, partiet som lille mærke i hjørnet */
+.pl-foto{position:relative;flex:none;width:112px;height:112px}
+.pl-foto img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#1B1D26;box-shadow:inset 0 0 0 1px rgba(230,223,211,.22),0 12px 28px -14px rgba(0,0,0,.6)}
+.pl-foto .pl-parti-lille{position:absolute;right:-4px;bottom:-4px;width:40px;height:40px;box-shadow:0 0 0 3px #0E0F14}
+.pl-foto .pl-parti-lille span{font-size:1.25rem}
+.pl-kredit{margin:20px 0 0;font-size:.75rem;line-height:1.4;color:rgba(230,223,211,.6)}
+@media (max-width:600px){.pl-foto{width:80px;height:80px}.pl-foto .pl-parti-lille{width:32px;height:32px}.pl-foto .pl-parti-lille span{font-size:1rem}}
+@media (max-width:360px){.pl-foto{width:64px;height:64px}.pl-foto .pl-parti-lille{width:26px!important;height:26px!important}.pl-foto .pl-parti-lille span{font-size:.875rem!important}}
