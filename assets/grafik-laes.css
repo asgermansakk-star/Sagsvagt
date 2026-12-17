@@ -139,14 +139,23 @@
 .laes-indhold .ss-ai summary::-webkit-details-marker { display: none; }
 .laes-indhold .ss-ai summary .ik { width: 18px; height: 18px; }
 .laes-indhold .ss-ai details[open] summary { display: none; }
-.laes-indhold .ss-ai .ai-maerke { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; font: inherit; background: rgba(252,251,248,.14); border: 1px solid rgba(252,251,248,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .2s, color .2s; }
+.laes-indhold .ss-ai .ai-maerke { position: absolute; z-index: 4; top: 22px; right: 22px; width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; font: inherit; background: rgba(252,251,248,.14); border: 1px solid rgba(252,251,248,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .2s, color .2s; }
 .laes-indhold .ss-ai .ai-maerke[aria-expanded="true"] { background: #F4F1EC; color: #0E0F14; }
 .laes-indhold .ss-ai .ai-maerke:focus-visible { outline: 2px solid #F4F1EC; outline-offset: 3px; }
-.laes-indhold .ss-ai .ai-forkl { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: rgba(252,251,248,.10); border: 1px solid rgba(252,251,248,.18); }
-.laes-indhold .ss-ai .ai-forkl p, .laes-indhold .ss-ai .ss-ai-kilde { margin: 0; font: 500 .9375rem/1.5 var(--rund); color: rgba(244,241,236,.88); }
-.laes-indhold .ss-ai .ss-ai-kilde { margin-top: 14px; font-size: .875rem; }
-.laes-indhold .ss-ai .ai-forkl strong { color: #fff; }
-.laes-indhold .ss-ai .ai-forkl a { color: #fff; text-underline-offset: 3px; }
+.laes-indhold .ss-ai .ss-ai-kilde { margin: 14px 0 0; font: 500 .875rem/1.5 var(--rund); color: rgba(244,241,236,.88); }
+
+.laes-indhold .ss-ai .ai-forkl { position: absolute; z-index: 3; top: 76px; right: 22px; width: min(21rem, calc(100% - 44px)); box-sizing: border-box; padding: 14px 16px; border-radius: 14px; background: var(--a-flade); color: var(--nat); border: 1px solid var(--a-kant); box-shadow: 0 18px 40px -16px rgba(14,15,20,.6); text-align: left; }
+.laes-indhold .ss-ai .ai-forkl::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 56px; } 
+.laes-indhold .ss-ai .ai-forkl::after { content: ""; position: absolute; top: -7px; right: 16px; width: 12px; height: 12px; background: inherit; border: inherit; border-right: 0; border-bottom: 0; border-radius: 3px 0 0 0; transform: rotate(45deg); }
+.laes-indhold .ss-ai .ai-forkl p { margin: 0; font: 500 .9375rem/1.5 var(--rund); color: var(--nat); }
+.laes-indhold .ss-ai .ai-forkl strong { color: var(--nat); }
+.laes-indhold .ss-ai .ai-forkl a { color: var(--nat); font-weight: 600; text-underline-offset: 3px; }
+
+.laes-indhold .ss-ai:not(.tip-skjult):has(.ai-maerke:focus-visible, .laes-indhold .ai-forkl:focus-within) .ai-forkl[hidden] { display: block !important; }
+@media (hover: hover) {
+  .laes-indhold .ss-ai:not(.tip-skjult):has(.ai-maerke:hover, .laes-indhold .ai-forkl:hover) .ai-forkl[hidden] { display: block !important; }
+  .laes-indhold .ss-ai .ai-maerke:hover { background: rgba(252,251,248,.26); }
+}
 .laes-indhold .ss-ai .ai-forkl .ik { width: 14px; height: 14px; margin-left: 3px; vertical-align: -1px; }
 
 
@@ -244,7 +253,8 @@
 @media (prefers-reduced-motion: reduce) { .laes-indhold .ss-tal, .laes-indhold .ss-tal .k-pil, .laes-indhold .p-pil, .laes-indhold .ss-ai .ai-maerke { transition: none; } }
 @media (max-width: 599px) {
   .laes-indhold .ss-ai { padding: 22px 20px 20px; } .laes-indhold .ss-ai p { font-size: 1.0625rem; margin-right: 44px; } .laes-indhold .ss-ai .ai-maerke { top: 14px; right: 12px; }
-  .laes-indhold .ss-ai .ai-forkl p, .laes-indhold .ss-ai details p, .laes-indhold .ss-ai p + p, .laes-indhold .ss-ai .ss-ai-kilde { margin-right: 0; }
+  .laes-indhold .ss-ai .ai-forkl { top: 66px; right: 12px; width: calc(100% - 24px); }
+  .laes-indhold .ss-ai details p, .laes-indhold .ss-ai p + p, .laes-indhold .ss-ai .ss-ai-kilde { margin-right: 0; }
   .laes-indhold .ss-haendelser li { grid-template-columns: 44px minmax(0, 1fr); padding: 16px 18px; gap: 12px; } .laes-indhold .ss-rund { width: 44px; height: 44px; }
   .laes-indhold .ss-h { grid-column: 2; text-align: left; }
   .laes-indhold .ss-faner { gap: 6px; } .laes-indhold .ss-faner a { padding: 14px 10px; font-size: .875rem; flex: 1 0 auto; text-align: center; }
