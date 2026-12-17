@@ -45,6 +45,18 @@ function laesteStier(kilde, mappe = UNIT, rod = ROD) {
   return [...ud].map((s) => relative(rod, s));
 }
 
+// Filer, som et modul læser, allerede når det importeres: en konstant på øverste niveau med join(import.meta.dirname, …),
+// som en linje på øverste niveau giver til readFileSync eller existsSync. 17/12-2026 faldt avis/politikere.mjs stille
+// tilbage til {} i GitHub, fordi assets/politikere/fotos.json manglede på listen, og så fejlede fototesten.
+function modulLaeser(kilde, mappe) {
+  const ud = [];
+  const lit = (s) => [...s.matchAll(/"([^"]*)"/g)].map((m) => m[1]);
+  for (const [, navn, args] of kilde.matchAll(/^(?:export )?const (\w+) = join\(import\.meta\.dirname((?:\s*,\s*"[^"]*")+)\s*\)/gm)) {
+    if (new RegExp(`^\\S.*\\b(?:readFileSync|existsSync)\\(${navn}\\b`, "m").test(kilde)) ud.push(resolve(mappe, ...lit(args)));
+  }
+  return ud;
+}
+
 test("laesteStier finder join, import og hjælpere", () => {
   const kilde = `const ROD = join(import.meta.dirname, "..", "..");
 const json = async (sti) => JSON.parse(await readFile(join(ROD, sti), "utf8"));
@@ -58,12 +70,23 @@ await json(".well-known/a.json"); await readFile(join(ROD, "android", "b.json"))
   assert.ok(!daekket("identitet/a.png", ["/*", "!/identitet/"]));
 });
 
+test("modulLaeser finder filer, der læses ved import", () => {
+  const kilde = `const A = join(import.meta.dirname, "..", "assets", "x.json");
+export const X = existsSync(A) ? JSON.parse(readFileSync(A, "utf8")) : {};
+const B = join(import.meta.dirname, "..", "data", "y.json");
+async function f() { return readFile(B); }`;
+  assert.deepEqual(modulLaeser(kilde, "/r/avis"), ["/r/assets/x.json"]);
+});
+
 test("sparse-checkout i unit-jobbet dækker alle filer, som unittestene læser", async () => {
   const liste = await moenstre();
   const mangler = [];
   for (const f of (await readdir(UNIT)).filter((f) => f.endsWith(".mjs"))) {
     const kilde = await readFile(join(UNIT, f), "utf8");
-    for (const sti of laesteStier(kilde)) {
+    const moduler = laesteStier(kilde).filter((s) => s.endsWith(".mjs") && existsSync(join(ROD, s)));
+    const vedImport = (await Promise.all(moduler.map(async (m) => modulLaeser(await readFile(join(ROD, m), "utf8"), join(ROD, m, "..")))))
+      .flat().map((s) => relative(ROD, s));
+    for (const sti of [...laesteStier(kilde), ...vedImport]) {
       // Kun filer og mapper i repoet (ikke roden selv og ikke midlertidige filer uden for repoet)
       if (!sti || sti.startsWith("..") || !existsSync(join(ROD, sti))) continue;
       if (!daekket(sti, liste)) mangler.push(`${sti} (læses af tests/unit/${f})`);
