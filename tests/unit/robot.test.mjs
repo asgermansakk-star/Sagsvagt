@@ -52,7 +52,15 @@ const upload = (id) => {
 
 test("sagssiderne lægges op først og forsiderne, del/ og feeds til sidst", () => {
   const plads = (id) => alle.indexOf(upload(id));
-  const sager = ["upload1", "upload2", "upload3", "upload4", "upload5", "upload6", "upload7", "upload8"];
+  // 16 bidder sagssider (S) og 16 sags-json (J); hver bid skal kunne nå at blive færdig og gemt i én kørsel (17/12-2026)
+  const sager = ["S", "J"].flatMap((p) => Array.from({ length: 16 }, (_, i) => `upload${p}${String(i + 1).padStart(2, "0")}`));
+  for (const id of sager) {
+    const t = upload(id);
+    assert.match(t.tekst, /continue-on-error: true/, id);
+    assert.match(t.tekst, new RegExp(`state-name: \\.ftp-state-${id[6] === "S" ? "sag" : "json"}-${id.slice(7)}\\.json`), id);
+    assert.deepEqual(udelad(t), udelad(upload(id + "b")), `${id} og sit nye forsøg lægger det samme op`);
+    assert.match(alle[nr("Tjek uploaden")].tekst, new RegExp(`steps\\.${id}b\\.outcome`), id);
+  }
   for (const id of sager) {
     assert.ok(plads(id) < plads(id + "b"), `${id} før sit nye forsøg`);
     assert.ok(plads(id + "b") < plads("upload0"), `${id} før de øvrige filer`);
@@ -67,7 +75,7 @@ test("sagssiderne lægges op først og forsiderne, del/ og feeds til sidst", () 
 test("api/, .htaccess og de fælles filer lægges op før sagssiderne; af HTML-sider kun salgsbetingelserne (10/12-2026)", () => {
   const plads = (id) => alle.indexOf(upload(id));
   assert.ok(plads("uploadF") < plads("uploadFb"));
-  assert.ok(plads("uploadFb") < plads("upload1"), "før den første sagsbid");
+  assert.ok(plads("uploadFb") < plads("uploadS01"), "før den første sagsbid");
   for (const id of ["uploadF", "uploadFb"]) {
     const t = upload(id);
     assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**", "!salgsbetingelser.html", "!adresseprove/**"]);
@@ -101,7 +109,8 @@ test("forsiderne er i deres egen bid og ikke i de øvrige filer", () => {
   // Forsiderne venter, til sagerne og de øvrige filer er oppe
   assert.match(upload("upload9").tekst, /if: env\.FTP_SERVER != '' && steps\.sideroppe\.outputs\.ok == 'true'/);
   const oppe = alle.find((t) => t.id === "sideroppe");
-  for (let i = 0; i <= 8; i++) assert.match(oppe.tekst, new RegExp(`steps\\.upload${i}\\.outcome \\}\\}/\\$\\{\\{ steps\\.upload${i}b\\.outcome`));
+  const bidder = ["upload0", ...["S", "J"].flatMap((p) => Array.from({ length: 16 }, (_, i) => `upload${p}${String(i + 1).padStart(2, "0")}`))];
+  for (const id of bidder) assert.match(oppe.tekst, new RegExp(`steps\\.${id}\\.outcome \\}\\}/\\$\\{\\{ steps\\.${id}b\\.outcome`), id);
   // Tjek uploaden kender den nye bid
   assert.match(alle[nr("Tjek uploaden")].tekst, /steps\.upload9b\.outcome/);
 });

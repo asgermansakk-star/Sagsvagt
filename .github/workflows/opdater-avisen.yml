@@ -360,8 +360,11 @@ jobs:
         run: node avis/rene-adresser.mjs _deploy
 
       # Uploaden er delt i bidder med hver sin tilstandsfil. Hver bid gemmer, hvad der ligger på serveren, når den er
-      # færdig, så en kørsel, der rammer tidsgrænsen, ikke starter forfra næste gang. De ~21.500 sagssider og de lige
-      # så mange sags-json'er tager ellers over 5 timer, når alle sider ændres på én gang (nyt layout, 25/10-2026).
+      # færdig, så en kørsel, der rammer tidsgrænsen, ikke starter forfra næste gang. De ~47.000 sagssider og ~45.000
+      # sags-json'er tager over 10 timer, når alle sider ændres på én gang (nyt layout, pæne adresser). En bid, der ikke når
+      # at blive færdig, gemmer intet; 16/12-2026 stoppede en kørsel 5 minutter før enden af "h-k" (2¾ time), og alt det
+      # arbejde var spildt. Derfor 16 bidder af hver slags på højst ~3.500 filer (~45 min); m-q er større, fordi alle
+      # partisider i undermapper (parti-x.html) matches på filnavnet og havner dér. Bidderne dækker a-z uden overlap.
       # Bidderne er udeladt fra de andre bidder (der heller ikke sletter dem på serveren, fordi exclude også gælder dér).
       # Værktøjet er låst til den præcise commit bag v4.4.0, så en ændret udgave ikke kan læse FTP-koden.
       # Simply svarer af og til "421 Service temporarily unavailable". Hver bid får derfor et nyt forsøg efter 2 minutter.
@@ -429,8 +432,8 @@ jobs:
             !salgsbetingelser.html
             !adresseprove/**
 
-      - name: Upload sagssider a-g
-        id: upload1
+      - name: Upload sagssider a
+        id: uploadS01
         if: env.FTP_SERVER != ''
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -442,18 +445,18 @@ jobs:
           port: 21
           local-dir: ./_deploy/sag/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-a-g.json
+          state-name: .ftp-state-sag-01.json
           timeout: 120000
           exclude: |
-            [!a-g]*
+            [!a]*
 
-      - name: Vent 2 minutter (Upload sagssider a-g)
-        if: steps.upload1.outcome == 'failure'
+      - name: Vent 2 minutter (Upload sagssider a)
+        if: steps.uploadS01.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload sagssider a-g (nyt forsøg)
-        id: upload1b
-        if: steps.upload1.outcome == 'failure'
+      - name: Upload sagssider a (nyt forsøg)
+        id: uploadS01b
+        if: steps.uploadS01.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -464,13 +467,13 @@ jobs:
           port: 21
           local-dir: ./_deploy/sag/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-a-g.json
+          state-name: .ftp-state-sag-01.json
           timeout: 120000
           exclude: |
-            [!a-g]*
+            [!a]*
 
-      - name: Upload sagssider h-k
-        id: upload2
+      - name: Upload sagssider b-e
+        id: uploadS02
         if: env.FTP_SERVER != ''
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -482,18 +485,18 @@ jobs:
           port: 21
           local-dir: ./_deploy/sag/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-h-k.json
+          state-name: .ftp-state-sag-02.json
           timeout: 120000
           exclude: |
-            [!h-k]*
+            [!b-e]*
 
-      - name: Vent 2 minutter (Upload sagssider h-k)
-        if: steps.upload2.outcome == 'failure'
+      - name: Vent 2 minutter (Upload sagssider b-e)
+        if: steps.uploadS02.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload sagssider h-k (nyt forsøg)
-        id: upload2b
-        if: steps.upload2.outcome == 'failure'
+      - name: Upload sagssider b-e (nyt forsøg)
+        id: uploadS02b
+        if: steps.uploadS02.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -504,53 +507,13 @@ jobs:
           port: 21
           local-dir: ./_deploy/sag/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-h-k.json
+          state-name: .ftp-state-sag-02.json
           timeout: 120000
           exclude: |
-            [!h-k]*
+            [!b-e]*
 
-      - name: Upload sagssider l-r
-        id: upload3
-        if: env.FTP_SERVER != ''
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./_deploy/sag/
-          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-l-r.json
-          timeout: 120000
-          exclude: |
-            [!l-r]*
-
-      - name: Vent 2 minutter (Upload sagssider l-r)
-        if: steps.upload3.outcome == 'failure'
-        run: sleep 120
-
-      - name: Upload sagssider l-r (nyt forsøg)
-        id: upload3b
-        if: steps.upload3.outcome == 'failure'
-        continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./_deploy/sag/
-          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-l-r.json
-          timeout: 120000
-          exclude: |
-            [!l-r]*
-
-      - name: Upload sagssider s-z
-        id: upload4
+      - name: Upload sagssider f
+        id: uploadS03
         if: env.FTP_SERVER != ''
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -562,18 +525,18 @@ jobs:
           port: 21
           local-dir: ./_deploy/sag/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-s-z.json
+          state-name: .ftp-state-sag-03.json
           timeout: 120000
           exclude: |
-            [!s-z]*
+            [!f]*
 
-      - name: Vent 2 minutter (Upload sagssider s-z)
-        if: steps.upload4.outcome == 'failure'
+      - name: Vent 2 minutter (Upload sagssider f)
+        if: steps.uploadS03.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload sagssider s-z (nyt forsøg)
-        id: upload4b
-        if: steps.upload4.outcome == 'failure'
+      - name: Upload sagssider f (nyt forsøg)
+        id: uploadS03b
+        if: steps.uploadS03.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -584,13 +547,549 @@ jobs:
           port: 21
           local-dir: ./_deploy/sag/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
-          state-name: .ftp-state-s-z.json
+          state-name: .ftp-state-sag-03.json
           timeout: 120000
           exclude: |
-            [!s-z]*
+            [!f]*
 
-      - name: Upload sags-json a-g
-        id: upload5
+      - name: Upload sagssider g, i og j
+        id: uploadS04
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-04.json
+          timeout: 120000
+          exclude: |
+            [!gij]*
+
+      - name: Vent 2 minutter (Upload sagssider g, i og j)
+        if: steps.uploadS04.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider g, i og j (nyt forsøg)
+        id: uploadS04b
+        if: steps.uploadS04.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-04.json
+          timeout: 120000
+          exclude: |
+            [!gij]*
+
+      - name: Upload sagssider ha-he
+        id: uploadS05
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-05.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[!a-e]*
+
+      - name: Vent 2 minutter (Upload sagssider ha-he)
+        if: steps.uploadS05.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider ha-he (nyt forsøg)
+        id: uploadS05b
+        if: steps.uploadS05.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-05.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[!a-e]*
+
+      - name: Upload sagssider hf-hz
+        id: uploadS06
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-06.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[a-e]*
+
+      - name: Vent 2 minutter (Upload sagssider hf-hz)
+        if: steps.uploadS06.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider hf-hz (nyt forsøg)
+        id: uploadS06b
+        if: steps.uploadS06.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-06.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[a-e]*
+
+      - name: Upload sagssider k uden kk
+        id: uploadS07
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-07.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            kk*
+
+      - name: Vent 2 minutter (Upload sagssider k uden kk)
+        if: steps.uploadS07.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider k uden kk (nyt forsøg)
+        id: uploadS07b
+        if: steps.uploadS07.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-07.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            kk*
+
+      - name: Upload sagssider kk
+        id: uploadS08
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-08.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            k[!k]*
+
+      - name: Vent 2 minutter (Upload sagssider kk)
+        if: steps.uploadS08.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider kk (nyt forsøg)
+        id: uploadS08b
+        if: steps.uploadS08.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-08.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            k[!k]*
+
+      - name: Upload sagssider l
+        id: uploadS09
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-09.json
+          timeout: 120000
+          exclude: |
+            [!l]*
+
+      - name: Vent 2 minutter (Upload sagssider l)
+        if: steps.uploadS09.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider l (nyt forsøg)
+        id: uploadS09b
+        if: steps.uploadS09.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-09.json
+          timeout: 120000
+          exclude: |
+            [!l]*
+
+      - name: Upload sagssider m-q
+        id: uploadS10
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-10.json
+          timeout: 120000
+          exclude: |
+            [!m-q]*
+
+      - name: Vent 2 minutter (Upload sagssider m-q)
+        if: steps.uploadS10.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider m-q (nyt forsøg)
+        id: uploadS10b
+        if: steps.uploadS10.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-10.json
+          timeout: 120000
+          exclude: |
+            [!m-q]*
+
+      - name: Upload sagssider r
+        id: uploadS11
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-11.json
+          timeout: 120000
+          exclude: |
+            [!r]*
+
+      - name: Vent 2 minutter (Upload sagssider r)
+        if: steps.uploadS11.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider r (nyt forsøg)
+        id: uploadS11b
+        if: steps.uploadS11.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-11.json
+          timeout: 120000
+          exclude: |
+            [!r]*
+
+      - name: Upload sagssider sa-sl
+        id: uploadS12
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-12.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[!a-l]*
+
+      - name: Vent 2 minutter (Upload sagssider sa-sl)
+        if: steps.uploadS12.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider sa-sl (nyt forsøg)
+        id: uploadS12b
+        if: steps.uploadS12.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-12.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[!a-l]*
+
+      - name: Upload sagssider sm-sz
+        id: uploadS13
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-13.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[a-l]*
+
+      - name: Vent 2 minutter (Upload sagssider sm-sz)
+        if: steps.uploadS13.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider sm-sz (nyt forsøg)
+        id: uploadS13b
+        if: steps.uploadS13.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-13.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[a-l]*
+
+      - name: Upload sagssider t, u og w-z
+        id: uploadS14
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-14.json
+          timeout: 120000
+          exclude: |
+            [!tuw-z]*
+
+      - name: Vent 2 minutter (Upload sagssider t, u og w-z)
+        if: steps.uploadS14.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider t, u og w-z (nyt forsøg)
+        id: uploadS14b
+        if: steps.uploadS14.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-14.json
+          timeout: 120000
+          exclude: |
+            [!tuw-z]*
+
+      - name: Upload sagssider va-ve
+        id: uploadS15
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-15.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[!a-e]*
+
+      - name: Vent 2 minutter (Upload sagssider va-ve)
+        if: steps.uploadS15.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider va-ve (nyt forsøg)
+        id: uploadS15b
+        if: steps.uploadS15.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-15.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[!a-e]*
+
+      - name: Upload sagssider vf-vz
+        id: uploadS16
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-16.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[a-e]*
+
+      - name: Vent 2 minutter (Upload sagssider vf-vz)
+        if: steps.uploadS16.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sagssider vf-vz (nyt forsøg)
+        id: uploadS16b
+        if: steps.uploadS16.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/sag/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}sag/
+          state-name: .ftp-state-sag-16.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[a-e]*
+
+      - name: Upload sags-json a
+        id: uploadJ01
         if: env.FTP_SERVER != ''
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -602,18 +1101,18 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-a-g.json
+          state-name: .ftp-state-json-01.json
           timeout: 120000
           exclude: |
-            [!a-g]*
+            [!a]*
 
-      - name: Vent 2 minutter (Upload sags-json a-g)
-        if: steps.upload5.outcome == 'failure'
+      - name: Vent 2 minutter (Upload sags-json a)
+        if: steps.uploadJ01.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload sags-json a-g (nyt forsøg)
-        id: upload5b
-        if: steps.upload5.outcome == 'failure'
+      - name: Upload sags-json a (nyt forsøg)
+        id: uploadJ01b
+        if: steps.uploadJ01.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -624,13 +1123,13 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-a-g.json
+          state-name: .ftp-state-json-01.json
           timeout: 120000
           exclude: |
-            [!a-g]*
+            [!a]*
 
-      - name: Upload sags-json h-k
-        id: upload6
+      - name: Upload sags-json b-e
+        id: uploadJ02
         if: env.FTP_SERVER != ''
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -642,18 +1141,18 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-h-k.json
+          state-name: .ftp-state-json-02.json
           timeout: 120000
           exclude: |
-            [!h-k]*
+            [!b-e]*
 
-      - name: Vent 2 minutter (Upload sags-json h-k)
-        if: steps.upload6.outcome == 'failure'
+      - name: Vent 2 minutter (Upload sags-json b-e)
+        if: steps.uploadJ02.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload sags-json h-k (nyt forsøg)
-        id: upload6b
-        if: steps.upload6.outcome == 'failure'
+      - name: Upload sags-json b-e (nyt forsøg)
+        id: uploadJ02b
+        if: steps.uploadJ02.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -664,13 +1163,13 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-h-k.json
+          state-name: .ftp-state-json-02.json
           timeout: 120000
           exclude: |
-            [!h-k]*
+            [!b-e]*
 
-      - name: Upload sags-json l-r
-        id: upload7
+      - name: Upload sags-json f
+        id: uploadJ03
         if: env.FTP_SERVER != ''
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -682,18 +1181,18 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-l-r.json
+          state-name: .ftp-state-json-03.json
           timeout: 120000
           exclude: |
-            [!l-r]*
+            [!f]*
 
-      - name: Vent 2 minutter (Upload sags-json l-r)
-        if: steps.upload7.outcome == 'failure'
+      - name: Vent 2 minutter (Upload sags-json f)
+        if: steps.uploadJ03.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload sags-json l-r (nyt forsøg)
-        id: upload7b
-        if: steps.upload7.outcome == 'failure'
+      - name: Upload sags-json f (nyt forsøg)
+        id: uploadJ03b
+        if: steps.uploadJ03.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -704,13 +1203,13 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-l-r.json
+          state-name: .ftp-state-json-03.json
           timeout: 120000
           exclude: |
-            [!l-r]*
+            [!f]*
 
-      - name: Upload sags-json s-z
-        id: upload8
+      - name: Upload sags-json g, i og j
+        id: uploadJ04
         if: env.FTP_SERVER != ''
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
@@ -722,18 +1221,18 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-s-z.json
+          state-name: .ftp-state-json-04.json
           timeout: 120000
           exclude: |
-            [!s-z]*
+            [!gij]*
 
-      - name: Vent 2 minutter (Upload sags-json s-z)
-        if: steps.upload8.outcome == 'failure'
+      - name: Vent 2 minutter (Upload sags-json g, i og j)
+        if: steps.uploadJ04.outcome == 'failure'
         run: sleep 120
 
-      - name: Upload sags-json s-z (nyt forsøg)
-        id: upload8b
-        if: steps.upload8.outcome == 'failure'
+      - name: Upload sags-json g, i og j (nyt forsøg)
+        id: uploadJ04b
+        if: steps.uploadJ04.outcome == 'failure'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -744,12 +1243,507 @@ jobs:
           port: 21
           local-dir: ./_deploy/assets/sager/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
-          state-name: .ftp-state-s-z.json
+          state-name: .ftp-state-json-04.json
           timeout: 120000
           exclude: |
-            [!s-z]*
+            [!gij]*
 
-      # Alt andet end sagerne og forsiderne. Hed før "Upload til Simply (FTPS)" og kørte først; tilstandsfilen er den samme.
+      - name: Upload sags-json ha-he
+        id: uploadJ05
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-05.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[!a-e]*
+
+      - name: Vent 2 minutter (Upload sags-json ha-he)
+        if: steps.uploadJ05.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json ha-he (nyt forsøg)
+        id: uploadJ05b
+        if: steps.uploadJ05.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-05.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[!a-e]*
+
+      - name: Upload sags-json hf-hz
+        id: uploadJ06
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-06.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[a-e]*
+
+      - name: Vent 2 minutter (Upload sags-json hf-hz)
+        if: steps.uploadJ06.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json hf-hz (nyt forsøg)
+        id: uploadJ06b
+        if: steps.uploadJ06.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-06.json
+          timeout: 120000
+          exclude: |
+            [!h]*
+            h[a-e]*
+
+      - name: Upload sags-json k uden kk
+        id: uploadJ07
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-07.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            kk*
+
+      - name: Vent 2 minutter (Upload sags-json k uden kk)
+        if: steps.uploadJ07.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json k uden kk (nyt forsøg)
+        id: uploadJ07b
+        if: steps.uploadJ07.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-07.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            kk*
+
+      - name: Upload sags-json kk
+        id: uploadJ08
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-08.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            k[!k]*
+
+      - name: Vent 2 minutter (Upload sags-json kk)
+        if: steps.uploadJ08.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json kk (nyt forsøg)
+        id: uploadJ08b
+        if: steps.uploadJ08.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-08.json
+          timeout: 120000
+          exclude: |
+            [!k]*
+            k[!k]*
+
+      - name: Upload sags-json l
+        id: uploadJ09
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-09.json
+          timeout: 120000
+          exclude: |
+            [!l]*
+
+      - name: Vent 2 minutter (Upload sags-json l)
+        if: steps.uploadJ09.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json l (nyt forsøg)
+        id: uploadJ09b
+        if: steps.uploadJ09.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-09.json
+          timeout: 120000
+          exclude: |
+            [!l]*
+
+      - name: Upload sags-json m-q
+        id: uploadJ10
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-10.json
+          timeout: 120000
+          exclude: |
+            [!m-q]*
+
+      - name: Vent 2 minutter (Upload sags-json m-q)
+        if: steps.uploadJ10.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json m-q (nyt forsøg)
+        id: uploadJ10b
+        if: steps.uploadJ10.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-10.json
+          timeout: 120000
+          exclude: |
+            [!m-q]*
+
+      - name: Upload sags-json r
+        id: uploadJ11
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-11.json
+          timeout: 120000
+          exclude: |
+            [!r]*
+
+      - name: Vent 2 minutter (Upload sags-json r)
+        if: steps.uploadJ11.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json r (nyt forsøg)
+        id: uploadJ11b
+        if: steps.uploadJ11.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-11.json
+          timeout: 120000
+          exclude: |
+            [!r]*
+
+      - name: Upload sags-json sa-sl
+        id: uploadJ12
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-12.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[!a-l]*
+
+      - name: Vent 2 minutter (Upload sags-json sa-sl)
+        if: steps.uploadJ12.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json sa-sl (nyt forsøg)
+        id: uploadJ12b
+        if: steps.uploadJ12.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-12.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[!a-l]*
+
+      - name: Upload sags-json sm-sz
+        id: uploadJ13
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-13.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[a-l]*
+
+      - name: Vent 2 minutter (Upload sags-json sm-sz)
+        if: steps.uploadJ13.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json sm-sz (nyt forsøg)
+        id: uploadJ13b
+        if: steps.uploadJ13.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-13.json
+          timeout: 120000
+          exclude: |
+            [!s]*
+            s[a-l]*
+
+      - name: Upload sags-json t, u og w-z
+        id: uploadJ14
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-14.json
+          timeout: 120000
+          exclude: |
+            [!tuw-z]*
+
+      - name: Vent 2 minutter (Upload sags-json t, u og w-z)
+        if: steps.uploadJ14.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json t, u og w-z (nyt forsøg)
+        id: uploadJ14b
+        if: steps.uploadJ14.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-14.json
+          timeout: 120000
+          exclude: |
+            [!tuw-z]*
+
+      - name: Upload sags-json va-ve
+        id: uploadJ15
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-15.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[!a-e]*
+
+      - name: Vent 2 minutter (Upload sags-json va-ve)
+        if: steps.uploadJ15.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json va-ve (nyt forsøg)
+        id: uploadJ15b
+        if: steps.uploadJ15.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-15.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[!a-e]*
+
+      - name: Upload sags-json vf-vz
+        id: uploadJ16
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-16.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[a-e]*
+
+      - name: Vent 2 minutter (Upload sags-json vf-vz)
+        if: steps.uploadJ16.outcome == 'failure'
+        run: sleep 120
+
+      - name: Upload sags-json vf-vz (nyt forsøg)
+        id: uploadJ16b
+        if: steps.uploadJ16.outcome == 'failure'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./_deploy/assets/sager/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}assets/sager/
+          state-name: .ftp-state-json-16.json
+          timeout: 120000
+          exclude: |
+            [!v]*
+            v[a-e]*
+
       - name: Upload øvrige filer
         id: upload0
         if: env.FTP_SERVER != ''
@@ -816,14 +1810,38 @@ jobs:
         run: |
           OK=true
           case "${{ steps.upload0.outcome }}/${{ steps.upload0b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload0 er ikke oppe" ;; esac
-          case "${{ steps.upload1.outcome }}/${{ steps.upload1b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload1 er ikke oppe" ;; esac
-          case "${{ steps.upload2.outcome }}/${{ steps.upload2b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload2 er ikke oppe" ;; esac
-          case "${{ steps.upload3.outcome }}/${{ steps.upload3b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload3 er ikke oppe" ;; esac
-          case "${{ steps.upload4.outcome }}/${{ steps.upload4b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload4 er ikke oppe" ;; esac
-          case "${{ steps.upload5.outcome }}/${{ steps.upload5b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload5 er ikke oppe" ;; esac
-          case "${{ steps.upload6.outcome }}/${{ steps.upload6b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload6 er ikke oppe" ;; esac
-          case "${{ steps.upload7.outcome }}/${{ steps.upload7b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload7 er ikke oppe" ;; esac
-          case "${{ steps.upload8.outcome }}/${{ steps.upload8b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid upload8 er ikke oppe" ;; esac
+          case "${{ steps.uploadS01.outcome }}/${{ steps.uploadS01b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS01 er ikke oppe" ;; esac
+          case "${{ steps.uploadS02.outcome }}/${{ steps.uploadS02b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS02 er ikke oppe" ;; esac
+          case "${{ steps.uploadS03.outcome }}/${{ steps.uploadS03b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS03 er ikke oppe" ;; esac
+          case "${{ steps.uploadS04.outcome }}/${{ steps.uploadS04b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS04 er ikke oppe" ;; esac
+          case "${{ steps.uploadS05.outcome }}/${{ steps.uploadS05b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS05 er ikke oppe" ;; esac
+          case "${{ steps.uploadS06.outcome }}/${{ steps.uploadS06b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS06 er ikke oppe" ;; esac
+          case "${{ steps.uploadS07.outcome }}/${{ steps.uploadS07b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS07 er ikke oppe" ;; esac
+          case "${{ steps.uploadS08.outcome }}/${{ steps.uploadS08b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS08 er ikke oppe" ;; esac
+          case "${{ steps.uploadS09.outcome }}/${{ steps.uploadS09b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS09 er ikke oppe" ;; esac
+          case "${{ steps.uploadS10.outcome }}/${{ steps.uploadS10b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS10 er ikke oppe" ;; esac
+          case "${{ steps.uploadS11.outcome }}/${{ steps.uploadS11b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS11 er ikke oppe" ;; esac
+          case "${{ steps.uploadS12.outcome }}/${{ steps.uploadS12b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS12 er ikke oppe" ;; esac
+          case "${{ steps.uploadS13.outcome }}/${{ steps.uploadS13b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS13 er ikke oppe" ;; esac
+          case "${{ steps.uploadS14.outcome }}/${{ steps.uploadS14b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS14 er ikke oppe" ;; esac
+          case "${{ steps.uploadS15.outcome }}/${{ steps.uploadS15b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS15 er ikke oppe" ;; esac
+          case "${{ steps.uploadS16.outcome }}/${{ steps.uploadS16b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadS16 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ01.outcome }}/${{ steps.uploadJ01b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ01 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ02.outcome }}/${{ steps.uploadJ02b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ02 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ03.outcome }}/${{ steps.uploadJ03b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ03 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ04.outcome }}/${{ steps.uploadJ04b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ04 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ05.outcome }}/${{ steps.uploadJ05b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ05 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ06.outcome }}/${{ steps.uploadJ06b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ06 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ07.outcome }}/${{ steps.uploadJ07b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ07 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ08.outcome }}/${{ steps.uploadJ08b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ08 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ09.outcome }}/${{ steps.uploadJ09b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ09 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ10.outcome }}/${{ steps.uploadJ10b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ10 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ11.outcome }}/${{ steps.uploadJ11b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ11 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ12.outcome }}/${{ steps.uploadJ12b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ12 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ13.outcome }}/${{ steps.uploadJ13b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ13 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ14.outcome }}/${{ steps.uploadJ14b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ14 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ15.outcome }}/${{ steps.uploadJ15b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ15 er ikke oppe" ;; esac
+          case "${{ steps.uploadJ16.outcome }}/${{ steps.uploadJ16b.outcome }}" in success/*|*/success) ;; *) OK=false; echo "Bid uploadJ16 er ikke oppe" ;; esac
           echo "ok=$OK" >> "$GITHUB_OUTPUT"
 
       - name: Upload forsider, del og feeds (sidst)
@@ -885,14 +1903,38 @@ jobs:
         run: |
           if [ "${{ steps.uploadF.outcome }}" = failure ] && [ "${{ steps.uploadFb.outcome }}" != success ]; then echo "::error::Uploadbid uploadF (api, .htaccess og fælles filer) fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.upload0.outcome }}" = failure ] && [ "${{ steps.upload0b.outcome }}" != success ]; then echo "::error::Uploadbid upload0 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload1.outcome }}" = failure ] && [ "${{ steps.upload1b.outcome }}" != success ]; then echo "::error::Uploadbid upload1 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload2.outcome }}" = failure ] && [ "${{ steps.upload2b.outcome }}" != success ]; then echo "::error::Uploadbid upload2 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload3.outcome }}" = failure ] && [ "${{ steps.upload3b.outcome }}" != success ]; then echo "::error::Uploadbid upload3 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload4.outcome }}" = failure ] && [ "${{ steps.upload4b.outcome }}" != success ]; then echo "::error::Uploadbid upload4 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload5.outcome }}" = failure ] && [ "${{ steps.upload5b.outcome }}" != success ]; then echo "::error::Uploadbid upload5 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload6.outcome }}" = failure ] && [ "${{ steps.upload6b.outcome }}" != success ]; then echo "::error::Uploadbid upload6 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload7.outcome }}" = failure ] && [ "${{ steps.upload7b.outcome }}" != success ]; then echo "::error::Uploadbid upload7 fejlede to gange"; FEJL=1; fi
-          if [ "${{ steps.upload8.outcome }}" = failure ] && [ "${{ steps.upload8b.outcome }}" != success ]; then echo "::error::Uploadbid upload8 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS01.outcome }}" = failure ] && [ "${{ steps.uploadS01b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS01 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS02.outcome }}" = failure ] && [ "${{ steps.uploadS02b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS02 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS03.outcome }}" = failure ] && [ "${{ steps.uploadS03b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS03 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS04.outcome }}" = failure ] && [ "${{ steps.uploadS04b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS04 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS05.outcome }}" = failure ] && [ "${{ steps.uploadS05b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS05 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS06.outcome }}" = failure ] && [ "${{ steps.uploadS06b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS06 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS07.outcome }}" = failure ] && [ "${{ steps.uploadS07b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS07 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS08.outcome }}" = failure ] && [ "${{ steps.uploadS08b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS08 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS09.outcome }}" = failure ] && [ "${{ steps.uploadS09b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS09 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS10.outcome }}" = failure ] && [ "${{ steps.uploadS10b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS10 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS11.outcome }}" = failure ] && [ "${{ steps.uploadS11b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS11 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS12.outcome }}" = failure ] && [ "${{ steps.uploadS12b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS12 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS13.outcome }}" = failure ] && [ "${{ steps.uploadS13b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS13 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS14.outcome }}" = failure ] && [ "${{ steps.uploadS14b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS14 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS15.outcome }}" = failure ] && [ "${{ steps.uploadS15b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS15 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadS16.outcome }}" = failure ] && [ "${{ steps.uploadS16b.outcome }}" != success ]; then echo "::error::Uploadbid uploadS16 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ01.outcome }}" = failure ] && [ "${{ steps.uploadJ01b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ01 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ02.outcome }}" = failure ] && [ "${{ steps.uploadJ02b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ02 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ03.outcome }}" = failure ] && [ "${{ steps.uploadJ03b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ03 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ04.outcome }}" = failure ] && [ "${{ steps.uploadJ04b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ04 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ05.outcome }}" = failure ] && [ "${{ steps.uploadJ05b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ05 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ06.outcome }}" = failure ] && [ "${{ steps.uploadJ06b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ06 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ07.outcome }}" = failure ] && [ "${{ steps.uploadJ07b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ07 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ08.outcome }}" = failure ] && [ "${{ steps.uploadJ08b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ08 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ09.outcome }}" = failure ] && [ "${{ steps.uploadJ09b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ09 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ10.outcome }}" = failure ] && [ "${{ steps.uploadJ10b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ10 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ11.outcome }}" = failure ] && [ "${{ steps.uploadJ11b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ11 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ12.outcome }}" = failure ] && [ "${{ steps.uploadJ12b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ12 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ13.outcome }}" = failure ] && [ "${{ steps.uploadJ13b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ13 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ14.outcome }}" = failure ] && [ "${{ steps.uploadJ14b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ14 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ15.outcome }}" = failure ] && [ "${{ steps.uploadJ15b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ15 fejlede to gange"; FEJL=1; fi
+          if [ "${{ steps.uploadJ16.outcome }}" = failure ] && [ "${{ steps.uploadJ16b.outcome }}" != success ]; then echo "::error::Uploadbid uploadJ16 fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.upload9.outcome }}" = failure ] && [ "${{ steps.upload9b.outcome }}" != success ]; then echo "::error::Uploadbid upload9 (forsiderne) fejlede to gange"; FEJL=1; fi
           if [ "${{ steps.sideroppe.outputs.ok }}" != true ]; then echo "::error::Forsiderne blev ikke lagt op, fordi en anden bid mangler. De gamle forsider står stadig."; FEJL=1; fi
           exit ${FEJL:-0}
