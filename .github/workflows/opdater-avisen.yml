@@ -54,6 +54,10 @@ jobs:
     env:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
     steps:
+      # Bruges af tidsvagten før hver sagsbid (.github/scripts/uploadtid.sh)
+      - name: Husk starttidspunktet
+        run: echo "JOBSTART=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -368,6 +372,11 @@ jobs:
       # Bidderne er udeladt fra de andre bidder (der heller ikke sletter dem på serveren, fordi exclude også gælder dér).
       # Værktøjet er låst til den præcise commit bag v4.4.0, så en ændret udgave ikke kan læse FTP-koden.
       # Simply svarer af og til "421 Service temporarily unavailable". Hver bid får derfor et nyt forsøg efter 2 minutter.
+      # Tidsvagt (17/12-2026): en fuld genupload af sagssiderne (~37.000 filer, ~6½ time) når ikke igennem på 350 minutter,
+      # og jobbet blev stoppet midt i "m-q", så den bid gemte intet, og de øvrige filer og forsiderne kom ikke op. Før hver
+      # sags- og json-bid (og før dens nye forsøg) tjekker .github/scripts/uploadtid.sh, om bidden kan nå at blive færdig
+      # med 40 minutter til overs til resten. Ellers springes den over og lægges op i næste kørsel; de øvrige filer kommer
+      # op hver gang, og forsiderne venter som før, til alle bidder er oppe.
       # Rækkefølgen (efter de fælles filer, se nedenfor): sagssiderne og sags-json'erne, så de øvrige sider (kommuner, udvalg, billeder, CSS), og til
       # sidst forsiderne (index.html i alle mapper, vagt.html), de fælles dele i del/, feeds og sitemaps. Så linker
       # forsiden og feedene aldrig til sager, der ikke er lagt op endnu (før kunne det vare op til en time).
@@ -432,9 +441,14 @@ jobs:
             !salgsbetingelser.html
             !adresseprove/**
 
+      - name: Tid til bidden? (Upload sagssider a)
+        id: tidS01
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider a"
+
       - name: Upload sagssider a
         id: uploadS01
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS01.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -451,12 +465,15 @@ jobs:
             [!a]*
 
       - name: Vent 2 minutter (Upload sagssider a)
+        id: ventS01
         if: steps.uploadS01.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider a (nyt forsøg)"
 
       - name: Upload sagssider a (nyt forsøg)
         id: uploadS01b
-        if: steps.uploadS01.outcome == 'failure'
+        if: steps.uploadS01.outcome == 'failure' && steps.ventS01.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -472,9 +489,14 @@ jobs:
           exclude: |
             [!a]*
 
+      - name: Tid til bidden? (Upload sagssider b-e)
+        id: tidS02
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider b-e"
+
       - name: Upload sagssider b-e
         id: uploadS02
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS02.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -491,12 +513,15 @@ jobs:
             [!b-e]*
 
       - name: Vent 2 minutter (Upload sagssider b-e)
+        id: ventS02
         if: steps.uploadS02.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider b-e (nyt forsøg)"
 
       - name: Upload sagssider b-e (nyt forsøg)
         id: uploadS02b
-        if: steps.uploadS02.outcome == 'failure'
+        if: steps.uploadS02.outcome == 'failure' && steps.ventS02.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -512,9 +537,14 @@ jobs:
           exclude: |
             [!b-e]*
 
+      - name: Tid til bidden? (Upload sagssider f)
+        id: tidS03
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider f"
+
       - name: Upload sagssider f
         id: uploadS03
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS03.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -531,12 +561,15 @@ jobs:
             [!f]*
 
       - name: Vent 2 minutter (Upload sagssider f)
+        id: ventS03
         if: steps.uploadS03.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider f (nyt forsøg)"
 
       - name: Upload sagssider f (nyt forsøg)
         id: uploadS03b
-        if: steps.uploadS03.outcome == 'failure'
+        if: steps.uploadS03.outcome == 'failure' && steps.ventS03.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -552,9 +585,14 @@ jobs:
           exclude: |
             [!f]*
 
+      - name: Tid til bidden? (Upload sagssider g, i og j)
+        id: tidS04
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider g, i og j"
+
       - name: Upload sagssider g, i og j
         id: uploadS04
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS04.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -571,12 +609,15 @@ jobs:
             [!gij]*
 
       - name: Vent 2 minutter (Upload sagssider g, i og j)
+        id: ventS04
         if: steps.uploadS04.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider g, i og j (nyt forsøg)"
 
       - name: Upload sagssider g, i og j (nyt forsøg)
         id: uploadS04b
-        if: steps.uploadS04.outcome == 'failure'
+        if: steps.uploadS04.outcome == 'failure' && steps.ventS04.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -592,9 +633,14 @@ jobs:
           exclude: |
             [!gij]*
 
+      - name: Tid til bidden? (Upload sagssider ha-he)
+        id: tidS05
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider ha-he"
+
       - name: Upload sagssider ha-he
         id: uploadS05
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS05.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -612,12 +658,15 @@ jobs:
             h[!a-e]*
 
       - name: Vent 2 minutter (Upload sagssider ha-he)
+        id: ventS05
         if: steps.uploadS05.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider ha-he (nyt forsøg)"
 
       - name: Upload sagssider ha-he (nyt forsøg)
         id: uploadS05b
-        if: steps.uploadS05.outcome == 'failure'
+        if: steps.uploadS05.outcome == 'failure' && steps.ventS05.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -634,9 +683,14 @@ jobs:
             [!h]*
             h[!a-e]*
 
+      - name: Tid til bidden? (Upload sagssider hf-hz)
+        id: tidS06
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider hf-hz"
+
       - name: Upload sagssider hf-hz
         id: uploadS06
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS06.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -654,12 +708,15 @@ jobs:
             h[a-e]*
 
       - name: Vent 2 minutter (Upload sagssider hf-hz)
+        id: ventS06
         if: steps.uploadS06.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider hf-hz (nyt forsøg)"
 
       - name: Upload sagssider hf-hz (nyt forsøg)
         id: uploadS06b
-        if: steps.uploadS06.outcome == 'failure'
+        if: steps.uploadS06.outcome == 'failure' && steps.ventS06.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -676,9 +733,14 @@ jobs:
             [!h]*
             h[a-e]*
 
+      - name: Tid til bidden? (Upload sagssider k uden kk)
+        id: tidS07
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider k uden kk"
+
       - name: Upload sagssider k uden kk
         id: uploadS07
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS07.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -696,12 +758,15 @@ jobs:
             kk*
 
       - name: Vent 2 minutter (Upload sagssider k uden kk)
+        id: ventS07
         if: steps.uploadS07.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider k uden kk (nyt forsøg)"
 
       - name: Upload sagssider k uden kk (nyt forsøg)
         id: uploadS07b
-        if: steps.uploadS07.outcome == 'failure'
+        if: steps.uploadS07.outcome == 'failure' && steps.ventS07.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -718,9 +783,14 @@ jobs:
             [!k]*
             kk*
 
+      - name: Tid til bidden? (Upload sagssider kk)
+        id: tidS08
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider kk"
+
       - name: Upload sagssider kk
         id: uploadS08
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS08.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -738,12 +808,15 @@ jobs:
             k[!k]*
 
       - name: Vent 2 minutter (Upload sagssider kk)
+        id: ventS08
         if: steps.uploadS08.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider kk (nyt forsøg)"
 
       - name: Upload sagssider kk (nyt forsøg)
         id: uploadS08b
-        if: steps.uploadS08.outcome == 'failure'
+        if: steps.uploadS08.outcome == 'failure' && steps.ventS08.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -760,9 +833,14 @@ jobs:
             [!k]*
             k[!k]*
 
+      - name: Tid til bidden? (Upload sagssider l)
+        id: tidS09
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider l"
+
       - name: Upload sagssider l
         id: uploadS09
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS09.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -779,12 +857,15 @@ jobs:
             [!l]*
 
       - name: Vent 2 minutter (Upload sagssider l)
+        id: ventS09
         if: steps.uploadS09.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider l (nyt forsøg)"
 
       - name: Upload sagssider l (nyt forsøg)
         id: uploadS09b
-        if: steps.uploadS09.outcome == 'failure'
+        if: steps.uploadS09.outcome == 'failure' && steps.ventS09.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -800,9 +881,14 @@ jobs:
           exclude: |
             [!l]*
 
+      - name: Tid til bidden? (Upload sagssider m-q)
+        id: tidS10
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 80 "Upload sagssider m-q"
+
       - name: Upload sagssider m-q
         id: uploadS10
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS10.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -819,12 +905,15 @@ jobs:
             [!m-q]*
 
       - name: Vent 2 minutter (Upload sagssider m-q)
+        id: ventS10
         if: steps.uploadS10.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 80 "Upload sagssider m-q (nyt forsøg)"
 
       - name: Upload sagssider m-q (nyt forsøg)
         id: uploadS10b
-        if: steps.uploadS10.outcome == 'failure'
+        if: steps.uploadS10.outcome == 'failure' && steps.ventS10.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -840,9 +929,14 @@ jobs:
           exclude: |
             [!m-q]*
 
+      - name: Tid til bidden? (Upload sagssider r)
+        id: tidS11
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider r"
+
       - name: Upload sagssider r
         id: uploadS11
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS11.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -859,12 +953,15 @@ jobs:
             [!r]*
 
       - name: Vent 2 minutter (Upload sagssider r)
+        id: ventS11
         if: steps.uploadS11.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider r (nyt forsøg)"
 
       - name: Upload sagssider r (nyt forsøg)
         id: uploadS11b
-        if: steps.uploadS11.outcome == 'failure'
+        if: steps.uploadS11.outcome == 'failure' && steps.ventS11.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -880,9 +977,14 @@ jobs:
           exclude: |
             [!r]*
 
+      - name: Tid til bidden? (Upload sagssider sa-sl)
+        id: tidS12
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider sa-sl"
+
       - name: Upload sagssider sa-sl
         id: uploadS12
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS12.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -900,12 +1002,15 @@ jobs:
             s[!a-l]*
 
       - name: Vent 2 minutter (Upload sagssider sa-sl)
+        id: ventS12
         if: steps.uploadS12.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider sa-sl (nyt forsøg)"
 
       - name: Upload sagssider sa-sl (nyt forsøg)
         id: uploadS12b
-        if: steps.uploadS12.outcome == 'failure'
+        if: steps.uploadS12.outcome == 'failure' && steps.ventS12.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -922,9 +1027,14 @@ jobs:
             [!s]*
             s[!a-l]*
 
+      - name: Tid til bidden? (Upload sagssider sm-sz)
+        id: tidS13
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider sm-sz"
+
       - name: Upload sagssider sm-sz
         id: uploadS13
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS13.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -942,12 +1052,15 @@ jobs:
             s[a-l]*
 
       - name: Vent 2 minutter (Upload sagssider sm-sz)
+        id: ventS13
         if: steps.uploadS13.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider sm-sz (nyt forsøg)"
 
       - name: Upload sagssider sm-sz (nyt forsøg)
         id: uploadS13b
-        if: steps.uploadS13.outcome == 'failure'
+        if: steps.uploadS13.outcome == 'failure' && steps.ventS13.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -964,9 +1077,14 @@ jobs:
             [!s]*
             s[a-l]*
 
+      - name: Tid til bidden? (Upload sagssider t, u og w-z)
+        id: tidS14
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider t, u og w-z"
+
       - name: Upload sagssider t, u og w-z
         id: uploadS14
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS14.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -983,12 +1101,15 @@ jobs:
             [!tuw-z]*
 
       - name: Vent 2 minutter (Upload sagssider t, u og w-z)
+        id: ventS14
         if: steps.uploadS14.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider t, u og w-z (nyt forsøg)"
 
       - name: Upload sagssider t, u og w-z (nyt forsøg)
         id: uploadS14b
-        if: steps.uploadS14.outcome == 'failure'
+        if: steps.uploadS14.outcome == 'failure' && steps.ventS14.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1004,9 +1125,14 @@ jobs:
           exclude: |
             [!tuw-z]*
 
+      - name: Tid til bidden? (Upload sagssider va-ve)
+        id: tidS15
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider va-ve"
+
       - name: Upload sagssider va-ve
         id: uploadS15
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS15.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1024,12 +1150,15 @@ jobs:
             v[!a-e]*
 
       - name: Vent 2 minutter (Upload sagssider va-ve)
+        id: ventS15
         if: steps.uploadS15.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider va-ve (nyt forsøg)"
 
       - name: Upload sagssider va-ve (nyt forsøg)
         id: uploadS15b
-        if: steps.uploadS15.outcome == 'failure'
+        if: steps.uploadS15.outcome == 'failure' && steps.ventS15.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1046,9 +1175,14 @@ jobs:
             [!v]*
             v[!a-e]*
 
+      - name: Tid til bidden? (Upload sagssider vf-vz)
+        id: tidS16
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sagssider vf-vz"
+
       - name: Upload sagssider vf-vz
         id: uploadS16
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidS16.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1066,12 +1200,15 @@ jobs:
             v[a-e]*
 
       - name: Vent 2 minutter (Upload sagssider vf-vz)
+        id: ventS16
         if: steps.uploadS16.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sagssider vf-vz (nyt forsøg)"
 
       - name: Upload sagssider vf-vz (nyt forsøg)
         id: uploadS16b
-        if: steps.uploadS16.outcome == 'failure'
+        if: steps.uploadS16.outcome == 'failure' && steps.ventS16.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1088,9 +1225,14 @@ jobs:
             [!v]*
             v[a-e]*
 
+      - name: Tid til bidden? (Upload sags-json a)
+        id: tidJ01
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json a"
+
       - name: Upload sags-json a
         id: uploadJ01
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ01.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1107,12 +1249,15 @@ jobs:
             [!a]*
 
       - name: Vent 2 minutter (Upload sags-json a)
+        id: ventJ01
         if: steps.uploadJ01.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json a (nyt forsøg)"
 
       - name: Upload sags-json a (nyt forsøg)
         id: uploadJ01b
-        if: steps.uploadJ01.outcome == 'failure'
+        if: steps.uploadJ01.outcome == 'failure' && steps.ventJ01.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1128,9 +1273,14 @@ jobs:
           exclude: |
             [!a]*
 
+      - name: Tid til bidden? (Upload sags-json b-e)
+        id: tidJ02
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json b-e"
+
       - name: Upload sags-json b-e
         id: uploadJ02
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ02.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1147,12 +1297,15 @@ jobs:
             [!b-e]*
 
       - name: Vent 2 minutter (Upload sags-json b-e)
+        id: ventJ02
         if: steps.uploadJ02.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json b-e (nyt forsøg)"
 
       - name: Upload sags-json b-e (nyt forsøg)
         id: uploadJ02b
-        if: steps.uploadJ02.outcome == 'failure'
+        if: steps.uploadJ02.outcome == 'failure' && steps.ventJ02.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1168,9 +1321,14 @@ jobs:
           exclude: |
             [!b-e]*
 
+      - name: Tid til bidden? (Upload sags-json f)
+        id: tidJ03
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json f"
+
       - name: Upload sags-json f
         id: uploadJ03
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ03.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1187,12 +1345,15 @@ jobs:
             [!f]*
 
       - name: Vent 2 minutter (Upload sags-json f)
+        id: ventJ03
         if: steps.uploadJ03.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json f (nyt forsøg)"
 
       - name: Upload sags-json f (nyt forsøg)
         id: uploadJ03b
-        if: steps.uploadJ03.outcome == 'failure'
+        if: steps.uploadJ03.outcome == 'failure' && steps.ventJ03.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1208,9 +1369,14 @@ jobs:
           exclude: |
             [!f]*
 
+      - name: Tid til bidden? (Upload sags-json g, i og j)
+        id: tidJ04
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json g, i og j"
+
       - name: Upload sags-json g, i og j
         id: uploadJ04
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ04.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1227,12 +1393,15 @@ jobs:
             [!gij]*
 
       - name: Vent 2 minutter (Upload sags-json g, i og j)
+        id: ventJ04
         if: steps.uploadJ04.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json g, i og j (nyt forsøg)"
 
       - name: Upload sags-json g, i og j (nyt forsøg)
         id: uploadJ04b
-        if: steps.uploadJ04.outcome == 'failure'
+        if: steps.uploadJ04.outcome == 'failure' && steps.ventJ04.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1248,9 +1417,14 @@ jobs:
           exclude: |
             [!gij]*
 
+      - name: Tid til bidden? (Upload sags-json ha-he)
+        id: tidJ05
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json ha-he"
+
       - name: Upload sags-json ha-he
         id: uploadJ05
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ05.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1268,12 +1442,15 @@ jobs:
             h[!a-e]*
 
       - name: Vent 2 minutter (Upload sags-json ha-he)
+        id: ventJ05
         if: steps.uploadJ05.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json ha-he (nyt forsøg)"
 
       - name: Upload sags-json ha-he (nyt forsøg)
         id: uploadJ05b
-        if: steps.uploadJ05.outcome == 'failure'
+        if: steps.uploadJ05.outcome == 'failure' && steps.ventJ05.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1290,9 +1467,14 @@ jobs:
             [!h]*
             h[!a-e]*
 
+      - name: Tid til bidden? (Upload sags-json hf-hz)
+        id: tidJ06
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json hf-hz"
+
       - name: Upload sags-json hf-hz
         id: uploadJ06
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ06.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1310,12 +1492,15 @@ jobs:
             h[a-e]*
 
       - name: Vent 2 minutter (Upload sags-json hf-hz)
+        id: ventJ06
         if: steps.uploadJ06.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json hf-hz (nyt forsøg)"
 
       - name: Upload sags-json hf-hz (nyt forsøg)
         id: uploadJ06b
-        if: steps.uploadJ06.outcome == 'failure'
+        if: steps.uploadJ06.outcome == 'failure' && steps.ventJ06.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1332,9 +1517,14 @@ jobs:
             [!h]*
             h[a-e]*
 
+      - name: Tid til bidden? (Upload sags-json k uden kk)
+        id: tidJ07
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json k uden kk"
+
       - name: Upload sags-json k uden kk
         id: uploadJ07
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ07.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1352,12 +1542,15 @@ jobs:
             kk*
 
       - name: Vent 2 minutter (Upload sags-json k uden kk)
+        id: ventJ07
         if: steps.uploadJ07.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json k uden kk (nyt forsøg)"
 
       - name: Upload sags-json k uden kk (nyt forsøg)
         id: uploadJ07b
-        if: steps.uploadJ07.outcome == 'failure'
+        if: steps.uploadJ07.outcome == 'failure' && steps.ventJ07.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1374,9 +1567,14 @@ jobs:
             [!k]*
             kk*
 
+      - name: Tid til bidden? (Upload sags-json kk)
+        id: tidJ08
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json kk"
+
       - name: Upload sags-json kk
         id: uploadJ08
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ08.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1394,12 +1592,15 @@ jobs:
             k[!k]*
 
       - name: Vent 2 minutter (Upload sags-json kk)
+        id: ventJ08
         if: steps.uploadJ08.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json kk (nyt forsøg)"
 
       - name: Upload sags-json kk (nyt forsøg)
         id: uploadJ08b
-        if: steps.uploadJ08.outcome == 'failure'
+        if: steps.uploadJ08.outcome == 'failure' && steps.ventJ08.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1416,9 +1617,14 @@ jobs:
             [!k]*
             k[!k]*
 
+      - name: Tid til bidden? (Upload sags-json l)
+        id: tidJ09
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json l"
+
       - name: Upload sags-json l
         id: uploadJ09
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ09.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1435,12 +1641,15 @@ jobs:
             [!l]*
 
       - name: Vent 2 minutter (Upload sags-json l)
+        id: ventJ09
         if: steps.uploadJ09.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json l (nyt forsøg)"
 
       - name: Upload sags-json l (nyt forsøg)
         id: uploadJ09b
-        if: steps.uploadJ09.outcome == 'failure'
+        if: steps.uploadJ09.outcome == 'failure' && steps.ventJ09.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1456,9 +1665,14 @@ jobs:
           exclude: |
             [!l]*
 
+      - name: Tid til bidden? (Upload sags-json m-q)
+        id: tidJ10
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 80 "Upload sags-json m-q"
+
       - name: Upload sags-json m-q
         id: uploadJ10
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ10.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1475,12 +1689,15 @@ jobs:
             [!m-q]*
 
       - name: Vent 2 minutter (Upload sags-json m-q)
+        id: ventJ10
         if: steps.uploadJ10.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 80 "Upload sags-json m-q (nyt forsøg)"
 
       - name: Upload sags-json m-q (nyt forsøg)
         id: uploadJ10b
-        if: steps.uploadJ10.outcome == 'failure'
+        if: steps.uploadJ10.outcome == 'failure' && steps.ventJ10.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1496,9 +1713,14 @@ jobs:
           exclude: |
             [!m-q]*
 
+      - name: Tid til bidden? (Upload sags-json r)
+        id: tidJ11
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json r"
+
       - name: Upload sags-json r
         id: uploadJ11
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ11.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1515,12 +1737,15 @@ jobs:
             [!r]*
 
       - name: Vent 2 minutter (Upload sags-json r)
+        id: ventJ11
         if: steps.uploadJ11.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json r (nyt forsøg)"
 
       - name: Upload sags-json r (nyt forsøg)
         id: uploadJ11b
-        if: steps.uploadJ11.outcome == 'failure'
+        if: steps.uploadJ11.outcome == 'failure' && steps.ventJ11.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1536,9 +1761,14 @@ jobs:
           exclude: |
             [!r]*
 
+      - name: Tid til bidden? (Upload sags-json sa-sl)
+        id: tidJ12
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json sa-sl"
+
       - name: Upload sags-json sa-sl
         id: uploadJ12
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ12.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1556,12 +1786,15 @@ jobs:
             s[!a-l]*
 
       - name: Vent 2 minutter (Upload sags-json sa-sl)
+        id: ventJ12
         if: steps.uploadJ12.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json sa-sl (nyt forsøg)"
 
       - name: Upload sags-json sa-sl (nyt forsøg)
         id: uploadJ12b
-        if: steps.uploadJ12.outcome == 'failure'
+        if: steps.uploadJ12.outcome == 'failure' && steps.ventJ12.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1578,9 +1811,14 @@ jobs:
             [!s]*
             s[!a-l]*
 
+      - name: Tid til bidden? (Upload sags-json sm-sz)
+        id: tidJ13
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json sm-sz"
+
       - name: Upload sags-json sm-sz
         id: uploadJ13
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ13.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1598,12 +1836,15 @@ jobs:
             s[a-l]*
 
       - name: Vent 2 minutter (Upload sags-json sm-sz)
+        id: ventJ13
         if: steps.uploadJ13.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json sm-sz (nyt forsøg)"
 
       - name: Upload sags-json sm-sz (nyt forsøg)
         id: uploadJ13b
-        if: steps.uploadJ13.outcome == 'failure'
+        if: steps.uploadJ13.outcome == 'failure' && steps.ventJ13.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1620,9 +1861,14 @@ jobs:
             [!s]*
             s[a-l]*
 
+      - name: Tid til bidden? (Upload sags-json t, u og w-z)
+        id: tidJ14
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json t, u og w-z"
+
       - name: Upload sags-json t, u og w-z
         id: uploadJ14
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ14.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1639,12 +1885,15 @@ jobs:
             [!tuw-z]*
 
       - name: Vent 2 minutter (Upload sags-json t, u og w-z)
+        id: ventJ14
         if: steps.uploadJ14.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json t, u og w-z (nyt forsøg)"
 
       - name: Upload sags-json t, u og w-z (nyt forsøg)
         id: uploadJ14b
-        if: steps.uploadJ14.outcome == 'failure'
+        if: steps.uploadJ14.outcome == 'failure' && steps.ventJ14.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1660,9 +1909,14 @@ jobs:
           exclude: |
             [!tuw-z]*
 
+      - name: Tid til bidden? (Upload sags-json va-ve)
+        id: tidJ15
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json va-ve"
+
       - name: Upload sags-json va-ve
         id: uploadJ15
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ15.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1680,12 +1934,15 @@ jobs:
             v[!a-e]*
 
       - name: Vent 2 minutter (Upload sags-json va-ve)
+        id: ventJ15
         if: steps.uploadJ15.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json va-ve (nyt forsøg)"
 
       - name: Upload sags-json va-ve (nyt forsøg)
         id: uploadJ15b
-        if: steps.uploadJ15.outcome == 'failure'
+        if: steps.uploadJ15.outcome == 'failure' && steps.ventJ15.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1702,9 +1959,14 @@ jobs:
             [!v]*
             v[!a-e]*
 
+      - name: Tid til bidden? (Upload sags-json vf-vz)
+        id: tidJ16
+        if: env.FTP_SERVER != ''
+        run: sh .github/scripts/uploadtid.sh 50 "Upload sags-json vf-vz"
+
       - name: Upload sags-json vf-vz
         id: uploadJ16
-        if: env.FTP_SERVER != ''
+        if: env.FTP_SERVER != '' && steps.tidJ16.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
@@ -1722,12 +1984,15 @@ jobs:
             v[a-e]*
 
       - name: Vent 2 minutter (Upload sags-json vf-vz)
+        id: ventJ16
         if: steps.uploadJ16.outcome == 'failure'
-        run: sleep 120
+        run: |
+          sleep 120
+          sh .github/scripts/uploadtid.sh 50 "Upload sags-json vf-vz (nyt forsøg)"
 
       - name: Upload sags-json vf-vz (nyt forsøg)
         id: uploadJ16b
-        if: steps.uploadJ16.outcome == 'failure'
+        if: steps.uploadJ16.outcome == 'failure' && steps.ventJ16.outputs.ok == 'true'
         continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:

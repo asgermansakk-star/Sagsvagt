@@ -3,6 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
 const ROD = join(import.meta.dirname, "..", "..");
@@ -146,4 +149,43 @@ test("alle hentetrin fortsætter ved fejl, og en opsummering til sidst viser, hv
   assert.match(sidst.tekst, /run: node \.github\/scripts\/hentestatus\.mjs/);
   assert.match(sidst.tekst, /STEPS: \$\{\{ toJSON\(steps\) \}\}/);
   assert.match(sidst.tekst, /!cancelled\(\)/);
+});
+
+// 17/12-2026: en fuld genupload af sagssiderne (~37.000 filer, ~6½ time) når ikke igennem på 350 minutter. Jobbet blev
+// stoppet midt i "m-q" efter 61 minutter, så den bid gemte intet, og de øvrige filer og forsiderne kom aldrig op.
+test("en sags- eller json-bid startes kun, hvis den kan nå at blive færdig", () => {
+  assert.equal(alle[0].navn, "Husk starttidspunktet", "starttidspunktet er jobbets første trin");
+  assert.match(alle[0].tekst, /JOBSTART=\$\(date \+%s\)" >> "\$GITHUB_ENV"/);
+  const script = readFileSync(join(ROD, ".github", "scripts", "uploadtid.sh"), "utf8");
+  const graense = +script.match(/^GRAENSE=(\d+)$/m)[1];
+  assert.equal(graense, +yml.match(/\n {4}timeout-minutes: (\d+)\n/)[1], "tidsvagten kender jobbets tidsgrænse");
+  const sager = ["S", "J"].flatMap((p) => Array.from({ length: 16 }, (_, i) => `${p}${String(i + 1).padStart(2, "0")}`));
+  for (const k of sager) {
+    const tid = upload(`tid${k}`), vent = upload(`vent${k}`);
+    assert.ok(alle.indexOf(tid) === alle.indexOf(upload(`upload${k}`)) - 1, `tidsvagten lige før upload${k}`);
+    assert.match(tid.tekst, /run: sh \.github\/scripts\/uploadtid\.sh \d+ "/);
+    assert.match(upload(`upload${k}`).tekst, new RegExp(`if: env\\.FTP_SERVER != '' && steps\\.tid${k}\\.outputs\\.ok == 'true'`));
+    assert.match(vent.tekst, /sleep 120\n {10}sh \.github\/scripts\/uploadtid\.sh \d+ "/);
+    assert.match(upload(`upload${k}b`).tekst, new RegExp(`if: steps\\.upload${k}\\.outcome == 'failure' && steps\\.vent${k}\\.outputs\\.ok == 'true'`));
+  }
+  // Den store m-q-bid (~67 min) får mere tid end de andre
+  assert.match(upload("tidS10").tekst, /uploadtid\.sh 80 /);
+});
+
+test("tidsvagten siger nej, når der ikke er tid nok tilbage, og ja ellers", () => {
+  const mappe = mkdtempSync(join(tmpdir(), "uploadtid-"));
+  const svar = (jobstart, minutter) => {
+    const ud = join(mappe, "output");
+    writeFileSync(ud, "");
+    const env = { ...process.env, GITHUB_OUTPUT: ud };
+    delete env.JOBSTART;
+    if (jobstart !== undefined) env.JOBSTART = String(jobstart);
+    execFileSync("sh", [join(ROD, ".github", "scripts", "uploadtid.sh"), String(minutter), "Upload sagssider m-q"], { env, stdio: "pipe" });
+    return readFileSync(ud, "utf8").trim();
+  };
+  const nu = Math.floor(Date.now() / 1000);
+  assert.equal(svar(nu, 50), "ok=true", "lige startet");
+  assert.equal(svar(nu - 250 * 60, 80), "ok=false", "100 min tilbage er for lidt til 80 + reserven");
+  assert.equal(svar(nu - 250 * 60, 50), "ok=true", "100 min tilbage er nok til 50 + reserven");
+  assert.equal(svar(undefined, 50), "ok=true", "uden starttidspunkt startes bidden");
 });
