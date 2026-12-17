@@ -185,7 +185,9 @@ test("tidsvagten siger nej, når der ikke er tid nok tilbage, og ja ellers", () 
   };
   const nu = Math.floor(Date.now() / 1000);
   assert.equal(svar(nu, 50), "ok=true", "lige startet");
-  assert.equal(svar(nu - 250 * 60, 80), "ok=false", "100 min tilbage er for lidt til 80 + reserven");
-  assert.equal(svar(nu - 250 * 60, 50), "ok=true", "100 min tilbage er nok til 50 + reserven");
+  assert.equal(svar(nu - 200 * 60, 80), "ok=false", "150 min tilbage er for lidt til 80 + reserven");
+  assert.equal(svar(nu - 200 * 60, 50), "ok=true", "150 min tilbage er nok til 50 + reserven");
+  // Reserven skal kunne rumme de øvrige filer efter en stor ændring (op til ~7.000 filer, ~75 min) og forsiderne
+  assert.ok(+readFileSync(join(ROD, ".github", "scripts", "uploadtid.sh"), "utf8").match(/^RESERVE=(\d+)$/m)[1] >= 80);
   assert.equal(svar(undefined, 50), "ok=true", "uden starttidspunkt startes bidden");
 });

@@ -375,7 +375,8 @@ jobs:
       # Tidsvagt (17/12-2026): en fuld genupload af sagssiderne (~37.000 filer, ~6½ time) når ikke igennem på 350 minutter,
       # og jobbet blev stoppet midt i "m-q", så den bid gemte intet, og de øvrige filer og forsiderne kom ikke op. Før hver
       # sags- og json-bid (og før dens nye forsøg) tjekker .github/scripts/uploadtid.sh, om bidden kan nå at blive færdig
-      # med 40 minutter til overs til resten. Ellers springes den over og lægges op i næste kørsel; de øvrige filer kommer
+      # med 90 minutter til overs til resten (de øvrige filer kan efter en stor ændring tage ~75 min). Ellers springes
+      # den over og lægges op i næste kørsel; de øvrige filer kommer
       # op hver gang, og forsiderne venter som før, til alle bidder er oppe.
       # Rækkefølgen (efter de fælles filer, se nedenfor): sagssiderne og sags-json'erne, så de øvrige sider (kommuner, udvalg, billeder, CSS), og til
       # sidst forsiderne (index.html i alle mapper, vagt.html), de fælles dele i del/, feeds og sitemaps. Så linker
