@@ -378,6 +378,9 @@ export function udskilSkrevneBeslutninger(s) {
   return ud;
 }
 
+// Udvalg i mødeoversigten, der ikke holder møder, men er dokumenter (fx "Politikerhåndbogen")
+export const ikkeMoede = (udvalg) => /h[åa]ndbog/i.test(udvalg || "");
+
 // ---------- Én kommune ----------
 // rod, hent og tilTekst kan skiftes ud i testene (tests/unit/hent-firstagenda.test.mjs), så de kører uden net og pdftotext
 export async function hentKommune(k, { rod = ROD, hent = klient(k.base), tilTekst = pdfTilTekst } = {}) {
@@ -491,9 +494,11 @@ export async function hentKommune(k, { rod = ROD, hent = klient(k.base), tilTeks
   // Omvendt lægger nogle kommuner gamle referater op igen (Guldborgsund genudgav møder fra 2024 i august 2026);
   // et møde, der er over et år ældre end udgivelsen, er arkiv og ikke en nyhed.
   const pladsholder = (dato, lastmod) => Date.parse(dato) - Date.parse(lastmod) > 60 * 864e5 || Date.parse(lastmod) - Date.parse(dato) > 365 * 864e5;
+  // Nogle kommuner lægger håndbøger ud som et "udvalg" i mødeoversigten (Skanderborgs Politikerhåndbogen, dateret 1/1).
+  // Kapitlerne er ikke sager og skal hverken have egne sider eller resuméer.
   for (const [sid, s] of Object.entries(gemt.sager)) {
     const d = gemt.dokumenter[s.kilde.split("id=")[1]];
-    if (d && pladsholder(s.dato, d.lastmod)) delete gemt.sager[sid];
+    if (ikkeMoede(s.udvalg) || (d && pladsholder(s.dato, d.lastmod))) delete gemt.sager[sid];
   }
   // Beslutningen står i nogle kommuner inde i sidste afsnit i stedet for under sin egen overskrift
   for (const s of Object.values(gemt.sager)) { s.afsnit = udskilSkrevneBeslutninger(s); s.afsnit = udskilBeslutning(s); }

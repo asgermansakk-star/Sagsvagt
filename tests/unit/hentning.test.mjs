@@ -237,6 +237,21 @@ test("Kvalitet: alarm for tomme møder, manglende beslutninger og sammenklistred
   assert.deepEqual(vurder("Odense", { opdateret: dag, dokumenter: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i, dok(5)])), sager: sager(12, true) }, dag).alarmer, []);
 });
 
+test("FirstAgenda: en håndbog i mødeoversigten (Skanderborgs Politikerhåndbogen) bliver ikke til sager", async () => {
+  const slug = "skanderborg";
+  const haandbog = (nr) => ({ ...sag(slug, ids[1], nr), id: `${slug}-2027-01-01-politikerhaandbogen-${nr}`, udvalg: "Politikerhåndbogen", dato: "2027-01-01" });
+  const gemt = { parser: 3, sitemaps: {}, dokumenter: {
+    [ids[0]]: { lastmod: "2026-12-01", type: "referat", udvalg: "Økonomiudvalget", dato: "2026-12-01", punkter: 1, parser: 3 },
+    [ids[1]]: { lastmod: "2026-12-16", type: "dagsorden", udvalg: "Politikerhåndbogen", dato: "2027-01-01", punkter: 2, parser: 3 } },
+    sager: { a: sag(slug, ids[0], 1), h1: haandbog(1), h2: haandbog(2) } };
+  const d = await data(slug, gemt);
+  try {
+    const { hent } = falskHent([[ids[0], "2026-12-01"], [ids[1], "2026-12-16"]], {});
+    await hentKommune({ slug, kommune: "Skanderborg", base: BASE }, { rod: d.rod, hent, tilTekst });
+    assert.deepEqual(Object.keys((await d.laes()).sager), ["a"]);
+  } finally { await d.ryd(); }
+});
+
 test("FirstAgenda: et regionsråd gemmes i data/regioner/, så avisen ikke bygger det som en kommune", async () => {
   const rod = await mkdtemp(join(tmpdir(), "sagsvagt-test-"));
   try {
