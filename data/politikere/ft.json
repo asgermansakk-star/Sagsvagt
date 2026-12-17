@@ -1,5 +1,5 @@
 {
- "hentet": "2026-12-16T23:43:59.345Z",
+ "hentet": "2026-12-17T22:29:38.883Z",
  "kilde": "Folketingets Åbne Data (oda.ft.dk)",
  "medlemmer": [
   {
@@ -23,6 +23,14 @@
     "Udvalget til Prøvelse af Valgene"
    ],
    "seneste": [
+    {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
     {
      "type": "Beslutningsforslag",
      "nr": "B 4",
@@ -110,14 +118,6 @@
      "dato": "2026-12-03",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 23",
-     "titel": "Om ændring af frakendelsesmæssige sanktionsregler for udrykningskøretøjer.",
-     "dato": "2026-12-03",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
     }
    ]
   },
@@ -134,6 +134,22 @@
    "minister": false,
    "udvalg": [],
    "seneste": [
+    {
+     "type": "Beslutningsforslag",
+     "nr": "B 45",
+     "titel": "Om at erstatte den nuværende 24-årsregel med en differentieret aldersgrænse for ægtefællesammenføring.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
+     "type": "Beslutningsforslag",
+     "nr": "B 121",
+     "titel": "Om at igangsætte en analyse af tilskud på dagtilbudsområdet for at sikre, at pengene følger barnet.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
     {
      "type": "Beslutningsforslag",
      "nr": "B 55",
@@ -155,14 +171,6 @@
      "nr": "B 81",
      "titel": "Om forenkling af forsøgsordningen for selvkørende motorkøretøjer.",
      "dato": "2026-12-14",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 45",
-     "titel": "Om at erstatte den nuværende 24-årsregel med en differentieret aldersgrænse for ægtefællesammenføring.",
-     "dato": "2026-12-11",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     },
@@ -220,14 +228,6 @@
      "titel": "Om et individuelt tilvalg som betingelse for offentligt tilskud til elev- og studenterorganisationer.",
      "dato": "2026-12-02",
      "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "US 12",
-     "titel": "Om at sænke skatter og afgifter.",
-     "dato": "2026-11-27",
-     "rolle": "Spørger",
      "periode": 168
     }
    ]
@@ -365,7 +365,16 @@
     "Tilsynet i henhold til grundlovens § 71",
     "Udlændinge- og Integrationsudvalget"
    ],
-   "seneste": []
+   "seneste": [
+    {
+     "type": "Spørgsmål",
+     "nr": "S 465",
+     "titel": "Om en udbudsmodel på herbergsområdet?",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    }
+   ]
   },
   {
    "id": "ft-21360",
@@ -572,6 +581,14 @@
    ],
    "seneste": [
     {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 119",
      "titel": "Om at forbyde islamiske hovedtørklæder blandt offentligt ansatte samt elever og studerende på offentlige uddannelsesinstitutioner.",
@@ -656,14 +673,6 @@
      "nr": "B 26",
      "titel": "Om at ophæve dyrevelfærdslovens § 20 a.",
      "dato": "2026-12-03",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 17",
-     "titel": "Om frakendelse af indfødsret på grund af kriminalitet.",
-     "dato": "2026-11-27",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     }
@@ -1680,6 +1689,14 @@
    "seneste": [
     {
      "type": "Beslutningsforslag",
+     "nr": "B 120",
+     "titel": "Om skærpet kontrol med islamisk ekstremisme, antidemokratisk indoktrinering og negativ social kontrol på frie grundskoler.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
+     "type": "Beslutningsforslag",
      "nr": "B 106",
      "titel": "Om at gøre permanent opholdstilladelse betinget i 15 år efter tildeling.",
      "dato": "2026-12-16",
@@ -1762,14 +1779,6 @@
      "type": "Spørgsmål",
      "nr": "S 120",
      "titel": "Om ATP.",
-     "dato": "2026-07-08",
-     "rolle": "Spørger",
-     "periode": 167
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 119",
-     "titel": "Om ATP’s garantimodel.",
      "dato": "2026-07-08",
      "rolle": "Spørger",
      "periode": 167
@@ -1874,6 +1883,14 @@
    "seneste": [
     {
      "type": "Spørgsmål",
+     "nr": "S 441",
+     "titel": "Om at forbyde det muslimske tørklæde i skolen.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
      "nr": "S 386",
      "titel": "Om udlændinge der skylder staten penge for en fortrudt repatriering skal kunne få permanent ophold i Danmark.",
      "dato": "2026-12-16",
@@ -1918,14 +1935,6 @@
      "titel": "Om at lade hunde i verserende sager blive hos deres ejere under elektronisk overvågning.",
      "dato": "2026-12-11",
      "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 441",
-     "titel": "Om at forbyde det muslimske tørklæde i skolen.",
-     "dato": "2026-12-10",
-     "rolle": "Spørger",
      "periode": 168
     },
     {
@@ -2135,9 +2144,81 @@
    "seneste": [
     {
      "type": "Spørgsmål",
+     "nr": "S 418",
+     "titel": "Om at offentlige myndigheder altid påtager sig det fulde ansvar for fejl i digitale systemer og automatiserede arbejdsgange.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 440",
+     "titel": "Om anbefalingerne fra Ekspertudvalget for et veldrevet forsvar rustet til fremtiden",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
      "nr": "S 452",
      "titel": "Om at ændre planerne om yderligere anskaffelser af tunge morterer.",
-     "dato": "2026-12-16",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 432",
+     "titel": "Om at borgere i årevis må vente på afgørelser fra offentlige myndigheder.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 451",
+     "titel": "Om Skatteforvaltningen lever op til deres ansvar.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 447",
+     "titel": "Om at sikre en hurtigere og mere rimelig behandling af borgernes skattesager.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 445",
+     "titel": "Om Danmark har en tilstrækkelig sammenhængende og langsigtet strategi for Forsvarets materielindkøb.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 431",
+     "titel": "Om den kommunale økonomistyring.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 446",
+     "titel": "Om at prioritere nye materielanskaffelser, når Forsvaret har udfordringer med vedligeholdelse m.m. over eksisterende materiel.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 439",
+     "titel": "Om beslutningen om at prioritere droner og antidronevåben frem for yderligere kampvogne.",
+     "dato": "2026-12-17",
      "rolle": "Spørger",
      "periode": 168
     },
@@ -2154,78 +2235,6 @@
      "nr": "S 448",
      "titel": "Om at anke tabte retssager mod almindelige borgere.",
      "dato": "2026-12-16",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 4",
-     "titel": "Om åbenhed i forbindelse med Afghanistanudredningen (borgerforslag).",
-     "dato": "2026-12-16",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 422",
-     "titel": "Om det er tilstrækkeligt, at offentlige myndigheder blot skal genoptage eller omgøre sager, når de har begået alvorlige fejl.",
-     "dato": "2026-12-15",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 416",
-     "titel": "Om at private parkeringsselskaber ikke kan udnytte offentlige registre og myndighedernes systemer til at fremme egne interesser.",
-     "dato": "2026-12-15",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 415",
-     "titel": "Om klager over private parkeringsselskabers kontrolafgifter.",
-     "dato": "2026-12-15",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 414",
-     "titel": "Om private parkeringsselskabers urimelige kontrolafgifter, uklare parkeringsvilkår m.m.",
-     "dato": "2026-12-15",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 426",
-     "titel": "Om regeringens akutplan for at afhjælpe kapacitetsproblemerne i det danske elnet.",
-     "dato": "2026-12-15",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 436",
-     "titel": "Om kommunernes sagsbehandling ved anbringelse af børn.",
-     "dato": "2026-12-14",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 435",
-     "titel": "Om sagsbehandling i kommunerne.",
-     "dato": "2026-12-14",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 434",
-     "titel": "Om sagsbehandling i kommunerne.",
-     "dato": "2026-12-14",
      "rolle": "Spørger",
      "periode": 168
     }
@@ -2545,6 +2554,14 @@
    ],
    "seneste": [
     {
+     "type": "Beslutningsforslag",
+     "nr": "B 120",
+     "titel": "Om skærpet kontrol med islamisk ekstremisme, antidemokratisk indoktrinering og negativ social kontrol på frie grundskoler.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Spørgsmål",
      "nr": "S 344",
      "titel": "Om rentefradraget for boligejerne.",
@@ -2673,6 +2690,14 @@
    "seneste": [
     {
      "type": "Spørgsmål",
+     "nr": "S 463",
+     "titel": "Om differentieret moms.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
      "nr": "S 364",
      "titel": "Om at beskytte folkesundheden mod spredning af antibiotikaresistente bakterier fra danske svinebesætninger.",
      "dato": "2026-12-11",
@@ -2758,14 +2783,6 @@
      "dato": "2026-10-16",
      "rolle": "Spørger",
      "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 376",
-     "titel": "Om at ressourcestærke familier i stigende grad navigerer uden om eller foran de offentlige tilbud.",
-     "dato": "2026-09-24",
-     "rolle": "Spørger",
-     "periode": 167
     }
    ]
   },
@@ -2822,7 +2839,7 @@
      "type": "Spørgsmål",
      "nr": "S 460",
      "titel": "Om skat på krydstogtsgæster.",
-     "dato": "2026-12-16",
+     "dato": "2026-12-17",
      "rolle": "Spørger",
      "periode": 168
     },
@@ -2935,6 +2952,14 @@
    ],
    "seneste": [
     {
+     "type": "Beslutningsforslag",
+     "nr": "B 121",
+     "titel": "Om at igangsætte en analyse af tilskud på dagtilbudsområdet for at sikre, at pengene følger barnet.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Spørgsmål",
      "nr": "S 343",
      "titel": "Om at kommunerne skal føre tilsyn med sig selv på dagtilbudsområdet?",
@@ -3021,14 +3046,6 @@
      "dato": "2026-11-24",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 264",
-     "titel": "Om politiets pensionsanbringelser af hunde.",
-     "dato": "2026-09-02",
-     "rolle": "Spørger",
-     "periode": 167
     }
    ]
   },
@@ -3565,6 +3582,14 @@
    ],
    "seneste": [
     {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 119",
      "titel": "Om at forbyde islamiske hovedtørklæder blandt offentligt ansatte samt elever og studerende på offentlige uddannelsesinstitutioner.",
@@ -3648,14 +3673,6 @@
      "type": "Beslutningsforslag",
      "nr": "B 17",
      "titel": "Om frakendelse af indfødsret på grund af kriminalitet.",
-     "dato": "2026-11-27",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 16",
-     "titel": "Om at man ikke skal kunne snyde sig til et dansk statsborgerskab.",
      "dato": "2026-11-27",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
@@ -4036,6 +4053,14 @@
    ],
    "seneste": [
     {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 119",
      "titel": "Om at forbyde islamiske hovedtørklæder blandt offentligt ansatte samt elever og studerende på offentlige uddannelsesinstitutioner.",
@@ -4122,14 +4147,6 @@
      "dato": "2026-11-27",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 109",
-     "titel": "Om en Ældreombudsmand.",
-     "dato": "2026-11-26",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
     }
    ]
   },
@@ -4153,6 +4170,14 @@
     "Udvalget for Småøer"
    ],
    "seneste": [
+    {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
     {
      "type": "Beslutningsforslag",
      "nr": "B 12",
@@ -4222,14 +4247,6 @@
      "nr": "B 14",
      "titel": "Om genoptagelse og finansiering af efteruddannelsen for danske lærere i holocaustundervisning ved Yad Vashem i Israel.",
      "dato": "2026-11-12",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Lovforslag",
-     "nr": "L 96",
-     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
-     "dato": "2026-11-11",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     },
@@ -4863,6 +4880,14 @@
    "seneste": [
     {
      "type": "Beslutningsforslag",
+     "nr": "B 38",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
+     "type": "Beslutningsforslag",
      "nr": "B 4",
      "titel": "Om åbenhed i forbindelse med Afghanistanudredningen (borgerforslag).",
      "dato": "2026-12-16",
@@ -4922,14 +4947,6 @@
      "nr": "B 18",
      "titel": "Om licenskrav og klare regler for private parkeringsselskaber (borgerforslag).",
      "dato": "2026-11-27",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 38",
-     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
-     "dato": "2026-11-11",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     },
@@ -4996,7 +5013,7 @@
      "type": "Spørgsmål",
      "nr": "S 451",
      "titel": "Om Skatteforvaltningen lever op til deres ansvar.",
-     "dato": "2026-12-10",
+     "dato": "2026-12-17",
      "rolle": "Spørger",
      "periode": 168
     }
@@ -5419,6 +5436,14 @@
    "seneste": [
     {
      "type": "Beslutningsforslag",
+     "nr": "B 120",
+     "titel": "Om skærpet kontrol med islamisk ekstremisme, antidemokratisk indoktrinering og negativ social kontrol på frie grundskoler.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
+     "type": "Beslutningsforslag",
      "nr": "B 106",
      "titel": "Om at gøre permanent opholdstilladelse betinget i 15 år efter tildeling.",
      "dato": "2026-12-16",
@@ -5502,14 +5527,6 @@
      "nr": "S 179",
      "titel": "Om legetøj med kunstig intelligens.",
      "dato": "2026-11-16",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 129",
-     "titel": "Om gratis billetter til offentlige transport, når borgere andre steder mangler ordentlige tog- og busforbindelser,",
-     "dato": "2026-10-29",
      "rolle": "Spørger",
      "periode": 168
     }
@@ -5755,6 +5772,14 @@
    "seneste": [
     {
      "type": "Beslutningsforslag",
+     "nr": "B 45",
+     "titel": "Om at erstatte den nuværende 24-årsregel med en differentieret aldersgrænse for ægtefællesammenføring.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
+     "type": "Beslutningsforslag",
      "nr": "B 55",
      "titel": "Om, at flygtninge ikke skal kunne få permanent opholdstilladelse, direkte efter de har haft opholdstilladelse som flygtning i Danmark.",
      "dato": "2026-12-16",
@@ -5766,14 +5791,6 @@
      "nr": "B 44",
      "titel": "Om at bryde ATP’s monopol og give danskerne frit valg af pensionsselskab.",
      "dato": "2026-12-15",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 45",
-     "titel": "Om at erstatte den nuværende 24-årsregel med en differentieret aldersgrænse for ægtefællesammenføring.",
-     "dato": "2026-12-11",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     },
@@ -5903,6 +5920,14 @@
    "seneste": [
     {
      "type": "Beslutningsforslag",
+     "nr": "B 120",
+     "titel": "Om skærpet kontrol med islamisk ekstremisme, antidemokratisk indoktrinering og negativ social kontrol på frie grundskoler.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
+     "type": "Beslutningsforslag",
      "nr": "B 106",
      "titel": "Om at gøre permanent opholdstilladelse betinget i 15 år efter tildeling.",
      "dato": "2026-12-16",
@@ -5988,14 +6013,6 @@
      "dato": "2026-08-17",
      "rolle": "Spørger",
      "periode": 167
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 136",
-     "titel": "Om godkendelsesproceduren af lægemiddel daraxonrasib.",
-     "dato": "2026-07-14",
-     "rolle": "Spørger",
-     "periode": 167
     }
    ]
   },
@@ -6035,6 +6052,14 @@
     "Retsudvalget"
    ],
    "seneste": [
+    {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
     {
      "type": "Beslutningsforslag",
      "nr": "B 119",
@@ -6119,14 +6144,6 @@
      "type": "Beslutningsforslag",
      "nr": "B 23",
      "titel": "Om ændring af frakendelsesmæssige sanktionsregler for udrykningskøretøjer.",
-     "dato": "2026-12-03",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 26",
-     "titel": "Om at ophæve dyrevelfærdslovens § 20 a.",
      "dato": "2026-12-03",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
@@ -6542,6 +6559,22 @@
    ],
    "seneste": [
     {
+     "type": "Spørgsmål",
+     "nr": "S 456",
+     "titel": "Om Frederikssundmotorvejen.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
+     "nr": "S 455",
+     "titel": "Om Frederikssundmotorvejen.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 11",
      "titel": "Om udvisning af Mohamed Abdirahman Kahn.",
@@ -6555,22 +6588,6 @@
      "titel": "Om at indskrive retten til ernæringsbehandling i sundhedsloven.",
      "dato": "2026-12-14",
      "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 456",
-     "titel": "Om Frederikssundmotorvejen.",
-     "dato": "2026-12-14",
-     "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 455",
-     "titel": "Om Frederikssundmotorvejen.",
-     "dato": "2026-12-14",
-     "rolle": "Spørger",
      "periode": 168
     },
     {
@@ -6682,6 +6699,14 @@
    "seneste": [
     {
      "type": "Spørgsmål",
+     "nr": "S 464",
+     "titel": "Om at DSB bruger millioner på influencersamarbejder og technofester i S-tog.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
      "nr": "S 406",
      "titel": "Om artiklen »Bilen vendte om: »Du skal skriiiide. Du er i det forkerte område. Det her er Brabrand«.",
      "dato": "2026-12-11",
@@ -6766,14 +6791,6 @@
      "titel": "Om bedre muligheder for at starte og udvikle virksomhed for unge mellem 15 og 18 år.",
      "dato": "2026-11-20",
      "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 239",
-     "titel": "Om at DSB bruger penge på influencersamarbejder og stand up shows i togene på J-dag.",
-     "dato": "2026-11-17",
-     "rolle": "Spørger",
      "periode": 168
     }
    ]
@@ -7058,6 +7075,14 @@
    ],
    "seneste": [
     {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 119",
      "titel": "Om at forbyde islamiske hovedtørklæder blandt offentligt ansatte samt elever og studerende på offentlige uddannelsesinstitutioner.",
@@ -7144,14 +7169,6 @@
      "dato": "2026-12-03",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 17",
-     "titel": "Om frakendelse af indfødsret på grund af kriminalitet.",
-     "dato": "2026-11-27",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
     }
    ]
   },
@@ -7174,6 +7191,14 @@
     "Udlændinge- og Integrationsudvalget"
    ],
    "seneste": [
+    {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
     {
      "type": "Spørgsmål",
      "nr": "S 461",
@@ -7261,14 +7286,6 @@
      "dato": "2026-12-03",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 341",
-     "titel": "Om det nuværende tilbagebetalingsbeløb for repatrieringsydelse.",
-     "dato": "2026-12-02",
-     "rolle": "Spørger",
-     "periode": 168
     }
    ]
   },
@@ -7289,6 +7306,14 @@
     "Udlændinge- og Integrationsudvalget"
    ],
    "seneste": [
+    {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
     {
      "type": "Beslutningsforslag",
      "nr": "B 119",
@@ -7376,14 +7401,6 @@
      "dato": "2026-12-03",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 337",
-     "titel": "Om det er rimeligt, at udenlandske statsborgere kan leve på danske skatteborgeres regning i årevis.",
-     "dato": "2026-12-02",
-     "rolle": "Spørger",
-     "periode": 168
     }
    ]
   },
@@ -7409,6 +7426,14 @@
     "Transportudvalget"
    ],
    "seneste": [
+    {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
     {
      "type": "Beslutningsforslag",
      "nr": "B 119",
@@ -7494,14 +7519,6 @@
      "nr": "B 16",
      "titel": "Om at man ikke skal kunne snyde sig til et dansk statsborgerskab.",
      "dato": "2026-11-27",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 109",
-     "titel": "Om en Ældreombudsmand.",
-     "dato": "2026-11-26",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     }
@@ -7932,6 +7949,14 @@
    ],
    "seneste": [
     {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 119",
      "titel": "Om at forbyde islamiske hovedtørklæder blandt offentligt ansatte samt elever og studerende på offentlige uddannelsesinstitutioner.",
@@ -8017,14 +8042,6 @@
      "titel": "Om en stigning i tildelingen af førtidspension til ikkedanske statsborgere.",
      "dato": "2026-11-27",
      "rolle": "Spørger",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 17",
-     "titel": "Om frakendelse af indfødsret på grund af kriminalitet.",
-     "dato": "2026-11-27",
-     "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     }
    ]
@@ -8179,6 +8196,14 @@
    ],
    "seneste": [
     {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 119",
      "titel": "Om at forbyde islamiske hovedtørklæder blandt offentligt ansatte samt elever og studerende på offentlige uddannelsesinstitutioner.",
@@ -8264,14 +8289,6 @@
      "titel": "Om at ophæve dyrevelfærdslovens § 20 a.",
      "dato": "2026-12-03",
      "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 342",
-     "titel": "Om at udenlandske statsborgere skal kunne få offentlige kontante ydelser i Danmark.",
-     "dato": "2026-12-02",
-     "rolle": "Spørger",
      "periode": 168
     }
    ]
@@ -8797,6 +8814,14 @@
    "seneste": [
     {
      "type": "Beslutningsforslag",
+     "nr": "B 45",
+     "titel": "Om at erstatte den nuværende 24-årsregel med en differentieret aldersgrænse for ægtefællesammenføring.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
+     "type": "Beslutningsforslag",
      "nr": "B 55",
      "titel": "Om, at flygtninge ikke skal kunne få permanent opholdstilladelse, direkte efter de har haft opholdstilladelse som flygtning i Danmark.",
      "dato": "2026-12-16",
@@ -8808,14 +8833,6 @@
      "nr": "B 44",
      "titel": "Om at bryde ATP’s monopol og give danskerne frit valg af pensionsselskab.",
      "dato": "2026-12-15",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 45",
-     "titel": "Om at erstatte den nuværende 24-årsregel med en differentieret aldersgrænse for ægtefællesammenføring.",
-     "dato": "2026-12-11",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
     },
@@ -9435,6 +9452,14 @@
    ],
    "seneste": [
     {
+     "type": "Lovforslag",
+     "nr": "L 96",
+     "titel": "Om fratagelse af dansk indfødsret for Nkumba Ludovic Tshiembe.",
+     "dato": "2026-12-17",
+     "rolle": "Forslagsstiller (priv.)",
+     "periode": 168
+    },
+    {
      "type": "Beslutningsforslag",
      "nr": "B 119",
      "titel": "Om at forbyde islamiske hovedtørklæder blandt offentligt ansatte samt elever og studerende på offentlige uddannelsesinstitutioner.",
@@ -9518,14 +9543,6 @@
      "type": "Beslutningsforslag",
      "nr": "B 17",
      "titel": "Om frakendelse af indfødsret på grund af kriminalitet.",
-     "dato": "2026-11-27",
-     "rolle": "Forslagsstiller (priv.)",
-     "periode": 168
-    },
-    {
-     "type": "Beslutningsforslag",
-     "nr": "B 16",
-     "titel": "Om at man ikke skal kunne snyde sig til et dansk statsborgerskab.",
      "dato": "2026-11-27",
      "rolle": "Forslagsstiller (priv.)",
      "periode": 168
@@ -11081,6 +11098,14 @@
    "seneste": [
     {
      "type": "Spørgsmål",
+     "nr": "S 466",
+     "titel": "Om at mere end halvdelen af kommunerne ikke kan tilbyde reelt frit valg af plejebolig.",
+     "dato": "2026-12-17",
+     "rolle": "Spørger",
+     "periode": 168
+    },
+    {
+     "type": "Spørgsmål",
      "nr": "S 462",
      "titel": "Om at brugertilfredsheden ikke kommer til at fremgå af Plejeoverblikket.",
      "dato": "2026-12-16",
@@ -11166,14 +11191,6 @@
      "dato": "2026-10-21",
      "rolle": "Spørger",
      "periode": 168
-    },
-    {
-     "type": "Spørgsmål",
-     "nr": "S 288",
-     "titel": "Om artiklen »Lussing til solcelleejere: Hænger på regning for sparet elafgift«.",
-     "dato": "2026-09-10",
-     "rolle": "Spørger",
-     "periode": 167
     }
    ]
   },
