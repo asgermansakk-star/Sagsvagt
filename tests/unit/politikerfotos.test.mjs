@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findFoto } from "../../avis/hent-politikerfotos.mjs";
+import { findFoto, pressefoto, oestNoegle, KREDIT, EGNE } from "../../avis/hent-politikerfotos.mjs";
 import { foto, FOTOS } from "../../avis/politikere.mjs";
 
 const H = { esc: (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;") };
@@ -28,4 +28,30 @@ test("fotos: kreditlinje følger altid fotoet, og uden foto står partimærket",
   assert.equal(uden.kredit, "");
   assert.match(uden.billede, /class="pl-parti"/);
   for (const v of Object.values(FOTOS)) assert.match(v.kredit, /^Foto: \S/);
+});
+
+test("fotos: Borgerrepræsentationens pressefoto tages fra afsnittet Pressefoto, ikke fra sidens andre billeder", () => {
+  const side = `<img src="/sites/default/files/styles/4_3_696px/public/2026-01/A_B_0553.jpg?itok=x">
+<section class="paragraph--type--download-files"><h2 class="field" id="paragraph-download-files-title">
+  Pressefoto
+</h2><div><a href="/sites/default/files/2026-02/A_B.jpg" type="image/jpeg">A_B.jpg</a></div></section>
+<section><a href="/sites/default/files/andet.jpg">andet</a></section>`;
+  assert.equal(pressefoto(side), "/sites/default/files/2026-02/A_B.jpg");
+  assert.equal(pressefoto(`<img src="/sites/default/files/x.jpg"><h2>Udvalg</h2>`), null);
+});
+
+test("fotos: Region Østdanmarks filnavne giver navnet, også med stavefejl og accenter", () => {
+  assert.equal(oestNoegle("lars-gaardhoej-region-oestdanmark"), "lars-gaardhoej");
+  assert.equal(oestNoegle("laila-kildesgaard-region-oestdanmarl"), "laila-kildesgaard");
+  assert.equal(oestNoegle("bruno-jerup-region-oestdamark"), "bruno-jerup");
+  assert.equal(oestNoegle("julie-hoff-soerensen-julie-hoff-soerensen"), "julie-hoff-soerensen");
+  assert.equal(oestNoegle("ren%C3%A9-danielsson-region-oestdanmark"), "rene-danielsson");
+  const f = new Map([["guel-oezcan", "a"], ["rene-danielsson", "b"]]);
+  assert.equal(findFoto("gul-oezcan", f), "a");
+  assert.equal(findFoto("rene-danielsson", f), "b");
+});
+
+test("fotos: alle kreditlinjer, også de tilsendte, begynder med Foto:", () => {
+  for (const k of [...Object.values(KREDIT), ...EGNE.map((e) => e.kredit)]) assert.match(k, /^Foto: \S/);
+  assert.equal(KREDIT.kbh, "Foto: Claudia Dons");
 });

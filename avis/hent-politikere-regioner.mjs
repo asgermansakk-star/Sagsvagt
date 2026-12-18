@@ -3,7 +3,7 @@
 //   Nordjylland:  rn.dk/Politik/De-regionale-politikere + hvert medlems side ("Medlem af")
 //   Midtjylland:  rm.dk/.../regionsradets-medlemmer + hvert medlems profil ("Jeg er udpeget af Region Midtjylland til")
 //   Syddanmark:   regionsyddanmark.dk/politik/regionsradet/regionsradets-medlemmer + hvert medlems side ("Medlem af")
-//   Østdanmark:   regionoest.dk/politik/regionsraadet/regionsraadets-medlemmer (ingen medlemssider); udvalgsposterne
+//   Østdanmark:   regionoest.dk/politik/politiske-udvalg/regionsraadet/regionsraadets-medlemmer (flyttet 16/12-2026) (ingen medlemssider); udvalgsposterne
 //                 læses af siderne for forretningsudvalget, udvalget for regional udvikling og de tre underudvalg.
 // Alle fire robots.txt tillader stierne (13/12-2026). Vi spørger høfligt: én forespørgsel ad gangen med pause imellem.
 // Kan en regions liste ikke hentes eller læses, får regionen medlemmer: [] og en fejl; der opfindes ingen medlemmer.
@@ -98,7 +98,7 @@ const KILDE = {
   "region-nordjylland": "https://rn.dk/Politik/De-regionale-politikere",
   "region-midtjylland": "https://www.rm.dk/politik/udvalg-og-modefora/politiske-udvalg/regionsradet/regionsradets-medlemmer/",
   "region-syddanmark": "https://regionsyddanmark.dk/politik/regionsradet/regionsradets-medlemmer",
-  "region-oestdanmark": "https://www.regionoest.dk/politik/regionsraadet/regionsraadets-medlemmer",
+  "region-oestdanmark": "https://www.regionoest.dk/politik/politiske-udvalg/regionsraadet/regionsraadets-medlemmer",
 };
 
 async function nordjylland() {
@@ -192,7 +192,7 @@ async function syddanmark() {
 }
 
 // ---------- Region Østdanmark ----------
-const OEST = "https://www.regionoest.dk/politik";
+const OEST = "https://www.regionoest.dk/politik/politiske-udvalg"; // regionen flyttede sine politiksider herned 16/12-2026
 const navnNoegle = (s) => ren(s).toLowerCase().replace(/[\s\-–.]/g, "");
 function afstand(a, b) {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -249,7 +249,7 @@ async function oestdanmark() {
   } catch (e) { console.warn(`  Østdanmark: forretningsudvalget kunne ikke læses (${e.message})`); }
   // Udvalg og sundhedsråd med en punktliste: "Line Ervolder (C), formand". Sundhedsrådenes kommunale medlemmer
   // ("Sine Heltberg, Frederiksberg (A)") har kommunen efter et komma og springes over.
-  for (const sti of ["udvalget-for-regional-udvikling", "underudvalg/underudvalg-for-sundhedsplanlaegning",
+  for (const sti of ["staaende-udvalg/udvalget-for-regional-udvikling", "underudvalg/underudvalg-for-sundhedsplanlaegning",
     "underudvalg/underudvalg-for-psykiatri-og-sociale-indsatser", "underudvalg/underudvalg-for-forebyggelse",
     ...["midt-og-vestsjaelland", "oestsjaelland-og-oeerne", "nordsjaelland", "koebenhavns-omegn-nord", "amager-og-vestegnen", "hovedstaden"]
       .map((x) => `sundhedsraadene/sundhedsraad-${x}`)]) {
