@@ -787,7 +787,7 @@ async function main() {
 
   // Papirforsiden på sagsvagt.dk (vagt.html): Dagens sag, collagen og seks nye sager (avis/forside.mjs). Skrives i del/ af bygFaelles.
   const jsonFil = (sti) => readFile(join(ROD, sti), "utf8").then(JSON.parse).catch(() => ({}));
-  forsidePapir = forsideDele({ sager, gitter, top, idag: IDAG, hoeringer: (await jsonFil("assets/naerhed.json")).hoeringer, valg: await jsonFil("avis/forside.json"), H });
+  forsidePapir = forsideDele({ sager, gitter, top, idag: IDAG, hoeringer: (await jsonFil("assets/naerhed.json")).hoeringer, valg: await jsonFil("avis/forside.json"), H, flere: unikTitel(nyheder.filter((s) => s !== top && tt(s) !== tt(top))) });
   forsidePapir.tal = forsideTal({ sager: alleSager, kommuner: (await jsonFil("kommune/aabne.json")).length || new Set(alleSager.map((s) => s.kommune || "København")).size, idag: IDAG });
 
   // Sagssider

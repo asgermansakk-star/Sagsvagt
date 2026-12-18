@@ -49,7 +49,7 @@ const unikke = (liste) => [...new Map(liste.map((s) => [s.id, s])).values()];
 export const statusOrd = (s) => (s.status === "besluttet" ? "Besluttet" : s.status === "kommer" ? "På dagsordenen" : "Behandlet");
 const hvornaar = (s) => s.status === "kommer" ? `Til beslutning ${ugedag(s.dato)} ${dag(s.dato)}` : `${statusOrd(s)} ${dag(s.dato)}`;
 
-export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {}, H }) {
+export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {}, H, flere = [] }) {
   const { esc, hvorNavn, billedeSti } = H, href = (s) => `/${s.url}`;
   const leder = dagensSag({ sager, top, idag, valg });
   if (!leder) return { collage: "", sager: "" };
@@ -104,7 +104,10 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   const mulige = [top, ...gitter].filter((s) => s && s.id !== leder.id);
   const nyeste = [...mulige].sort((a, b) => b.dato.localeCompare(a.dato) || (b.score || 0) - (a.score || 0)).slice(0, NYE);
   const vigtigste = [...mulige].sort((a, b) => (b.dato >= graense) - (a.dato >= graense) || (b.score || 0) - (a.score || 0));
-  for (const s of [...nyeste, ...vigtigste]) {
+  // Har et stort møde fyldt hele gitteret (fx Borgerrepræsentationen 17/12-2026: de 72 nyeste kom fra to udvalg), fyldes der
+  // op fra de øvrige sager (flere) med samme regler, så der stadig står seks (Testpipeline 18/12-2026)
+  const fyld = flere.filter((s) => s && s.id !== leder.id && !mulige.includes(s)).sort((a, b) => (b.dato >= graense) - (a.dato >= graense) || (b.score || 0) - (a.score || 0));
+  for (const s of [...nyeste, ...vigtigste, ...fyld]) {
     if (kort.length >= ANTAL) break;
     if (kort.includes(s) || s.id === leder.id || s.titel.toLowerCase() === leder.titel.toLowerCase()) continue;
     if (kort.filter((x) => x.udvalg === s.udvalg).length >= (H.erLokaludvalg(s.udvalg) ? 1 : 2)) continue;

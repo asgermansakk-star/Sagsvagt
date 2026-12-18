@@ -90,6 +90,18 @@ test("højst seks sager, to pr. udvalg og én pr. lokaludvalg, og aldrig Dagens 
   assert.doesNotMatch(sager, /<h3><a href="\/sag\/a\.html/);
 });
 
+test("fylder et stort møde hele gitteret, hentes resten fra de øvrige sager, så der stadig står seks", () => {
+  // Borgerrepræsentationen 17/12-2026: de 72 nyeste sager kom fra to udvalg, og forsiden fik kun fire (Testpipeline 18/12)
+  const br = [...Array(70)].map((_, n) => sag(`b${n}`, { udvalg: "Borgerrepræsentationen", dato: "2026-11-21" }));
+  const su = [...Array(2)].map((_, n) => sag(`s${n}`, { udvalg: "Sundhedsudvalget", dato: "2026-11-21" }));
+  const aeldre = [...Array(4)].map((_, n) => sag(`x${n}`, { udvalg: `Udvalg ${n}`, dato: "2026-11-12" }));
+  const gitter = [...br.slice(1), ...su];
+  assert.equal(forsideDele({ sager: [kommer], gitter, top: br[0], idag, valg, H }).sager.match(/<article/g).length, 4);
+  const { sager } = forsideDele({ sager: [kommer], gitter, top: br[0], idag, valg, H, flere: [...gitter, ...aeldre] });
+  assert.equal(sager.match(/<article/g).length, 6);
+  assert.equal(sager.match(/<h3><a href="\/sag\/x\d/g)?.length, 2);
+});
+
 test("de to nyeste sager kommer med, selv om de vejer mindst", () => {
   const gamle = [...Array(8)].map((_, n) => sag(`g${n}`, { udvalg: `Udvalg ${n}`, dato: "2026-11-15", score: 50 + n }));
   const nye = [sag("n1", { udvalg: "Nyt 1", dato: "2026-11-21", score: 0 }), sag("n2", { udvalg: "Nyt 2", dato: "2026-11-20", score: 0 })];
