@@ -133,6 +133,15 @@ ${kort.map(kortHtml).join("\n")}
   };
 }
 
+// Kommuner, der faktisk er læst de seneste `dage` dage (Asger 19/12-2026, "A"): en kommune tæller kun med, hvis robotten har
+// hentet den (data/<slug>.json "opdateret"). Robotten kører flere gange om dagen, så 2 dage giver plads til én tabt dag, og
+// teksten "læst hver dag" holder. Tallet falder, når en kilde lukker (FirstAgenda 14/12), og stiger af sig selv igen.
+// `opdateret` er et opslag slug → ISO-tid; København ligger i data/kk.json.
+export function aktiveKommuner({ aabne, opdateret, idag, dage = 2 }) {
+  const fra = plusDage(idag, -dage);
+  return (aabne || []).filter((k) => String(opdateret[k.slug] || "").slice(0, 10) >= fra);
+}
+
 // Tallene under "Find din kommune" (Asger 9/12-2026, som erhverv.html): hvor mange kommuner robotten læser, hvor mange sager der
 // er på dagsordenerne i denne uge (mandag til søndag), og hvor mange sager der er i alt. Regnes ved hvert byg, så de altid passer.
 export function forsideTal({ sager, kommuner, idag }) {

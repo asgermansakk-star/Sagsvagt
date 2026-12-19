@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { join } from "node:path";
-import { forsideDele, dagensSag, hverDag } from "../../avis/forside.mjs";
+import { forsideDele, dagensSag, hverDag, aktiveKommuner } from "../../avis/forside.mjs";
 
 const ROD = join(import.meta.dirname, "..", "..");
 const H = {
@@ -119,4 +119,12 @@ test("billederne i avis/forside.json findes, og vagt.html henter delene", async 
   for (const b of [...v.collager.map((c) => c.billede), ...v.opslag.flatMap((o) => o.billeder)]) await access(join(ROD, b));
   const vagt = await readFile(join(ROD, "vagt.html"), "utf8");
   for (const n of ["collage", "sager"]) assert.ok(vagt.includes(`<!--#include virtual="/del/forside-${n}.html" -->`));
+});
+
+test("tallet over kommuner tæller kun dem, robotten har hentet de seneste to dage", () => {
+  const aabne = [{ slug: "koebenhavn" }, { slug: "aarhus" }, { slug: "odense" }, { slug: "ny" }];
+  const opdateret = { koebenhavn: "2026-12-19T04:10:00Z", aarhus: "2026-12-17T21:08:46Z", odense: "2026-12-14T08:00:00Z" };
+  const aktive = aktiveKommuner({ aabne, opdateret, idag: "2026-12-19" }).map((k) => k.slug);
+  assert.deepEqual(aktive, ["koebenhavn", "aarhus"]);
+  assert.deepEqual(aktiveKommuner({ aabne, opdateret, idag: "2026-12-20" }).map((k) => k.slug), ["koebenhavn"]);
 });

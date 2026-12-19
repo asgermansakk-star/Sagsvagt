@@ -481,7 +481,7 @@
     tilpas(); addEventListener("resize", tilpas); el("udsnit").classList.add("klar");
   }).catch(() => {}));
   // Antallet af åbne kommuner kommer fra kommune/aabne.json, så tallet passer
-  fetch("kommune/aabne.json").then((r) => r.json()).then((l) => document.querySelectorAll(".n-aabne").forEach((el) => (el.textContent = l.length))).catch(() => {});
+  fetch("assets/aktive-kommuner.json").then((r) => r.json()).then((a) => document.querySelectorAll(".n-aabne").forEach((el) => (el.textContent = a.antal))).catch(() => {});
   // Prøven: kommunerne vælges fra listen over åbne kommuner (kommune/aabne.json), højst fem
   const valgte = new Map(), $p = (id) => document.getElementById(id), $ = (s, el = document) => el.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -15,7 +15,7 @@ import { hoeringsMaerke, laesLaeserfotos, laeserfotoFigur, fotoSideIndhold, bygL
 import { spoergeskemaIndhold } from "./spoergeskema.mjs";
 import { findSteder, stedLinks, bygSteder, delRad, DEL_SCRIPT } from "./steder.mjs";
 import { bygBokse } from "./boks.mjs";
-import { forsideDele, forsideTal } from "./forside.mjs";
+import { forsideDele, forsideTal, aktiveKommuner } from "./forside.mjs";
 import { nyForside, glasMenu } from "./nyforside.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
@@ -788,7 +788,12 @@ async function main() {
   // Papirforsiden på sagsvagt.dk (vagt.html): Dagens sag, collagen og seks nye sager (avis/forside.mjs). Skrives i del/ af bygFaelles.
   const jsonFil = (sti) => readFile(join(ROD, sti), "utf8").then(JSON.parse).catch(() => ({}));
   forsidePapir = forsideDele({ sager, gitter, top, idag: IDAG, hoeringer: (await jsonFil("assets/naerhed.json")).hoeringer, valg: await jsonFil("avis/forside.json"), H, flere: unikTitel(nyheder.filter((s) => s !== top && tt(s) !== tt(top))) });
-  forsidePapir.tal = forsideTal({ sager: alleSager, kommuner: (await jsonFil("kommune/aabne.json")).length || new Set(alleSager.map((s) => s.kommune || "København")).size, idag: IDAG });
+  // "kommuner læst hver dag" tæller kun kommuner, robotten har hentet de seneste to dage (assets/aktive-kommuner.json bruges også af erhverv.html; kommune/ ryddes af kommuner.mjs)
+  const aabneK = await jsonFil("kommune/aabne.json"), opdateret = {};
+  for (const k of Array.isArray(aabneK) ? aabneK : []) opdateret[k.slug] = (await jsonFil(`data/${k.slug === "koebenhavn" ? "kk" : k.slug}.json`)).opdateret || "";
+  const aktive = aktiveKommuner({ aabne: Array.isArray(aabneK) ? aabneK : [], opdateret, idag: IDAG });
+  await writeFile(join(ROD, "assets", "aktive-kommuner.json"), JSON.stringify({ antal: aktive.length, dato: IDAG, kommuner: aktive.map((k) => k.slug) }));
+  forsidePapir.tal = forsideTal({ sager: alleSager, kommuner: aktive.length, idag: IDAG });
 
   // Sagssider
   const prUdvalg = new Map();
