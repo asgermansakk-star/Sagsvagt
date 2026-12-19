@@ -11,6 +11,10 @@ const dag = (iso) => { const [, m, t] = iso.split("-").map(Number); return `${t}
 const DAGE = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
 const ugedag = (iso) => DAGE[new Date(`${iso}T12:00:00Z`).getUTCDay()];
 const KORT = /assets\/(plankort|stedkort)\//;
+// Stedkortet (800×450) vises helt på forsiden, uden at kanterne skæres af (Asger 19/12-2026: "ørre Campus" og "…penhavns Kommune").
+// Stedet, kommunen og kreditten står desuden som tekst under kortet, for på en telefon er kortets egen skrift for lille til at læse.
+const STED = /assets\/stedkort\//;
+const kortLinje = (k, esc) => `${esc(k.sted)}, ${esc(k.kommune)} · Kort:\u00a0©\u00a0OpenStreetMap-bidragydere`;
 const ANTAL = 6;
 // Forsiden skifter hver dag (Asger 9/12-2026: "noget nyt hver dag som minimum"). Før stod Dagens sag, til mødet var holdt
 // (Marmormolen 30/11–8/12), og det håndvalgte billede øverst, så længe høringen var åben (Jernbanebyen i tre uger).
@@ -51,6 +55,7 @@ const hvornaar = (s) => s.status === "kommer" ? `Til beslutning ${ugedag(s.dato)
 
 export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {}, H, flere = [] }) {
   const { esc, hvorNavn, billedeSti } = H, href = (s) => `/${s.url}`;
+  const sted = (s) => (STED.test(billedeSti(s)) && H.stedkort?.(s)) || null;
   const leder = dagensSag({ sager, top, idag, valg });
   if (!leder) return { collage: "", sager: "" };
   const findSag = (id) => sager.find((s) => s.id === id);
@@ -86,17 +91,17 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
       ${maerkat(s ? href(s) : valgt.h.url, `Høring til ${dag(valgt.h.frist)}`)}
       <figcaption>${esc(valgt.tekst)}</figcaption>`;
   } else {
-    const s = auto || leder, sti = billedeSti(s);
-    collage = `<img class="foto riv-foto${KORT.test(sti) ? " riv-kort" : ""}" src="/${esc(sti)}" width="1000" height="656" alt="" fetchpriority="high">
+    const s = auto || leder, sti = billedeSti(s), k = sted(s);
+    collage = `<img class="foto riv-foto${KORT.test(sti) ? " riv-kort" : ""}${k ? " sted-kort" : ""}" src="/${esc(sti)}" width="${k ? 800 : 1000}" height="${k ? 450 : 656}" alt="" fetchpriority="high">
       ${maerkat(href(s), s.status === "kommer" ? `Beslutning ${dag(s.dato)}` : `${statusOrd(s)} ${dag(s.dato)}`)}
-      <figcaption>${esc(s.titel)}${KORT.test(sti) ? " · Kort: © OpenStreetMap-bidragydere" : ""}</figcaption>`;
+      <figcaption>${esc(s.titel)}${k ? ` · ${kortLinje(k, esc)}` : KORT.test(sti) ? " · Kort: © OpenStreetMap-bidragydere" : ""}</figcaption>`;
   }
 
   // Dagens sag
   const opslag = (valg.opslag || []).find((o) => o.sag === leder.id);
   const indhold = opslag
     ? `<div class="strimmel-ydre"><div class="strimmel" tabindex="0" role="region" aria-label="Sagen i ${opslag.billeder.length} billeder"><div>${opslag.billeder.map((b, i) => `<img src="/${esc(b)}" width="640" height="800" alt="${esc(opslag.alt?.[i] || "")}"${i > 1 ? ' loading="lazy"' : ""} decoding="async">`).join("")}</div></div></div>`
-    : `<a class="dagens-billede" href="${href(leder)}" tabindex="-1" aria-hidden="true"><img class="riv-foto${KORT.test(billedeSti(leder)) ? " riv-kort" : ""}" src="/${esc(billedeSti(leder))}" width="1000" height="656" alt="" loading="lazy" decoding="async"></a>`;
+    : `<a class="dagens-billede" href="${href(leder)}" tabindex="-1" aria-hidden="true"><img class="riv-foto${KORT.test(billedeSti(leder)) ? " riv-kort" : ""}${sted(leder) ? " sted-kort" : ""}" src="/${esc(billedeSti(leder))}" width="${sted(leder) ? 800 : 1000}" height="${sted(leder) ? 450 : 656}" alt="" loading="lazy" decoding="async">${sted(leder) ? `<span class="kort-linje">${kortLinje(sted(leder), esc)}</span>` : ""}</a>`;
 
   // Seks sager, nyeste øverst: først de to nyeste (så der altid er noget nyt), derefter de vigtigste fra de sidste 14 dage,
   // ellers ældre. Højst to fra samme udvalg og én fra et lokaludvalg.

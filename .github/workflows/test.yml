@@ -57,6 +57,8 @@ jobs:
             /assets/niveauvalg.js
             /assets/profil.js
             /assets/politikere/fotos.json
+            /assets/stilren.css
+            /assets/stedkort/nat
             /min/index.html
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
