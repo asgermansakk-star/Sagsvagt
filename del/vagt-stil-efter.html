@@ -210,6 +210,10 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em
 .hvornaar { font: 500 .9375rem var(--rund); color: var(--muted); }
 .riv-foto, .riv-kort { -webkit-mask: none; mask: none; padding: 0; background: var(--a-flade-2); border-radius: 20px; object-fit: cover; }
 .dagens-billede:has(.riv-kort) { filter: none; }
+/* Stedkortet er 16:9 og vises helt, så stedets navn og kreditten ikke skæres af (19/12-2026); teksten står også under kortet */
+.collage .foto.sted-kort, .riv-foto.sted-kort { aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 50%; }
+.dagens-billede { text-decoration: none; }
+.dagens-billede .kort-linje { display: block; margin-top: 10px; font: 500 .8125rem/1.4 var(--rund); color: var(--muted); }
 .dagens-billede img { box-shadow: inset 0 0 0 1px var(--a-kant); }
 .strimmel-ydre { border-radius: 20px; }
 
