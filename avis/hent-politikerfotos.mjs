@@ -5,7 +5,7 @@
 //   Region Syddanmark 15/12: regionsrådets medlemmer, kredit "Foto: Maria Tuxen Hedegaard"
 //   Region Østdanmark 15/12: regionsrådets medlemmer, kredit "Region Østdanmark" (medlemssiden flyttede 16/12)
 //   Københavns Borgerrepræsentation 17/12: pressefotoet under hvert medlems profil på kk.dk, kredit "Foto: Claudia Dons"
-//   Folketingsmedlemmer, der selv har sendt et foto med en kreditlinje (EGNE herunder)
+//   Folketingsmedlemmer, der selv har sendt et foto, og ministeriernes pressefotos, hvor siden tillader det (EGNE herunder)
 // Region Nordjylland venter på svar: ingen fotos derfra. Kreditlinjen begynder altid med "Foto:".
 //
 // ft.dk viser en Cloudflare-robotkontrol, når billederne hentes automatisk (18/12-2026). Den omgås ikke, så "ft"
@@ -44,11 +44,22 @@ export const KREDIT = {
   kbh: "Foto: Claudia Dons",
 };
 
-// Folketingsmedlemmer, der selv har sendt et foto og en kreditlinje (billedtilladelser.csv, "ja, eget foto").
-// Svar uden kreditlinje eller med uafklarede rettigheder er ikke med, for hvert foto skal have en kreditlinje.
+// Folketingsmedlemmer, der selv har sagt ja (billedtilladelser.csv): fil er det tilsendte foto, url ministeriets pressefoto.
+// Asger 19/12-2026: de tilsendte uden kreditering får "Foto: Privat"; Lidegaard får fotografen, ministeriet skrev.
+// Ministeriernes fotos kun, hvor siden selv giver lov og kreditten: Kulturministeriet ("Ved brug af billederne skal
+// fotografen Mew krediteres") og Justitsministeriet (pressebilleder til download, "Foto: Morten Fauerby Montgomery").
+// Udenrigsministeriets mediebibliotek viser hverken fotograf eller retningslinjer ved Løkkes fotos, så han er ikke med.
 export const EGNE = [
   { navn: "Mohammad Rona", fil: "mohammad-rona.jpg", kredit: "Foto: Moderaterne" },
   { navn: "Lise Bertelsen", fil: "lise-bertelsen.jpg", kredit: "Foto: Det Konservative Folkeparti" },
+  { navn: "Jens Meilvang", fil: "jens-meilvang.jpg", kredit: "Foto: Privat", udsnit: [0.27, 0.018, 0.35] },
+  { navn: "Frida Bruun", fil: "frida-bruun.png", kredit: "Foto: Privat" },
+  { navn: "Pernille Vermund", fil: "pernille-vermund.jpg", kredit: "Foto: Privat" },
+  { navn: "Christian Vigilius", fil: "christian-vigilius.jpg", kredit: "Foto: Privat" },
+  { navn: "Anders Storgaard", fil: "anders-storgaard.jpg", kredit: "Foto: Privat", udsnit: [0.145, 0.0075, 0.65] },
+  { navn: "Martin Lidegaard", fil: "martin-lidegaard.jpg", kredit: "Foto: Maja Mohr Mortensen" },
+  { navn: "Zenia Stampe", url: "https://kum.dk/fileadmin/_processed_/4/8/csm_Zenia_Stampe-fotograf_Mew_243_a4c434df6a.jpg", kredit: "Foto: Mew", udsnit: [0.295, 0.159, 0.45] },
+  { navn: "Nicolai Wammen", url: "https://www.justitsministeriet.dk/wp-content/uploads/2026/11/ONT7140.jpg", kredit: "Foto: Morten Fauerby Montgomery", udsnit: [0.246, 0.231, 0.6] },
 ];
 
 // Borgerrepræsentationen: medlemssiden på kk.dk har et afsnit "Pressefoto" med et link til fotoet i fuld størrelse
@@ -69,14 +80,17 @@ async function hent(url, type = "text") {
 
 // Kvadrat fra toppen af et portræt (ansigtet sidder øverst), skaleret til STR×STR WebP
 const TMP = join(tmpdir(), `sv-foto-${process.pid}`);
-async function gem(id, url) {
+// udsnit: [x, y, side] som brøkdele af billedets bredde, når ansigtet ellers bliver for lille i cirklen (brede pressefotos)
+async function gem(id, url, udsnit) {
   const buf = url.startsWith("fil:") ? await readFile(url.slice(4)) : await hent(url, "buf");
   await mkdir(TMP, { recursive: true });
   const raa = join(TMP, "raa");
   await writeFile(raa, buf);
   const ud = execFileSync("sips", ["-g", "pixelWidth", "-g", "pixelHeight", raa], { encoding: "utf8" });
   const b = Number(ud.match(/pixelWidth: (\d+)/)[1]), h = Number(ud.match(/pixelHeight: (\d+)/)[1]);
-  const s = Math.min(b, h), x = Math.round((b - s) / 2), y = h > b ? Math.round((h - s) * 0.12) : 0;
+  let s = Math.min(b, h), x = Math.round((b - s) / 2), y = h > b ? Math.round((h - s) * 0.12) : 0;
+  if (udsnit) [x, y, s] = udsnit.map((v) => Math.round(v * b));
+  if (x < 0 || y < 0 || x + s > b || y + s > h) throw new Error(`udsnittet går uden for billedet (${b}×${h})`);
   const fil = `${id}.webp`;
   execFileSync("cwebp", ["-quiet", "-q", "80", "-crop", `${x}`, `${y}`, `${s}`, `${s}`, "-resize", `${STR}`, `${STR}`, raa, "-o", join(UD, fil)]);
   return fil;
@@ -104,8 +118,8 @@ async function main() {
   const fotos = existsSync(KORT) ? JSON.parse(await readFile(KORT, "utf8")) : {};
   const mangler = [];
   let robot = false; // stop ved første robotkontrol i stedet for at blive ved med at banke på
-  async function tag(id, url, kredit) {
-    try { fotos[id] = { fil: await gem(id, url), kredit }; }
+  async function tag(id, url, kredit, udsnit) {
+    try { fotos[id] = { fil: await gem(id, url, udsnit), kredit }; }
     catch (e) { if (e.robot) robot = true; mangler.push(`${id} (${e.message})`); }
   }
   await mkdir(UD, { recursive: true });
@@ -161,7 +175,7 @@ async function main() {
     for (const e of EGNE) {
       const m = ft.medlemmer.filter((x) => x.navn === e.navn);
       if (m.length !== 1) { mangler.push(`${e.navn} (${m.length} folketingsmedlemmer med det navn)`); continue; }
-      await tag(m[0].id, `fil:${join(mappe, e.fil)}`, e.kredit);
+      await tag(m[0].id, e.url || `fil:${join(mappe, e.fil)}`, e.kredit, e.udsnit);
     }
   }
 

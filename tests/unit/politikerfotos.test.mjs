@@ -76,3 +76,16 @@ test("fotos i listerne: foto i partiets ring, ellers partimærket, og kreditten 
     assert.match(k, /Foto af F Test: /);
   }
 });
+
+test("fotos: hvert tilsendt foto eller ministeriefoto har én kilde, og et udsnit ligger inden for billedets bredde", () => {
+  for (const e of EGNE) {
+    assert.ok(!!e.fil !== !!e.url, `${e.navn}: enten fil eller url`);
+    if (e.url) assert.match(e.url, /^https:\/\//);
+    if (e.udsnit) {
+      const [x, y, s] = e.udsnit;
+      assert.ok(x >= 0 && y >= 0 && s > 0 && x + s <= 1, `${e.navn}: udsnittet går uden for bredden`);
+    }
+  }
+  // Hvert medlem kun én gang
+  assert.equal(new Set(EGNE.map((e) => e.navn)).size, EGNE.length);
+});
