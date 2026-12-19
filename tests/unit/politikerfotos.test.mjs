@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findFoto, pressefoto, oestNoegle, KREDIT, EGNE } from "../../avis/hent-politikerfotos.mjs";
-import { foto, FOTOS } from "../../avis/politikere.mjs";
+import { foto, FOTOS, mini, listeKredit } from "../../avis/politikere.mjs";
 
 const H = { esc: (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;") };
 
@@ -54,4 +54,25 @@ test("fotos: Region Østdanmarks filnavne giver navnet, også med stavefejl og a
 test("fotos: alle kreditlinjer, også de tilsendte, begynder med Foto:", () => {
   for (const k of [...Object.values(KREDIT), ...EGNE.map((e) => e.kredit)]) assert.match(k, /^Foto: \S/);
   assert.equal(KREDIT.kbh, "Foto: Claudia Dons");
+});
+
+test("fotos i listerne: foto i partiets ring, ellers partimærket, og kreditten samlet under listen", () => {
+  const kbh = Object.keys(FOTOS).filter((id) => id.startsWith("kbh-")).slice(0, 2);
+  const ft = Object.keys(FOTOS).filter((id) => id.startsWith("ft-"));
+  const a = { id: kbh[0], navn: "A Test", parti: "Venstre, Danmarks Liberale Parti" };
+  const b = { id: kbh[1], navn: "B Test", parti: "Venstre, Danmarks Liberale Parti" };
+  const u = { id: "findes-ikke", navn: "C Test", parti: "Venstre, Danmarks Liberale Parti" };
+  assert.match(mini(a, "../", H), /class="pl-mini pl-mini-foto"[^>]*--p:/);
+  assert.match(mini(a, "../", H), new RegExp(`src="\\.\\./assets/politikere/foto/${FOTOS[a.id].fil}"`));
+  assert.match(mini(u, "../", H), /class="pl-mini"/);
+  assert.doesNotMatch(mini(u, "../", H), /<img/);
+  assert.equal(listeKredit([a, b, u], H), `<p class="pl-kredit pl-kredit-liste">Fotos: ${FOTOS[a.id].kredit.replace(/^Foto: /, "")}</p>`);
+  assert.equal(listeKredit([u], H), "");
+  // Forskellige fotografer: hver kreditlinje med navnene på dem, den gælder
+  if (ft.length >= 1) {
+    const f = { id: ft[0], navn: "F Test", parti: "Moderaterne" };
+    const k = listeKredit([a, f], H);
+    assert.match(k, /Foto af A Test: /);
+    assert.match(k, /Foto af F Test: /);
+  }
 });

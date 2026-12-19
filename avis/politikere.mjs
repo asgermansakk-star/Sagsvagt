@@ -68,6 +68,21 @@ export const foto = (m, rod, H) => {
   };
 };
 
+// Listerne (oversigterne og partiets medlemmer): fotoet i en ring i partiets farve i stedet for partimærket, når der er et
+// (Asger 19/12-2026). Kreditten samles under listen, så hvert foto stadig står med fotografen.
+export const mini = (m, rod, H) => {
+  const f = FOTOS[m.id];
+  if (!f) return maerke(m.parti, m.navn, "pl-mini");
+  return `<span class="pl-mini pl-mini-foto" style="--p:${parti(m.parti).farve}"><img src="${rod}assets/politikere/foto/${H.esc(f.fil)}" alt="" width="44" height="44" loading="lazy" decoding="async"></span>`;
+};
+export const listeKredit = (medlemmer, H) => {
+  const k = new Map();
+  for (const m of medlemmer) { const f = FOTOS[m.id]; if (!f) continue; const x = f.kredit.replace(/^Foto:\s*/, ""); if (!k.has(x)) k.set(x, []); k.get(x).push(m.navn); }
+  if (!k.size) return "";
+  const t = k.size === 1 ? `${[...k.values()][0].length > 1 ? "Fotos" : "Foto"}: ${[...k.keys()][0]}` : [...k].map(([x, n]) => `Foto${n.length > 1 ? "s" : ""} af ${n.join(", ")}: ${x}`).join(". ");
+  return `<p class="pl-kredit pl-kredit-liste">${H.esc(t)}</p>`;
+};
+
 // Folketingets forslag og spørgsmål: lov- og beslutningsforslag har deres egen side på Sagsvagt, spørgsmål linker til ft.dk
 function ftRaekke(x, ftUrls, samling, rod, H) {
   const nr = x.nr.replace(/\s+/g, "").toLowerCase();
@@ -150,7 +165,7 @@ ${med.length ? `<p class="ps-med">Sammen med ${med.map((x) => `<span class="part
   const andreL = andre.length ? `<p class="ps-andre">Andre partier har sagt noget om sagen: ${andre.map((x) => `<a class="parti parti-link" href="/${partiSagSti(s, x)}"><b>${H.esc(x)}</b> ${H.esc(PARTINAVNE[x] || x)}</a>`).join(" ")}</p>` : "";
   const folk = medlemmer.map((m) => {
     const noter = [(m.udvalg || []).includes(s.udvalg) ? `Sidder i ${s.udvalg}` : "", naevnt(m.navn, s) ? "Nævnt i sagen" : ""].filter(Boolean);
-    return `<li data-navn="${H.esc(m.navn.toLowerCase())}"><a href="${rod}kommune/koebenhavn/politikere/${m.slug}.html">${maerke(m.parti, m.navn, "pl-mini")}<span class="pl-ln"><b>${H.esc(m.navn)}</b><small>${H.esc(noter.join(" · ") || stort(m.titel || (m.udvalg || [])[0] || "Borgerrepræsentationen"))}</small></span></a></li>`;
+    return `<li data-navn="${H.esc(m.navn.toLowerCase())}"><a href="${rod}kommune/koebenhavn/politikere/${m.slug}.html">${mini(m, rod, H)}<span class="pl-ln"><b>${H.esc(m.navn)}</b><small>${H.esc(noter.join(" · ") || stort(m.titel || (m.udvalg || [])[0] || "Borgerrepræsentationen"))}</small></span></a></li>`;
   }).join("");
   return H.side({
     titel: `${navn} om ${s.titel}`.slice(0, 120) + " – Sagsvagt", beskrivelse: `Sådan stemte ${navn}, og det har partiet sagt om sagen i kommunens referat.`, sti, rod, aktiv: "", noindex: true,
@@ -159,7 +174,7 @@ ${med.length ? `<p class="ps-med">Sammen med ${med.map((x) => `<span class="part
 <section class="pl-hero"><div class="pl-top">${maerke(medlemmer[0]?.parti || navn, navn)}<div class="pl-navn"><p class="pl-meta"><span>${H.esc(s.udvalg)} · ${H.kortDato(s.dato)}</span></p><h1${Math.max(...navn.split(" ").map((w) => w.length)) > 12 ? ' class="ps-lang"' : ""}>${H.esc(navn)}</h1></div></div>
 ${st ? `<p class="ps-stemte ps-${st}">${STEMTE[st]}</p>` : ""}<p class="ps-sag"><a href="${rod}${s.url}">${H.esc(s.titel)}</a></p></section>
 <section class="pl-sek" aria-labelledby="ps-sagt"><h2 class="rubrik" id="ps-sagt">Det har partiet sagt om sagen</h2>${sagt}${andreL}</section>
-<section class="pl-sek" aria-labelledby="ps-folk"><h2 class="rubrik" id="ps-folk">${medlemmer.length === 1 ? "Partiets medlem" : `Partiets ${medlemmer.length} medlemmer`} i Borgerrepræsentationen</h2><ul class="pl-liste">${folk}</ul></section>
+<section class="pl-sek" aria-labelledby="ps-folk"><h2 class="rubrik" id="ps-folk">${medlemmer.length === 1 ? "Partiets medlem" : `Partiets ${medlemmer.length} medlemmer`} i Borgerrepræsentationen</h2><ul class="pl-liste">${folk}</ul>${listeKredit(medlemmer, H)}</section>
 <p class="pl-tilbage"><a href="${rod}kommune/koebenhavn/politikere/#${partiAnker(b)}">Alle partier i Borgerrepræsentationen</a></p>
 </div></div>`,
   });
@@ -172,13 +187,13 @@ function oversigt(medlemmer, { forsamling, titel, rod, sti, aktiv, H }) {
   const sekt = [...grupper].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "da")).map(([p, l]) => {
     const { bogstav } = parti(p);
     return `<section class="pl-gruppe"${bogstav ? ` id="${partiAnker(bogstav)}"` : ""}><h2 class="rubrik">${H.esc(kortNavn(p))}${bogstav ? ` (${bogstav})` : ""}<span>${l.length}</span></h2><ul class="pl-liste">${l.map((m) =>
-      `<li data-navn="${H.esc(m.navn.toLowerCase())}"><a href="${m.slug}.html">${maerke(m.parti, m.navn, "pl-mini")}<span class="pl-ln"><b>${H.esc(m.navn)}</b><small>${H.esc(stort(m.titel || m.kreds || (m.udvalg || [])[0] || forsamling))}</small></span></a></li>`).join("")}</ul></section>`;
+      `<li data-navn="${H.esc(m.navn.toLowerCase())}"><a href="${m.slug}.html">${mini(m, rod, H)}<span class="pl-ln"><b>${H.esc(m.navn)}</b><small>${H.esc(stort(m.titel || m.kreds || (m.udvalg || [])[0] || forsamling))}</small></span></a></li>`).join("")}</ul></section>`;
   }).join("");
   return H.side({
     titel: `${titel} – Sagsvagt`, beskrivelse: `Følg politikerne i ${forsamling} på Sagsvagt: ${medlemmer.length} medlemmer.`, sti, rod, aktiv,
     indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl pl-oversigt"><a class="pl-alle" href="${rod}politikere/">${PIL}Alle politikere</a><h1>${H.esc(titel)}</h1>
 <label class="pl-soeg"><span class="sr">Find en politiker</span><input type="search" placeholder="Find en politiker" autocomplete="off" enterkeyhint="search"></label>
-${sekt}<p class="pl-tom" hidden>Ingen med det navn.</p></div></div>
+${sekt}<p class="pl-tom" hidden>Ingen med det navn.</p>${listeKredit(medlemmer, H)}</div></div>
 <script>(function(){var i=document.querySelector(".pl-soeg input"),t=document.querySelector(".pl-oversigt .pl-tom");i.addEventListener("input",function(){var q=i.value.trim().toLowerCase(),n=0;document.querySelectorAll(".pl-liste li").forEach(function(l){var v=!q||l.dataset.navn.indexOf(q)>=0;l.hidden=!v;if(v)n++});document.querySelectorAll(".pl-gruppe").forEach(function(g){g.hidden=!g.querySelector("li:not([hidden])")});t.hidden=n>0})})();</script>`,
   });
 }
@@ -293,7 +308,7 @@ export async function bygPolitikere({ ft, kkSager, regionSager }, H) {
       urls.push(sti);
       til[m.id] = jsonKort(m, sti, egne.map((s) => ({ t: s.titel, d: s.dato, k: s.udvalg, url: s.url })));
     }
-    await writeFile(join(dir, "index.html"), oversigt(d.medlemmer.map((m0, i) => ({ ...m0, slug: slugs[i], titel: (m0.roller || [])[0] || "" })), { forsamling: `Regionsrådet i ${r.kommune}`, titel: `Regionsrådet i ${r.kommune}`, rod, sti: `region/${r.sti}/politikere/`, aktiv: "region", H }));
+    await writeFile(join(dir, "index.html"), oversigt(d.medlemmer.map((m0, i) => ({ ...m0, id: `${r.slug}-${slugs[i]}`, slug: slugs[i], titel: (m0.roller || [])[0] || "" })), { forsamling: `Regionsrådet i ${r.kommune}`, titel: `Regionsrådet i ${r.kommune}`, rod, sti: `region/${r.sti}/politikere/`, aktiv: "region", H }));
     urls.push(`region/${r.sti}/politikere/`);
     samlet.push({ gruppe: "Regioner", navn: r.kommune, forsamling: "Regionsrådet", sti: `region/${r.sti}/politikere/`, antal: d.medlemmer.length });
   }

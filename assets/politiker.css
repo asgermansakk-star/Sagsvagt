@@ -98,5 +98,9 @@
 .pl-foto .pl-parti-lille{position:absolute;right:-4px;bottom:-4px;width:40px;height:40px;box-shadow:0 0 0 3px #0E0F14}
 .pl-foto .pl-parti-lille span{font-size:1.25rem}
 .pl-kredit{margin:20px 0 0;font-size:.75rem;line-height:1.4;color:rgba(230,223,211,.6)}
+/* Fotoet i listerne (19/12-2026): ringen i partiets farve bærer partiet, som mærket gjorde */
+.pl-mini-foto{background:#1B1D26;box-shadow:0 0 0 2px var(--p);overflow:hidden}
+.pl-mini-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.pl-kredit-liste{margin:12px 0 0;color:var(--muted)}
 @media (max-width:600px){.pl-foto{width:80px;height:80px}.pl-foto .pl-parti-lille{width:32px;height:32px}.pl-foto .pl-parti-lille span{font-size:1rem}}
 @media (max-width:360px){.pl-foto{width:64px;height:64px}.pl-foto .pl-parti-lille{width:26px!important;height:26px!important}.pl-foto .pl-parti-lille span{font-size:.875rem!important}}
