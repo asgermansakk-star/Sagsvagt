@@ -554,3 +554,23 @@ for (const [kommune, lukket] of [["Lyngby-Taarbæk", false], ["København", fals
   // Tragten (assets/tragt.js) er indlæst, men tæller ikke på testserveren (127.0.0.1)
   expect(await page.evaluate(() => window.svTragt?.tael("tilmeld-vist"))).toBe(false);
 });
+
+// Emnevalget første gang (Asger 20/12-2026: "mere visuelt"): store kort med billede, der slås til og fra med tastaturet
+test("velkomsten viser emnekort, der kan vælges med tastaturet", async ({ page }) => {
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "test@example.test", profil: null, admin: false, tilmelding: { emner: "Trafik og cykler" } }) }));
+  await page.goto("/min/?ny=1");
+  const gruppe = page.getByRole("group", { name: "Hvad går du op i?" });
+  await expect(gruppe).toBeVisible();
+  const trafik = gruppe.locator('[data-emne="trafik"]'), bolig = gruppe.locator('[data-emne="bolig"]');
+  await expect(trafik).toHaveAttribute("aria-pressed", "true");
+  await expect(bolig).toHaveAttribute("aria-pressed", "false");
+  await bolig.focus(); await page.keyboard.press("Space");
+  await expect(bolig).toHaveAttribute("aria-pressed", "true");
+  await expect(bolig).toBeFocused();
+  await expect(page.locator('#mine [data-emne="bolig"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#velkommen-forud")).toHaveText("Du følger 2 emner.");
+  expect(await gruppe.locator("img").evaluateAll((l) => l.every((i) => /assets\/emner\/kort\/[a-z]+\.webp$/.test(i.src)))).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.locator("#velkommen-faerdig").click();
+  await expect(page.locator("#velkommen")).toBeHidden();
+});

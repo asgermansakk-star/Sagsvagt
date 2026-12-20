@@ -880,6 +880,44 @@
   .min-under::before, .min-under::after, .skriv-boks::before, .radar::before, .radar::after { content: none !important; display: none !important; }
   .min-under { padding-top: 8px; }
   .velkommen, .panel, .sg, .radar-gitter > div:last-child { background: var(--a-flade) !important; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.4) !important; }
+  /* Emnekortene i velkomsten (20/12-2026): et billede pr. emne, navnet og antal sager under. Valgt = mørk ring og flueben;
+     ikke valgt = et tomt glasflueben, så man kan se, at kortet kan trykkes. To kolonner på telefonen, tre eller fire på computer. */
+  .velkommen:has(.emnekort) { max-width: 60rem; }
+  .velkommen h2 { font-family: var(--serif); font-size: 1.75rem; letter-spacing: -.02em; margin-bottom: 18px; }
+  .emnekort { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+  @media (min-width: 560px) { .emnekort { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .emnekort { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+  .ek { all: unset; box-sizing: border-box; position: relative; display: flex; flex-direction: column; cursor: pointer; border-radius: 18px; overflow: hidden;
+    background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant), 0 10px 22px -18px rgba(14,15,20,.5);
+    transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s; -webkit-tap-highlight-color: transparent; }
+  .ek:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--a-kant), 0 16px 28px -18px rgba(14,15,20,.55); }
+  .ek:active { transform: scale(.98); }
+  .ek:focus-visible { outline: 3px solid var(--skifer); outline-offset: 3px; }
+  .ek-billede { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #EEE8DE; }
+  .ek-billede img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transition: filter .18s; }
+  .ek[aria-pressed="false"] .ek-billede img { filter: saturate(.55); }
+  .ek[aria-pressed="false"]:hover .ek-billede img { filter: none; }
+  .ek-kredit { position: absolute; left: 8px; bottom: 6px; font: 500 .6875rem/1.2 var(--rund); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .ek-flueben { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%;
+    background: color-mix(in srgb, #fff 70%, transparent); box-shadow: inset 0 0 0 1.5px rgba(14,15,20,.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .ek[aria-pressed="true"] .ek-flueben { background: var(--nat); box-shadow: 0 2px 6px rgba(14,15,20,.3); }
+  .ek[aria-pressed="true"] .ek-flueben::after { content: ""; position: absolute; left: 9px; top: 5px; width: 6px; height: 11px; border: solid var(--a-flade); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .ek[aria-pressed="true"] { background: var(--a-flade); box-shadow: inset 0 0 0 2.5px var(--nat), 0 14px 26px -18px rgba(14,15,20,.55); }
+  .ek-tekst { display: grid; gap: 2px; padding: 10px 12px 12px; }
+  .ek-tekst b { font: 650 .9375rem/1.25 var(--rund); color: var(--nat); }
+  .ek-tekst small { font: 500 .8125rem/1.3 var(--rund); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .velkommen .v-status { margin: 0 0 16px; font: 600 .9375rem/1.4 var(--rund); color: var(--nat); }
+  .velkommen ol { gap: 6px; margin-bottom: 18px; font-size: .9375rem; }
+  .velkommen li::before { width: 22px; height: 22px; font-size: .75rem; }
+  .velkommen li { grid-template-columns: 22px 1fr; }
+  @media (max-width: 560px) { .velkommen h2 { font-size: 1.5rem; } .ek { border-radius: 16px; } .ek-tekst { padding: 8px 10px 10px; } .ek-tekst b { font-size: .875rem; } }
+  @media (prefers-reduced-motion: reduce) { .ek, .ek-billede img { transition: none; } .ek:hover, .ek:active { transform: none; } }
+  [data-tema="nat"] .ek { background: var(--a-flade-2); }
+  [data-tema="nat"] .ek-billede img { filter: brightness(.88); }
+  [data-tema="nat"] .ek[aria-pressed="false"] .ek-billede img { filter: brightness(.75) saturate(.5); }
+  [data-tema="nat"] .ek-flueben { background: rgba(14,15,20,.45); box-shadow: inset 0 0 0 1.5px rgba(238,232,222,.45); }
+  [data-tema="nat"] .ek[aria-pressed="true"] .ek-flueben { background: var(--nat); }
+  [data-tema="nat"] .ek[aria-pressed="true"] .ek-flueben::after { border-color: #0E0F14; }
   .skriv-boks, .radar, .radar.tom { -webkit-mask: none !important; mask: none !important; border-radius: 28px !important; overflow: hidden; color: var(--kalk-lys);
     background: linear-gradient(180deg, rgba(14,15,20,.25), rgba(14,15,20,.55)), #0E0F14 url(../assets/mail/natkort/koebenhavn.jpg) 30% 40% / cover !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6); }
   .radar, .radar.tom { padding: 34px 32px 36px !important; margin: 40px 0 48px !important; }
@@ -1053,15 +1091,17 @@
       <section class="ed" data-visning="forside" aria-label="Din udgave">
         <div class="velkommen" id="velkommen" hidden>
           <p class="v-maerke">Kom i gang</p>
-          <h2 id="velkommen-h">Gør avisen til din egen</h2>
+          <h2 id="velkommen-h">Hvad går du op i?</h2>
           <button type="button" class="v-luk" id="velkommen-luk" aria-label="Luk velkomsten">×</button>
+          <div class="emnekort" id="emnekort" role="group" aria-labelledby="velkommen-h"></div>
+          <p class="v-status" id="velkommen-forud" role="status" aria-live="polite"></p>
           <ol>
-            <li><div><b>Vælg dine emner</b> <span id="velkommen-forud"></span></div></li>
             <li><div><b>Vælg dit ikon</b>, og tilføj egne ord, fx din gade</div></li>
             <li><div><b>Gem sager med stjernen</b>, så finder du dem under Gemte</div></li>
           </ol>
           <div class="knapper">
-            <button type="button" class="btn moerk" id="velkommen-tilpas">Tilpas min avis</button>
+            <button type="button" class="btn moerk" id="velkommen-faerdig">Færdig</button>
+            <button type="button" class="v-link" id="velkommen-tilpas">Tilpas mere</button>
             <button type="button" class="v-link" id="velkommen-fb">Sig, hvad du synes</button>
           </div>
         </div>
@@ -1737,6 +1777,7 @@
       + Object.entries(EMNER).map(([id, e]) => `<button type="button" class="emne ${e.f}" data-emne="${id}" aria-pressed="${profil.emner.includes(id)}">${esc(e.navn)}<span class="n">${antal(id)}</span></button>`).join("")
       + `<button type="button" class="mail-knap" data-mail>Se din mandagsmail</button>`
       + `<button type="button" class="tilpas" id="tilpas" aria-expanded="${!$("#panel").hidden}" aria-controls="panel">Tilpas</button></div>`;
+    opdaterEmnekort();
   }
 
   function tegn() {
@@ -2550,13 +2591,41 @@
     if (emner.length) { profil.emner = emner; gem(); }
     return emner.map((id) => EMNER[id].navn);
   }
+  /* Emnekortene (Asger 20/12-2026: "mere visuelt, når du vælger, hvad du går op i"): ét kort med billede pr. emne i stedet for
+     tekstpiller. Kortene er knapper med aria-pressed og data-emne, så de slår emnet til og fra som "Du følger"-rækken.
+     Billedet er assets/emner/kort/<id>.webp. Skift et emnefoto ind ved at lægge et nyt foto samme sted med samme navn
+     (helst 640×360 eller større i 16:9; kortet beskærer selv til 16:9 og midten). Skal fotoet krediteres, så skriv
+     kreditlinjen i EMNEFOTO_KREDIT, fx trafik: "Foto: Asger Mansa". Intet andet skal ændres. */
+  const EMNEFOTO_KREDIT = {};
+  const emnekortBillede = (id) => `../assets/emner/kort/${EMNEBILLEDER.has(id) ? id : "generel"}.webp`;
+  let forudValgt = [];
+  function tegnEmnekort() {
+    const antal = (id) => SAGER.filter((s) => !s.r && s.e.includes(id)).length;
+    $("#emnekort").innerHTML = Object.entries(EMNER).map(([id, e]) => {
+      const n = antal(id), kredit = EMNEFOTO_KREDIT[id];
+      return `<button type="button" class="ek ${e.f}" data-emne="${id}" aria-pressed="${profil.emner.includes(id)}">`
+        + `<span class="ek-billede"><img src="${emnekortBillede(id)}" alt="" width="640" height="360" loading="lazy" decoding="async">`
+        + `${kredit ? `<small class="ek-kredit">${esc(kredit)}</small>` : ""}<i class="ek-flueben" aria-hidden="true"></i></span>`
+        + `<span class="ek-tekst"><b>${esc(e.navn)}</b><small>${n ? `${n} ${n === 1 ? "sag" : "sager"}` : "Ingen lige nu"}</small></span></button>`;
+    }).join("");
+  }
+  // Kun aria-pressed og tælleren skifter, når man trykker: kortene tegnes ikke om, så fokus og rulning bliver, hvor de var
+  function opdaterEmnekort() {
+    if (!$("#emnekort")?.firstChild) return;
+    document.querySelectorAll("#emnekort [data-emne]").forEach((k) => k.setAttribute("aria-pressed", String(profil.emner.includes(k.dataset.emne))));
+    const n = profil.emner.length, samme = forudValgt.length && forudValgt.length === n && forudValgt.every((id) => profil.emner.includes(id));
+    $("#velkommen-forud").textContent = !n ? "Vælg et eller flere emner, så samler vi sagerne til dig."
+      : `Du følger ${n} ${n === 1 ? "emne" : "emner"}.${samme ? " Vi har valgt ud fra din tilmelding, og du kan ændre det her." : ""}`;
+  }
   function visVelkomst(forud) {
     if (profil.velkommen) return;
-    // Emnenavnene indeholder selv "og" (Skoler og børn), så de skrives som en liste med kommaer
-    $("#velkommen-forud").textContent = forud.length ? `(vi har valgt ${forud.join(", ").toLowerCase()} ud fra din tilmelding)` : "";
+    forudValgt = Object.keys(EMNER).filter((id) => forud.includes(EMNER[id].navn));
+    tegnEmnekort(); opdaterEmnekort();
     $("#velkommen").hidden = false;
   }
-  $("#velkommen-luk").addEventListener("click", () => { profil.velkommen = true; gem(); $("#velkommen").hidden = true; });
+  const lukVelkomst = () => { profil.velkommen = true; gem(); $("#velkommen").hidden = true; };
+  $("#velkommen-luk").addEventListener("click", lukVelkomst);
+  $("#velkommen-faerdig").addEventListener("click", () => { lukVelkomst(); $("#mine [data-emne]")?.focus({ preventScroll: true }); });
   $("#velkommen-tilpas").addEventListener("click", () => { if ($("#panel").hidden) vend(); $("#panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); });
   $("#velkommen-fb").addEventListener("click", () => aabnFeedback());
 
