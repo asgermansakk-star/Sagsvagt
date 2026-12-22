@@ -36,6 +36,9 @@ ErrorDocument 404 /404.html
   Redirect 301 /kommune/koebenhavn.html /index.html
   # Også den pæne adresse (Redirect alene ville også tage /kommune/koebenhavn/politikere/ med)
   RedirectMatch 301 ^/kommune/koebenhavn$ /index.html
+  # Politikernes portrætter vises ikke, før Sagsvagt er anmeldt til Pressenævnet (Asger 22/12-2026). Se VIS_FOTOS i
+  # avis/politikere.mjs; fjern linjen, når fotoene må vises igen.
+  RedirectMatch 410 ^/assets/politikere/foto/
 </IfModule>
 
 # Pæne adresser uden .html (Asger 16/12-2026, efter prøven i adresseprove/ 10.-12/12): /sag/x viser sag/x.html, og

@@ -59,8 +59,11 @@ export const maerke = (p, navn, kl = "pl-parti") => { const { bogstav, farve } =
 // avis/hent-politikerfotos.mjs til assets/politikere/. Uden foto står partimærket som før.
 const FOTOS_FIL = join(import.meta.dirname, "..", "assets", "politikere", "fotos.json");
 export const FOTOS = existsSync(FOTOS_FIL) ? JSON.parse(readFileSync(FOTOS_FIL, "utf8")) : {};
-export const foto = (m, rod, H) => {
-  const f = FOTOS[m.id];
+// Ingen portrætter på sitet, før Sagsvagt er anmeldt til Pressenævnet (Asger 22/12-2026). Fotos og kreditter ligger klar i
+// assets/politikere/, og .htaccess svarer 410 på fotomappen. Sæt VIS_FOTOS til true og fjern linjen i .htaccess, når det er sket.
+export const VIS_FOTOS = false;
+export const foto = (m, rod, H, vis = VIS_FOTOS) => {
+  const f = vis && FOTOS[m.id];
   if (!f) return { billede: maerke(m.parti, m.navn), kredit: "" };
   return {
     billede: `<span class="pl-foto"><img src="${rod}assets/politikere/foto/${H.esc(f.fil)}" alt="${H.esc(m.navn)}" width="112" height="112" decoding="async">${maerke(m.parti, m.navn, "pl-parti pl-parti-lille")}</span>`,
@@ -70,14 +73,14 @@ export const foto = (m, rod, H) => {
 
 // Listerne (oversigterne og partiets medlemmer): fotoet i en ring i partiets farve i stedet for partimærket, når der er et
 // (Asger 19/12-2026). Kreditten samles under listen, så hvert foto stadig står med fotografen.
-export const mini = (m, rod, H) => {
-  const f = FOTOS[m.id];
+export const mini = (m, rod, H, vis = VIS_FOTOS) => {
+  const f = vis && FOTOS[m.id];
   if (!f) return maerke(m.parti, m.navn, "pl-mini");
   return `<span class="pl-mini pl-mini-foto" style="--p:${parti(m.parti).farve}"><img src="${rod}assets/politikere/foto/${H.esc(f.fil)}" alt="" width="44" height="44" loading="lazy" decoding="async"></span>`;
 };
-export const listeKredit = (medlemmer, H) => {
+export const listeKredit = (medlemmer, H, vis = VIS_FOTOS) => {
   const k = new Map();
-  for (const m of medlemmer) { const f = FOTOS[m.id]; if (!f) continue; const x = f.kredit.replace(/^Foto:\s*/, ""); if (!k.has(x)) k.set(x, []); k.get(x).push(m.navn); }
+  for (const m of medlemmer) { const f = vis && FOTOS[m.id]; if (!f) continue; const x = f.kredit.replace(/^Foto:\s*/, ""); if (!k.has(x)) k.set(x, []); k.get(x).push(m.navn); }
   if (!k.size) return "";
   const t = k.size === 1 ? `${[...k.values()][0].length > 1 ? "Fotos" : "Foto"}: ${[...k.keys()][0]}` : [...k].map(([x, n]) => `Foto${n.length > 1 ? "s" : ""} af ${n.join(", ")}: ${x}`).join(". ");
   return `<p class="pl-kredit pl-kredit-liste">${H.esc(t)}</p>`;
