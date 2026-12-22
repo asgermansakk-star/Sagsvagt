@@ -284,7 +284,14 @@ function tjek(data) {
   }
 }
 
-if (process.argv.includes("--tjek")) {
+// Når en region ikke kan hentes (fx timeout), beholdes den sidste gode liste med fejlen noteret. 22/12-2026 gav
+// regionsyddanmark.dk timeout, listen blev gemt tom, og avisen slettede Region Syddanmarks 28 politikersider.
+export const efterFejl = (gammel, navn, kilde, fejl) =>
+  gammel?.medlemmer?.length ? { ...gammel, fejl } : { navn, kilde, medlemmer: [], fejl };
+
+if (!process.argv[1]?.endsWith("hent-politikere-regioner.mjs")) {
+  // importeret (fx af testene): kør ikke hentningen
+} else if (process.argv.includes("--tjek")) {
   tjek(JSON.parse(await readFile(FIL, "utf8")));
 } else {
   const regioner = JSON.parse(await readFile(join(import.meta.dirname, "regioner.json"), "utf8"));
@@ -302,7 +309,7 @@ if (process.argv.includes("--tjek")) {
       ud.regioner[r.slug] = { navn: r.kommune, kilde, medlemmer };
     } catch (e) {
       console.warn(`  ${r.kommune}: ${e.message}`);
-      ud.regioner[r.slug] = { navn: r.kommune, kilde: KILDE[r.slug], medlemmer: [], fejl: e.message };
+      ud.regioner[r.slug] = efterFejl(gammel.regioner[r.slug], r.kommune, KILDE[r.slug], e.message);
     }
   }
   await mkdir(UD, { recursive: true });
