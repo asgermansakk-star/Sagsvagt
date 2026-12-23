@@ -26,6 +26,9 @@ if (!preg_match('~^/[A-Za-z0-9/_.%\-æøåÆØÅ]{0,190}$~u', $sti) || str_conta
 if (preg_match('~/index\.html$~', $sti)) $sti = substr($sti, 0, -10);
 // Kun sider, der findes som fil på siden, så ingen kan fylde tabellen med opdigtede stier
 $rod = rtrim((string)realpath(dirname(__DIR__)), '/\\');
+// Pæne adresser (.htaccess, 16/12-2026): browseren står på /sag/x, men filen hedder sag/x.html. Stien gemmes med .html som før,
+// så en side ikke får to rækker. Uden det tælles kun forsiden og mapperne (sådan var det fra 16/12-2026, til rettelsen kom).
+if (!str_ends_with($sti, '/') && !str_ends_with($sti, '.html') && is_file($rod . rawurldecode($sti) . '.html')) $sti .= '.html';
 $fil = $rod . rawurldecode(str_ends_with($sti, '/') ? $sti . 'index.html' : $sti);
 if ($rod === '' || !is_file($fil) || !str_ends_with($fil, '.html')) { http_response_code(204); exit; }
 // Kilde: domænet man kom fra eller ?fra=…, uden resten af adressen

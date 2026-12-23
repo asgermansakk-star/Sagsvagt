@@ -149,3 +149,17 @@ test("mailen på serveren: Gratis får én region, Plus flere, og linkene går t
   assert.match(plus.html, /href="https:\/\/sagsvagt\.dk\/folketinget\/l1\.html\?fra=mm"/);
   for (const t of [plus.html, plus.tekst]) assert.doesNotMatch(t, /ft\.dk|rm\.example|rs\.example/);
 });
+
+// 16/12-2026 blev adresserne pæne (/sag/x i stedet for /sag/x.html), og så talte besøgstælleren kun forsiden og mapperne.
+// Mandagsmailen, push og varslerne sendes efter et talt besøg, så de blev også forsinket (fundet 22/12).
+test("et besøg på en pæn adresse uden .html tæller på samme række som siden med .html", async () => {
+  const foer = besoegI(), sagFoer = tragt().filter((r) => r.side === "sag" && r.kilde === "direkte").reduce((n, r) => n + r.antal, 0);
+  assert.equal((await besoeg({ s: "/sag/x" })).status, 204); await vent();
+  assert.equal(besoegI(), foer + 1);
+  assert.deepEqual(sql("SELECT DISTINCT sti FROM besoeg WHERE sti LIKE '/sag/%'").map((r) => r.sti), ["/sag/x.html"]);
+  assert.equal(tragt().filter((r) => r.side === "sag" && r.kilde === "direkte").reduce((n, r) => n + r.antal, 0), sagFoer + 1);
+  // Opdigtede sider tælles stadig ikke, heller ikke uden .html, og en mappe er ikke en side
+  for (const s of ["/sag/findes-ikke", "/sag", "/api/besoeg", "/sag/../vagt"]) assert.equal((await besoeg({ s })).status, 204);
+  await vent();
+  assert.equal(besoegI(), foer + 1);
+});
