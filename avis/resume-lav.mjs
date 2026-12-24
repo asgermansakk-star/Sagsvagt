@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { klient, opsaetningsfejl } from "./claude.mjs";
 import { RUTINE, REGLER, skrivMedTjek, falskKlient, tjek, problemer, sagsTekst } from "./resume-ai.mjs";
 import { resumeKandidater } from "./resume.mjs";
+import { sagErAaben } from "./aabning.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const FIL = join(ROD, "avis", "resume.json");
@@ -40,7 +41,7 @@ async function main() {
   const andre = [];
   for (const f of (await readdir(join(ROD, "data"))).filter((f) => f.endsWith(".json") && f !== "kk.json" && f !== "folketinget.json").sort()) {
     let d; try { d = JSON.parse(await readFile(join(ROD, "data", f), "utf8")); } catch { continue; }
-    if (d?.sager && typeof d.sager === "object" && !Array.isArray(d.sager)) andre.push(...Object.values(d.sager).filter((s) => s?.id && s.dato));
+    if (d?.sager && typeof d.sager === "object" && !Array.isArray(d.sager)) andre.push(...Object.values(d.sager).filter((s) => s?.id && s.dato && sagErAaben(s)));
   }
   const sager = [...kk, ...andre];
   // Også resuméer skrevet, før referatets beslutning kom (resume.mjs: resumeForaeldet). Samme beløbsgrænse som før.

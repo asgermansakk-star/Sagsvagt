@@ -1,6 +1,19 @@
 // Læserens vej gennem avisen: forside, sag, kommune, søgning og en adresse, der ikke findes.
 // Kun testserveren må kaldes; alt udefra (kort, statistik) afvises, så testen ikke afhænger af nettet.
 import { test, expect } from "@playwright/test";
+import { existsSync, readFileSync } from "node:fs";
+
+// Er avisen lukket for en tid uden for København (avis/aabning.json, Asger 24/12-2026)?
+const laes = (sti) => JSON.parse(readFileSync(new URL(`../../${sti}`, import.meta.url), "utf8"));
+const PAUSE = laes("avis/aabning.json").aabne !== "alle", LUKKET = PAUSE && !laes("avis/aabning.json").aabne.includes("aarhus");
+// En kommunes forside med login-lag: Aarhus, når den er åben, ellers Københavns
+const FORSIDE = LUKKET ? "/index.html" : "/kommune/aarhus.html";
+// Min avis med flere kommuner skal stadig virke, når de åbner igen, så de tests får listen med alle kommuner
+// (i fetch og ikke med page.route: efter en genindlæsning henter service workeren filen uden om page.route). Kun dem, vi har sager fra.
+const alleAabne = (page) => PAUSE && page.addInitScript((liste) => {
+  const foer = window.fetch;
+  window.fetch = (u, o) => (String(u?.url || u).endsWith("kommune/aabne.json") ? Promise.resolve(new Response(JSON.stringify(liste), { headers: { "Content-Type": "application/json" } })) : foer(u, o));
+}, [...laes("kommune/aabne.json"), ...laes("kommune/lukkede.json").filter((k) => existsSync(new URL(`../../kommune/${k.slug}/sager.json`, import.meta.url)))]);
 
 test.beforeEach(async ({ page }, info) => {
   const fejl = [];
@@ -76,6 +89,15 @@ test("sagssiden på papir: overskrift, billede, datomærkat og flere sager, uden
 test("en anden kommunes side har sine egne sager", async ({ page }) => {
   await page.goto("/kommune/aarhus.html");
   await expect(page).toHaveTitle(/Aarhus/);
+  if (LUKKET) {
+    await expect(page.locator("h1")).toHaveText("Sagsvagt er lukket i Aarhus for en tid");
+    await expect(page.locator("main")).toContainText("Undskyld.");
+    await expect(page.locator('a[href*="sag/aarhus-"], #login-lag')).toHaveCount(0);
+    await page.getByRole("link", { name: "Få besked, når Aarhus åbner" }).click();
+    await expect(page.locator("#tilmeld-h")).toHaveText("Få besked, når Sagsvagt åbner i Aarhus");
+    await expect(page.locator("#kommuner")).toHaveValue("Aarhus");
+    return;
+  }
   await expect(page.locator('a[href*="sag/aarhus-"]').first()).toBeVisible();
 });
 
@@ -98,9 +120,9 @@ test("uden login dækker et login-lag avisens forsider, men siden bliver liggend
   await expect(page).toHaveURL(/\/index\.html$/);
   await expect(page.locator("#login-lag")).toBeVisible();
   await expect(page.locator("#login-lag a", { hasText: "Log ind" })).toHaveAttribute("href", "/min/?til=%2Findex.html");
-  await page.goto("/kommune/aarhus.html");
-  await expect(page).toHaveURL(/\/kommune\/aarhus\.html$/);
-  await expect(page.locator("#login-lag a", { hasText: "Log ind" })).toHaveAttribute("href", "/min/?til=%2Fkommune%2Faarhus.html");
+  await page.goto(FORSIDE);
+  await expect(page).toHaveURL(new RegExp(FORSIDE.replace(/[.]/g, "\\.") + "$"));
+  await expect(page.locator("#login-lag a", { hasText: "Log ind" })).toHaveAttribute("href", `/min/?til=${encodeURIComponent(FORSIDE)}`);
   await page.goto("/kommune/");
   await expect(page.locator("#login-lag")).toHaveCount(0);
   await page.goto("/hoeringer.html");
@@ -115,7 +137,7 @@ test("uden login dækker et login-lag avisens forsider, men siden bliver liggend
 test("login-væggen kan lukkes: så vises en smagsprøve, og mandagsmailen kan fås med kun e-mail (uden login)", async ({ page }) => {
   let sendt = null;
   await page.route("**/api/tilmeld.php", (r) => { sendt = r.request().postDataJSON(); return r.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true, bekraeft: true }) }); });
-  await page.goto("/kommune/aarhus.html");
+  await page.goto(FORSIDE);
   await expect(page.locator("#login-lag h2")).toHaveText(/Log ind for at læse avisen/);
   await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveClass(/smag/);
@@ -138,7 +160,7 @@ test("login-væggen kan lukkes: så vises en smagsprøve, og mandagsmailen kan f
   await page.check(".ll-ja input");
   await page.click(".ll-rad button");
   await expect(page.locator(".ll-mail")).toContainText("Tjek din mail");
-  expect(sendt).toMatchObject({ email: "test@example.test", kommuner: "Aarhus", kun: "mail", samtykke: true });
+  expect(sendt).toMatchObject({ email: "test@example.test", kommuner: LUKKET ? "København" : "Aarhus", kun: "mail", samtykke: true });
   // Næste side i samme fane starter med smagsprøven
   await page.goto("/index.html");
   await expect(page.locator("html")).toHaveClass(/smag/);
@@ -335,6 +357,7 @@ for (const ja of [true, false]) test(`tilmeldingen sender samtykket, når fluebe
 // fem sager, links til Sagsvagts egne sider. Gratis får regionen for den første kommune, Plus regionerne for alle.
 for (const pakke of ["gratis", "plus"]) test(`Min avis viser Folketinget og ${pakke === "plus" ? "regionerne for alle kommuner (Plus)" : "én region (Gratis)"}`, async ({ page }) => {
   const profil = { navn: "Test", emner: ["aeldre", "social", "skole"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "test@example.test", profil, admin: false, pakke, tilmelding: { kommuner: "Aarhus, Odense", emner: "" },
     pakker: { aaben: true, liste: { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { navn: "Plus", pris: 29, kommuner: 3 }, pro: { navn: "Pro", pris: 99, kommuner: 10 } } } }) }));
   await page.goto("/min/");
@@ -356,6 +379,7 @@ const PAKKER_TEST = { gratis: { navn: "Gratis", pris: 0, kommuner: 1 }, plus: { 
 const REGIONER_TEST = { "region-midtjylland": { navn: "Region Midtjylland", kommuner: ["aarhus", "favrskov", "horsens"] }, "region-nordjylland": { navn: "Region Nordjylland", kommuner: ["aalborg"] } };
 test("Plus kan let tilføje flere kommuner", async ({ page }) => {
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "plus@example.test", profil, admin: false, pakke: "plus", tilmelding: { kommuner: "Aarhus", emner: "" },
     pakker: { aaben: true, liste: PAKKER_TEST, regioner: REGIONER_TEST } }) }));
   await page.goto("/min/");
@@ -381,6 +405,7 @@ test("Plus kan let tilføje flere kommuner", async ({ page }) => {
 // følger man flere, kan man se én ad gangen fra pillen i toppen, og valget huskes. "Andre kommuner" fører til oversigten.
 test("Plus kan se én kommune ad gangen og skifte tilbage til alle", async ({ page }) => {
   const profil = { navn: "Test", emner: ["trafik", "byggeri", "klima", "skole"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "vk@example.test", profil, admin: false, pakke: "plus", tilmelding: { kommuner: "Aarhus, Odense", emner: "" },
     pakker: { aaben: true, liste: PAKKER_TEST, regioner: REGIONER_TEST } }) }));
   await page.addInitScript(() => { try { localStorage.setItem("sv-pakke-vist:vk@example.test", "plus"); } catch {} });
@@ -410,6 +435,7 @@ test("Plus kan se én kommune ad gangen og skifte tilbage til alle", async ({ pa
 // Gratis med én kommune: pillen viser kommunen og fører til de andre kommuners aviser; menuen sender ikke længere til en mail
 test("Gratis kan let komme til en anden kommunes avis", async ({ page }) => {
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "g@example.test", profil, admin: false, pakke: "gratis", tilmelding: { kommuner: "København", emner: "" }, pakker: { aaben: false } }) }));
   await page.goto("/min/");
   await expect(page.locator("#vis-k")).toContainText("København");
@@ -424,6 +450,7 @@ test("Gratis kan let komme til en anden kommunes avis", async ({ page }) => {
 test("Pro vælger en region og får alle dens kommuner", async ({ page }) => {
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
   let kommuner = "Aarhus", sendt = null;
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "pro@example.test", profil, admin: false, pakke: "pro", tilmelding: { kommuner, emner: "" },
     pakker: { aaben: true, liste: PAKKER_TEST, regioner: REGIONER_TEST } }) }));
   await page.route("**/api/pakke.php", (r) => { sendt = r.request().postDataJSON(); kommuner = "Aarhus, Favrskov, Horsens";
@@ -450,6 +477,7 @@ test("Pro vælger en region og får alle dens kommuner", async ({ page }) => {
 test("man kan følge et folketingsmedlem og et udvalg, og Min avis viser dem", async ({ page }) => {
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true, foelger: [] };
   let gemt = null;
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "f@example.test", profil, admin: false, pakke: "gratis", tilmelding: { kommuner: "København", emner: "" }, pakker: { aaben: false } }) }));
   await page.route("**/api/profil.php", (r) => { gemt = r.request().postDataJSON(); return r.fulfill({ contentType: "application/json", body: '{"ok":true}' }); });
   await page.goto("/folketinget/politikere/rosa-lund.html");
@@ -489,6 +517,7 @@ test("oversigten over Borgerrepræsentationen kan søges, og Følg uden login f�
 test("mails slås til og fra under Tilpas i Min avis", async ({ page }) => {
   const kald = [];
   const profil = { navn: "Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true };
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "test@example.test", profil, admin: false, mails: { mandag: true, andre: false } }) }));
   await page.route("**/api/samtykke.php", (r) => { const d = r.request().postDataJSON(); kald.push(d); return kald.length > 1 ? r.fulfill({ status: 500, contentType: "application/json", body: "{}" }) : r.fulfill({ contentType: "application/json", body: JSON.stringify({ mails: d }) }); });
   await page.goto("/min/");
@@ -546,6 +575,7 @@ test("boksen på en sag sender kilden og kommunen med til Min avis, og login sen
 });
 
 for (const [kommune, lukket] of [["Lyngby-Taarbæk", false], ["København", false], ["Billund", true]]) test(`tilmeldingen fra ${kommune} siger ${lukket ? "" : "ikke "}"åbner i" (uden login)`, async ({ page }) => {
+  await alleAabne(page);
   await page.goto(`/vagt.html?fra=kommune-x&kommune=${encodeURIComponent(kommune)}#tilmeld`);
   await expect(page.locator("#kommuner")).toHaveValue(kommune);
   const h = page.locator("#tilmeld-h");
@@ -557,6 +587,7 @@ for (const [kommune, lukket] of [["Lyngby-Taarbæk", false], ["København", fals
 
 // Emnevalget første gang (Asger 20/12-2026: "mere visuelt"): store kort med billede, der slås til og fra med tastaturet
 test("velkomsten viser emnekort, der kan vælges med tastaturet", async ({ page }) => {
+  await alleAabne(page);
   await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "test@example.test", profil: null, admin: false, tilmelding: { emner: "Trafik og cykler" } }) }));
   await page.goto("/min/?ny=1");
   const gruppe = page.getByRole("group", { name: "Hvad går du op i?" });

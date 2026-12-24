@@ -363,6 +363,7 @@
       <p class="kicker">Produkter</p>
       <h2>Ét abonnement pr. branche</h2>
       <p class="intro">Vælg de kommuner, du arbejder i. Alle priser er pr. måned ekskl. moms og kan opsiges fra måned til måned. Tre brugere er med, flere koster 250 kr. pr. bruger. Betaler I for et år ad gangen, får I to måneder gratis. Sagsvagt har CVR-nummer og sender faktura.</p>
+      <p class="intro" id="pause-note" hidden></p>
       <div class="produkter">
         <article class="produkt">
           <img src="assets/emner/byggeri.svg" alt="">
@@ -486,7 +487,10 @@
   const valgte = new Map(), $p = (id) => document.getElementById(id), $ = (s, el = document) => el.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let aabne = [];
-  fetch("kommune/aabne.json").then((r) => r.json()).then((l) => { aabne = l; $p("p-kommuner").innerHTML = l.map((k) => `<option value="${k.navn}">`).join(""); }).catch(() => {});
+  fetch("kommune/aabne.json").then((r) => r.json()).then((l) => { aabne = l;
+    // Under en pause (avis/aabning.json) er kun få kommuner åbne. Så siger siden det, i stedet for at love en region eller hele landet
+    if (l.length < 20) { const n = $p("pause-note"); n.innerHTML = "<b>Lige nu er kun " + l.map((k) => k.navn).join(", ").replace(/, ([^,]*)$/, " og $1") + " åben.</b> Snart åbner de andre kommuner igen."; n.hidden = false; document.querySelectorAll(".n-aabne").forEach((el) => el.parentElement.remove()); }
+    $p("p-kommuner").innerHTML = l.map((k) => `<option value="${k.navn}">`).join(""); }).catch(() => {});
   const visValgte = () => { $p("p-valgte").innerHTML = [...valgte].map(([slug, navn]) => `<button type="button" data-slug="${slug}" aria-label="Fjern ${navn}">${navn} ×</button>`).join(""); };
   const tilfoej = () => {
     const v = $p("p-kommune").value.trim().toLowerCase(), k = aabne.find((x) => x.navn.toLowerCase() === v);

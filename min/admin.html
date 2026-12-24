@@ -284,6 +284,17 @@
           </table></div>
           <dialog id="mm-vis" aria-label="Forhåndsvisning af mail"><div class="mm-top"><b id="mm-vis-emne"></b><button class="mini-knap" type="button" id="mm-luk">Luk</button></div><iframe id="mm-ramme" title="Mailen" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe></dialog>
         </details>
+    <details class="import" id="pm-boks" hidden>
+          <summary id="pm-titel">Besked om pausen</summary>
+          <p class="lille">Avisen er kun åben i nogle kommuner. Her sender du én mail til dem, hvis kommune er lukket for en tid. Afmeldte og ubekræftede får den ikke, og ingen får den to gange. <b>Den sendes kun, når du selv trykker.</b></p>
+          <div class="handl-raekke">
+            <button class="knap sek" id="pm-se" type="button">Se mailen</button>
+            <button class="knap sek" id="pm-proeve" type="button">Send en prøve til mig</button>
+            <button class="knap" id="pm-send" type="button" disabled>Send</button>
+          </div>
+          <p class="lille" id="pm-status" role="status" aria-live="polite"></p>
+          <div class="tabel-wrap" id="pm-tabel" hidden><table class="liste"><thead><tr><th>E-mail</th><th>Kommuner</th><th>Status</th></tr></thead><tbody id="pm-raekker"></tbody></table></div>
+        </details>
     <details class="import" id="push-boks">
           <summary id="push-titel">Push-beskeder</summary>
           <p class="lille" id="push-status">Henter …</p>
@@ -419,6 +430,7 @@
       hentFeedback(); hentSpoerg();
       hentFotos();
       hentPush();
+      hentPause();
       hentPakker();
       hentTips();
     });
@@ -493,6 +505,27 @@
     if (h === "proeve") api("admin/tips.php", { handling: "proeve", id: id }).then(function (j) { besked(j.ok ? "Prøven er sendt til " + j.sendt_til.join(", ") + "." : "Ingen tips at sende.", j.ok ? "ok" : ""); }).catch(fejl);
     if (h === "aktiv") api("admin/tips.php", { handling: "gem", id: id, navn: r.navn, kommune: r.kommune, modtagere: r.modtagere, aktiv: !+r.aktiv }).then(visTips).catch(fejl);
     if (h === "slet" && confirm("Slet " + r.navn + " fra tipalarmen?")) api("admin/tips.php", { handling: "slet", id: id }).then(visTips).catch(fejl);
+  });
+  // Beskeden om, at avisen er lukket for en tid i nogle kommuner (api/admin/pausemail.php). Boksen vises kun under en pause.
+  var PM = null;
+  function hentPause() {
+    return api("admin/pausemail.php", { handling: "forhaand" }).then(function (j) {
+      PM = j; $("#pm-boks").hidden = false;
+      $("#pm-titel").textContent = "Besked om pausen (" + (j.mangler ? j.mangler + " mangler" : "sendt til alle") + ")";
+      $("#pm-send").disabled = !j.mangler; $("#pm-send").textContent = j.mangler ? "Send til " + j.mangler : "Sendt";
+      $("#pm-status").textContent = j.delvist ? j.delvist + " følger også en åben kommune og får den ikke; de ser det i Min avis." : "";
+      if (j.uden) $("#pm-status").textContent += " " + j.uden + " har ikke skrevet en kommune og får den heller ikke.";
+      $("#pm-tabel").hidden = !j.modtagere.length;
+      $("#pm-raekker").innerHTML = j.modtagere.map(function (m) { return "<tr><td>" + esc(m.email) + "</td><td>" + esc(m.kommuner) + "</td><td>" + (m.sendt ? "Sendt " + dato(m.sendt) : "Mangler") + "</td></tr>"; }).join("");
+    }).catch(function () { $("#pm-boks").hidden = true; });
+  }
+  $("#pm-se").addEventListener("click", function () { if (!PM) return; $("#mm-vis-emne").textContent = PM.mail.emne; $("#mm-ramme").srcdoc = PM.mail.html; $("#mm-boks").open = true; $("#mm-vis").showModal(); });
+  $("#pm-proeve").addEventListener("click", function () { api("admin/pausemail.php", { handling: "proeve" }).then(function (j) { besked("Prøven er sendt til " + j.til + ".", "ok"); }).catch(function (e) { besked(e.message, "fejl"); }); });
+  $("#pm-send").addEventListener("click", function () {
+    if (!PM || !confirm("Send mailen til " + PM.mangler + (PM.mangler === 1 ? " person?" : " personer?") + " Det kan ikke fortrydes.")) return;
+    $("#pm-send").disabled = true; $("#pm-status").textContent = "Sender …";
+    api("admin/pausemail.php", { handling: "send" }).then(function (j) { besked(j.sendt + (j.sendt === 1 ? " mail sendt" : " mails sendt") + (j.fejl ? ", " + j.fejl + " fejlede" : "") + ".", j.fejl ? "fejl" : "ok"); return hentPause(); })
+      .catch(function (e) { besked(e.message, "fejl"); hentPause(); });
   });
   // Push-beskeder: status, til/fra og en udsendelse nu (api/admin/push.php)
   function visPush(j) {

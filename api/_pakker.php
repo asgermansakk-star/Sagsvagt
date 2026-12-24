@@ -89,6 +89,9 @@ function pakke_gave_fjern(PDO $db, string $email): void {
     }
 }
 function pakker_aaben(PDO $db): bool {
+    // Er avisen kun åben i nogle kommuner (api/_aabning.json), kan Plus og Pro ikke give flere kommuner, så de kan ikke bestilles
+    $a = json_decode((string)@file_get_contents(__DIR__ . '/_aabning.json'), true);
+    if (is_array($a) && ($a['aabne'] ?? 'alle') !== 'alle') return false;
     $q = $db->prepare("SELECT vaerdi FROM indstillinger WHERE noegle = 'pakker:aaben'"); $q->execute();
     return $q->fetchColumn() === '1';
 }

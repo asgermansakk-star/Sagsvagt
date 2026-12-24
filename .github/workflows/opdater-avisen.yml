@@ -410,6 +410,7 @@ jobs:
             !assets/*
             !assets/fonts/**
             !salgsbetingelser.html
+            !kommune/*
             !adresseprove/**
 
       - name: Vent 2 minutter (Upload api, .htaccess og fælles filer)
@@ -440,6 +441,7 @@ jobs:
             !assets/*
             !assets/fonts/**
             !salgsbetingelser.html
+            !kommune/*
             !adresseprove/**
 
       - name: Tid til bidden? (Upload sagssider a)

@@ -30,7 +30,7 @@ const link = (email) => mail(email).match(/http\S+bekraeft\.php\?t=[^\s"<]+/)[0]
 const vent = () => new Promise((r) => setTimeout(r, 300)); // besoeg.php svarer, før den er helt færdig
 
 before(async () => {
-  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|ord-[^/]*|loft|fotos)$/.test(f) });
+  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|aabning\.json|ord-[^/]*|loft|fotos)$/.test(f) });
   mkdirSync(join(SITE, "kommune")); writeFileSync(join(SITE, "kommune", "aabne.json"), JSON.stringify([{ navn: "København", slug: "koebenhavn" }, { navn: "Lyngby-Taarbæk", slug: "lyngby-taarbaek" }]));
   mkdirSync(join(SITE, "sag")); writeFileSync(join(SITE, "sag", "x.html"), "<!doctype html>");
   writeFileSync(join(SITE, "vagt.html"), "<!doctype html>");

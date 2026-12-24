@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { hentSvar } from "./moedekilder.mjs";
+import { erAaben } from "./aabning.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const UA = "SagsvagtBot/0.1 (+https://sagsvagt.dk/om.html)";
@@ -524,7 +525,7 @@ if (process.argv[1]?.endsWith("hent-firstagenda.mjs")) {
   const regioner = process.argv.includes("--regioner"), valgt = process.argv.slice(2).find((a) => !a.startsWith("--"));
   const kommuner = JSON.parse(await readFile(join(import.meta.dirname, regioner ? "regioner.json" : "firstagenda.json"), "utf8"))
     // Kommuner med "system" (fx "aabendagsorden") har deres egen hentning
-    .filter((k) => (regioner || k.aktiv) && !k.system && (!valgt || k.slug === valgt));
+    .filter((k) => (regioner || (k.aktiv && erAaben(k.slug))) && !k.system && (!valgt || k.slug === valgt));
   // Kommunerne ligger på hver sin server, så vi henter flere kommuner ad gangen. Hver server får stadig
   // kun én forespørgsel ad gangen med pause imellem (klient() ovenfor). SAMTIDIG styrer hvor mange.
   const SAMTIDIG = Math.max(1, Number(process.env.SAMTIDIG || 10));

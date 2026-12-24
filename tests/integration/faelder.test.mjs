@@ -24,7 +24,7 @@ const tilmeld = (email, mere) => post("tilmeld.php", { email, fornavn: "Test", e
 const antal = (hvad) => sql(`SELECT COUNT(*) n FROM faelder WHERE hvad = '${hvad}'`)[0].n;
 
 before(async () => {
-  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|ord-[^/]*|loft|fotos)$/.test(f) });
+  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|aabning\.json|ord-[^/]*|loft|fotos)$/.test(f) });
   mkdirSync(join(SITE, "wp-admin"));
   for (const f of FAELDER) cpSync(join(ROD, f), join(SITE, f));
   mkdirSync(join(SITE, "kommune")); writeFileSync(join(SITE, "kommune", "aabne.json"), JSON.stringify([{ navn: "København", slug: "koebenhavn" }]));

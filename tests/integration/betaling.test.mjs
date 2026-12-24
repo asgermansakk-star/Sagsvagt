@@ -122,7 +122,7 @@ const oprettede = () => kald.filter((k) => k.metode === "POST" && /\/charges$/.t
 
 before(async () => {
   await new Promise((ok) => mpServer.listen(MP_PORT, "127.0.0.1", ok));
-  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|ord-[^/]*|loft|fotos)$/.test(f) });
+  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|aabning\.json|ord-[^/]*|loft|fotos)$/.test(f) });
   mkdirSync(join(SITE, "kommune"));
   writeFileSync(join(SITE, "kommune", "aabne.json"), JSON.stringify([{ navn: "København", slug: "koebenhavn" }, { navn: "Odsherred", slug: "odsherred" }, { navn: "Aarhus", slug: "aarhus" }]));
   writeFileSync(join(SITE, "api", "_konfig.php"), `<?php return ['site_url' => 'http://127.0.0.1:${PORT}/', 'admins' => ['a@example.test'], 'db' => ['driver' => 'sqlite', 'fil' => __DIR__ . '/../db.sqlite'], 'mail' => ['metode' => 'fil', 'mappe' => __DIR__ . '/../mails', 'fra' => 'post@example.test', 'fra_navn' => 'Test', 'svar_til' => 'a@example.test'], 'mobilepay' => ['client_id' => '${NOEGLER.client_id}', 'client_secret' => '${NOEGLER.client_secret}', 'abonnement_noegle' => '${NOEGLER.abonnement_noegle}', 'msn' => '${NOEGLER.msn}', 'api_url' => 'http://127.0.0.1:${MP_PORT}', 'test' => false]];`);

@@ -92,6 +92,12 @@ function mm_hent_kommune(string $slug): array {
 }
 // Folketinget og regionerne (avis/niveauer.mjs), som Min avis henter dem. Mangler filen, får mailen bare ingen af de afsnit.
 function mm_niveauer(): array { return json_decode((string)@file_get_contents(dirname(__DIR__) . '/assets/niveauer.json'), true) ?: []; }
+// Datoen, avisen lukkede for en tid i kommunerne uden for avis/aabning.json, eller null (api/_aabning.json, skrives af avis/byg.mjs)
+function mm_aabning(): array { return json_decode((string)@file_get_contents(__DIR__ . '/_aabning.json'), true) ?: []; }
+function mm_pause(): ?string {
+    $a = mm_aabning();
+    return $a && ($a['aabne'] ?? 'alle') !== 'alle' ? (string)($a['siden'] ?? '') : null;
+}
 function mm_aabne(): array { return json_decode((string)@file_get_contents(dirname(__DIR__) . '/kommune/aabne.json'), true) ?: []; }
 
 // Ugens mail til hver tilmeldt, som admin-siden viser dem. Springer over: dem, der allerede har fået eller har en planlagt
@@ -119,8 +125,8 @@ function mm_ugens_mails(PDO $db, string $uge): array {
         $m = mm_mail_til($a, $uge, $aabne, 'mm_hent_kommune', afmeld_link((int)$a['id']), $spoergAktiv && spoerg_med($a) ? spoerg_link((int)$a['id']) : '', $niveauer);
         $n = $m['mail']['antal'];
         $m['spring'] = $a['sendt'] ? 'har fået ugens mail' : ($a['planlagt'] ? 'er allerede planlagt'
-            : ($m['type'] === 'Venteliste' ? (($a['sidst'] ?? '') >= $fireUger ? 'ventelistemail inden for 4 uger' : '')
-            : ($n['besluttet'] + $n['kommer'] + $n['bydel'] === 0 ? 'ingen sager i ugen' : '')));
+            : ($m['type'] === 'Venteliste' && mm_pause() !== null ? 'kommunen er lukket for en tid' : ($m['type'] === 'Venteliste' ? (($a['sidst'] ?? '') >= $fireUger ? 'ventelistemail inden for 4 uger' : '')
+            : ($n['besluttet'] + $n['kommer'] + $n['bydel'] === 0 ? 'ingen sager i ugen' : ''))));
         $ud[] = ['a' => $a] + $m;
     }
     return $ud;

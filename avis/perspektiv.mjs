@@ -19,6 +19,7 @@
 import { readFile, writeFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { klient, opsaetningsfejl, pris } from "./claude.mjs";
+import { sagErAaben } from "./aabning.mjs";
 
 const DIR = import.meta.dirname, ROD = join(DIR, "..");
 const FIL = join(DIR, "perspektiv.json");
@@ -68,7 +69,7 @@ async function kandidater(P = {}) {
   // folketinget.json (avis/hent-ft.mjs) har ingen kommunesager
   for (const f of (await readdir(join(ROD, "data"))).filter((f) => f.endsWith(".json") && f !== "folketinget.json")) {
     for (const s of Object.values(JSON.parse(await readFile(join(ROD, "data", f), "utf8")).sager || {})) {
-      if (s.dato < fra || STOEJ.test(s.titel) || /fortrolig|lukket/i.test(s.titel) || laengde(s) < 700) continue;
+      if (!sagErAaben(s) || s.dato < fra || STOEJ.test(s.titel) || /fortrolig|lukket/i.test(s.titel) || laengde(s) < 700) continue;
       if (P[s.id]?.type === s.type) continue;
       // Vigtigst: byråd/økonomiudvalg, sager med økonomi og sager på vej (dagsordener), og lange sager
       const score = (TOP.test(s.udvalg) ? 3 : 1) + (s.dato >= idag ? 1 : 0) + Math.min(laengde(s) / 4000, 2) + (/mio\. kr|kr\./.test(JSON.stringify(s.afsnit)) ? 0.5 : 0);

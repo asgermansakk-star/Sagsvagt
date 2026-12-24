@@ -6,28 +6,34 @@ import { writeFile, mkdir, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { bygUdgave } from "./udgave.mjs";
 import { nyForside } from "./nyforside.mjs";
+import { erAaben, alleAabne } from "./aabning.mjs";
 
 const REGIONER = ["Hovedstaden", "Sjælland", "Syddanmark", "Midtjylland", "Nordjylland"];
 
 // sager: Københavns sager. andre: sager fra de andre kommuner, vi henter (data/<kommune>.json). En kommune er
-// "åben", når vi har sager fra den; så viser dens side sagerne i stedet for en tilmelding til ventelisten.
+// "åben", når vi har sager fra den, og avis/aabning.json siger det; så viser dens side sagerne. Er den lukket for en tid, er dens
+// side en undskyldning, men undersiderne bygges stadig, så de ikke slettes på serveren (.htaccess sender dem til undskyldningen).
 export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [], KSTED = new Map(), TOPRAAD = new Map() }, h) {
   const { ROD, esc, side, kortDato, erLokaludvalg, bydel } = h;
   const kommuner = JSON.parse(await readFile(join(import.meta.dirname, "kommuner.json"), "utf8"));
   const prKommune = {}; for (const s of andre) (prKommune[s.kommune] ||= []).push(s);
-  const AABNE = new Set(["koebenhavn", ...kommuner.filter((k) => prKommune[k.navn]?.length).map((k) => k.slug)]);
+  const AABNE = new Set(["koebenhavn", ...kommuner.filter((k) => prKommune[k.navn]?.length && erAaben(k.slug)).map((k) => k.slug)]);
+  const pause = !alleAabne(); // avisen er lukket for en tid i alle andre kommuner end dem i avis/aabning.json
   await rm(join(ROD, "kommune"), { recursive: true, force: true });
   await mkdir(join(ROD, "kommune"), { recursive: true });
   // Min avis lader brugeren vælge mellem de åbne kommuner (København først, resten alfabetisk)
   await writeFile(join(ROD, "kommune", "aabne.json"), JSON.stringify(kommuner.filter((k) => AABNE.has(k.slug))
     .sort((a, b) => (a.slug === "koebenhavn" ? -1 : b.slug === "koebenhavn" ? 1 : a.navn.localeCompare(b.navn, "da"))).map(({ navn, slug }) => ({ navn, slug }))));
 
+  // De kommuner, avisen er lukket i for en tid, så appen kan sige undskyld i stedet for, at kommunen ikke findes
+  await writeFile(join(ROD, "kommune", "lukkede.json"), JSON.stringify(pause ? kommuner.filter((k) => !AABNE.has(k.slug)).sort((a, b) => a.navn.localeCompare(b.navn, "da")).map(({ navn, slug }) => ({ navn, slug })) : []));
+
   const domaene = (web) => web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   const tilmeld = (k) => `../vagt.html?kommune=${encodeURIComponent(k.navn)}&amp;fra=kommune-${k.slug}#tilmeld`;
   // København går direkte til avisens forside, ligesom de andre åbne kommuner går direkte til deres egen avis
   const kHref = (k) => (k.slug === "koebenhavn" ? "../index.html" : `${k.slug}.html`);
   // Næsten alle kommuner er åbne, så kun de få, der ikke er, får et mærke ("på vej"); et "åben" ved hver kommune var støj
-  const chips = (liste) => `<ul class="chips">${liste.map((k) => `<li><a href="${kHref(k)}">${esc(k.navn)}${AABNE.has(k.slug) ? "" : ' <span class="paa-vej">på vej</span>'}</a></li>`).join("")}</ul>`;
+  const chips = (liste) => `<ul class="chips">${liste.map((k) => `<li><a href="${kHref(k)}">${esc(k.navn)}${pause || AABNE.has(k.slug) ? "" : ' <span class="paa-vej">på vej</span>'}</a></li>`).join("")}</ul>`;
   // De nyeste vigtige sager fra København som eksempel på, hvad man får
   const eksempler = sager.filter((s) => s.status !== "kommer" && s.vaegt >= 2 && !s.rutine).slice(0, 4);
   const eksempel = `<ul class="notitser">${eksempler.map((s) => `<li><span class="nh-hvor">${esc(erLokaludvalg(s.udvalg) ? bydel(s.udvalg) : s.udvalg)} <span class="nh-dato">${kortDato(s.dato)}</span></span> <a href="../${s.url}">${esc(s.titel)}</a></li>`).join("")}</ul>`;
@@ -41,6 +47,9 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   .kommune-side .punkter { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 46em; }
   .chips .paa-vej { font: 600 .72rem/1.2 var(--rund, inherit); color: var(--muted); background: color-mix(in srgb, var(--nat) 7%, transparent); border-radius: 999px; padding: 3px 8px; margin-left: 6px; }
   .region-h { font-size: 1.125rem; margin: 30px 0 10px; }
+  .kommune-side .knapper { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+  .kommune-side .btn.sek { background: none; color: var(--nat); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--nat) 28%, transparent); }
+  .kommune-side .egne { margin: 40px 0 72px; font-size: var(--sekundaer); color: var(--muted); max-width: 40em; }
 </style>`;
 
   // Avis for en åben kommune med egne sager, bygget som Københavns forside: tophistorie, tre historier, Kort nyt
@@ -62,7 +71,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
     await mkdir(join(ROD, "kommune", k.slug), { recursive: true });
     for (const u of udvalg) {
       const sti = `kommune/${k.slug}/${slug(u)}.html`;
-      kommuneSider.push(sti);
+      if (AABNE.has(k.slug)) kommuneSider.push(sti);
       await writeFile(join(ROD, sti), side({
         titel: `${u}, ${k.kommune} – Sagsvagt`, beskrivelse: `Sager og beslutninger fra ${u} i ${k.kommune}, hentet fra kommunens dagsordener og referater.`,
         sti, rod: "../../", aktiv: "k-udvalg", kommune: k,
@@ -97,14 +106,21 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
     const aaben = AABNE.has(k.slug), egne = prKommune[k.navn] || [];
     const naboer = kommuner.filter((x) => x.region === k.region && x !== k).sort((a, b) => a.navn.localeCompare(b.navn, "da"));
     // Emner, Udvalg, Møder og Søg som i København (avis/udgave.mjs)
-    if (egne.length) kommuneSider.push(...await bygUdgave(k, egne, alle.filter((s) => s.kommune === k.navn), soegValg, h, KSTED.get(k.navn) || { prSted: new Map(), prBy: new Map() }, TOPRAAD.get(k.navn)));
+    const udgaveSider = !egne.length ? [] : (await bygUdgave(k, egne, alle.filter((s) => s.kommune === k.navn), soegValg, h, KSTED.get(k.navn) || { prSted: new Map(), prBy: new Map() }, TOPRAAD.get(k.navn)));
+    if (aaben) kommuneSider.push(...udgaveSider); // en lukket kommunes sider skal ikke i sitemap
     // kommune/koebenhavn.html er kun en henvisning til avisens forside (for gamle links)
     if (k.slug === "koebenhavn") {
       await writeFile(join(ROD, "kommune", "koebenhavn.html"), `<!doctype html><html lang="da"><head><meta charset="utf-8"><title>Sagsvagt i København</title><link rel="canonical" href="${h.SITE_URL}index.html"><meta http-equiv="refresh" content="0; url=../index.html"><meta name="robots" content="noindex"></head><body><p><a href="../index.html">Gå til Sagsvagt i København</a></p></body></html>`);
       continue;
     }
     const egen = egne.length ? await egenSide(k, egne) : null;
-    const indhold = egen ? egen.gammel
+    const lukket = pause && !aaben;
+    const indhold = lukket ? `<div class="wrap"><div class="listing kommune-side lukket">
+  <h1>Sagsvagt er lukket i ${esc(k.navn)} for en tid</h1>
+  <p class="intro">Undskyld. Vi gør avisen færdig i København først, og snart åbner den i kommunerne igen.</p>
+  <p class="knapper"><a class="btn" href="${tilmeld(k)}">Få besked, når ${esc(k.navn)} åbner</a> <a class="btn sek" href="../index.html">Læs avisen fra København</a></p>
+  <p class="egne">Du kan imens læse dagsordenerne hos ${esc(k.kommune)}: <a href="${esc(k.web)}" rel="nofollow">${esc(domaene(k.web))}</a></p>
+</div></div>${stil}` : egen ? egen.gammel
       : `<div class="wrap"><div class="listing kommune-side">
   <p class="kicker"><a href="./">Alle kommuner</a> · Region ${esc(k.region)}</p>
   <h1>Sagsvagt i ${esc(k.navn)}</h1>
@@ -125,25 +141,27 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
   ${chips(naboer)}
 </div></div>${stil}`;
     const sideArg = {
-      titel: aaben ? `Sagsvagt i ${k.navn}: nyt fra byråd og udvalg – Sagsvagt` : `Følg byrådet i ${k.navn} – Sagsvagt`,
+      titel: lukket ? `Sagsvagt er lukket i ${k.navn} for en tid – Sagsvagt` : aaben ? `Sagsvagt i ${k.navn}: nyt fra byråd og udvalg – Sagsvagt` : `Følg byrådet i ${k.navn} – Sagsvagt`,
       beskrivelse: aaben
         ? `Det, politikerne i ${k.kommune} har besluttet og skal tage stilling til, fra byråd, udvalg og lokaludvalg.`
-        : `Få besked, når byrådet og udvalgene i ${k.kommune} tager dit emne op. Skriv dig op, så åbner Sagsvagt i ${k.navn}.`,
-      sti: `kommune/${k.slug}.html`, rod: "../", aktiv: egne.length ? "k-forside" : "kommune", indhold, kommune: egne.length ? k : null,
-      login: egne.length > 0, // avisens forside i kommunen kræver login (Asger 2/12-2026); sagerne er åbne
+        : lukket ? `Vi gør avisen færdig i København først. Snart åbner Sagsvagt i ${k.navn} igen.` : `Få besked, når byrådet og udvalgene i ${k.kommune} tager dit emne op. Skriv dig op, så åbner Sagsvagt i ${k.navn}.`,
+      sti: `kommune/${k.slug}.html`, rod: "../", aktiv: !lukket && egne.length ? "k-forside" : "kommune", indhold, kommune: !lukket && egne.length ? k : null,
+      login: !lukket && egne.length > 0, // avisens forside i kommunen kræver login (Asger 2/12-2026); sagerne er åbne
     };
-    await writeFile(join(ROD, "kommune", `${k.slug}.html`), egen && process.env.NYFORSIDE !== "0" ? await nyKommuneForside(k, egne, egen, sideArg) : side(sideArg));
+    await writeFile(join(ROD, "kommune", `${k.slug}.html`), egen && !lukket && process.env.NYFORSIDE !== "0" ? await nyKommuneForside(k, egne, egen, sideArg) : side(sideArg));
   }
 
   // "København, Albertslund, … og Viborg": København først, så de andre åbne kommuner alfabetisk
   const aabneNavne = ["København", ...kommuner.filter((k) => AABNE.has(k.slug) && k.slug !== "koebenhavn").map((k) => k.navn).sort((a, b) => a.localeCompare(b, "da"))];
   const aabneTekst = aabneNavne.length > 1 ? `${aabneNavne.slice(0, -1).join(", ")} og ${aabneNavne.at(-1)}` : aabneNavne[0];
   await writeFile(join(ROD, "kommune", "index.html"), side({
-    titel: "Sagsvagt i alle kommuner – Sagsvagt",
+    titel: pause ? "Kun København er åben lige nu – Sagsvagt" : "Sagsvagt i alle kommuner – Sagsvagt",
     beskrivelse: `Følg byrådet i din kommune. Sagsvagt er åben i ${aabneTekst} og åbner kommune for kommune, der hvor flest skriver sig op.`,
     sti: "kommune/", rod: "../", aktiv: "kommune",
     indhold: `<div class="wrap"><div class="listing kommune-side">
-  <h1>Sagsvagt i din kommune</h1>
+  <h1>${pause ? "Kun København er åben lige nu" : "Sagsvagt i din kommune"}</h1>
+  ${pause ? `<p class="intro">Undskyld. Vi gør avisen færdig i København først, og snart åbner den i kommunerne igen.</p>
+  <p class="knapper"><a class="btn" href="../index.html">Læs avisen fra København</a></p>` : ""}
   <section class="dine-k" id="dine-k" hidden><h2 class="region-h">Dine kommuner</h2><ul class="chips"></ul><p><a href="../min/#kommuner">Følg flere kommuner i Min avis</a></p></section>
   <label class="k-soeg"><span>Find din kommune</span><input type="search" id="k-soeg" placeholder="Skriv fx Aarhus eller Køge" autocomplete="off"></label>
   <p class="k-ingen" id="k-ingen" hidden>Ingen kommuner passer. Tjek stavemåden.</p>

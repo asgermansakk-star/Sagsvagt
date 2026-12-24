@@ -1799,8 +1799,8 @@
     $("#ed-sum").innerHTML = profil.emner.length || profil.ord.length
       ? "" // tallene står i felterne nedenunder, så teksten gentog dem (ingen undertekst, 8/11)
       : "Vælg de emner, du vil følge, så samler vi sagerne her.";
-    if (IKKE_AABEN) $("#ed-sum").innerHTML += ` <br>${esc(IKKE_AABEN.navne.join(" og "))} er ikke ${IKKE_AABEN.navne.length > 1 ? "åbne" : "åben"} i Sagsvagt endnu`
-      + (IKKE_AABEN.tilbage ? ", så du ser København indtil da." : `. Vi giver besked, når ${IKKE_AABEN.navne.length > 1 ? "de åbner" : "den åbner"}.`);
+    if (IKKE_AABEN) $("#ed-sum").innerHTML += ` <br>Undskyld. Sagsvagt er lukket i ${esc(IKKE_AABEN.navne.join(" og "))} for en tid`
+      + (IKKE_AABEN.tilbage ? ". Snart åbner avisen i kommunerne igen. Indtil da ser du København." : `. Vi giver besked, når ${IKKE_AABEN.navne.length > 1 ? "de åbner" : "den åbner"}.`);
     tegnVisK();
     { const maks = pladsTil(); $("#tilfoej-k").hidden = !maks; $("#tilfoej-k-tekst").textContent = maks === "region" ? "Vælg din region" : "Tilføj kommune";
       $("#tilfoej-k-tal").textContent = maks && maks !== "region" ? `${VALGTE.length} af ${maks}` : ""; }

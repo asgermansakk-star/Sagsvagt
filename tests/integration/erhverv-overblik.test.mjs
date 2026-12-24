@@ -66,7 +66,7 @@ const SAGER = {
 };
 
 before(async () => {
-  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|ord-[^/]*|loft|fotos|erhverv-signaler\.json)$/.test(f) });
+  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|aabning\.json|ord-[^/]*|loft|fotos|erhverv-signaler\.json)$/.test(f) });
   writeFileSync(join(SITE, "api", "_erhverv-signaler.json"), JSON.stringify(INDEKS));
   for (const [k, s] of Object.entries(SAGER)) {
     mkdirSync(join(SITE, "kommune", k), { recursive: true });

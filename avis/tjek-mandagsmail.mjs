@@ -7,11 +7,14 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { lavMandagsmail, lavVentemail, fraMm } from "../assets/mandagsmail.js";
+import { existsSync } from "node:fs";
 import { profilFor } from "../assets/profil.js";
 
 const ROD = join(import.meta.dirname, "..");
 const SITE = "https://sagsvagt.dk/";
-const aabne = JSON.parse(await readFile(join(ROD, "kommune", "aabne.json"), "utf8"));
+// Også de kommuner, avisen er lukket i for en tid (avis/aabning.json): mailene skal være ens for flere kommuner, også når de åbner igen
+const liste = async (navn) => JSON.parse(await readFile(join(ROD, "kommune", navn), "utf8").catch(() => "[]"));
+const aabne = [...await liste("aabne.json"), ...(await liste("lukkede.json")).filter((k) => existsSync(join(ROD, "kommune", k.slug, "sager.json")))];
 const fil = (slug) => join(ROD, slug === "koebenhavn" ? "assets/sager.json" : `kommune/${slug}/sager.json`);
 const CACHE = new Map();
 // Folketinget og regionerne, som serveren læser dem (mm_niveauer i api/_mandagsmail.php)

@@ -39,7 +39,7 @@ const laeser = (email, alder, samtykke, mere = "") =>
   koer(`INSERT INTO abonnenter (email, kommuner, status, oprettet, bekraeftet, samtykke${mere ? ", mail_afmeldt" : ""}) VALUES ('${email}', 'København', 'tilmeldt', '${dage(alder)}', '${dage(alder)}', ${samtykke === null ? "NULL" : `'${samtykke}'`}${mere ? `, '${dage(1)}'` : ""})`);
 
 before(async () => {
-  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|ord-[^/]*|loft|fotos)$/.test(f) });
+  cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|aabning\.json|ord-[^/]*|loft|fotos)$/.test(f) });
   mkdirSync(join(SITE, "kommune")); writeFileSync(join(SITE, "kommune", "aabne.json"), JSON.stringify([{ navn: "København", slug: "koebenhavn" }]));
   mkdirSync(join(SITE, "assets")); cpSync(join(ROD, "assets", "sager.json"), join(SITE, "assets", "sager.json"));
   writeFileSync(join(SITE, "api", "_konfig.php"), `<?php return ['site_url' => '${URL_}', 'admins' => ['a@example.test'], 'tilmeldinger_til' => 'a@example.test', 'db' => ['driver' => 'sqlite', 'fil' => __DIR__ . '/../db.sqlite'], 'mail' => ['metode' => 'fil', 'mappe' => __DIR__ . '/../mails', 'fra' => 'post@example.test', 'fra_navn' => 'Test', 'svar_til' => 'a@example.test']];`);

@@ -644,6 +644,35 @@ function mm_lav_ventemail(array $kommuner, array $aabne, string $idag, string $n
     return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst, 'antal' => ['besluttet' => 0, 'kommer' => 0, 'bydel' => 0], 'vente' => true];
 }
 
+// ---------- Beskeden om, at avisen er lukket for en tid (api/admin/pausemail.php) ----------
+// Asger 24/12-2026: kun København er åben, til avisen er prøvet af. Alle uden for København får én mail om det.
+// De lukkede kommuner, en tilmeldt følger, med deres rigtige navne. $navne: slug => navn for alle 98 (api/_aabning.json), så
+// fritekst, der ikke er en kommune, ikke kommer med i mailen.
+function mm_lukkede(array $a, array $aabneSlugs, array $navne): array {
+    $slugs = mm_kommuner_fra_tekst($a['kommuner'] ?? '', array_map('strval', array_keys($navne)));
+    return array_values(array_map(fn($s) => $navne[$s], array_diff($slugs, $aabneSlugs)));
+}
+function mm_lav_pausemail(array $kommuner, string $idag, string $navn = '', string $modtager = '', string $afmeld = ''): array {
+    $C = MM_C; $S = MM_SANS; $uge = mm_ugenr($idag);
+    $hvem = count($kommuner) > 1 ? implode(', ', array_slice($kommuner, 0, -1)) . ' og ' . end($kommuner) : ($kommuner[0] ?? 'din kommune');
+    $emne = "Sagsvagt lukker i {$hvem} for en tid";
+    $preheader = 'Undskyld. Vi gør avisen færdig i København først.';
+    $hilsen = 'Hej' . ($navn !== '' ? ' ' . $navn : '') . '.';
+    $afsnit = [
+        'Undskyld. Vi åbnede i for mange kommuner på én gang, og mange steder er sagerne ikke blevet opdateret siden midten af december.',
+        'Derfor er avisen nu kun åben i København. Her prøver vi den af og gør den færdig. Snart åbner den i kommunerne igen.',
+        "Du skal ikke gøre noget. Din tilmelding er gemt, du får ingen mandagsmail imens, og vi skriver til dig, når {$hvem} åbner.",
+        'Er der noget, avisen skal kunne, når den kommer tilbage? Svar på denne mail. Jeg læser det hele.',
+    ];
+    $p = fn(string $t) => "<p style=\"margin:12px 0 0;font:15px/1.6 {$S};color:{$C['brod']};\">" . mm_esc($t) . '</p>';
+    $html = mm_nat_top($emne, $preheader, $uge, $idag) . mm_nat_hoved($hilsen, str_replace(' for en tid', " for\u{00A0}en\u{00A0}tid", $emne))
+      . "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalkLys']}\" style=\"background:{$C['kalkLys']};border-radius:22px 6px;\"><tr><td style=\"padding:16px 28px 30px;\">\n"
+      . implode("\n", array_map($p, $afsnit)) . "\n" . "<p style=\"margin:22px 0 0;font:15px/1.6 {$S};color:{$C['brod']};\">Venlig hilsen<br><b style=\"color:{$C['nat']};\">Asger Mansa</b><br>Sagsvagt</p>\n"
+      . '</td></tr></table></td></tr>' . mm_nat_bund($modtager, $afmeld);
+    $tekst = "{$hilsen}\n\n{$emne}\n\n" . implode("\n\n", $afsnit) . "\n\nVenlig hilsen\nAsger Mansa\nSagsvagt" . mm_tekst_bund($afmeld, false);
+    return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst];
+}
+
 // ---------- Ugens mail til én tilmeldt (som forbered() på admin-siden) ----------
 // $hent: fn(slug) → kommunens sager-fil som array. $niveauer: assets/niveauer.json (Folketinget og regionerne), eller []. Giver ['type' => 'Sager' | 'Sager (alle emner)' | 'Venteliste', 'mail' => …, 'profil' => …].
 function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string $afmeld = '', string $spoerg = '', array $niveauer = []): array {

@@ -19,6 +19,7 @@ import { forsideDele, forsideTal, aktiveKommuner } from "./forside.mjs";
 import { nyForside, glasMenu } from "./nyforside.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
+import { erAaben, sagErAaben, alleAabne, skrivHtaccess } from "./aabning.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet } from "./forenklet.mjs";
 import { laesResume, medResume, resumeBoks } from "./resume.mjs";
@@ -792,9 +793,9 @@ async function main() {
   // "kommuner læst hver dag" tæller kun kommuner, robotten har hentet de seneste to dage (assets/aktive-kommuner.json bruges også af erhverv.html; kommune/ ryddes af kommuner.mjs)
   const aabneK = await jsonFil("kommune/aabne.json"), opdateret = {};
   for (const k of Array.isArray(aabneK) ? aabneK : []) opdateret[k.slug] = (await jsonFil(`data/${k.slug === "koebenhavn" ? "kk" : k.slug}.json`)).opdateret || "";
-  const aktive = aktiveKommuner({ aabne: Array.isArray(aabneK) ? aabneK : [], opdateret, idag: IDAG });
+  const aktive = aktiveKommuner({ aabne: (Array.isArray(aabneK) ? aabneK : []).filter((k) => erAaben(k.slug)), opdateret, idag: IDAG });
   await writeFile(join(ROD, "assets", "aktive-kommuner.json"), JSON.stringify({ antal: aktive.length, dato: IDAG, kommuner: aktive.map((k) => k.slug) }));
-  forsidePapir.tal = forsideTal({ sager: alleSager, kommuner: aktive.length, idag: IDAG });
+  forsidePapir.tal = forsideTal({ sager: alleSager.filter((s) => sagErAaben(s)), kommuner: aktive.length, idag: IDAG });
 
   // Sagssider
   const prUdvalg = new Map();
@@ -933,7 +934,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kor
 
   // Søgning: søger i assets/sager.json i browseren. Samme søgeside som de andre kommuner (avis/udgave.mjs),
   // med en vælger, så man kan skifte til en anden kommunes sager.
-  const udgaver = [...new Set(andre.map((s) => s.kommune))].map((n) => KOMMUNE[n]).filter(Boolean).sort((a, b) => a.navn.localeCompare(b.navn, "da"));
+  const udgaver = [...new Set(andre.map((s) => s.kommune))].map((n) => KOMMUNE[n]).filter((k) => k && erAaben(k.slug)).sort((a, b) => a.navn.localeCompare(b.navn, "da"));
   const soegValg = [{ navn: "København", href: "soeg.html" }, ...udgaver.map((k) => ({ navn: k.navn, href: `kommune/${k.slug}/soeg.html` }))];
   await writeFile(join(ROD, "soeg.html"), side({
     titel: "Søg i sagerne – Sagsvagt", beskrivelse: "Søg i alle sager fra Københavns byråd, udvalg og lokaludvalg.", sti: "soeg.html", rod: "", aktiv: "soeg",
@@ -1005,9 +1006,9 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
     // Til søgemaskiner og AI-tjenester: siden handler om Sagsvagt (organisationen er beskrevet på forsiden, vagt.html)
     jsonld: { "@context": "https://schema.org", "@type": "AboutPage", url: `${SITE_URL}om.html`, name: "Om Sagsvagt", inLanguage: "da", about: { "@type": "Organization", "@id": "https://sagsvagt.dk/#organisation", name: "Sagsvagt", url: SITE_URL } },
     indhold: `<div class="wrap"><div class="listing prose"><h1 style="font-family:var(--sans)">Om Sagsvagt</h1>
-<p>Sagsvagt er en gratis lokalavis for hele Danmark. Vi gør det let at følge med i, hvad politikerne i din kommune beslutter. Hver dag læser vi de dagsordener og referater, kommunen selv offentliggør, og samler sagerne ét sted, så du ikke skal lede i udvalgenes dokumenter.</p>
+<p>Sagsvagt er en gratis lokalavis${alleAabne() ? " for hele Danmark" : ""}. Vi gør det let at følge med i, hvad politikerne i din kommune beslutter. Hver dag læser vi de dagsordener og referater, kommunen selv offentliggør, og samler sagerne ét sted, så du ikke skal lede i udvalgenes dokumenter.</p>
 <h2>Hvor kommer sagerne fra?</h2>
-<p>Alt på Sagsvagt kommer fra kommunernes offentligt tilgængelige dagsordener og referater. Vi er startet i Københavns Kommune med Borgerrepræsentationen, udvalgene og de 12 lokaludvalg og har åbnet ${aabneTekst}. Flere kommuner følger efter, hvor flest skriver sig op. Hver sag linker til den originale side hos kommunen.</p>
+<p>Alt på Sagsvagt kommer fra kommunernes offentligt tilgængelige dagsordener og referater. Vi er startet i Københavns Kommune med Borgerrepræsentationen, udvalgene og de 12 lokaludvalg${alleAabne() ? ` og har åbnet ${aabneTekst}. Flere kommuner følger efter, hvor flest skriver sig op.` : `. Lige nu er avisen kun åben i ${["København", ...udgaver.map((k) => k.navn)].join(", ").replace(/, ([^,]*)$/, " og $1")}, mens vi gør den færdig. Snart åbner den i kommunerne igen.`} Hver sag linker til den originale side hos kommunen.</p>
 <p class="om-kommuner"><a class="btn" href="kommune/">${ikon("sted")}Find din kommune</a></p>
 <h2>Hvordan bliver teksterne lavet?</h2>
 <p>Overskrifter, resuméer, indstillinger og beslutninger er kommunens egen tekst, som vi henter automatisk fra dagsordener og referater og sætter op, så de er lette at læse. "Kort fortalt" samler de samme oplysninger. Teksten under "Forklar sagen enkelt" er skrevet med hjælp fra AI og er mærket sådan. Læs altid den originale sag hos kommunen, før du handler på den.</p>
@@ -1058,9 +1059,10 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   console.log(`${stedUrls.length - 1} stedsider`);
   const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", "erhverv.html", "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider, ...niveauUrls, ...politikerUrls];
   // sitemap.xml er et indeks over flere filer, fordi der højst må stå 50.000 adresser i hver (avis/sitemap.mjs)
-  const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.filter((s) => !skalNoindex(s)).map((s) => s.url) }, IDAG);
+  const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.filter((s) => sagErAaben(s) && !skalNoindex(s)).map((s) => s.url) }, IDAG);
   console.log(`Sitemap: ${sitemaps.map(([n, l]) => `${n} (${l.length})`).join(", ")}`);
   await bygFaelles();
+  await skrivHtaccess(ROD); // sender lukkede kommuners sager og undersider til deres undskyldning (avis/aabning.mjs)
   await writeFile(join(ROD, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /del/\nSitemap: ${SITE_URL}sitemap.xml\n`);
   console.log(`Byggede forside, ${sager.length} sager, ${udvalg.length} udvalg, ${lokal.length} bydele, ${Object.keys(EMNER).length} emner, ${antalBokse} bokse`);
 }

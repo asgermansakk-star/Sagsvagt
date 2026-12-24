@@ -10,6 +10,7 @@
 // når en kommune fejler (avis/hent-firstagenda.mjs og avis/moedekilder.mjs). København skriver "Færdig: …".
 import { readFile, appendFile } from "node:fs/promises";
 import { join } from "node:path";
+import { erAaben } from "../../avis/aabning.mjs";
 
 const ROD = join(import.meta.dirname, "..", "..");
 
@@ -78,7 +79,7 @@ export function opsummer({ trin, logs, kommuner }) {
 
 if (process.argv[1]?.endsWith("hentestatus.mjs")) {
   const trin = JSON.parse(process.env.STEPS || "{}");
-  const kommuner = JSON.parse(await readFile(join(ROD, "avis", "firstagenda.json"), "utf8"));
+  const kommuner = JSON.parse(await readFile(join(ROD, "avis", "firstagenda.json"), "utf8")).filter((k) => erAaben(k.slug)); // lukkede kommuner hentes ikke
   const logs = {};
   for (const k of KILDER) logs[k.id] = await readFile(join(process.env.RUNNER_TEMP || "/tmp", "hent", `${k.id}.log`), "utf8").catch(() => undefined);
   const { markdown, annoteringer } = opsummer({ trin, logs, kommuner });

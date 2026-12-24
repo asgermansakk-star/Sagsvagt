@@ -21,13 +21,27 @@ test("hver sag i København har sin egen side og sit fragment til Min avis", ind
 });
 
 test("hver åben kommune har en forside og en sager.json med sider", indhold, () => {
-  const aabne = json("kommune", "aabne.json");
-  assert.ok(aabne.length > 50);
+  const aabne = json("kommune", "aabne.json"), valgt = json("avis", "aabning.json").aabne;
+  // Er avisen kun åben i nogle kommuner (avis/aabning.json, Asger 24/12-2026), er det præcis dem; ellers over 50
+  if (valgt === "alle") assert.ok(aabne.length > 50); else assert.deepEqual(aabne.map((k) => k.slug).sort(), [...valgt].sort());
   for (const { slug } of aabne) {
     if (slug === "koebenhavn") continue;
     assert.ok(existsSync(join(ROD, "kommune", `${slug}.html`)), `kommune/${slug}.html mangler`);
     const { sager } = json("kommune", slug, "sager.json");
     for (const s of sager) assert.ok(existsSync(side(s)), `${s.url} mangler`);
+  }
+});
+
+test("en lukket kommune har en undskyldning, står ikke i sitemappet, og dens sider bliver liggende", indhold, () => {
+  if (json("avis", "aabning.json").aabne === "alle") return assert.deepEqual(json("kommune", "lukkede.json"), []);
+  const lukkede = json("kommune", "lukkede.json"), aabne = json("kommune", "aabne.json"), kort = readFileSync(join(ROD, "sitemap-sager-1.xml"), "utf8") + readFileSync(join(ROD, "sitemap-sider.xml"), "utf8");
+  assert.equal(lukkede.length + aabne.length, 98);
+  for (const { navn, slug } of lukkede) {
+    const t = readFileSync(join(ROD, "kommune", `${slug}.html`), "utf8");
+    assert.ok(t.includes(`Sagsvagt er lukket i ${navn} for en tid</h1>`) && t.includes("Undskyld."), slug);
+    assert.ok(!kort.includes(`/sag/${slug}-20`) && !kort.includes(`/kommune/${slug}/`), `${slug} står i sitemappet`);
+    // Siderne må ikke forsvinde fra upload-mappen: så sletter uploaden dem, og det tager over 10 timer at lægge dem op igen
+    if (existsSync(join(ROD, "data", `${slug}.json`)) && Object.keys(json("data", `${slug}.json`).sager || {}).length > 50) assert.ok(existsSync(join(ROD, "kommune", slug, "sager.json")), `${slug}/ er væk`);
   }
 });
 

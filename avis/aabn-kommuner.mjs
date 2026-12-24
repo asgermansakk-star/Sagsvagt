@@ -6,6 +6,9 @@
 // Kør: node avis/aabn-kommuner.mjs         BATCH=5 node avis/aabn-kommuner.mjs
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { alleAabne } from "./aabning.mjs";
+
+if (!alleAabne()) { console.log("Avisen er kun åben i udvalgte kommuner (avis/aabning.json), så der åbnes ingen nye."); process.exit(0); }
 
 const DIR = import.meta.dirname;
 const BATCH = Number(process.env.BATCH ?? 10);

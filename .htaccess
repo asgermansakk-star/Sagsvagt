@@ -54,6 +54,10 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  # LUKKET start: kommuner, avisen er lukket i for en tid (skrives af avis/aabning.mjs fra avis/aabning.json; ret ikke her)
+  RewriteRule ^sag/(?!(?:kk)-\d{4}-)([a-z-]+?)-\d{4}-\d\d-\d\d-(?!.*\.json$) /kommune/$1 [R=302,L]
+  RewriteRule ^kommune/(?!(?:koebenhavn)/)([a-z-]+)/(?!.*\.json$) /kommune/$1 [R=302,L]
+  # LUKKET slut
   # 1. Browseren bad selv om x.html (THE_REQUEST, ikke serverens egne opslag, så der ikke opstår en løkke): 301 til x.
   #    Kun GET og HEAD, så en formular, der sender til en .html, ikke mister sine data. ?forespørgslen følger med.
   # En undermappes forside: /udvalg/index.html → /udvalg/

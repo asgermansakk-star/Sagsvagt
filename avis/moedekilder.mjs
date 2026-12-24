@@ -3,6 +3,7 @@
 // i samme format som hent-firstagenda.mjs.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { erAaben } from "./aabning.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const UA = "SagsvagtBot/0.1 (+https://sagsvagt.dk/om.html)";
@@ -167,6 +168,6 @@ export async function gemKommune(k, moeder, hentPunkter, { frisk = 7, rod = ROD 
 // hentet samtidig; hver server får stadig kun én forespørgsel ad gangen
 export async function koerAlle(system, hentKommune) {
   const kommuner = JSON.parse(await readFile(join(import.meta.dirname, "firstagenda.json"), "utf8"))
-    .filter((k) => k.system === system && k.aktiv && (!process.argv[2] || k.slug === process.argv[2]));
+    .filter((k) => k.system === system && k.aktiv && erAaben(k.slug) && (!process.argv[2] || k.slug === process.argv[2]));
   await Promise.all(kommuner.map((k) => hentKommune(k).catch((e) => { console.error(`${k.kommune}: ${e.message}`); process.exitCode = 1; })));
 }

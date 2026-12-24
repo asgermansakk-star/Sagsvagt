@@ -79,9 +79,12 @@ test("api/, .htaccess og de fælles filer lægges op før sagssiderne; af HTML-s
   const plads = (id) => alle.indexOf(upload(id));
   assert.ok(plads("uploadF") < plads("uploadFb"));
   assert.ok(plads("uploadFb") < plads("uploadS01"), "før den første sagsbid");
+  // Under en pause (avis/aabning.json, 24/12-2026) skal undskyldningerne og listen over åbne kommuner op sammen med .htaccess, som sender
+  // læserne derhen; de linker kun til forsiden og tilmeldingen. Når alle kommuner er åbne igen, skal linjen "!kommune/*" ud af begge bidder.
+  const lukket = JSON.parse(readFileSync(join(ROD, "avis", "aabning.json"), "utf8")).aabne === "alle" ? [] : ["!kommune/*"];
   for (const id of ["uploadF", "uploadFb"]) {
     const t = upload(id);
-    assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**", "!salgsbetingelser.html", "!adresseprove/**"]);
+    assert.deepEqual(udelad(t), ["**", "!.htaccess", "!api/**", "!assets/*", "!assets/fonts/**", "!salgsbetingelser.html", ...lukket, "!adresseprove/**"]);
     // Salgsbetingelserne linker kun til faste sider, ikke til sager, der måske ikke er oppe endnu
     assert.deepEqual(udelad(t).filter((m) => /\.html|\*\*$/.test(m) && m !== "**" && !m.startsWith("!api/") && !m.startsWith("!assets/") && m !== "!adresseprove/**"), ["!salgsbetingelser.html"]);
     assert.match(t.tekst, /local-dir: \.\/_deploy\/\n/);

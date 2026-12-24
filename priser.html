@@ -55,6 +55,7 @@
 <!--#include virtual="/del/hoved-koebenhavn.html" -->
 <main>
 <div class="wrap"><div class="listing prose"><h1 style="font-family:var(--sans)">Følg din kommune gratis</h1>
+<p class="intro" id="pause-note" hidden></p>
 <div class="priser">
   <section class="prisk">
     <h2>Gratis</h2>
@@ -99,6 +100,11 @@
 </section>
 </div></div>
 <script>
+// Under en pause (avis/aabning.json) kan Plus og Pro ikke give flere kommuner, så siden siger det (og api/pakker.php lukker for bestilling)
+fetch("kommune/aabne.json").then(function (r) { return r.json(); }).then(function (l) {
+  if (l.length >= 20) return;
+  var n = document.getElementById("pause-note"); n.innerHTML = "<b>Lige nu er kun " + l.map(function (k) { return k.navn; }).join(", ").replace(/, ([^,]*)$/, " og $1") + " åben.</b> Plus og Pro kan bestilles, når de andre kommuner åbner igen."; n.hidden = false;
+}).catch(function () {});
 // Er bestilling åben (slås til på admin-siden), bliver "Skriv til os" til "Bestil", som åbner Min avis med pakken valgt
 fetch("api/pakker.php", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
   if (!j || !j.aaben) return;

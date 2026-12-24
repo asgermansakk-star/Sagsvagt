@@ -153,5 +153,6 @@ export function forsideTal({ sager, kommuner, idag }) {
   const ugedagNr = (new Date(`${idag}T12:00:00Z`).getUTCDay() + 6) % 7, mandag = plusDage(idag, -ugedagNr), soendag = plusDage(mandag, 6);
   const uge = sager.filter((s) => s.dato >= mandag && s.dato <= soendag).length;
   const tal = (n) => n.toLocaleString("da-DK");
-  return `<div class="tillid"><div><b>${tal(kommuner)}</b><span>kommuner læst hver dag</span></div><div><b>${tal(uge)}</b><span>sager denne uge</span></div><div><b>${tal(sager.length)}</b><span>sager i alt</span></div></div>\n`;
+  // Er avisen kun åben i én kommune (avis/aabning.json), siger tallet ikke noget, så det udelades
+  return `<div class="tillid">${kommuner > 1 ? `<div><b>${tal(kommuner)}</b><span>kommuner læst hver dag</span></div>` : ""}<div><b>${tal(uge)}</b><span>sager denne uge</span></div><div><b>${tal(sager.length)}</b><span>sager i alt</span></div></div>\n`;
 }

@@ -9,6 +9,9 @@
 //      ALLE=1 node avis/find-kommuner.mjs    (tjek alle igen)
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { alleAabne } from "./aabning.mjs";
+
+if (!alleAabne()) { console.log("Avisen er kun åben i udvalgte kommuner (avis/aabning.json), så der åbnes ingen nye."); process.exit(0); }
 
 const DIR = import.meta.dirname;
 const PRAEFIKS = ["dagsordener", "dagsordner", "dagsorden", "dagsordener-referater", "dagsordenerogreferater", "referater", "politik", "moeder", "udvalg"];
