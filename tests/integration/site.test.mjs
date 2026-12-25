@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { aabneHtml } from "../../avis/aabning.mjs";
 
 const ROD = join(import.meta.dirname, "..", "..");
 const json = (...p) => JSON.parse(readFileSync(join(ROD, ...p), "utf8"));
@@ -50,6 +51,13 @@ test("de indlejrede stilark til vagt.html har absolutte stier, men rører ikke d
   for (const css of [foer, efter]) assert.doesNotMatch(css, /url\((["']?)\/assets\/(?:[^)]*\/)?(?:#|%23)/i, "url() til et fragment må ikke få en sti foran");
   assert.match(foer, /url\(%23n\)/, "riv.css' SVG-filter skal stå som url(%23n) inde i data-URI'en");
   assert.match(foer, /url\((["']?)\/assets\/fonts\//, "skrifternes relative stier bliver absolutte");
+});
+
+test("de dele, vagt.html tager ind, findes, og del/aabne.html følger avis/aabning.json", indhold, () => {
+  const dele = [...readFileSync(join(ROD, "vagt.html"), "utf8").matchAll(/<!--#include virtual="\/(del\/[^"]+)" -->/g)].map((m) => m[1]);
+  assert.ok(dele.includes("del/aabne.html"));
+  assert.deepEqual(dele.filter((d) => !existsSync(join(ROD, d))), []);
+  assert.equal(readFileSync(join(ROD, "del", "aabne.html"), "utf8"), aabneHtml(), "kør node avis/byg.mjs, så del/ passer med avis/aabning.json");
 });
 
 test("kommunelisterne i avis/ er gyldige", () => {

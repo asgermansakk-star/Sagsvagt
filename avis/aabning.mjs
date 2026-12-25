@@ -17,6 +17,12 @@ const SLUGS = Object.fromEntries(JSON.parse(readFileSync(join(import.meta.dirnam
 // Sagerne kender kommunens navn; Københavns egne sager (data/kk.json) har intet
 export const sagErAaben = (s, a = AABNING) => erAaben(s.kommune ? SLUGS[s.kommune] || s.kommune : "koebenhavn", a);
 
+// Den kommune, læseren har valgt, huskes i browseren (svKommune). Er den lukket, vises den ikke på forsiden og i linket "Gå til din
+// kommune", men valget slettes ikke, så det gælder igen, når kommunen åbner. Er alle åbne, er begge tomme og siderne som før.
+// aabneHtml: del/aabne.html, som vagt.html tager ind før sine scripts. kunAabne: betingelsen i avisforsidernes script (v er valget).
+export const aabneHtml = (a = AABNING) => (alleAabne(a) ? "" : `<script>window.SV_AABNE=${JSON.stringify(a.aabne)}</script>`) + "\n";
+export const kunAabne = (a = AABNING) => (alleAabne(a) ? "" : `&&${JSON.stringify(a.aabne)}.includes(v.s)`);
+
 // Reglerne i .htaccess mellem "LUKKET start" og "LUKKET slut". Sagerne hedder <slug>-<dato>-…, Københavns kk-<dato>-…
 // JSON-filerne bliver liggende åbne: ingen ser dem som sider.
 export function htaccessRegler(a = AABNING) {

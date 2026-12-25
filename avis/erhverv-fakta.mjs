@@ -85,6 +85,31 @@ function beloebRegex(tekst) {
   return bedst;
 }
 
+// ---------- Hører kortet til sagen? ----------
+// Kortene ligger under sagens id, som er punktets nummer på mødet. Når en dagsorden bliver til et referat, får punkterne tit nye numre,
+// og så ligger kortet under en anden sag (25/12-2026: 13 af Københavns 57 kort; letbanen på Frederikssundsvej havde Marmormolens lokalplan).
+// avis/signaler.mjs viser derfor kun et kort, når beløbet og ordene i "hvad" står i sagens egen tekst, og ingen anden sag på mødet passer
+// bedre. Et rigtigt kort kan falde for det (fx et beløb, AI'en har lagt sammen); hellere det end en anden sags beløb.
+// sag og moedet er sager fra data/ (raaSager); moedet er dem med samme dato og udvalg.
+export function kortPasser(f, sag, moedet = []) {
+  if (!sag) return false;
+  const tekst = (s) => [s.titel, ...(s.afsnit || []).flatMap((a) => [a.titel, a.tekst])].join("\n").toLowerCase(), egen = tekst(sag);
+  if (f.beloeb_kr && !beloebStaar(f.beloeb_kr, egen)) return false;
+  if (!f.hvad) return true; // kun et beløb (uden AI)
+  // De første seks bogstaver, så "lokalplanen" og "lokalplan" er samme ord
+  const ord = [...new Set((f.hvad.toLowerCase().match(/[a-zæøåéü0-9]{4,}/g) || []).map((o) => o.slice(0, 6)))];
+  const andel = (t) => ord.filter((o) => t.includes(o)).length / (ord.length || 1), ligner = (s, t) => andel(t) + andel(s.titel.toLowerCase());
+  return andel(egen) >= 0.7 && !moedet.some((s) => s !== sag && ligner(s, tekst(s)) > ligner(sag, egen));
+}
+// Står beløbet i teksten, som kommunen skriver det: "119,9 mio. kr.", "8.395 t.kr.", "3.629.000" eller som en ende af "400–417 mio. kr."?
+function beloebStaar(kr, tekst) {
+  const rx = /(\d{1,3}(?:\.\d{3})+|\d+)(,\d+)?(?=(?:\s*(?:[-–]|og|til)\s*\d[\d.,]*)?\s*(mia|milliard|mio|million|t\.?\s?kr|tusind)?)/g;
+  return [...tekst.matchAll(rx)].some(([, hel, decimaler = "", enhed = ""]) => {
+    const tal = Number((hel.replace(/\./g, "") + decimaler).replace(",", ".")), gang = /^mia|^milliard/.test(enhed) ? 1e9 : /^mi/.test(enhed) ? 1e6 : enhed ? 1e3 : 1;
+    return [tal, tal * gang].some((x) => Math.round(x) === Math.round(kr));
+  });
+}
+
 // ---------- Claude ----------
 async function lavKort(client, sig, raa, forbrug) {
   const svar = await client.messages.create({

@@ -5,8 +5,9 @@
 //       node avis/signaler.mjs koebenhavn vejle greve  én demorapport pr. kommune (tidlige signaler)
 //       node avis/signaler.mjs --energi aabenraa vejen én energiradar for de kommuner
 //       node avis/signaler.mjs --eksempel                det offentlige eksempel til erhverv.html: data til kundens overblik
-//                                                        og sager-side med Trekantområdets rigtige signaler
-//                                                        (erhverv/overblik-eksempel.json, se bygEksempel)
+//                                                        og sager-side med rigtige signaler fra Trekantområdet, eller fra
+//                                                        København, når avisen er lukket for en tid i de andre kommuner
+//                                                        (erhverv/overblik-eksempel.json, se EKSEMPLER og bygEksempel)
 //       node avis/signaler.mjs --indeks                  signalindekset for alle åbne kommuner til kundernes rapportside og
 //                                                        erhvervsmailen (api/_erhverv-signaler.json, se api/_erhverv.php)
 //
@@ -15,6 +16,7 @@
 // vi refererer kort og linker til kommunens eget dokument. Partier og stemmer fremhæves ikke, kun udfaldet.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { raaSager, kortPasser } from "./erhverv-fakta.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const SITE = (process.env.SITE_URL || "https://sagsvagt.dk/").replace(/\/?$/, "/");
@@ -247,9 +249,10 @@ async function bygIndeks(aabne, { gem = true } = {}) {
   // Claude Haiku 5.5's bedømmelse af relevans 1–3 (avis/erhverv-relevans.mjs); mangler den, vises signalet som hidtil
   let relevans = {};
   try { relevans = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-relevans.json"), "utf8")); } catch {}
-  const signalerUd = new Map();
+  const signalerUd = new Map(), forkastet = new Set();
   for (const { slug, navn } of aabne) {
     let k; try { k = await hentKommune(slug, { [slug]: navn }); } catch { continue; }
+    const raa = await raaSager(slug), moeder = Map.groupBy(raa.values(), (r) => `${r.dato} ${r.udvalg}`);
     for (const segment of ["signaler", "energi"]) for (const g of signaler(k, segment)) {
       const s = g.s, id = s.id || s.url;
       const x = signalerUd.get(id) || {
@@ -264,10 +267,14 @@ async function bygIndeks(aabne, { gem = true } = {}) {
       set[id] ||= foersteGang && s.st !== "kommer" && s.dato < IDAG ? s.dato : IDAG;
       x.set = set[id];
       if (relevans[id]) { x.rv = relevans[id].r; x.rg = relevans[id].g; }
-      if (fakta[id]) { const { lavet, ...f } = fakta[id]; x.f = f; const p = f.hvor && steder[`${slug}|${f.hvor}`]; if (p) x.geo = [p.lat, p.lon]; }
+      // Punkterne får nye numre, når en dagsorden bliver til et referat, så kortet kan være skrevet til en anden sag (se kortPasser)
+      const r = raa.get(id);
+      if (fakta[id] && !kortPasser(fakta[id], r, moeder.get(`${r?.dato} ${r?.udvalg}`))) forkastet.add(id);
+      else if (fakta[id]) { const { lavet, ...f } = fakta[id]; x.f = f; const p = f.hvor && steder[`${slug}|${f.hvor}`]; if (p) x.geo = [p.lat, p.lon]; }
       signalerUd.set(id, x);
     }
   }
+  if (forkastet.size) console.log(`Projektkort: ${forkastet.size} passer ikke til sagens egen tekst og vises ikke`);
   // Signaler, der er faldet ud af vinduet, glemmes efter et halvt år
   for (const [id, d] of Object.entries(set)) if (!signalerUd.has(id) && dageSiden(d) > 180) delete set[id];
   const typer = Object.fromEntries(Object.entries(TYPER).map(([seg, l]) => [seg, l.map(({ id, navn, om }) => ({ id, navn, om }))]));
@@ -287,32 +294,40 @@ async function bygIndeks(aabne, { gem = true } = {}) {
 // ---------- Eksemplet til erhverv.html ----------
 // Eksemplet er kundens egen brugerflade: erhverv/overblik.html (natkortet med sagerne som nåle) og erhverv/sager.html (signaler,
 // pipeline og udbud). Uden nøgle i adressen henter begge sider erhverv/overblik-eksempel.json, som bygges her af de rigtige
-// signaler, projektkort og udbud fra fem kommuner i Trekantområdet. Data har samme form som api/erhverv.php's svar på "rapport",
+// signaler, projektkort og udbud fra ét af EKSEMPLER. Data har samme form som api/erhverv.php's svar på "rapport",
 // plus "eksempel" (siderne viser mærket og gemmer intet) og "kort" (natkortet, som nålene sættes på). Ét sted at vedligeholde:
 // ret brugerfladen i overblik.html og sager.html, ikke her. erhverv/eksempel.html sender gamle links videre til overblikket.
 // Kør: node avis/signaler.mjs --eksempel (eller --eksempel vejle kolding for andre kommuner inden for kortet)
 const PIPELINE = { undersoeger: "Undersøger", kontakt: "I kontakt", byder: "Byder", vundet: "Vundet", tabt: "Tabt", droppet: "Droppet" }; // = ER_PIPELINE i api/_erhverv.php
-const EKSEMPEL = {
-  kommuner: ["vejle", "fredericia", "kolding", "middelfart", "hedensted"],
-  brancher: ["rådgiver", "entreprenør"],
-  // Natkortet over Trekantområdet (OpenStreetMap-fliser i zoom 10, mørkt). ox/oy er billedets øverste venstre hjørne i
-  // fliseverdenens pixels, så nålene kan regnes ud fra lat/lon (se sted() i overblik.html)
-  kort: { fil: "../assets/erhverv/kort-trekant.jpg", z: 10, ox: 137158, oy: 81575, W: 2000, H: 1150, kilde: "Kort: © OpenStreetMap-bidragydere" },
-};
-async function bygEksempel(kommuner) {
+const BRANCHER = ["rådgiver", "entreprenør"];
+// I den rækkefølge, de foretrækkes: er avisen lukket for en tid i en af kommunerne (avis/aabning.json), bruges det næste.
+// kort er et mørkt natkort af OpenStreetMap-fliser i zoom z. ox/oy er billedets øverste venstre hjørne i fliseverdenens pixels, så
+// nålene kan regnes ud fra lat/lon (se sted() i overblik.html). erhverv.html henter <kort>-1200.webp på telefonen.
+const KILDE = "Kort: © OpenStreetMap-bidragydere";
+export const EKSEMPLER = [
+  { kommuner: ["vejle", "fredericia", "kolding", "middelfart", "hedensted"], // Trekantområdet
+    kort: { fil: "../assets/erhverv/kort-trekant.jpg", z: 10, ox: 137158, oy: 81575, W: 2000, H: 1150, kilde: KILDE } },
+  { kommuner: ["koebenhavn"],
+    kort: { fil: "../assets/erhverv/kort-koebenhavn.jpg", z: 13, ox: 1120714, oy: 655742, W: 2000, H: 1400, kilde: KILDE } },
+];
+// Uden navne: det første eksempel, hvis kommuner alle er åbne. Med navne: det eksempel, de hører til. Ellers Trekantområdet
+export const vaelgEksempel = (aabne, navne = []) => EKSEMPLER.find(({ kommuner }) =>
+  (navne.length ? navne.every((s) => kommuner.includes(s)) : kommuner.every((s) => aabne.includes(s)))) || EKSEMPLER[0];
+async function bygEksempel(kommuner, kort) {
   const i = await bygIndeks(kommuner, { gem: false });
   const slugs = kommuner.map((k) => k.slug);
   const signalerne = i.signaler.filter((s) => s.ty.signaler).map((s) => ({ ...s, ty: { signaler: s.ty.signaler } }));
   const udbud = (i.udbud || []).filter((u) => u.k.some((k) => slugs.includes(k)));
   // To signaler i pipelinen, så fanen viser, hvordan den bruges: de vigtigste med projektkort, der stadig er tidligt i forløbet
-  const vigtige = signalerne.filter((s) => s.rv === 3 && s.f?.hvad).sort((a, b) => RAEKKE.indexOf(a.sd) - RAEKKE.indexOf(b.sd) || b.dato.localeCompare(a.dato));
+  // (lokaludvalgenes faste punkt "Nyt fra fagudvalgene" er ikke et projekt)
+  const vigtige = signalerne.filter((s) => s.rv === 3 && s.f?.hvad && !/^nyt fra /i.test(s.t)).sort((a, b) => RAEKKE.indexOf(a.sd) - RAEKKE.indexOf(b.sd) || b.dato.localeCompare(a.dato));
   const pipeline = vigtige.slice(0, 2).map((s, n) => ({ ref: `s:${s.n}`, titel: s.t, status: n ? "kontakt" : "undersoeger", note: "", ansvarlig: "", opdateret: i.genereret }));
   const data = {
     eksempel: true,
-    kunde: { firma: "Eksempel", produkt: "signaler", produktnavn: "Tidlige signaler", kommuner, ord: [], brancher: EKSEMPEL.brancher,
+    kunde: { firma: "Eksempel", produkt: "signaler", produktnavn: "Tidlige signaler", kommuner, ord: [], brancher: BRANCHER,
       status: "eksempel", proeve_slut: null, mail: 1, varsel: 1, modtagere: [], forrige: null },
     meta: { genereret: i.genereret, dage: i.dage, raekke: i.raekke, stadier: i.stadier, typer: { signaler: i.typer.signaler } },
-    kort: EKSEMPEL.kort,
+    kort,
     signaler: signalerne,
     foelger: pipeline.map((p) => ({ noegle: p.ref.slice(2), titel: p.titel, dato: signalerne.find((s) => `s:${s.n}` === p.ref).dato, ny: 0 })),
     udbud, pipeline, pipelineStatus: PIPELINE,
@@ -321,6 +336,9 @@ async function bygEksempel(kommuner) {
   };
   const json = JSON.stringify(data);
   await writeFile(join(ROD, "erhverv", "overblik-eksempel.json"), json);
+  // Udsnittet på erhverv.html viser samme natkort; navnet skrives i siden (#u-kort-stil), så det er rigtigt, før filen er hentet
+  const side = join(ROD, "erhverv.html"), foer = await readFile(side, "utf8"), efter = foer.replace(/(?<=url\()assets\/erhverv\/kort-[a-z]+/g, kort.fil.replace(/^\.\.\/|\.jpg$/g, ""));
+  if (efter !== foer) await writeFile(side, efter);
   console.log(`erhverv/overblik-eksempel.json: ${signalerne.length} signaler (${signalerne.filter((s) => s.geo).length} på kortet), ${udbud.length} udbud, ${(json.length / 1024).toFixed(0)} KB`);
 }
 
@@ -331,9 +349,9 @@ async function main() {
   const args = process.argv.slice(2), energi = args.includes("--energi"), eksempel = args.includes("--eksempel"), slugs = args.filter((a) => !a.startsWith("--"));
   // Eksemplet er reklame og må gerne ligge offentligt; de rigtige kunderapporter bliver i plan/
   if (eksempel) {
-    const valgte = slugs.length ? slugs : EKSEMPEL.kommuner, ukendte = valgte.filter((s) => !navne[s]);
+    const { kommuner, kort } = vaelgEksempel(Object.keys(navne), slugs), valgte = slugs.length ? slugs : kommuner, ukendte = valgte.filter((s) => !navne[s]);
     if (ukendte.length) throw new Error(`--eksempel: ukendte eller lukkede kommuner: ${ukendte.join(", ")}`);
-    return bygEksempel(valgte.map((slug) => ({ slug, navn: navne[slug] })));
+    return bygEksempel(valgte.map((slug) => ({ slug, navn: navne[slug] })), kort);
   }
   let rapporter;
   if (slugs.length) {

@@ -19,7 +19,7 @@ import { forsideDele, forsideTal, aktiveKommuner } from "./forside.mjs";
 import { nyForside, glasMenu } from "./nyforside.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
-import { erAaben, sagErAaben, alleAabne, skrivHtaccess } from "./aabning.mjs";
+import { erAaben, sagErAaben, alleAabne, aabneHtml, kunAabne, skrivHtaccess } from "./aabning.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet } from "./forenklet.mjs";
 import { laesResume, medResume, resumeBoks } from "./resume.mjs";
@@ -296,6 +296,7 @@ async function bygFaelles() {
   // Menuen nederst på sagsvagt.dk's forside (vagt.html): avisen og alle kommuner står først
   await writeFile(join(ROD, "del", "menu.html"), glasMenu({ rod: "/", esc, nat: false }) /* samme fire faner på telefonen; forsiden har ingen nattilstand, så knappen er der ikke (Testpipeline 7/12-2026) */);
   if (forsidePapir) for (const [navn, html] of Object.entries(forsidePapir)) await writeFile(join(ROD, "del", `forside-${navn}.html`), html);
+  await writeFile(join(ROD, "del", "aabne.html"), aabneHtml()); // de åbne kommuner under en pause (avis/aabning.mjs), til forsidens store ord
   // Forsidens (vagt.html) stilark sat direkte ind i siden, så browseren ikke skal hente fire filer, før den kan tegne (Testpipeline 7/12-2026:
   // ca. 300 ms hver på mobil). Filerne i assets/ er stadig dem, man retter i; adresserne i url() gøres absolutte, fordi siden ligger i roden.
   // stil-foer kommer før sidens egen <style>, stil-efter efter den, så rækkefølgen er som før.
@@ -420,7 +421,7 @@ document.addEventListener("toggle",function(e){var d=e.target,a=d.open&&!d.datas
 /* Husk kommunen (valgt i kommunevælgeren eller åbnet på dens forside); Københavns forside viser så vejen dertil */
 try{var K="svKommune";document.addEventListener("click",function(e){var a=e.target.closest("a[data-kommune]");if(a)localStorage.setItem(K,JSON.stringify({s:a.dataset.kommune,n:a.textContent}))});${aktiv === "k-forside" ? `
 localStorage.setItem(K,${JSON.stringify(JSON.stringify({ s: kommune.slug, n: kommune.navn }))});` : ""}${aktiv === "forside" ? `
-var v=JSON.parse(localStorage.getItem(K)||"null");if(v&&/^[a-z-]+$/.test(v.s)&&v.s!=="koebenhavn"){var p=document.createElement("p"),l=document.createElement("a");p.className="wrap din-kommune";l.href="kommune/"+v.s+".html";l.textContent="Gå til din kommune: "+v.n;p.appendChild(l);document.querySelector("main").prepend(p)}` : ""}}catch(e){}</script>
+var v=JSON.parse(localStorage.getItem(K)||"null");if(v&&/^[a-z-]+$/.test(v.s)&&v.s!=="koebenhavn"${kunAabne()}){var p=document.createElement("p"),l=document.createElement("a");p.className="wrap din-kommune";l.href="kommune/"+v.s+".html";l.textContent="Gå til din kommune: "+v.n;p.appendChild(l);document.querySelector("main").prepend(p)}` : ""}}catch(e){}</script>
 </body>
 </html>
 `;

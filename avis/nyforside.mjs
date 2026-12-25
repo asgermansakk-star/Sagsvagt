@@ -11,6 +11,7 @@ import { EMNER } from "./beriget.mjs";
 import { emneId } from "./emnebilleder.mjs";
 import { dagensSag, hverDag, statusOrd } from "./forside.mjs";
 import { natPlankort } from "./plankort.mjs";
+import { kunAabne } from "./aabning.mjs";
 
 const ORDEN = ["trafik", "klima", "bolig", "byggeri", "skole", "unge", "aeldre", "social", "budget", "kultur", "erhverv", "affald"];
 const KORTNAVN = { trafik: "Trafik", klima: "Klima", affald: "Affald", bolig: "Boliger", byggeri: "Byggeri", skole: "Skoler", unge: "Unge", aeldre: "Ældre", social: "Socialt", budget: "Budget", kultur: "Kultur", erhverv: "Erhverv" };
@@ -313,7 +314,7 @@ ${oe}
 /* "Vis flere" under Kort nyt */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".vis-flere");if(!b)return;var l=b.previousElementSibling.querySelectorAll(".nyt[hidden]");for(var i=0;i<l.length&&i<+b.dataset.vis;i++)l[i].hidden=false;if(l.length<=+b.dataset.vis)b.remove()});
 /* Husk kommunen: har man valgt en anden kommune, står vejen dertil øverst */
-try{var K="svKommune";document.addEventListener("click",function(e){var a=e.target.closest("a[data-kommune]");if(a)localStorage.setItem(K,JSON.stringify({s:a.dataset.kommune,n:a.textContent}))});var v=JSON.parse(localStorage.getItem(K)||"null");if(v&&/^[a-z-]+$/.test(v.s)&&v.s!==${JSON.stringify(k?.slug || "koebenhavn")}){var p=document.createElement("p"),l=document.createElement("a");p.className="din-kommune";l.href=${rod ? `${JSON.stringify(rod)}+` : ""}(v.s==="koebenhavn"?"index.html":"kommune/"+v.s+".html");l.textContent="Gå til din kommune: "+v.n;p.appendChild(l);document.querySelector(".hoved-side").prepend(p)}}catch(e){}
+try{var K="svKommune";document.addEventListener("click",function(e){var a=e.target.closest("a[data-kommune]");if(a)localStorage.setItem(K,JSON.stringify({s:a.dataset.kommune,n:a.textContent}))});var v=JSON.parse(localStorage.getItem(K)||"null");if(v&&/^[a-z-]+$/.test(v.s)&&v.s!==${JSON.stringify(k?.slug || "koebenhavn")}${kunAabne()}){var p=document.createElement("p"),l=document.createElement("a");p.className="din-kommune";l.href=${rod ? `${JSON.stringify(rod)}+` : ""}(v.s==="koebenhavn"?"index.html":"kommune/"+v.s+".html");l.textContent="Gå til din kommune: "+v.n;p.appendChild(l);document.querySelector(".hoved-side").prepend(p)}}catch(e){}
 </script>
 ${efter}
 </body>

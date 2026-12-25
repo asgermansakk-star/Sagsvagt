@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { AABNING, erAaben, sagErAaben, htaccessRegler, medRegler } from "../../avis/aabning.mjs";
+import { AABNING, erAaben, sagErAaben, aabneHtml, kunAabne, htaccessRegler, medRegler } from "../../avis/aabning.mjs";
 
 const KBH = { aabne: ["koebenhavn"] }, TO = { aabne: ["koebenhavn", "roskilde"] }, ALLE = { aabne: "alle" };
 // De to regler, som Apache læser dem: hvor sendes adressen hen, eller null, når siden vises
@@ -30,4 +30,26 @@ test(".htaccess følger avis/aabning.json", async () => {
   const fil = await readFile(new URL("../../.htaccess", import.meta.url), "utf8");
   assert.equal(medRegler(fil, AABNING), fil, "kør node avis/byg.mjs, så reglerne passer med avis/aabning.json");
   assert.ok(AABNING.aabne === "alle" || AABNING.aabne.includes("koebenhavn"));
+});
+
+// Forsiden viste "ODSHERRED" som stort ord, selv om Odsherred var lukket (25/12-2026). Valget bliver i browseren, men vises ikke.
+test("den kommune, læseren har valgt, vises kun, når den er åben; er alle åbne, er intet ændret", () => {
+  const SV_AABNE = (a) => { const w = {}; new Function("window", aabneHtml(a).replace(/<\/?script>/g, ""))(w); return w.SV_AABNE; };
+  assert.deepEqual(SV_AABNE(KBH), ["koebenhavn"]);
+  assert.deepEqual(SV_AABNE(TO), ["koebenhavn", "roskilde"]);
+  assert.equal(aabneHtml(ALLE).trim(), "");
+  // Betingelsen i avisforsidernes "Gå til din kommune" (v er valget)
+  const vises = (s, a) => new Function("v", `return !!v${kunAabne(a)}`)({ s });
+  assert.ok(vises("roskilde", TO) && !vises("odsherred", TO) && !vises("odsherred", KBH) && vises("odsherred", ALLE));
+  assert.equal(kunAabne(ALLE), "");
+});
+
+test("vagt.html tager de åbne kommuner ind, før den viser den valgte", async () => {
+  const vagt = await readFile(new URL("../../vagt.html", import.meta.url), "utf8"), ind = vagt.indexOf('<!--#include virtual="/del/aabne.html" -->');
+  assert.ok(ind > 0);
+  // Hovedets kommune og det store ord; omdirigeringen af indloggede i <head> skal stadig sende dem til undskyldningen
+  const brug = [...vagt.matchAll(/getItem\("svKommune"\)/g)].map((m) => m.index);
+  assert.equal(brug.length, 3);
+  assert.ok(brug[0] < vagt.indexOf("</head>") && brug[1] > ind && brug[2] > ind);
+  assert.doesNotMatch(vagt.slice(0, vagt.indexOf("</head>")), /SV_AABNE/);
 });

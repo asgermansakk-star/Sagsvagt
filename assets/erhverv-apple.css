@@ -57,7 +57,7 @@ h1, h2, h3, .helt h1, .afsnit h2, .produkt h3, .trin h3, .valg-kort h3, .tilmeld
 .u-kort::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, rgba(14,15,20,.5), transparent 34%, transparent 62%, rgba(14,15,20,.72)); }
 .u-lag { position: absolute; inset: 0; }
-.u-lag::before { content: ""; position: absolute; inset: 0; background: url(erhverv/kort-trekant.jpg) center / cover no-repeat; filter: brightness(1.45) contrast(1.1); }
+.u-lag::before { content: ""; position: absolute; inset: 0; background: center / cover no-repeat; filter: brightness(1.45) contrast(1.1); } /* billedet står i erhverv.html (#u-kort-stil), så det følger eksemplet */
 .u-lag i { position: absolute; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c);
   box-shadow: 0 0 0 2px rgba(14,15,20,.75), 0 0 8px var(--c); }
 .u-eks { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: var(--rosen); color: var(--nat);
@@ -146,18 +146,17 @@ footer .wrap { padding-top: 28px; padding-bottom: 30px; }
    vejle-1200 og koebenhavn-1200 er udsnit på 1200×1100 af natkortene på 2400×1100 i fuld opløsning, skåret ud, så de står
    præcis som før, når kassen er højere end bred (cover skalerer så efter højden): udsnittet starter ved position × 1200 px,
    dvs. x = 720 for vejle (60 %) og x = 360 for koebenhavn (30 %). Grænserne nedenfor holder kasserne godt under 1200/1100 i
-   bredden. kort-trekant-1200 er hele kortet skaleret ned. Laves igen, hvis natkortene skifter:
+   bredden. kort-trekant-1200 og kort-koebenhavn-1200 er hele kortet skaleret ned (vælges i erhverv.html, #u-kort-stil). Laves igen,
+   hvis natkortene skifter:
      cwebp -q 78 -crop 720 0 1200 1100 assets/natkort/vejle.jpg -o assets/erhverv/vejle-1200.webp
      cwebp -q 78 -crop 360 0 1200 1100 assets/natkort/koebenhavn.jpg -o assets/erhverv/koebenhavn-1200.webp
-     cwebp -q 78 -resize 1200 0 assets/erhverv/kort-trekant.jpg -o assets/erhverv/kort-trekant-1200.webp */
+     cwebp -q 78 -resize 1200 0 assets/erhverv/kort-trekant.jpg -o assets/erhverv/kort-trekant-1200.webp
+     cwebp -q 78 -resize 1200 0 assets/erhverv/kort-koebenhavn.jpg -o assets/erhverv/kort-koebenhavn-1200.webp */
 @media (max-width: 760px) {
   .top { background-image: var(--natkort), url(erhverv/vejle-1200.webp); }
 }
 @media (max-width: 760px) and (max-aspect-ratio: 1/1) {
   .tilmeld-side { background-image: var(--natkort), url(erhverv/vejle-1200.webp); }
-}
-@media (max-width: 600px) {
-  .u-lag::before { background-image: url(erhverv/kort-trekant-1200.webp); }
 }
 @media (max-width: 430px) {
   .pilot { background-image: var(--natkort), url(erhverv/koebenhavn-1200.webp); }

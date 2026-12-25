@@ -268,6 +268,9 @@
   }
 </style>
 <link rel="stylesheet" href="assets/erhverv-apple.css">
+<!-- Natkortet i udsnittet øverst (.u-lag) er eksemplets eget ("kort" i erhverv/overblik-eksempel.json). avis/signaler.mjs --eksempel
+     skriver navnet her, så det rigtige kort er der, fra siden tegnes; scriptet nederst retter det, hvis filen er nyere end siden. -->
+<style id="u-kort-stil">.u-lag::before { background-image: url(assets/erhverv/kort-koebenhavn.jpg); } @media (max-width: 600px) { .u-lag::before { background-image: url(assets/erhverv/kort-koebenhavn-1200.webp); } }</style>
 </head>
 <body>
 <a class="spring" href="#indhold">Spring til indholdet</a>
@@ -467,6 +470,9 @@
     el("u-kom").textContent = d.kunde.kommuner.map((k) => k.navn).join(" · ");
     const sen = S.filter((s) => s.dato <= idag).sort((a, b) => b.dato.localeCompare(a.dato) || (b.rv || 0) - (a.rv || 0)).slice(0, 2);
     el("u-feed").innerHTML = sen.map((s) => `<li><i style="--c:var(--${TIDLIG[s.sd] ? "lyng" : "rosen"})">${esc(s.kn.slice(0, 2).toUpperCase())}</i><div><b>${esc(s.t)}</b><small>${esc(`${s.kn} · ${stadier[s.sd] || ""} · ${dato(s.dato)}`)}</small></div></li>`).join("");
+    // Natkortet skal være det, nålene er regnet ud til (d.kort.fil er set fra erhverv/)
+    const kortstil = el("u-kort-stil"), kortfil = d.kort.fil.replace(/^\.\.\/|\.jpg$/g, "");
+    if (!kortstil.textContent.includes(`${kortfil}.jpg`)) kortstil.textContent = kortstil.textContent.replace(/assets\/erhverv\/kort-[a-z]+/g, kortfil);
     // Nålene på natkortet: kortet zoomes, så alle sager med et sted kan ses (samme projektion som sted() i overblik.html)
     const K = d.kort, lag = el("u-lag"), px = (lon, lat) => { const n = 256 * 2 ** K.z, r = lat * Math.PI / 180; return [(lon + 180) / 360 * n - K.ox, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n - K.oy]; };
     const p = S.filter((s) => s.geo).map((s) => [...px(s.geo[1], s.geo[0]), TIDLIG[s.sd] ? "lyng" : "rosen"]);

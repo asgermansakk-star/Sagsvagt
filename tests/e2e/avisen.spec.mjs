@@ -15,6 +15,9 @@ const alleAabne = (page) => PAUSE && page.addInitScript((liste) => {
   window.fetch = (u, o) => (String(u?.url || u).endsWith("kommune/aabne.json") ? Promise.resolve(new Response(JSON.stringify(liste), { headers: { "Content-Type": "application/json" } })) : foer(u, o));
 }, [...laes("kommune/aabne.json"), ...laes("kommune/lukkede.json").filter((k) => existsSync(new URL(`../../kommune/${k.slug}/sager.json`, import.meta.url)))]);
 
+// Forsiden, som den er, når alle kommuner er åbne: så er del/aabne.html tom, og SV_AABNE bliver aldrig sat (avis/aabning.mjs)
+const udenPause = (page) => page.addInitScript(() => Object.defineProperty(window, "SV_AABNE", { get() {}, set() {} }));
+
 test.beforeEach(async ({ page }, info) => {
   const fejl = [];
   await page.route((url) => !["127.0.0.1", "localhost"].includes(url.hostname), (r) => r.abort());
@@ -262,6 +265,7 @@ test("avisforsiden: \"Vis flere\" under Kort nyt viser flere", async ({ page }) 
 
 test("forsidens store ord viser hele kommunens navn, også på en telefon (uden login)", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
+  await udenPause(page);
   await page.goto("/");
   await expect(page.locator("#hero-ord")).toHaveText("DIN KOMMUNE");
   await page.evaluate(() => localStorage.setItem("svKommune", JSON.stringify({ s: "ringkoebing-skjern", n: "Ringkøbing-Skjern" })));
@@ -269,6 +273,59 @@ test("forsidens store ord viser hele kommunens navn, også på en telefon (uden 
   await expect(page.locator("#hero-ord")).toHaveText("RINGKØBING-SKJERN");
   const hoejre = await page.locator("#hero-ord").evaluate((o) => o.getBoundingClientRect().right);
   expect(hoejre).toBeLessThanOrEqual(375);
+});
+
+// Under en pause (25/12-2026: "ODSHERRED" stod stort på forsiden, selv om Odsherred var lukket)
+test("en lukket kommune, man har valgt, vises ikke på forsiden, men huskes, til den åbner igen (uden login)", async ({ page }) => {
+  const ord = page.locator("#hero-ord"), hoved = page.locator("#top-kommune-navn"), valgt = JSON.stringify({ s: "aarhus", n: "Aarhus" });
+  // Alt, der har stået som det store ord, også kun et øjeblik
+  await page.addInitScript(() => { window.staaet = new Set(); new MutationObserver(() => { const o = document.getElementById("hero-ord"); if (o) window.staaet.add(o.textContent); }).observe(document, { childList: true, characterData: true, subtree: true }); });
+  await page.goto("/");
+  await page.evaluate((v) => localStorage.setItem("svKommune", v), valgt);
+  await page.reload();
+  await expect(ord).toHaveText(LUKKET ? "DIN KOMMUNE" : "AARHUS");
+  if (LUKKET) expect(await page.evaluate(() => [...window.staaet])).toEqual(["DIN KOMMUNE"]);
+  await expect(hoved).toHaveText(LUKKET ? "København" : "Aarhus");
+  // Kommunen fra tilmeldingen, når man er logget ind (assets/konto.js), følger samme regel
+  const meld = (navn) => page.evaluate((detail) => document.dispatchEvent(new CustomEvent("sv-kommune", { detail })), navn);
+  if (LUKKET) { await meld("Aarhus"); await expect(ord).toHaveText("DIN KOMMUNE"); await meld("København"); await expect(ord).toHaveText("KØBENHAVN"); }
+  // Københavns avisforside viser kun vejen til en åben kommune
+  await page.goto("/index.html");
+  await expect(page.locator(".din-kommune a")).toHaveText(LUKKET ? [] : ["Gå til din kommune: Aarhus"]);
+  // Valget er der endnu, og når kommunen åbner, står navnet på forsiden igen
+  expect(await page.evaluate(() => localStorage.getItem("svKommune"))).toBe(valgt);
+  await udenPause(page);
+  await page.goto("/");
+  await expect(ord).toHaveText("AARHUS");
+  await expect(hoved).toHaveText("Aarhus");
+});
+
+test("logget ind med en lukket kommune sendes man stadig til undskyldningen", async ({ page }) => {
+  await page.goto("/kommune/");
+  await page.evaluate(() => localStorage.setItem("svKommune", JSON.stringify({ s: "aarhus", n: "Aarhus" })));
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/kommune\/aarhus\.html$/);
+  if (LUKKET) await expect(page.locator("h1")).toHaveText("Sagsvagt er lukket i Aarhus for en tid");
+});
+
+// Udsnittet på erhverv.html: natkortet er eksemplets eget (erhverv/overblik-eksempel.json), og nålene står på det
+test("Erhverv viser eksemplets natkort, på telefonen den lette udgave, og kortet følger filen (uden login)", async ({ page }, info) => {
+  const d = laes("erhverv/overblik-eksempel.json"), kort = () => page.locator("#u-lag").evaluate((e) => getComputedStyle(e, "::before").backgroundImage);
+  const fil = (f) => f.replace("../", "/").replace(".jpg", info.project.name === "mobil" ? "-1200.webp" : ".jpg");
+  await page.goto("/erhverv.html");
+  await expect(page.locator("#u-kom")).toHaveText(d.kunde.kommuner.map((k) => k.navn).join(" · "));
+  expect(await kort()).toContain(fil(d.kort.fil));
+  await expect(page.locator("#u-lag i")).toHaveCount(d.signaler.filter((s) => s.geo).length);
+  // Alle nåle er på kortet, og kortet dækker rammen
+  const udenfor = await page.locator("#u-lag").evaluate((lag) => { const r = lag.getBoundingClientRect(), k = lag.parentElement.getBoundingClientRect();
+    return [r.left > k.left + 1 || r.top > k.top + 1 || r.right < k.right - 1 || r.bottom < k.bottom - 1, ...[...lag.children].map((i) => { const n = i.getBoundingClientRect(); return n.left < r.left || n.right > r.right || n.top < r.top || n.bottom > r.bottom; })].filter(Boolean).length; });
+  expect(udenfor).toBe(0);
+  // Er filen nyere end siden, retter scriptet kortet, så nålene stadig passer
+  const andet = `../assets/erhverv/kort-${d.kort.fil.includes("koebenhavn") ? "trekant" : "koebenhavn"}.jpg`;
+  for (const f of [d.kort.fil, andet]) expect((await page.request.get(fil(f))).ok(), fil(f)).toBe(true);
+  await page.route("**/erhverv/overblik-eksempel.json", (r) => r.fulfill({ json: { ...d, kort: { ...d.kort, fil: andet } } }));
+  await page.reload();
+  await expect.poll(kort).toContain(fil(andet));
 });
 
 test("lange lister viser 20 sager ad gangen, men alle står i HTML'en, og et anker viser sin sag", async ({ page }) => {
