@@ -123,9 +123,12 @@ if ($handling === 'fortsaet') {
     svar(200, ['ok' => true]);
 }
 
-// Et besøg tæller, når der er gået over en halv time siden sidst; "forrige" er det besøg før, så nyt siden sidst giver mening
+// Et besøg tæller, når der er gået over en halv time siden sidst; "forrige" er det besøg før, så nyt siden sidst giver mening.
+// stille: telefonen kigger selv efter nyt om morgenen for at give besked. Det er ikke et besøg, så intet tælles eller flyttes
 $forrige = $kunde['sidst_set'];
-if (!$forrige || strtotime($forrige) < time() - 1800) {
+if (($d['stille'] ?? false) === true) {
+    if ($forrige && strtotime($forrige) >= time() - 1800) $forrige = $kunde['forrige_set'];
+} elseif (!$forrige || strtotime($forrige) < time() - 1800) {
     $db->prepare('UPDATE erhverv_kunder SET forrige_set = sidst_set, sidst_set = ?, besoeg = besoeg + 1 WHERE id = ?')->execute([nu(), $id]);
 } else {
     $forrige = $kunde['forrige_set'];

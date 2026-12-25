@@ -323,6 +323,12 @@ test("salgssiden: brancher gemmes, QR-koden opretter prøven uden at sende noget
   assert.ok(s.brancher.includes("rådgiver"));
   const x = s.seneste.find((y) => +y.id === q.id);
   assert.equal(+x.besoeg, 1); assert.ok(x.sidst_set);
+  // Telefonen kigger selv efter nyt (stille): svaret er det samme, men det er ikke et besøg, heller ikke når det forrige er længe siden
+  kaldPhp(`${PHP} db()->exec("UPDATE erhverv_kunder SET sidst_set = '2026-01-02T08:00:00Z', forrige_set = '2026-01-01T08:00:00Z' WHERE id = ${+q.id}");`);
+  const foerStille = raek(q.id), stille = await (await post({ k, handling: "rapport", stille: true })).json();
+  assert.deepEqual(stille.signaler, rap.signaler); assert.equal(stille.kunde.forrige, "2026-01-02T08:00:00Z");
+  assert.deepEqual(raek(q.id), foerStille);
+  await post({ k, handling: "rapport" }); assert.equal(+raek(q.id).besoeg, 2, "et rigtigt besøg tæller stadig");
 });
 
 test("salgssiden: en prøve, der findes i forvejen, får de nye valg; en betalende kunde beholder sin aftale", async () => {
