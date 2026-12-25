@@ -45,24 +45,26 @@ if ($handling === 'foelg') {
     $sid = (string)($d['id'] ?? '');
     $s = null; foreach (er_signaler_til($kunde) as $x) if ($x['id'] === $sid) { $s = $x; break; }
     if (!$s || empty($s['n'])) fejl(404, 'Signalet findes ikke længere.');
-    $db->prepare('DELETE FROM erhverv_foelger WHERE kunde_id = ? AND noegle = ?')->execute([$id, $s['n']]);
-    if (!empty($d['til'])) $db->prepare('INSERT INTO erhverv_foelger (kunde_id, noegle, titel, dato, tid) VALUES (?, ?, ?, ?, ?)')->execute([$id, $s['n'], mb_substr($s['t'], 0, 300), $s['dato'], nu()]);
+    foreach (er_noegler([$s])[$s['n']] as $n) $db->prepare('DELETE FROM erhverv_foelger WHERE kunde_id = ? AND noegle = ?')->execute([$id, $n]);
+    if (!empty($d['til'])) $db->prepare('INSERT INTO erhverv_foelger (kunde_id, noegle, titel, dato, tid) VALUES (?, ?, ?, ?, ?)')->execute([$id, $s['n'], mb_substr(er_titel($s), 0, 300), $s['dato'], nu()]);
     svar(200, ['ok' => true]);
 }
 if ($handling === 'pipeline') {
     // Status, note og ansvarlig på et signal (ref s:<nøgle>) eller et udbud (ref u:<TED-nummer>). Status '' fjerner det.
     $ref = (string)($d['ref'] ?? ''); $status = (string)($d['status'] ?? '');
     if (!preg_match('/^(s:[^\x00-\x1f]{3,215}|u:\d{1,8}-\d{4})$/u', $ref) || ($status !== '' && !isset(ER_PIPELINE[$status]))) fejl(400, 'Ugyldig pipeline.');
-    if ($status === '') { $db->prepare('DELETE FROM erhverv_pipeline WHERE kunde_id = ? AND ref = ?')->execute([$id, $ref]); svar(200, ['ok' => true]); }
+    // Et signal ligger der én gang, også når det har haft flere nøgler (er_noegler)
+    $refs = $ref[0] === 's' ? array_map(fn($n) => "s:$n", er_noegler(er_signaler_til($kunde))[substr($ref, 2)] ?? [substr($ref, 2)]) : [$ref];
+    foreach ($refs as $r) $db->prepare('DELETE FROM erhverv_pipeline WHERE kunde_id = ? AND ref = ?')->execute([$id, $r]);
+    if ($status === '') svar(200, ['ok' => true]);
+    $ref = $refs[0];
     $titel = mb_substr(trim((string)($d['titel'] ?? '')), 0, 300) ?: $ref;
     $note = mb_substr((string)($d['note'] ?? ''), 0, 4000); $ansv = mb_substr(trim((string)($d['ansvarlig'] ?? '')), 0, 80);
-    $db->prepare('DELETE FROM erhverv_pipeline WHERE kunde_id = ? AND ref = ?')->execute([$id, $ref]);
     $db->prepare('INSERT INTO erhverv_pipeline (kunde_id, ref, titel, status, note, ansvarlig, opdateret) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$id, $ref, $titel, $status, $note, $ansv, nu()]);
     // Et signal i pipelinen følges automatisk, så kunden får besked i mandagsmailen, når sagen rykker
     if (str_starts_with($ref, 's:') && in_array($status, ['undersoeger', 'kontakt', 'byder'], true)) {
         $n = substr($ref, 2);
-        $q = $db->prepare('SELECT 1 FROM erhverv_foelger WHERE kunde_id = ? AND noegle = ?'); $q->execute([$id, $n]);
-        if (!$q->fetchColumn()) {
+        if (!in_array($n, array_column(er_foelger($db, $kunde), 'noegle'), true)) {
             $sd = ''; foreach (er_signaler_til($kunde) as $x) if (($x['n'] ?? '') === $n && $x['dato'] > $sd) $sd = $x['dato'];
             if ($sd !== '') $db->prepare('INSERT INTO erhverv_foelger (kunde_id, noegle, titel, dato, tid) VALUES (?, ?, ?, ?, ?)')->execute([$id, $n, $titel, $sd, nu()]);
         }
@@ -139,6 +141,8 @@ $navne = array_column($i['kommuner'], 'navn', 'slug');
 $signaler = er_signaler_til($kunde);
 // Overblikket (skitse D): op til tre sager til jer, måske til jer, beløb i tidlige sager og dækningen pr. kommune
 $tilJer = er_til_jer_liste($kunde, $signaler);
+$noegler = er_noegler($signaler); $pipeline = []; // den nyeste, når to sager er blevet til ét projekt
+foreach ($p->fetchAll() as $r) { if ($r['ref'][0] === 's') $r['ref'] = 's:' . ($noegler[substr($r['ref'], 2)][0] ?? substr($r['ref'], 2)); $pipeline[$r['ref']] ??= $r; }
 svar(200, [
     'kunde' => ['firma' => $kunde['firma'], 'produkt' => $kunde['produkt'], 'produktnavn' => ER_PRODUKTER[$kunde['produkt']] ?? '',
         'kommuner' => array_map(fn($s) => ['slug' => $s, 'navn' => $navne[$s] ?? $s], er_liste((string)$kunde['kommuner'])),
@@ -149,7 +153,7 @@ svar(200, [
     'signaler' => $signaler,
     'foelger' => er_foelger($db, $kunde, $signaler),
     'udbud' => er_udbud_til($kunde),
-    'pipeline' => $p->fetchAll(), 'pipelineStatus' => ER_PIPELINE,
+    'pipeline' => array_values($pipeline), 'pipelineStatus' => ER_PIPELINE,
     'udbudGrupper' => ['alle' => $i['udbudGrupper'] ?? [], 'produkt' => er_udbud_grupper((string)$kunde['produkt']), 'hentet' => $i['udbudHentet'] ?? null],
     'vurderinger' => array_column($q->fetchAll(), 'vurdering', 'signal_id'),
     'tilJer' => $tilJer,

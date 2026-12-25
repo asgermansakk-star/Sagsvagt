@@ -16,7 +16,7 @@
 // vi refererer kort og linker til kommunens eget dokument. Partier og stemmer fremhæves ikke, kun udfaldet.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { raaSager, kortPasser } from "./erhverv-fakta.mjs";
+import { raaSager, kortPasser, udenGaet } from "./erhverv-fakta.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const SITE = (process.env.SITE_URL || "https://sagsvagt.dk/").replace(/\/?$/, "/");
@@ -101,6 +101,17 @@ function klassificer(s, segment) {
     stadie = STADIER.find((x) => x.id === (s.st === "kommer" ? "forslag" : STADIER.find((y) => y.id === "vedtaget").rx.test(udfald) ? "vedtaget" : "behandlet"));
   }
   return { type, stadie };
+}
+
+// Titlen siger, hvad mødet skulle tage stilling til. Er det godkendt dér, er projektet kommet videre: et planforslag går i høring, og en endelig
+// vedtagelse eller et projektforslag er vedtaget. Et lokaludvalg eller et råd svarer kommunen; det vedtager ikke projektet
+export const RAAD = /lokaludvalg|(?<!by)r[åa]d(et)?$/i;
+export function stadiet(s, id) {
+  if (RAAD.test(s.u) && ["vedtaget", "igang"].includes(id)) return "behandlet";
+  // "Anlægsbevilling til …" på en kommende dagsorden er ikke i gang, før der er stemt. En status eller et skema C er om noget, der er i gang
+  if (s.st === "kommer" && ["vedtaget", "igang"].includes(id) && !/\bstatus|skema c\b/i.test(`${s.t} ${s.kt || ""}`)) return "endelig";
+  if (RAAD.test(s.u) || s.st === "kommer" || !["endelig", "forslag"].includes(id) || !/godkend|vedtag/i.test(`${s.ud || ""} ${s.kb || ""}`) || /ikke|anbefal|udsat|udsk[uy]d/i.test(s.ud)) return id;
+  return id === "forslag" && /lokalplan|kommuneplan|plantillæg|planforslag/i.test(`${s.t} ${s.kt || ""}`) ? "hoering" : "vedtaget";
 }
 
 // ---------- Data ----------
@@ -229,6 +240,37 @@ async function bygRapport({ fil, titel, segment = "signaler", kommuner: slugs, e
   return { fil, antal: alle.length };
 }
 
+// ---------- Ét projekt, én linje ----------
+// Et projekt kommer op igen og igen: i fagudvalget, i høring, i lokaludvalgene og i byrådet, med hver sin titel. Kunden skal se det
+// én gang. Projektkortet giver projektet et navn (f.projekt). Den nyeste behandling i et udvalg, der beslutter, står for projektet;
+// de andre bliver til linjer i dets vej. n er projektets nøgle, og gn de gamle nøgler (kommune og titel), så det, kunder allerede
+// følger, stadig findes (er_noegler i api/_erhverv.php). Kortets er_projekt = false er et svar, en udpegning eller en lille pulje.
+export function samlProjekter(l) {
+  const navn = (x) => (x.f?.er_projekt === false ? "" : (x.f?.projekt || "").toLowerCase().replace(/\s+/g, " ").trim());
+  return [...Map.groupBy(l, (x) => (navn(x) ? `${x.k}|projekt:${navn(x)}` : x.id))].map(([n, g]) => {
+    if (!navn(g[0])) return g[0];
+    const nyest = g.toSorted((a, b) => b.dato.localeCompare(a.dato)), h = nyest.find((x) => !RAAD.test(x.u)) || nyest[0];
+    const vej = new Map(g.flatMap((x) => (x.vej.length ? x.vej : [[x.u, x.dato, x.url]])).map((b) => [b[2], b])), f = { ...h.f };
+    for (const felt of ["bygherre", "hvor", "se_efter"]) f[felt] ??= nyest.find((x) => x.f[felt])?.f[felt] ?? null;
+    f.muligheder = [...new Set(g.flatMap((x) => x.f.muligheder || []))];
+    const geo = h.geo || nyest.find((x) => x.geo)?.geo, rv = Math.max(0, ...g.map((x) => x.rv || 0));
+    return { ...h, n, gn: [...new Set(g.map((x) => x.n))], ty: Object.assign({}, ...g.map((x) => x.ty)), f, ...(geo && { geo }), ...(rv && { rv }),
+      vej: vej.size > 1 ? [...vej.values()].sort((a, b) => a[1].localeCompare(b[1])) : [] };
+  });
+}
+// Er det, kunden skulle holde øje med, overstået? "Høringen slutter 5. februar" er det den 6. februar, "i foråret 2027" den 1. juni og
+// "i 2027" ved nytår. En dag uden år er den første efter sagen (fra). Uden en tid bliver det stående
+const SLUT = { "starten af": 4, "begyndelsen af": 4, "midten af": 8, "slutningen af": 12, foråret: 5, sommeren: 8, efteråret: 11, vinteren: 12, "første halvår": 6, "andet halvår": 12, "1. kvartal": 3, "2. kvartal": 6, "3. kvartal": 9, "4. kvartal": 12, "første kvartal": 3, "andet kvartal": 6, "tredje kvartal": 9, "fjerde kvartal": 12 };
+export function overstaaet(tekst, fra, idag) {
+  const t = String(tekst || "").toLowerCase(), M = MDR.join("|"), iso = (a, m, d) => `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, tider = [];
+  const rest = t.replace(new RegExp(`(\\d{1,2})\\. (${M})(?: (20\\d\\d))?`, "g"), (_, d, m, a) => {
+    const nr = MDR.indexOf(m) + 1, aar = a || (iso(fra.slice(0, 4), nr, d) < fra ? Number(fra.slice(0, 4)) + 1 : fra.slice(0, 4)); tider.push(iso(aar, nr, d)); return " "; })
+    .replace(new RegExp(`(${M})(?: måned)? (20\\d\\d)`, "g"), (_, m, a) => { tider.push(iso(a, MDR.indexOf(m) + 1, 31)); return " "; })
+    .replace(new RegExp(`(${Object.keys(SLUT).join("|").replace(/\./g, "\\.")})(?: af| i)? (20\\d\\d)`, "g"), (_, o, a) => { tider.push(iso(a, SLUT[o], 31)); return " "; });
+  for (const [, a] of rest.matchAll(/\b(20\d\d)\b/g)) tider.push(`${a}-12-31`);
+  return tider.length > 0 && tider.sort().at(-1) < idag;
+}
+
 // ---------- Indekset til serveren ----------
 // Alle signaler fra alle åbne kommuner, begge segmenter, i én fil, som api/_erhverv.php filtrerer pr. kunde. Filen ligger i
 // api/ med _ foran, så den ikke kan hentes udefra (api/.htaccess), og er i .gitignore, så den ikke kommer i det offentlige repo.
@@ -259,7 +301,7 @@ async function bygIndeks(aabne, { gem = true } = {}) {
         id, k: slug, kn: navn, t: s.kt || s.t, u: s.u, dato: s.dato, kom: s.st === "kommer" ? 1 : 0,
         d: s.d && s.d.length > 320 ? `${s.d.slice(0, 317).replace(/\s\S*$/, "")} …` : s.d || "",
         ud: s.ud && s.st !== "kommer" ? (s.ud.length > 140 ? s.ud.slice(0, 137) + " …" : s.ud) : "",
-        url: s.url, kl: s.k || "", b: billede(s, g.type.id).slice(SITE.length), sd: g.stadie.id, ty: {}, n: `${slug}|${sagsNoegle(s)}`,
+        url: s.url, kl: s.k || "", b: billede(s, g.type.id).slice(SITE.length), sd: stadiet(s, g.stadie.id), ty: {}, n: `${slug}|${sagsNoegle(s)}`,
         vej: g.behandlinger.length > 1 ? g.behandlinger.map((b) => [b.u, b.dato, b.url]) : [],
       };
       x.ty[segment] = g.type.id;
@@ -270,10 +312,17 @@ async function bygIndeks(aabne, { gem = true } = {}) {
       // Punkterne får nye numre, når en dagsorden bliver til et referat, så kortet kan være skrevet til en anden sag (se kortPasser)
       const r = raa.get(id);
       if (fakta[id] && !kortPasser(fakta[id], r, moeder.get(`${r?.dato} ${r?.udvalg}`))) forkastet.add(id);
-      else if (fakta[id]) { const { lavet, ...f } = fakta[id]; x.f = f; const p = f.hvor && steder[`${slug}|${f.hvor}`]; if (p) x.geo = [p.lat, p.lon]; }
+      else if (fakta[id]) {
+        const { lavet, ...f } = udenGaet(fakta[id], r), p = f.hvor && steder[`${slug}|${f.hvor}`];
+        if (overstaaet(f.se_efter, s.dato, IDAG)) f.se_efter = null;
+        x.f = f; if (p) x.geo = [p.lat, p.lon];
+        if (f.overskrift && f.relevans) x.rv = f.relevans; // læst af hele sagen, ikke kun af titlen
+      }
       signalerUd.set(id, x);
     }
   }
+  const samlet = samlProjekter([...signalerUd.values()]).filter((x) => x.f?.er_projekt !== false);
+  for (const x of samlet) { const p = !x.geo && x.f?.hvor && steder[`${x.k}|${x.f.hvor}`]; if (p) x.geo = [p.lat, p.lon]; } // stedet kan komme fra en anden af projektets sager
   if (forkastet.size) console.log(`Projektkort: ${forkastet.size} passer ikke til sagens egen tekst og vises ikke`);
   // Signaler, der er faldet ud af vinduet, glemmes efter et halvt år
   for (const [id, d] of Object.entries(set)) if (!signalerUd.has(id) && dageSiden(d) > 180) delete set[id];
@@ -281,13 +330,13 @@ async function bygIndeks(aabne, { gem = true } = {}) {
   const indeks = {
     genereret: new Date().toISOString(), dage: DAGE_TILBAGE, typer, raekke: RAEKKE,
     stadier: STADIER.map(({ id, navn, om }) => ({ id, navn, om })), kommuner: aabne.map(({ slug, navn }) => ({ slug, navn })),
-    signaler: [...signalerUd.values()].sort((a, b) => b.dato.localeCompare(a.dato)),
+    signaler: samlet.sort((a, b) => b.dato.localeCompare(a.dato)),
     udbud: udbud.udbud, udbudGrupper: udbud.grupper, udbudHentet: udbud.hentet || null,
   };
   if (!gem) return indeks;
   await writeFile(join(ROD, "api", "_erhverv-signaler.json"), JSON.stringify(indeks));
   await writeFile(setFil, "{\n" + Object.entries(set).map(([k, v]) => JSON.stringify(k) + ":" + JSON.stringify(v)).join(",\n") + "\n}\n");
-  console.log(`Signalindeks: ${indeks.signaler.length} signaler i ${aabne.length} kommuner, ${indeks.signaler.filter((x) => x.f?.hvad).length} med projektkort, ${indeks.udbud.length} udbud`);
+  console.log(`Signalindeks: ${indeks.signaler.length} signaler i ${aabne.length} kommuner, ${indeks.signaler.filter((x) => x.f?.hvad).length} med projektkort (${signalerUd.size - indeks.signaler.length} samlet eller uden et projekt), ${indeks.udbud.length} udbud`);
   return indeks;
 }
 

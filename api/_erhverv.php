@@ -132,7 +132,7 @@ function er_signaler_til(array $kunde): array {
     // Samme sag behandles ofte i flere udvalg: én linje pr. sag (kommune + titel uden "Forslag til" o.l.), den nyeste behandling
     $noegle = fn(string $k, string $t) => $k . '|' . mb_substr(preg_replace('/^(forslag til|endelig vedtagelse af|vedtagelse af)\s+/u', '', preg_replace('/\s+/u', ' ', mb_strtolower($t))), 0, 90);
     $prSag = [];
-    foreach ($ud as $id => $s) $prSag[$noegle($s['k'], $s['t'])] = $id;
+    foreach ($ud as $id => $s) foreach (array_merge([$noegle($s['k'], $s['t'])], $s['gn'] ?? []) as $n) $prSag[$n] = $id;
     if ($ord) {
         $idag = er_idag();
         $navne = array_column($i['kommuner'], 'navn', 'slug');
@@ -185,16 +185,28 @@ function er_udbud_grupper(string $produkt): array {
     return match ($produkt) { 'energi' => ['energi'], 'begge' => ['bygge', 'raadgivning', 'ejendom', 'energi'], default => ['bygge', 'raadgivning', 'ejendom'] };
 }
 
+// Flere sager om det samme projekt er samlet til ét signal (samlProjekter i avis/signaler.mjs). Fulgte kunden en af dem før, slås den
+// gamle nøgle op her. Svarer nøgle => alle projektets nøgler, den nuværende først
+function er_noegler(array $signaler): array {
+    $ud = [];
+    foreach ($signaler as $s) if (isset($s['n'])) { $l = array_values(array_unique(array_merge([$s['n']], $s['gn'] ?? []))); foreach ($l as $n) $ud[$n] ??= $l; }
+    return $ud;
+}
+// Overskriften, en virksomhed kan forstå (projektkortet), ellers kommunens titel
+function er_titel(array $s): string { return (string)($s['f']['overskrift'] ?? '') ?: (string)$s['t']; }
+
 // De sager, kunden følger, med den nyeste behandling robotten kender. "ny" = behandlet eller på dagsordenen efter den
 // behandling, kunden fulgte (eller sidst så).
 function er_foelger(PDO $db, array $kunde, ?array $signaler = null): array {
     $q = $db->prepare('SELECT noegle, titel, dato, tid FROM erhverv_foelger WHERE kunde_id = ? ORDER BY tid DESC'); $q->execute([(int)$kunde['id']]);
-    $nyeste = [];
-    foreach ($signaler ?? er_signaler_til($kunde) as $s) if (isset($s['n']) && (!isset($nyeste[$s['n']]) || $s['dato'] > $nyeste[$s['n']]['dato'])) $nyeste[$s['n']] = $s;
-    return array_map(function ($f) use ($nyeste) {
-        $s = $nyeste[$f['noegle']] ?? null;
-        return $f + ['id' => $s['id'] ?? null, 'seneste' => $s['dato'] ?? null, 'ny' => $s && $s['dato'] > $f['dato']];
-    }, $q->fetchAll());
+    $nyeste = []; $signaler ??= er_signaler_til($kunde); $noegler = er_noegler($signaler);
+    foreach ($signaler as $s) if (isset($s['n']) && (!isset($nyeste[$s['n']]) || $s['dato'] > $nyeste[$s['n']]['dato'])) $nyeste[$s['n']] = $s;
+    $ud = [];
+    foreach ($q->fetchAll() as $f) {
+        $n = $noegler[$f['noegle']][0] ?? $f['noegle']; $s = $nyeste[$n] ?? null;
+        $ud[$n] ??= ['noegle' => $n] + $f + ['id' => $s['id'] ?? null, 'seneste' => $s['dato'] ?? null, 'ny' => $s && $s['dato'] > $f['dato']];
+    }
+    return array_values($ud);
 }
 
 // Navnene på typer og stadier fra indekset (som robotten skrev dem), så siden og mailen bruger de samme ord
@@ -364,7 +376,8 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
     $hvor = count($kommuner) > 3 ? count($kommuner) . ' kommuner' : preg_replace('/, ([^,]*)$/u', ' og $1', implode(', ', $kommuner));
     $ugenr = mm_ugenr($uge);
     $antalNyt = count($nye) + count($kommer) + count($foelger) + count($udbud);
-    $eneste = $antalNyt === 1 ? ($nye[0]['t'] ?? $kommer[0]['t'] ?? $foelger[0]['t'] ?? $udbud[0]['titel']) : null;
+    $sag1 = fn(array $l) => isset($l[0]) ? er_titel($l[0]) : null;
+    $eneste = $antalNyt === 1 ? ($sag1($nye) ?? $sag1($kommer) ?? $sag1($foelger) ?? $udbud[0]['titel']) : null;
     $emne = $varsel ? ($eneste !== null ? 'Nyt' . ($hvor ? " fra $hvor" : '') . ': ' . $eneste
             : "$antalNyt nye sager" . ($hvor ? " fra $hvor" : ''))
         : 'Sagsvagt Erhverv uge ' . $ugenr . ': ' . (count($nye) ? count($nye) . (count($nye) === 1 ? ' nyt signal' : ' nye signaler') : (count($udbud) ? count($udbud) . (count($udbud) === 1 ? ' nyt udbud' : ' nye udbud') : 'kommende møder')) . ($hvor ? " i $hvor" : '');
@@ -396,7 +409,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
         return '<tr><td style="padding:14px 22px 6px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:' . $C['kalkLys'] . ';border-radius:16px;"><tr><td align="center" style="padding:22px 22px 26px;">'
             . '<a href="' . $e($site . $s['url']) . '" style="text-decoration:none;"><img src="' . $billede . '" width="512" height="288" alt="" style="display:block;width:100%;max-width:512px;height:auto;margin:0 auto;border:0;border-radius:14px;"></a>'
             . '<p style="margin:18px 0 6px;font:600 12px/1.45 ' . $F . ';color:' . $C['muted'] . ';">' . $over($s) . '</p>'
-            . '<a href="' . $e($site . $s['url']) . '" style="font:800 22px/1.25 ' . $F . ';color:' . $C['nat'] . ';text-decoration:none;">' . $e($s['t']) . '</a>'
+            . '<a href="' . $e($site . $s['url']) . '" style="font:800 22px/1.25 ' . $F . ';color:' . $C['nat'] . ';text-decoration:none;">' . $e(er_titel($s)) . '</a>'
             . ($chips !== '' ? '<p style="margin:10px 0 0;font:700 14px/1.5 ' . $F . ';color:' . $C['vin'] . ';">' . $e($chips) . '</p>' : '')
             . ($hvad !== '' ? '<p style="margin:10px 0 0;font:15px/1.55 ' . $F . ';color:' . $C['brod'] . ';">' . $e(mm_klip($hvad, 220)) . '</p>' : '')
             . (($f['naeste'] ?? '') !== '' ? '<p style="margin:10px 0 0;font:14px/1.5 ' . $F . ';color:' . $C['nat'] . ';"><b style="color:' . $C['indigo'] . ';">Næste skridt:</b> ' . $e($f['naeste']) . '</p>' : '')
@@ -409,7 +422,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
         $hvad = ($f['hvad'] ?? '') !== '' ? $f['hvad'] : $s['d'];
         return '<tr><td align="center" style="padding:18px 36px;">'
             . '<p style="margin:0 0 6px;font:600 12px/1.45 ' . $F . ';color:' . $C['muted'] . ';">' . $over($s) . '</p>'
-            . '<a href="' . $e($site . $s['url']) . '" style="font:700 17px/1.35 ' . $F . ';color:' . $C['nat'] . ';text-decoration:none;">' . $e($s['t']) . '</a>'
+            . '<a href="' . $e($site . $s['url']) . '" style="font:700 17px/1.35 ' . $F . ';color:' . $C['nat'] . ';text-decoration:none;">' . $e(er_titel($s)) . '</a>'
             . ($chips !== '' ? '<p style="margin:6px 0 0;font:700 13px/1.5 ' . $F . ';color:' . $C['vin'] . ';">' . $e($chips) . '</p>' : '')
             . ($hvad !== '' ? '<p style="margin:6px 0 0;font:14px/1.5 ' . $F . ';color:' . $C['brod'] . ';">' . $e(mm_klip($hvad, 160)) . '</p>' : '')
             . $mere($site . $s['url'], 'Læs mere')
@@ -443,7 +456,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
     $link = fn($href, $tekst) => '<a href="' . $e($href) . '" style="display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:' . $C['indigo'] . ';">' . $tekst . '</a>';
     // Varslets overskrift er kort: "Ny sag fra Aarhus." eller "3 nye sager fra Aarhus og Odense."
     $foerste = $varsel ? ($antalNyt === 1 ? 'Ny sag' : "$antalNyt nye sager") : ($dele ? mm_stor(array_values($dele)[0]) : 'Ugens sager');
-    $preheader = ($vigtige[0]['t'] ?? $nye[0]['t'] ?? $kommer[0]['t'] ?? $udbud[0]['titel'] ?? $intro);
+    $preheader = ($sag1($vigtige) ?? $sag1($nye) ?? $sag1($kommer) ?? $udbud[0]['titel'] ?? $intro);
     $html = mm_mail_top($emne, $preheader, $ugenr, $uge, MM_MAIL . 'logo.png')
         . '<tr><td align="center" style="padding:12px 28px 0;">'
         . '<h1 style="margin:0;font:800 34px/1.12 ' . $F . ';color:' . $C['nat'] . ';">' . ($varsel ? $e($foerste) . ($hvor ? '<br>fra ' . $e($hvor) : '') : 'God morgen.<br>' . $e($foerste)) . '.</h1>'
@@ -465,7 +478,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
         . '<br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</td></tr>'
         . "</table>\n</td></tr></table>\n</body></html>";
 
-    $linje = fn(array $s) => '• ' . $s['t'] . "\n  " . $kicker($s) . ' · ' . ($s['kom'] ? 'møde ' : '') . mm_dato($s['dato']) . "\n  " . $site . $s['url'];
+    $linje = fn(array $s) => '• ' . er_titel($s) . "\n  " . $kicker($s) . ' · ' . ($s['kom'] ? 'møde ' : '') . mm_dato($s['dato']) . "\n  " . $site . $s['url'];
     $tekst = ($varsel ? 'Sagsvagt Erhverv · ' . mm_dato($uge, true) : "Sagsvagt Erhverv uge $ugenr") . "\n$intro\n\n"
         . ($vigtige ? ($varsel ? "DET VIGTIGSTE\n" : "UGENS VIGTIGSTE\n") . implode("\n", array_map(fn($s) => $linje($s) . "\n  " . $s['f']['hvad'], $vigtige)) . "\n\n" : '')
         . ($foelger ? "SAGER, I FØLGER\n" . implode("\n", array_map($linje, array_slice($foelger, 0, 10))) . "\n\n" : '')

@@ -4,8 +4,8 @@
 // Kortene ligger i avis/erhverv-fakta.json, ét pr. sag (id), og bliver der: et signal læses kun én gang. Uden AI giver
 // regnestykket herunder stadig beløbet ("1,7 mio. kr."), som kunderne oftest spørger efter.
 //
-// Kør: node avis/erhverv-fakta.mjs                  nye signaler med relevans 3 med Claude Haiku 5.5 (kræver RELEVANS_NOEGLE,
-//                                                   se avis/claude.mjs); de øvrige og alt uden nøgle får kun beløbet
+// Kør: node avis/erhverv-fakta.mjs                  nye signaler med Claude Haiku 5.5 (kræver RELEVANS_NOEGLE, se avis/claude.mjs):
+//                                                   alle, når højst tre kommuner er åbne, ellers dem med relevans 3. Resten får kun beløbet
 //      MAKS=50 node avis/erhverv-fakta.mjs          højst 50 signaler i denne kørsel (standard 800)
 //      node avis/erhverv-fakta.mjs --udtraek vejle kolding   teksterne til de kommuners signaler uden kort
 //                                                   i avis/erhverv-fakta-koe.json (til at skrive kortene i Claude Code)
@@ -26,19 +26,29 @@ const MAKS = Number(process.env.MAKS || 800);
 const SAMTIDIG = 4;
 
 const MULIGHEDER = ["entreprenør", "håndværker", "rådgiver", "arkitekt", "developer", "investor", "mægler", "leverandør", "energi", "drift og service"];
+// Hvad slags opgave det er, sagt som virksomheden selv siger det (Asger 25/12-2026: "Lad os sige jeg sad i en tegnestue, så ville jeg
+// ikke forstå, hvad jeg skulle se efter")
+export const OPGAVER = ["nybyggeri", "renovering", "konkurrence", "ny plan", "byrum", "vej og cykel", "skybrud og klima", "metro og bro", "energi", "drift", "andet"];
 // Strukturerede output: alle felter skal være med; null, når sagen ikke siger det
 const tekstEllerNull = { anyOf: [{ type: "string" }, { type: "null" }] };
 const talEllerNull = { anyOf: [{ type: "number" }, { type: "null" }] };
 const SKEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["hvad", "hvor", "beloeb_kr", "beloeb_tekst", "boliger", "areal_m2", "areal_ha", "tidsplan", "frist", "aktoerer", "naeste", "muligheder", "relevans"],
+  required: ["hvad", "hvor", "beloeb_kr", "beloeb_tekst", "boliger", "areal_m2", "areal_ha", "tidsplan", "frist", "aktoerer", "naeste", "muligheder", "relevans",
+    "overskrift", "opgave", "bygherre", "se_efter", "projekt", "er_projekt"],
   properties: {
+    overskrift: { type: "string", description: "Overskriften til en, der sidder på en tegnestue eller hos en entreprenør og leder efter opgaver: hvad der skal tegnes, bygges eller renoveres, hvor meget og hvor. Højst 60 tegn. Begynd med det, der bygges: '134 boliger på Østerbro skal renoveres', 'Nye boliger og en skole på Levantkaj i Nordhavn', 'Ny plads mellem Hørgården og Sundholm på Amager', 'Konkurrence om en ny bydel i Nordhavn'. Skriv ikke kommunens ord (helhedsplan, tillæg, lokalplanforslag, kommuneplantillæg, frigivelse, bevilling, garanti, indstilling, høringssvar, medlemsforslag, skema B) og ikke, hvad udvalget gjorde." },
+    opgave: { type: "string", enum: OPGAVER, description: "Hvad slags opgave det er. 'ny plan' er en lokalplan eller en plan for et område, hvor bygningerne ikke er tegnet endnu; 'konkurrence' er kun en arkitekt- eller masterplankonkurrence." },
+    bygherre: { ...tekstEllerNull, description: "Den, der bygger eller får noget bygget, og som virksomheden skal tale med: boligselskab, developer, selskab eller forvaltning. Kort navn: 'AAB', 'fsb', 'Metroselskabet', 'Københavns Kommune'. null, hvis sagen ikke siger det. Aldrig en privatperson." },
+    se_efter: { ...tekstEllerNull, description: "Det næste, virksomheden skal holde øje med, skrevet som en oplysning på højst 90 tegn, med tid, når teksten har den: 'Konkurrencen udskrives i februar 2027', 'Udbuddet af byggeriet kommer i foråret 2027', 'Høringen slutter 5. februar 2027', 'Byggeriet begynder i efteråret 2027'. null, hvis teksten ikke siger det. Gæt ikke." },
+    projekt: { ...tekstEllerNull, description: "Projektets korte navn, ens i alle sager om det samme projekt: 'Jernbanebyen', 'Langebro', 'Metro M5'. null, hvis sagen ikke handler om ét projekt." },
+    er_projekt: { type: "boolean", description: "Kan en virksomhed få arbejde ud af det? false, når det er et foreningsmøde, en udpegning, en orientering uden et projekt, en lille pulje eller regler." },
     hvad: { type: "string", description: "Én kort sætning (højst 25 ord) om selve projektet eller beslutningen, i almindeligt sprog." },
     hvor: { ...tekstEllerNull, description: "Adresse, vej, område eller bydel, hvis sagen nævner det." },
     beloeb_kr: { ...talEllerNull, description: "Projektets største relevante beløb i hele kroner (anlægsbevilling, budget, salgspris). 1,7 mio. kr. = 1700000." },
     beloeb_tekst: { ...tekstEllerNull, description: "Hvad beløbet er, fx 'anlægsbevilling 1,7 mio. kr.' eller 'salgspris 4,2 mio. kr.'." },
-    boliger: { ...talEllerNull, description: "Antal boliger, hvis sagen nævner det." },
+    boliger: { ...talEllerNull, description: "Antal boliger, der bygges eller renoveres i projektet. Ikke hele afdelingens, når projektet kun er et hus eller en del af den." },
     areal_m2: { ...talEllerNull, description: "Etageareal eller bebyggelse i m², hvis nævnt." },
     areal_ha: { ...talEllerNull, description: "Grund- eller planområdets størrelse i hektar, hvis nævnt." },
     tidsplan: { ...tekstEllerNull, description: "Tidsplan med datoer eller år, fx 'høring nov.–dec. 2026, byggestart 2027'." },
@@ -51,7 +61,8 @@ const SKEMA = {
 };
 
 const SYSTEM = `Du læser sager fra danske kommuners dagsordener og referater for Sagsvagt Erhverv. Kunderne er virksomheder (entreprenører, rådgivere, developere, energiselskaber), der vil vide, hvor der er forretning på vej.
-Udfyld projektkortet ud fra sagens egen tekst. Skriv kun, hvad teksten siger; brug null, hvis noget ikke står der, og gæt ikke. Beløb skal stå i hele kroner. Nævn aldrig privatpersoner (heller ikke lodsejere eller borgere med navn); kun virksomheder, foreninger og myndigheder. Skriv på dansk, kort og neutralt.`;
+Udfyld projektkortet ud fra sagens egen tekst. Skriv kun, hvad teksten siger; brug null, hvis noget ikke står der, og gæt ikke. Beløb skal stå i hele kroner. Nævn aldrig privatpersoner (heller ikke lodsejere eller borgere med navn); kun virksomheder, foreninger og myndigheder. Skriv på dansk, kort og neutralt.
+Overskriften og "se efter" læses af en, der aldrig har set en kommunal dagsorden, fx en arkitekt på en tegnestue. Skriv, hvad der skal bygges, og hvad der sker som det næste, ikke hvad kommunen foretager sig.`;
 
 // ---------- Tekster ----------
 export async function raaSager(slug) {
@@ -61,11 +72,23 @@ export async function raaSager(slug) {
     return new Map((Array.isArray(d.sager) ? d.sager : Object.values(d.sager || {})).map((s) => [s.id, s]));
   } catch { return new Map(); }
 }
+// En lang sag forkortes i midten: det, der sker som det næste, står til sidst ("Videre proces" og beslutningen), og det er dét, kunden
+// skal holde øje med (12 af 33 lange sager 25/12-2026 havde mistet det)
+const BEHOLD = /proces|beslut|tidsplan|økonomi|indstil/i, KORT = 2500;
+export function forkort(afsnit, maks = 9000) {
+  const t = afsnit.map((a) => ({ x: `## ${a.titel}\n${a.tekst}`, behold: BEHOLD.test(a.titel) }));
+  if (t.reduce((n, a) => n + a.x.length + 2, 0) <= maks) return t.map((a) => a.x).join("\n\n");
+  let plads = Math.max(maks / 3, maks - t.reduce((n, a) => n + (a.behold ? Math.min(a.x.length, KORT) : 0), 0));
+  return t.map((a) => {
+    const n = a.behold ? KORT : Math.max(0, plads); if (!a.behold) plads -= a.x.length;
+    return a.x.length <= n ? a.x : n > 40 ? a.x.slice(0, n) + " …" : "";
+  }).filter(Boolean).join("\n\n");
+}
 export function sagsTekst(sig, raa) {
   const r = raa?.get(sig.id);
-  const afsnit = r?.afsnit?.length ? r.afsnit.map((a) => `## ${a.titel}\n${a.tekst}`).join("\n\n") : sig.d || "";
+  const afsnit = r?.afsnit?.length ? forkort(r.afsnit) : (sig.d || "").slice(0, 9000);
   const bilag = r?.bilag?.length ? `\n\n## Bilag (kun titler)\n${r.bilag.map((b) => `- ${b.titel || b.navn || b}`).join("\n")}` : "";
-  return `Kommune: ${sig.kn}\nUdvalg: ${sig.u}\nMødedato: ${sig.dato}${sig.kom ? " (kommende møde)" : ""}\nTitel: ${sig.t}\n\n${afsnit.slice(0, 9000)}${bilag.slice(0, 1500)}`;
+  return `Kommune: ${sig.kn}\nUdvalg: ${sig.u}\nMødedato: ${sig.dato}${sig.kom ? " (kommende møde)" : ""}\nTitel: ${sig.t}\n\n${afsnit}${bilag.slice(0, 1500)}`;
 }
 
 // Beløb uden AI: det største "x mio. kr." / "x mia. kr." / "x kr." i teksten
@@ -93,13 +116,13 @@ function beloebRegex(tekst) {
 // sag og moedet er sager fra data/ (raaSager); moedet er dem med samme dato og udvalg.
 export function kortPasser(f, sag, moedet = []) {
   if (!sag) return false;
-  const tekst = (s) => [s.titel, ...(s.afsnit || []).flatMap((a) => [a.titel, a.tekst])].join("\n").toLowerCase(), egen = tekst(sag);
+  const egen = helTekst(sag);
   if (f.beloeb_kr && !beloebStaar(f.beloeb_kr, egen)) return false;
   if (!f.hvad) return true; // kun et beløb (uden AI)
   // De første seks bogstaver, så "lokalplanen" og "lokalplan" er samme ord
   const ord = [...new Set((f.hvad.toLowerCase().match(/[a-zæøåéü0-9]{4,}/g) || []).map((o) => o.slice(0, 6)))];
   const andel = (t) => ord.filter((o) => t.includes(o)).length / (ord.length || 1), ligner = (s, t) => andel(t) + andel(s.titel.toLowerCase());
-  return andel(egen) >= 0.7 && !moedet.some((s) => s !== sag && ligner(s, tekst(s)) > ligner(sag, egen));
+  return andel(egen) >= 0.7 && !moedet.some((s) => s !== sag && ligner(s, helTekst(s)) > ligner(sag, egen));
 }
 // Står beløbet i teksten, som kommunen skriver det: "119,9 mio. kr.", "8.395 t.kr.", "3.629.000" eller som en ende af "400–417 mio. kr."?
 function beloebStaar(kr, tekst) {
@@ -139,8 +162,18 @@ function rensKort(k) {
     aktoerer: (Array.isArray(k.aktoerer) ? k.aktoerer : []).filter((a) => typeof a === "string").map((a) => a.trim().slice(0, 80)).filter(Boolean).slice(0, 6),
     naeste: tekst(k.naeste), muligheder: (Array.isArray(k.muligheder) ? k.muligheder : []).filter((m) => MULIGHEDER.includes(m)),
     relevans: [1, 2, 3].includes(k.relevans) ? k.relevans : 1,
+    overskrift: tekst(k.overskrift, 90), opgave: OPGAVER.includes(k.opgave) ? k.opgave : null, bygherre: tekst(k.bygherre, 80), se_efter: tekst(k.se_efter, 120),
+    projekt: tekst(k.projekt, 60), er_projekt: k.er_projekt !== false,
   };
 }
+// Et tal i overskriften eller i "se efter" skal stå i sagens tekst. Ellers vises feltet ikke, og kunden ser kommunens titel
+export function udenGaet(k, sag) {
+  if (!k.overskrift && !k.se_efter) return k;
+  const t = helTekst(sag).replace(/\s+/g, " "), kendt = (n) => t.includes(n) || t.includes(n.replace(/\./g, ""));
+  const holder = (x) => !x || (x.match(/\d[\d.,]*\d|\d/g) || []).every(kendt);
+  return { ...k, overskrift: holder(k.overskrift) ? k.overskrift : null, se_efter: holder(k.se_efter) ? k.se_efter : null };
+}
+const helTekst = (s) => [s.titel, ...(s.afsnit || []).flatMap((a) => [a.titel, a.tekst])].join("\n").toLowerCase();
 
 // ---------- Steder til kortet ----------
 // Projektkortets "hvor" slås op i OpenStreetMap (Nominatim, højst ét opslag i sekundet) og gemmes i avis/erhverv-steder.json,
@@ -154,7 +187,7 @@ async function stedfaest(fakta, indeks, maks = 150) {
   const afstand = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 63);
   let n = 0;
   for (const s of indeks.signaler) {
-    const hvor = fakta[s.id]?.hvor;
+    const hvor = s.f?.hvor || fakta[s.id]?.hvor;
     if (!hvor) continue;
     const noegle = `${s.k}|${hvor}`;
     if (noegle in steder || n >= maks) continue;
@@ -207,10 +240,10 @@ async function main() {
   const raa = new Map();
   const raaFor = async (k) => { if (!raa.has(k)) raa.set(k, await raaSager(k)); return raa.get(k); };
 
-  if (args[0] === "--udtraek") {
-    const valgte = new Set(args.slice(1));
+  if (args[0] === "--udtraek") { // med --alle også de signaler, der har et kort i forvejen
+    const valgte = new Set(args.slice(1).filter((a) => a !== "--alle"));
     const koe = [];
-    for (const s of mangler.filter((x) => !valgte.size || valgte.has(x.k))) koe.push({ id: s.id, tekst: sagsTekst(s, await raaFor(s.k)) });
+    for (const s of (args.includes("--alle") ? indeks.signaler : mangler).filter((x) => !valgte.size || valgte.has(x.k))) koe.push({ id: s.id, tekst: sagsTekst(s, await raaFor(s.k)) });
     await writeFile(join(import.meta.dirname, "erhverv-fakta-koe.json"), JSON.stringify({ skema: SKEMA, system: SYSTEM, sager: koe }, null, 1));
     return console.log(`Projektkort: ${koe.length} tekster i avis/erhverv-fakta-koe.json`);
   }
@@ -220,7 +253,8 @@ async function main() {
   let rv = {};
   try { rv = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-relevans.json"), "utf8")); } catch {}
   const client = klient();
-  const tilAI = client ? mangler.filter((s) => rv[s.id]?.r === 3) : [];
+  // Er kun få kommuner åbne, er der så få nye sager om ugen, at de alle kan få et kort med en overskrift, man forstår
+  const faa = indeks.kommuner.length <= 3, tilAI = client ? mangler.filter((s) => faa || rv[s.id]?.r === 3) : [];
   const ai = new Set(tilAI.map((s) => s.id));
   {
     let n = 0;
@@ -256,7 +290,7 @@ async function main() {
   };
   await Promise.all(Array.from({ length: SAMTIDIG }, arbejder));
   await gem();
-  console.log(`Projektkort: ${ok} nye (${MODEL}), ${fejl} fejl, ${tilAI.length - ok} med relevans 3 mangler stadig · ${forbrug.ind} tokens ind, ${forbrug.ud} ud ≈ ${pris(MODEL, forbrug.ind, forbrug.ud).toFixed(2)} dollar`);
+  console.log(`Projektkort: ${ok} nye (${MODEL}), ${fejl} fejl, ${tilAI.length - ok} mangler stadig · ${forbrug.ind} tokens ind, ${forbrug.ud} ud ≈ ${pris(MODEL, forbrug.ind, forbrug.ud).toFixed(2)} dollar`);
 }
 
 if (import.meta.filename === process.argv[1]) main().catch((e) => { console.error(`Projektkort: ${e.message}`); });
