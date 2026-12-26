@@ -15,6 +15,17 @@
   const hent = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
   const glem = () => { try { localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {} };
   const H = document.documentElement;
+  // Koden fra det opslag eller den mail, læseren kom fra (?fra=stregen1), følger med til tilmeldingen, også når den sker flere sider
+  // senere. Den står i adressen som ?via= og sættes først på linket, når man trykker. Intet gemmes i browseren (cookiebekendtgørelsen),
+  // og på serveren står den kun ved tilmeldingen, som privatliv.html siger ("Hvor du fandt siden").
+  const Q = new URLSearchParams(location.search), via = (Q.get("via") || Q.get("fra") || "").replace(/[^a-z0-9._-]/gi, "").slice(0, 40);
+  const medVia = (kilde) => (via ? `${kilde.slice(0, 95 - via.length)}|fra=${via}` : kilde);
+  if (via) for (const h of ["click", "auxclick"]) document.addEventListener(h, (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || a.origin !== location.origin || a.hasAttribute("download") || /^\/(?:api|assets)\//.test(a.pathname)) return;
+    if (a.pathname === location.pathname && a.search === location.search && a.hash) return; // et anker på samme side
+    const u = new URL(a.href); if (!u.searchParams.has("via") && u.searchParams.get("fra") !== via) { u.searchParams.set("via", via); a.href = u; }
+  }, true);
   // Smagsprøven (Asger 7/12-2026): krydset eller Escape lukker væggen. Kortet flyttes ned under avisens første del, der toner
   // ud, og det, der er skåret væk, kan ikke nås med tastaturet. Huskes i fanen, så næste side starter sådan.
   const visSmag = () => {
@@ -50,7 +61,7 @@
       if (!form.samtykke.checked) { sig("Sæt flueben, så vi må sende dig mandagsmailen.", true); form.samtykke.focus(); return; }
       knap.disabled = true; sig("Sender …");
       fetch("/api/tilmeld.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
-        body: JSON.stringify({ email: mail.value.trim(), kommuner: form.dataset.kommune || "", kilde: "login-væg " + location.pathname, kun: "mail", samtykke: true, _honey: form._honey.value }) })
+        body: JSON.stringify({ email: mail.value.trim(), kommuner: form.dataset.kommune || "", kilde: medVia("login-væg " + location.pathname), kun: "mail", samtykke: true, _honey: form._honey.value }) })
         .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok, j })))
         .then(({ ok, j }) => {
           knap.disabled = false;
@@ -78,7 +89,7 @@
       if (!form.samtykke.checked) { sig("Sæt flueben, så vi må sende dig mails.", true); form.samtykke.focus(); return; }
       send.disabled = true; sig("Sender …");
       fetch("/api/tilmeld.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
-        body: JSON.stringify({ email: mail.value.trim(), kommuner: form.dataset.kommune || "", emner: form.dataset.sted || "", kilde: "sag " + location.pathname, kun: "mail", samtykke: true, _honey: form._honey.value }) })
+        body: JSON.stringify({ email: mail.value.trim(), kommuner: form.dataset.kommune || "", emner: form.dataset.sted || "", kilde: medVia("sag " + location.pathname), kun: "mail", samtykke: true, _honey: form._honey.value }) })
         .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok, j })))
         .then(({ ok, j }) => {
           send.disabled = false;

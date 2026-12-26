@@ -389,7 +389,10 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
   const pakke = ((new URLSearchParams(location.search).get("pakke") || "").match(/^(plus|pro)$/) || [""])[0];
   // Et A/B-forsøg bærer varianten i linket (?v=b, assets/tragt.js); den står i kilden, så tilmeldingen hører til varianten
   const variant = ((new URLSearchParams(location.search).get("v") || "").match(/^[ab]$/) || [""])[0];
-  $("#kilde").value = kilde + (pakke ? `|pakke=${pakke}` : "") + (variant ? `|v=${variant}` : "");
+  // ?via= er koden fra det opslag, læseren kom ind på siden fra, før de trykkede Skriv dig op (assets/konto.js). Databasen har plads til 100 tegn
+  const via = (new URLSearchParams(location.search).get("via") || "").replace(/[^a-z0-9._-]/gi, "").slice(0, 40);
+  const ekstra = (via && via !== kilde ? `|fra=${via}` : "") + (pakke ? `|pakke=${pakke}` : "") + (variant ? `|v=${variant}` : "");
+  $("#kilde").value = kilde.slice(0, 99 - ekstra.length) + ekstra;
   // Tragten (assets/tragt.js, udskudt): tilmeldingen vist, påbegyndt og sendt. Kun et anonymt tal pr. dag; intet om læseren.
   const tael = (h) => { const f = () => window.svTragt?.tael(h); if (window.svTragt) f(); else addEventListener("DOMContentLoaded", f, { once: true }); };
   // Fra en sag i avisen: udfyld emnet eller bydelen, læseren kom fra
@@ -404,7 +407,8 @@ try{if(localStorage.getItem("sv-inde"))document.documentElement.classList.add("i
       // Husk kommunen, så forsidens store ord viser den næste gang (som når man vælger den i avisen)
       const navn = [...document.querySelectorAll("#kommune-liste option")].map((o) => o.value).find((n) => KOMMUNER[n.toLowerCase()] === slug);
       try { if (navn) localStorage.setItem("svKommune", JSON.stringify({ s: slug, n: navn })); } catch {}
-      location.href = slug === "koebenhavn" ? "index.html" : `kommune/${slug}.html`; return true;
+      const kode = (new URLSearchParams(location.search).get("via") || new URLSearchParams(location.search).get("fra") || "").replace(/[^a-z0-9._-]/gi, "").slice(0, 40); // som i assets/konto.js
+      location.href = (slug === "koebenhavn" ? "index.html" : `kommune/${slug}.html`) + (kode ? `?via=${kode}` : ""); return true;
     }
     if (vis) $("#fk-fejl").textContent = v ? "Vi kan ikke finde den kommune. Vælg den i listen, eller se alle kommuner under Kommuner." : "Skriv navnet på din kommune.";
     return false;

@@ -28,9 +28,9 @@
     sti = sti.replace(/([?&])v=[^&]*(&|$)/, "$1").replace(/[?&]$/, "");
     return sti + (sti.indexOf("?") < 0 ? "?" : "&") + "v=" + v + anker;
   }
-  // Kilden som besøgstælleren: ?fra= eller domænet, man kom fra
+  // Kilden som besøgstælleren: ?fra= eller domænet, man kom fra. Er man gået videre fra et opslag, står koden i ?via= (assets/konto.js)
   function kilde() {
-    var f = adresse().get("fra");
+    var f = adresse().get("fra") || adresse().get("via");
     if (f) return f.slice(0, 60);
     try { var r = g.document.referrer && new URL(g.document.referrer).hostname; return r && r !== g.location.hostname ? r : ""; } catch (e) { return ""; }
   }
