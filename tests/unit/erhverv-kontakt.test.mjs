@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ERHVERV_AABEN, LUKKET_SIDE, llmsTekst, medKontakt } from "../../avis/erhverv-kontakt.mjs";
 
-const ROD = join(import.meta.dirname, "..", ".."), laes = (f) => readFileSync(join(ROD, f), "utf8");
+// Filerne nævnes her med join(ROD, …), så tests/unit/sparse.test.mjs ser, om de står på listen i .github/workflows/test.yml
+const ROD = join(import.meta.dirname, "..", "..");
+const FILER = { "vagt.html": join(ROD, "vagt.html"), "min/index.html": join(ROD, "min", "index.html"), "priser.html": join(ROD, "priser.html"), "erhverv.html": join(ROD, "erhverv.html"), "llms.txt": join(ROD, "llms.txt"), "avis/erhverv-salg.html": join(ROD, "avis", "erhverv-salg.html"), "api/_erhverv-aaben.json": join(ROD, "api", "_erhverv-aaben.json") };
+const laes = (f) => readFileSync(FILER[f], "utf8");
 const synlig = (t) => t.replace(/<!--[\s\S]*?-->/g, "");
 
 test("lukket: siden har ingen priser, prøve, booking, tal eller løfter, og Google må ikke gemme den", () => {
