@@ -19,6 +19,7 @@ import { forsideDele, forsideTal, aktiveKommuner } from "./forside.mjs";
 import { nyForside, glasMenu } from "./nyforside.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
+import { ERHVERV_AABEN, naarAaben, skrivErhverv } from "./erhverv-kontakt.mjs";
 import { erAaben, sagErAaben, alleAabne, skrivHtaccess } from "./aabning.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet } from "./forenklet.mjs";
@@ -277,7 +278,7 @@ const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}${glas
 const sidefod = (rod) => `<footer class="foot">
   <div class="wrap">
     ${logo(110, 34)}
-    <span>Sagsvagt bygger på kommunernes offentlige dagsordener og referater. Læs altid den originale sag. <a href="${rod}om.html">Om Sagsvagt</a> · <a href="${rod}erhverv.html">Sagsvagt Erhverv</a> · <a href="${rod}boks.html">Sæt Sagsvagt på din hjemmeside</a> · <a href="${rod}privatliv.html">Privatliv</a><br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</span>
+    <span>Sagsvagt bygger på kommunernes offentlige dagsordener og referater. Læs altid den originale sag. <a href="${rod}om.html">Om Sagsvagt</a> · ${naarAaben(`<a href="${rod}erhverv.html">Sagsvagt Erhverv</a> · `)}<a href="${rod}boks.html">Sæt Sagsvagt på din hjemmeside</a> · <a href="${rod}privatliv.html">Privatliv</a><br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</span>
   </div>
 </footer>
 `;
@@ -1057,11 +1058,12 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   // Sitemap og robots
   const stedUrls = await bygSteder(prSted, H);
   console.log(`${stedUrls.length - 1} stedsider`);
-  const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", "erhverv.html", "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider, ...niveauUrls, ...politikerUrls];
+  const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", ...(ERHVERV_AABEN ? ["erhverv.html"] : []), "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider, ...niveauUrls, ...politikerUrls];
   // sitemap.xml er et indeks over flere filer, fordi der højst må stå 50.000 adresser i hver (avis/sitemap.mjs)
   const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.filter((s) => sagErAaben(s) && !skalNoindex(s)).map((s) => s.url) }, IDAG);
   console.log(`Sitemap: ${sitemaps.map(([n, l]) => `${n} (${l.length})`).join(", ")}`);
   await bygFaelles();
+  await skrivErhverv(ROD); // salgssiden, links og serverens kontakt til Erhverv (avis/erhverv-kontakt.mjs)
   await skrivHtaccess(ROD); // sender lukkede kommuners sager og undersider til deres undskyldning (avis/aabning.mjs)
   await writeFile(join(ROD, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /del/\nSitemap: ${SITE_URL}sitemap.xml\n`);
   console.log(`Byggede forside, ${sager.length} sager, ${udvalg.length} udvalg, ${lokal.length} bydele, ${Object.keys(EMNER).length} emner, ${antalBokse} bokse`);

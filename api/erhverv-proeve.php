@@ -8,6 +8,7 @@ require __DIR__ . '/_bootstrap.php';
 require __DIR__ . '/_erhverv.php';
 
 $d = kraev_post();
+if (!er_tager_nye()) fejl(403, ER_LUKKET);
 begraens('erhverv-proeve:' . ip_noegle(), 5, 3600);
 $email = ren_email($d['email'] ?? '');
 $firma = trim(mb_substr((string)($d['firma'] ?? ''), 0, 120));

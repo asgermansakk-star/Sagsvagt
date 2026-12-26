@@ -23,6 +23,10 @@ const ER_PIPELINE = ['undersoeger' => 'Undersøger', 'kontakt' => 'I kontakt', '
 // Kun piloter og aktive kunder kan åbne rapporten og få mail; en pilot kun til og med sin slutdato (admin kan forlænge den)
 function er_kan(): string { $idag = (new DateTimeImmutable('now', new DateTimeZone('Europe/Copenhagen')))->format('Y-m-d'); return "(status = 'aktiv' OR (status = 'proeve' AND (proeve_slut IS NULL OR proeve_slut >= '$idag')))"; }
 const ER_PROEVE_DAGE = 30;
+// Er Erhverv åben for nye kunder (avis/erhverv-aaben.json, skrevet hertil af avis/erhverv-kontakt.mjs)? Mangler filen, er der lukket.
+// Gælder kun nye prøver og bookinger. Kundernes login og rapport og Redaktionens Erhverv spørger ikke her.
+const ER_LUKKET = 'Sagsvagt Erhverv er lukket for nu. Skriv til mansa@sagsvagt.dk.';
+function er_tager_nye(): bool { $j = json_decode((string)@file_get_contents(__DIR__ . '/_erhverv-aaben.json'), true); return ($j['aaben'] ?? false) === true; }
 
 function er_tabeller(PDO $db): void {
     $id = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';

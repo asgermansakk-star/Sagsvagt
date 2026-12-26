@@ -10,6 +10,7 @@ require __DIR__ . '/_erhverv.php';
 const ER_BOOK_PRODUKTER = ['Tidlige signaler', 'Energiradar', 'Pro'];
 
 $d = kraev_post();
+if (!er_tager_nye()) fejl(403, ER_LUKKET);
 begraens('erhverv-book:' . ip_noegle(), 5, 3600);
 $firma = trim(mb_substr((string)($d['firma'] ?? ''), 0, 120));
 $navn = trim(mb_substr((string)($d['navn'] ?? ''), 0, 100));

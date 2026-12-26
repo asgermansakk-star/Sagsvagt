@@ -14,6 +14,8 @@ if (!$k || !signatur_ok("erhverv-bekraeft:$id:{$k['version']}", (string)($_GET['
 $aabn = fn(array $k) => '<p><a href="' . htmlspecialchars(er_link($k), ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;background:#0E0F14;color:#E6DFD3;font:700 15px Montserrat,Arial,sans-serif;text-decoration:none;padding:13px 24px;border-radius:8px;">Åbn rapporten</a></p>';
 if ($k['status'] !== 'venter') vis_side('Prøven er allerede i gang', "Rapporten for {$k['firma']} er klar. Linket står også i jeres mail.", $aabn($k));
 
+if (!er_tager_nye()) { http_response_code(403); vis_side('Erhverv er lukket for nu', 'Prøven kan ikke startes lige nu. Skriv til mansa@sagsvagt.dk.'); }
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $slut = (new DateTimeImmutable('now', new DateTimeZone('Europe/Copenhagen')))->modify('+' . ER_PROEVE_DAGE . ' days')->format('Y-m-d');
     $db->prepare("UPDATE erhverv_kunder SET status = 'proeve', proeve_slut = ? WHERE id = ? AND status = 'venter'")->execute([$slut, $id]);

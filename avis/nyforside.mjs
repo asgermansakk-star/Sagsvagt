@@ -4,6 +4,7 @@
 // Vin = på dagsordenen, Indigo = besluttet. Udseendet står i assets/avisforside.css, emne-ikonerne i assets/emne-ikoner.svg (Lucide).
 // Alt på siden kommer fra sagerne; råbet over rubrikken kan redaktionen sætte i avis/redaktion.json (sager.<id>.raab),
 // ellers er det udfaldet ("Godkendt") eller emnet.
+import { naarAaben } from "./erhverv-kontakt.mjs";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -110,7 +111,7 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
   ${m("politikere/", "Politikere", "udvalg")}${nat ? `
   <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
   <div class="gm-streg"></div>
-  <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a><a href="${rod}erhverv.html">Erhverv</a><a href="${rod}privatliv.html">Privatliv</a></p>
+  <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}privatliv.html">Privatliv</a></p>
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
 <script>/* Mig: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
@@ -306,7 +307,7 @@ ${oe}
   ${kortNytHtml}
 </main>
 
-<footer><span>${note ? `${esc(note)} ` : ""}Skrevet i almindeligt sprog af Sagsvagt ud fra kommunens egen tekst. <a href="${rod}om.html">Om Sagsvagt</a> · <a href="${rod}erhverv.html">Erhverv</a> · <a href="${rod}kommune/">Alle kommuner</a> · <a href="${rod}privatliv.html">Privatliv</a></span><span>Kort: © OpenStreetMap-bidragydere</span></footer>
+<footer><span>${note ? `${esc(note)} ` : ""}Skrevet i almindeligt sprog af Sagsvagt ud fra kommunens egen tekst. <a href="${rod}om.html">Om Sagsvagt</a> · ${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a> · `)}<a href="${rod}kommune/">Alle kommuner</a> · <a href="${rod}privatliv.html">Privatliv</a></span><span>Kort: © OpenStreetMap-bidragydere</span></footer>
 
 <script>
 /* Nattilstanden styres af glaspanelet (glasMenu) */
