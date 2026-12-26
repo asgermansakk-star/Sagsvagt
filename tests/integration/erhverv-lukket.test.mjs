@@ -16,14 +16,18 @@ const post = (sti, data) => fetch(URL_ + "api/" + sti, { method: "POST", headers
 const mails = () => (existsSync(join(SITE, "mails")) ? readdirSync(join(SITE, "mails")).length : 0);
 const kontakt = (j) => (j === null ? rmSync(join(SITE, "api", "_erhverv-aaben.json"), { force: true }) : writeFileSync(join(SITE, "api", "_erhverv-aaben.json"), JSON.stringify(j)));
 const antal = (tabel) => +kaldPhp(`echo db()->query('SELECT COUNT(*) FROM ${tabel}')->fetchColumn();`);
+// Samme felter som robottens indeks (avis/signaler.mjs)
+const INDEKS = { genereret: new Date().toISOString(), dage: 90, typer: { signaler: [{ id: "anlaeg", navn: "Anlæg og byggeri" }] }, raekke: ["ide", "vedtaget"], stadier: [{ id: "ide", navn: "ide" }, { id: "vedtaget", navn: "vedtaget" }],
+  kommuner: [{ slug: "vejle", navn: "Vejle" }], signaler: [], udbud: [], udbudGrupper: {}, udbudHentet: null };
 const PROEVE = { firma: "Nyt Firma", navn: "Ny", email: "ny@example.test", kommuner: ["vejle"], produkt: "signaler", samtykke: true }, BOOK = { firma: "Nyt Firma", navn: "Ny", email: "ny@example.test", besked: "Hej" };
 
 before(async () => {
   cpSync(join(ROD, "api"), join(SITE, "api"), { recursive: true, filter: (f) => !/\/_(konfig\.php|aabning\.json|ord-[^/]*|loft|fotos|erhverv-signaler\.json|erhverv-aaben\.json)$/.test(f) });
-  writeFileSync(join(SITE, "api", "_erhverv-signaler.json"), JSON.stringify({ bygget: "2026-12-26", kommuner: [{ navn: "Vejle", slug: "vejle" }], signaler: [], udbud: [] }));
+  writeFileSync(join(SITE, "api", "_erhverv-signaler.json"), JSON.stringify(INDEKS));
   mkdirSync(join(SITE, "kommune")); writeFileSync(join(SITE, "kommune", "aabne.json"), JSON.stringify([{ navn: "Vejle", slug: "vejle" }]));
   writeFileSync(join(SITE, "api", "_konfig.php"), `<?php return ['site_url' => '${URL_}', 'admins' => ['a@example.test'], 'tilmeldinger_til' => 'a@example.test', 'db' => ['driver' => 'sqlite', 'fil' => __DIR__ . '/../db.sqlite'], 'mail' => ['metode' => 'fil', 'mappe' => __DIR__ . '/../mails', 'fra' => 'a@example.test', 'fra_navn' => 'Test'], 'hemmelighed' => 'test-hemmelighed-til-proeverne-0123456789'];`);
-  php = spawn("php", ["-S", `127.0.0.1:${PORT}`, "-t", SITE], { stdio: "ignore" });
+  // display_errors=0 som på webhotellet og GitHub: ellers svarer PHP 200 med fejlteksten i
+  php = spawn("php", ["-d", "display_errors=0", "-S", `127.0.0.1:${PORT}`, "-t", SITE], { stdio: "ignore" });
   for (let i = 0; i < 50; i++) { try { await fetch(URL_ + "api/"); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   throw new Error("php -S startede ikke");
 });
@@ -42,7 +46,7 @@ test("lukket: et gammelt bekræftelseslink starter ikke en prøve, men en kunde 
   const r = await fetch(`${URL_}api/erhverv-bekraeft.php?${link}`, { method: "POST" }); assert.equal(r.status, 403);
   assert.equal(kaldPhp(`echo db()->query("SELECT status FROM erhverv_kunder WHERE firma = 'Venter'")->fetchColumn();`), "venter");
   const noegle = kaldPhp(`db()->exec("INSERT INTO erhverv_kunder (firma, email, produkt, kommuner, status, oprettet) VALUES ('Kunde', 'k@example.test', 'signaler', 'vejle', 'aktiv', '2026-12-01')"); echo er_noegle(db()->query("SELECT * FROM erhverv_kunder WHERE firma = 'Kunde'")->fetch());`);
-  assert.equal((await post("erhverv.php", { handling: "rapport", k: noegle })).status, 200);
+  const rapport = await post("erhverv.php", { handling: "rapport", k: noegle }); assert.equal(rapport.status, 200); assert.equal((await rapport.json()).kunde.firma, "Kunde");
 });
 test("åben igen: prøver og bookinger tages imod som før", async () => {
   kontakt({ aaben: true }); const foer = mails();
