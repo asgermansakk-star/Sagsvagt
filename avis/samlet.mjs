@@ -239,32 +239,13 @@ const DELE = (rod) => [
 ];
 // I lanceringens trin 1 ligger forsiden på /index.html, og sagsvagt.dk/ er stadig tilmeldingen; fra trin 2 er den på /
 const forsideUrl = (rod) => (FORSIDE_LIVE ? rod || "/" : `${rod}${LIVE ? "index.html" : FORSIDE_FIL}`);
-// Menuens sider findes for hver kommune (kommune/<slug>/moeder.html …). data-k: scriptet FAELLES_JS peger dem på læserens kommune.
-const MENU = [["moeder", "Møder"], ["hoeringer", "Høringer"], ["soeg", "Find"]];
-const hoved = (rod, aktiv = "") => `<header class="sh">
-  <a class="sh-logo" href="${forsideUrl(rod)}" aria-label="Sagsvagt, forsiden">${LOGO(rod)}</a>
-  <div class="sh-hoejre">
-    <a class="sh-op kun-ude" href="${rod}vagt.html?fra=forside#tilmeld">Skriv dig op</a>
-    <a class="sh-rund" href="${rod}min/" data-profil aria-label="Log ind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
-    <button class="sh-rund" type="button" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
-  </div>
-</header>
-<nav class="menu" id="menu" aria-label="Menu" hidden>
-  <a href="${forsideUrl(rod)}">Avisen</a>${MENU.map(([k, n]) => `<a href="${rod}${k}.html" data-k="${k}">${n}</a>`).join("")}<a href="${rod}gade.html">Din gade</a><a href="${rod}politikere/">Politikere</a><a href="${rod}kommune/">Kommuner</a>
-  <hr>
-  ${DELE(rod).map((d) => `<a href="${esc(d.url)}" data-del="${d.id}"${aktiv === d.id ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[d.id]}</svg>${esc(d.navn)}</a>`).join("")}
-  <hr>
-  <a class="kun-ude" href="${rod}min/">Log ind</a><a class="kun-ude" href="${rod}vagt.html?fra=menu#tilmeld">Skriv dig op</a><a class="kun-inde" href="${rod}min/#mandagsmail">Indstillinger</a>
-  <button type="button" data-nat aria-pressed="false">Nattilstand</button>
-</nav>`;
-// Bundbjælken på telefonen er den samme som på resten af siden (avis/nyforside.mjs, glasMenu), så man finder rundt på samme
-// måde, når man går fra forsiden til en sag. Glaspanelet til computeren vises ikke her (samlet.css): her er ≡ i sidehovedet.
-const bund = (rod, aktiv = "") => glasMenu({ rod, aktiv, esc, nat: false }).replaceAll(`href="${rod}index.html"`, `href="${forsideUrl(rod)}"`).replace(/x\.href="[^"]*"/, `x.href=${JSON.stringify(forsideUrl(rod))}`);
+// Hovedet er den fælles menu fra avis/nyforside.mjs (Asger 27/12-2026: én rød tråd gennem hele avisen). Det, der kun hører til her, står i arket.
+// Bjælken og fanerne fører til læserens egen kommunes møder og søgning, når kommunen har dem (svVeje i FAELLES_JS).
+const hoved = (rod, aktiv = "") => glasMenu({ rod, aktiv, esc, mere: DELE(rod).map((d) => `<a class="gm-p" href="${esc(d.url)}" data-del="${d.id}"${aktiv === d.id ? ' aria-current="page"' : ""}><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[d.id]}</svg>${esc(d.navn)}</a>`).join("") + '<div class="gm-streg"></div>' });
 // Sidefoden: samme tekst og links som på resten af siden (sidefod i avis/byg.mjs); CVR og adresse skal kunne findes på alle sider
 const fod = (rod, aktiv = "") => `<footer class="fod"><p>Sagsvagt bygger på kommunernes offentlige dagsordener og referater. Læs altid den originale sag.</p>
 <nav aria-label="Om Sagsvagt">${[["om.html", "Om Sagsvagt"], ["priser.html", "Priser"], ...(ERHVERV_AABEN ? [["erhverv.html", "Erhverv"]] : []), ["boks.html", "Sæt Sagsvagt på din hjemmeside"], ["salgsbetingelser.html", "Salgsbetingelser"], ["privatliv.html", "Privatliv"]].map(([h, t]) => `<a href="${rod}${h}">${t}</a>`).join("")}</nav>
-<p>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</p></footer>
-${bund(rod, aktiv)}`;
+<p>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</p></footer>`;
 // Søg din gade eller kommune (avis/gader.mjs, assets/gadesoeg.js): samme felt på forsiden og kommunesiderne
 const soegefelt = (rod, her = "") => `<form class="felt-form" data-felt="kommunal" data-gadesoeg data-rod="${rod}"${her ? ` data-her="${her}"` : ""} data-kommune-side="${LIVE ? `${rod}kommune/{slug}.html` : `${rod}kommune-samlet/{slug}.html`}" role="search" novalidate>
     <label class="skjult" for="kommune">Gade, by, kommune eller emne</label>
@@ -310,19 +291,15 @@ document.querySelectorAll("[data-sym]").forEach(function(el){io.observe(el)})}
 document.querySelectorAll("[data-tv]").forEach(function(k){k.addEventListener("click",function(){try{localStorage.setItem(K,"ja")}catch(e){}start()})});
 document.querySelectorAll("[data-tv-fra]").forEach(function(k){k.addEventListener("click",function(){try{localStorage.removeItem(K)}catch(e){}location.reload()})});
 try{if(localStorage.getItem(K)==="ja")start()}catch(e){}})();</script>`;
-const FAELLES_JS = `<script>(function(){var r=document.documentElement,m=document.getElementById("menu"),k=document.querySelector("[data-menu]"),ven=[];try{ven=JSON.parse(localStorage.getItem("sv-del-venter")||"[]")}catch(e){}
-function aab(o){m.hidden=!o;k.setAttribute("aria-expanded",o);if(o){var a=m.querySelector("a");a&&a.focus()}}
-k.onclick=function(e){e.stopPropagation();aab(m.hidden)};document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target))aab(false)});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden){aab(false);k.focus()}});
-var n=m.querySelector("[data-nat]");${TEMA_KNAP};
-/* Menuen og bundbjælken fører til læserens egen kommunes møder, høringer og søgning (svKommune), når kommunen har dem.
+const FAELLES_JS = `<script>(function(){var r=document.documentElement,ven=[];try{ven=JSON.parse(localStorage.getItem("sv-del-venter")||"[]")}catch(e){}
+/* Menuen fører til læserens egen kommunes møder, høringer og søgning (svKommune), når kommunen har dem.
    Kaldes igen, når profilen er hentet. */
 window.svVeje=function(){try{var ks=(JSON.parse(localStorage.getItem("svKommune")||"null")||{}).s,L=${JSON.stringify(KOMMUNER.filter((k) => !AABNE_SLUGS.has(k.slug)).map((k) => k.slug))};if(!ks||L.indexOf(ks)>=0)return;
-document.querySelectorAll("[data-k],.gm-faner a").forEach(function(a){a.href=a.getAttribute("href").replace(/^((?:\\.\\.\\/)*)(?:kommune\\/[a-z-]+\\/)?(moeder|hoeringer|soeg)\\.html$/,"$1"+(ks==="koebenhavn"?"":"kommune/"+ks+"/")+"$2.html")})}catch(e){}};svVeje();
+document.querySelectorAll(".tm nav a,.gm-faner a,.gm-mig a").forEach(function(a){a.href=a.getAttribute("href").replace(/^((?:\\.\\.\\/)*)(?:kommune\\/[a-z-]+\\/)?(moeder|hoeringer|soeg)\\.html$/,"$1"+(ks==="koebenhavn"?"":"kommune/"+ks+"/")+"$2.html")})}catch(e){}};svVeje();
 function dele(l){document.querySelectorAll("[data-del]").forEach(function(x){x.hidden=l!==null&&l.indexOf(x.dataset.del)<0});var v=document.querySelector(".veje");if(v)v.hidden=l!==null&&!l.length}
-if(r.classList.contains("inde")){var p=document.querySelector("[data-profil]");p.setAttribute("aria-label","Min avis");dele([]);
+if(r.classList.contains("inde")){dele([]);
 fetch("api/mig.php",{credentials:"same-origin"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(!j||!j.profil)return;window.svProfil=j.profil;window.svTilm=j.tilmelding;dele((j.profil.dele||[]).concat(ven));
-if(j.profil.navn){p.textContent=j.profil.navn.trim().slice(0,1).toUpperCase();p.classList.add("bogstav")}document.dispatchEvent(new Event("sv-profil"))}).catch(function(){})}else dele(null)})();</script>`;
+document.dispatchEvent(new Event("sv-profil"))}).catch(function(){})}else dele(null)})();</script>`;
 
 // Siden dit sidste besøg og Du følger (Asger 21/12-2026: "Læg dette under aktierne der kører"): samme blok som i Min avis
 // (min/index.html, #siden og #mine), lige under aktiebåndet. Kun logget ind; tegnes i browseren ud fra den samme rangering
@@ -815,7 +792,7 @@ else await rm(join(UD, "shop"), { recursive: true, force: true });
 // De skrives ind mellem mærkerne <!-- samlet:navn --> og <!-- /samlet:navn -->; resten af filen røres ikke.
 // tests/unit/min-avis-dele.test.mjs kræver, at filen i repoet er skrevet af denne kørsel.
 {
-  const MIN_DELE = { hoved: hoved("../"), fod: fod("../", "min"), js: FAELLES_JS.replace('fetch("api/mig.php"', 'fetch("../api/mig.php"'), kort: `<script>${storHtml}\n${kortHtml}</script>` };
+  const MIN_DELE = { hoved: hoved("../", "min"), fod: fod("../", "min"), js: FAELLES_JS.replace('fetch("api/mig.php"', 'fetch("../api/mig.php"'), kort: `<script>${storHtml}\n${kortHtml}</script>` };
   const kilde = await readFile(join(ROD, "min", "index.html"), "utf8").catch(() => null); // en kopi uden Min avis (tests/unit/htaccess.test.mjs)
   if (kilde !== null) {
     const ny = kilde.replace(/(<!-- samlet:(\w+) -->)[\s\S]*?(<!-- \/samlet:\2 -->)/g, (hel, a, navn, b) => (MIN_DELE[navn] ? `${a}\n${MIN_DELE[navn]}\n${b}` : hel));

@@ -26,18 +26,19 @@ test("Min avis har forsidens egne dele, som avis/samlet.mjs skriver dem", () => 
 test("Min avis bruger forsidens stilark, sidehoved, natkort, piller og kort, og det gamle sidehoved er væk", () => {
   assert.match(html, /<link rel="stylesheet" href="\.\.\/assets\/samlet\.css">/);
   for (const m of ["hoved", "fod", "js", "kort"]) assert.match(html, new RegExp(`<!-- samlet:${m} -->\\n[\\s\\S]+?\\n<!-- /samlet:${m} -->`), `${m} er skrevet ind`);
-  assert.match(html, /<header class="sh">/);
+  assert.match(html, /<header class="tm" id="tm">/); assert.equal(html.match(/<header class="tm"/g).length, 1);
   assert.match(html, /<section class="hilsen" data-visning="forside"/);
   assert.match(html, /class="blok-emne" data-emne=/);
   assert.match(html, /storHtml\(somKort\(s\)/);
   assert.match(html, /kortHtml\(somKort\(s\)/);
-  for (const gammelt of ['class="masthead', 'del/glasmenu.html', 'riv.css', 'riv.js', 'montserrat.css', 'class="topband"']) assert.ok(!html.includes(gammelt), `${gammelt} er væk`);
+  for (const gammelt of ['<header class="sh"', '<aside class="gm"', 'data-menu', 'class="masthead', 'del/glasmenu.html', 'riv.css', 'riv.js', 'montserrat.css', 'class="topband"']) assert.ok(!html.includes(gammelt), `${gammelt} er væk`);
 });
 
 test("alle veje fra det gamle glaspanel og Konto findes stadig", () => {
   for (const id of ["konto-menu", "push-knap", "lyd-knap", "app-knap", "feedback-knap", "logud", "admin-link", "min-nav"]) assert.match(html, new RegExp(`id="${id}"`), id);
   for (const side of ["forside", "sager", "debat", "gemte"]) assert.match(html, new RegExp(`<a href="#${side}" data-side="${side}"`), side);
   assert.match(html, /<a href="#mandagsmail">Din mandagsmail<\/a>/);
-  assert.match(html, /href="\.\.\/min\/#mandagsmail">Indstillinger<\/a>/);
+  assert.match(html, /class="gm-p mig-ind" href="\.\.\/min\/#mandagsmail">.*Mandagsmail og indstillinger<\/a>/);
+  for (const vej of ["index.html", "gade.html", "soeg.html", "moeder.html", "hoeringer.html", "politikere/", "kommune/"]) assert.match(html, new RegExp(`href="\\.\\./${vej.replace(".", "\\.")}"`), vej); // før i ≡
   assert.match(html, /<button type="button" data-tilpas>Rediger profil<\/button>/);
 });

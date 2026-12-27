@@ -1,5 +1,5 @@
 
-.laes-indhold .bj{max-width:680px;margin-inline:auto;padding-block:12px 64px}
+.laes-indhold .bj{max-width:680px;padding-block:12px 64px}
 .laes-indhold .bj h1{margin:0 0 20px;text-wrap:balance}
 .laes-indhold .bj ul{list-style:none;margin:0;padding:0}
 .laes-indhold .bj li+li{border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
@@ -136,7 +136,7 @@
 
 .laes-indhold .ss-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .laes-indhold .ss-sek .ik, .laes-indhold .ss-faner .ik { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.laes-indhold .ss-sek { scroll-margin-top: 96px; }
+.laes-indhold .ss-sek { scroll-margin-top: 16px; }
 .laes-indhold .ss-sek > h2, .laes-indhold .ss-hoved h2 { font: 700 1.375rem/1.2 var(--serif); margin: 48px 0 16px; }
 
 

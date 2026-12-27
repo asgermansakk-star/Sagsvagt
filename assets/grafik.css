@@ -1,5 +1,5 @@
 /* bjarvik.html (avis/selskaber.mjs): rækker som i appen */
-.bj{max-width:680px;margin-inline:auto;padding-block:12px 64px}
+.bj{max-width:680px;padding-block:12px 64px}
 .bj h1{margin:0 0 20px;text-wrap:balance}
 .bj ul{list-style:none;margin:0;padding:0}
 .bj li+li{border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
@@ -140,7 +140,7 @@
    for grafik-laes.css sætter .laes-indhold foran hver regel. Farverne er Apple-lagets (assets/avis.css), så nattilstanden følger med. */
 .ss-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .ss-sek .ik, .ss-faner .ik { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.ss-sek { scroll-margin-top: 96px; }
+.ss-sek { scroll-margin-top: 16px; }
 .ss-sek > h2, .ss-hoved h2 { font: 700 1.375rem/1.2 var(--serif); margin: 48px 0 16px; }
 
 /* Fanerne lige under overskriften */

@@ -59,43 +59,46 @@ export const IKON = {
 // Appens egne ikoner til fanerne (avis/ikoner.mjs): a-avis, a-naer, a-foelger, a-profil og a-soeg
 for (const n of ["avis", "naer", "foelger", "profil", "soeg", "kalender", "tale"]) IKON[`a-${n}`] = `<path d="${IKONER[n]}"/>`;
 export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
-// Én menu overalt, og fra 27/12-2026 den samme som i appen (Asger: "Avisen skal lige ændres til avisen som i appen"): Avisen, Nær dig, Følger,
-// Profil og Søg, med appens egne ikoner (avis/ikoner.mjs). Profil åbner et ark med det, der er ens eget, og med Møder og Høringer. På
-// computeren står fanerne i glaspanelet til venstre, på telefonen i den svævende glasbjælke nederst. Undersiderne tænder den fane, de hører
-// til (ids nedenfor). Logoet fører til sagsvagt.dk's forside for dem, der ikke er logget ind, og ellers til avisen.
-// rod: sti til roden. aktiv: sidens id. k: kommunen (null = København). did(ids) giver data-id i de fælles filer, hvor siden
-// selv tænder sin fane (se side() i avis/byg.mjs).
-export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc = (x) => x, nat = true }) {
+// Én menu på hele avisen (Asger 27/12-2026: "Det skal være en rød tråd imellem hele avisen, så man altid kan komme frem og tilbage. Trykker
+// man på sagsvagt logoet, skal man helt tilbage på landingpage"). Før havde forsiden sin menu øverst, sagerne et panel i siden og Min avis
+// sin egen. Nu står den samme bjælke øverst alle steder og bliver stående, når man ruller. På telefonen står fanerne i glasbjælken nederst med
+// appens navne og ikoner (avis/ikoner.mjs). Profil åbner arket med det, der er ens eget. Undersiderne tænder den fane, de hører til (ids
+// nedenfor), og har "Tilbage" under bjælken. rod: sti til roden. aktiv: sidens id. k: kommunen (null = København). did(ids) giver data-id i
+// de fælles filer, hvor siden selv tænder sin fane (se side() i avis/byg.mjs). top: false på vagt.html, som har sit eget hoved.
+// mere: ekstra punkter i arket.
+export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc = (x) => x, nat = true, top = true, mere = "" }) {
   const r = k ? `${rod}kommune/${k.slug}` : "";
   const faner = [[k ? `${r}.html` : `${rod}index.html`, "Avisen", "a-avis", k ? "k-forside k-moeder k-udvalg k-top k-partier k-hoeringer" : "forside avis ugen moeder udvalg br partier hoeringer"],
     [`${rod}gade.html`, "Nær dig", "a-naer", "gade kort sted bydel k-sted k-bydel"], [`${rod}min/#sager`, "Følger", "a-foelger", "foelger"],
     [k ? `${r}/soeg.html` : `${rod}soeg.html`, "Søg", "a-soeg", k ? "k-soeg k-emne" : "soeg emne"]];
   const tændt = (ids) => ids.split(" ").includes(aktiv) ? ' aria-current="page"' : "";
-  const p = ([href, navn, ik, ids]) => `<a class="gm-p" href="${href}"${did(ids)}${tændt(ids)}>${ikon(ik)}${navn}</a>`;
   const fane = ([href, navn, ik, ids]) => `<a href="${href}"${did(ids)}${tændt(ids)}>${ikon(ik)}<span>${navn}</span></a>`;
   const migKnap = (klasse, indre) => `<button class="${klasse}" type="button" data-mig aria-controls="mig" aria-expanded="false"${aktiv === "min" ? ' aria-current="page"' : ""}>${indre}</button>`;
   const m = (href, navn, ik, ekstra = "", klasse = "") => `<a class="gm-p${klasse}" href="${rod}${href}">${ikon(ik)}${navn}${ekstra ? `<small>${ekstra}</small>` : ""}</a>`;
-  // Det sammenfoldede panel (sv-panel = "smal") sættes på html, før panelet tegnes, så siden ikke hopper (Asger 8/12-2026)
-  return `<script>try{localStorage.getItem("sv-panel")==="smal"&&document.documentElement.classList.add("gm-smal")}catch(e){}</script>
-<aside class="gm" id="gm" aria-label="Menu">
-  <a class="gm-logo" href="${faner[0][0]}" data-idag aria-label="Sagsvagt"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"><img class="gm-sym logo-nat" src="${rod}assets/sagsvagt-symbol-roedblaa-lys.svg" width="245" height="300" alt="Sagsvagt"><img class="gm-sym logo-kalk" src="${rod}assets/sagsvagt-symbol-kalk.svg" width="245" height="300" alt="Sagsvagt"></a>
-  ${faner.slice(0, 3).map(p).join("\n  ")}
-  ${migKnap("gm-p", `${ikon("a-profil")}Profil`)}
-  ${p(faner[3])}
-  <div class="gm-streg"></div>
-  ${m(k ? `kommune/${k.slug}/moeder.html` : "moeder.html", "Møder", "a-kalender")}
-  ${m(k ? `kommune/${k.slug}/hoeringer.html` : "hoeringer.html", "Høringer", "a-tale")}
-  <div class="gm-streg"></div>
-  <button class="gm-p gm-fold" type="button" data-fold aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path class="f-ind" d="m16 15-3-3 3-3"/><path class="f-ud" d="m14 9 3 3-3 3"/></svg>Fold sammen</button>
-</aside>
-<script>/* Fold panelet sammen og ud. Sammenfoldet får hver knap sit navn som værktøjstip. */
-(function(){var r=document.documentElement,b=document.querySelector("[data-fold]");if(!b)return;
-function v(sm){r.classList.toggle("gm-smal",sm);b.setAttribute("aria-pressed",sm);b.setAttribute("aria-label",sm?"Fold ud":"Fold sammen");
-document.querySelectorAll(".gm .gm-p").forEach(function(x){if(sm)x.title=x.textContent.trim();else x.removeAttribute("title")});b.title=sm?"Fold ud":""}
-v(r.classList.contains("gm-smal"));
-b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm-anim");v(sm);try{sm?localStorage.setItem("sv-panel","smal"):localStorage.removeItem("sv-panel")}catch(e){}}})();</script>
-<link rel="stylesheet" href="${rod}assets/glasbund.css">
-<div class="gm-bund">
+  // Bjælken: Møder har sin egen plads her, så den fane lyser for møder, høringer, udvalg og politikere
+  const oeverst = [[faner[0][0], "Avisen", k ? "k-forside" : "forside avis ugen"], [faner[1][0], "Nær dig", faner[1][3]], [faner[2][0], "Følger", faner[2][3]],
+    [faner[3][0], "Søg", faner[3][3]], [k ? `${r}/moeder.html` : `${rod}moeder.html`, "Møder", k ? "k-moeder k-udvalg k-top k-partier k-hoeringer" : "moeder udvalg br partier hoeringer"]];
+  const bjaelke = `<header class="tm" id="tm"><div class="tm-ind">
+  <a class="tm-logo" href="${rod || "./"}" aria-label="Sagsvagt, forsiden"><img class="tm-l" src="${rod}assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""><img class="tm-m" src="${rod}assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a>
+  <nav aria-label="Hovedmenu">${oeverst.map(([href, navn, ids]) => `<a href="${href}"${did(ids)}${tændt(ids)}>${navn}</a>`).join("")}</nav>
+  <a class="tm-op" href="${rod}vagt.html?fra=forside#tilmeld">Skriv dig op</a><a class="tm-log" href="${rod}min/">Log ind</a>
+  ${migKnap("tm-profil", `${ikon("a-profil")}<span>Profil</span>`)}
+</div></header>
+<a class="tm-tilbage" id="tm-tilbage" href="${rod}index.html" hidden><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Tilbage</a>
+<script>/* Tilbage: findes på alle undersider. Kom man fra en side på Sagsvagt, går den dertil, hvor man slap; ellers til listen, siden hører til.
+   Faner inde på siden (#partier) lægger trin i historikken; de tælles med i history.state, så ét tryk er nok. */
+(function(){try{document.getElementById("tm").classList.toggle("ude",!localStorage.getItem("sv-inde"))}catch(e){}
+var t=document.getElementById("tm-tilbage"),p=location.pathname.replace(/\\.html$/,"").replace(/\\/index$/,"/"),rod=${JSON.stringify(rod || "./")};
+if(/^\\/(gade|soeg|moeder|min\\/)?$/.test(p))return; /* fanerne selv */
+var m=p.match(/^\\/(emne|sted|bydel|udvalg|politikere|folketinget|region)\\/./);t.href=rod+(m?m[1]+"/":/^\\/(hoeringer|partier|udvalg\\/)$/.test(p)?"moeder.html":/^\\/(emne|sted|bydel)\\/$|^\\/kort$/.test(p)?"soeg.html":"index.html");t.hidden=false;
+var n=function(){var s=history.state||{};return s.tm|0},saet=function(i){try{history.replaceState(Object.assign({},history.state,{tm:i}),"")}catch(e){}},sidst=n();
+if(!history.state||history.state.tm==null)saet(0);
+addEventListener("hashchange",function(){if(!history.state||history.state.tm==null)saet(sidst+1);sidst=n()});
+var hjemme=false;try{hjemme=!!document.referrer&&new URL(document.referrer).origin===location.origin&&document.referrer.split("#")[0]!==location.href.split("#")[0]}catch(e){}
+t.addEventListener("click",function(e){if(hjemme&&history.length>1+n()&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();history.go(-1-n())}})})();</script>
+`;
+  return `<link rel="stylesheet" href="${rod}assets/glasbund.css">
+${top ? bjaelke : ""}<div class="gm-bund">
   <nav class="gm-faner" aria-label="Faner">
     ${faner.slice(0, 3).map(fane).join("\n    ")}
     ${migKnap("gm-menu", `${ikon("a-profil")}<span>Profil</span>`)}
@@ -119,19 +122,20 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
   ${m("politikere/", "Politikere", "udvalg")}${nat ? `
   <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
   <div class="gm-streg"></div>
-  <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}privatliv.html">Privatliv</a></p>
+  ${mere}<p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}privatliv.html">Privatliv</a></p>
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
 <script>/* Profil: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
-   Siden er lys, indtil man selv vælger Nattilstand; valget huskes i sv-tema (avis/tema.mjs). Logget ud fører logoet til forsiden. */
+   Siden er lys, indtil man selv vælger Nattilstand; valget huskes i sv-tema (avis/tema.mjs). */
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
-if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="${rod || "/"}"});
 function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=[].find.call(a.querySelectorAll("a,button"),function(x){return x.getClientRects().length});l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
-k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
+k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});a.luk=function(){sid=null;s(false)};
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-var n=document.getElementById("nat");if(n){${TEMA_KNAP}}})();</script>
+var n=document.getElementById("nat");if(n){${TEMA_KNAP}}
+/* Min avis er både Følger (#sager og #gemte) og Profil (resten): tænd den, der passer */
+if(/^\\/min\\/(index(\\.html)?)?$/.test(location.pathname)){var f=function(){var x=/^#(sager|gemte)/.test(location.hash);document.querySelectorAll('.tm nav a[href*="#sager"],.gm-faner a[href*="#sager"]').forEach(function(e){x?e.setAttribute("aria-current","page"):e.removeAttribute("aria-current")});k.forEach(function(e){x?e.removeAttribute("aria-current"):e.setAttribute("aria-current","page")})};f();addEventListener("hashchange",f)}})();</script>
 `;
 }
 // k: kommunen ({ slug, navn }) for de andre kommuners forside (kommune/<slug>.html, avis/kommuner.mjs); null = København (index.html).

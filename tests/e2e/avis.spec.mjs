@@ -35,7 +35,7 @@ test("logget ind: hilsen med fornavn, Til dig med egne emner først og Nyt i din
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Godaften, Karla"); await expect(page.locator("#av-linje")).toContainText("København");
   expect((await page.locator("#av-emner a").allTextContents()).slice(0, 3)).toEqual(["Til dig", "Alt", "Klima og grønt"]); await expect(page.locator('#av-emner a[data-e="mit"]')).toHaveAttribute("aria-current", "true");
   await expect(page.locator("#av-dine h2")).toHaveText("Nyt i dine sager"); await expect(page.locator("#av-dine a.a-sag")).toHaveCount(1);
-  await expect(page.locator(".a-top nav a").last()).toHaveText("Min avis"); await expect(page.locator('.a-top nav a[href*="tilmeld"]')).toHaveCount(0);
+  await expect(page.locator(".tm-log")).toBeHidden(); await expect(page.locator('.tm a[href*="tilmeld"]')).toBeHidden();
 });
 test("telefonen har appens faner, og Profil åbner arket", async ({ page }, info) => {
   test.skip(info.project.name !== "mobil", "fanerne står kun på telefonen"); await page.goto("/index.html");

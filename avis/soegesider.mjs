@@ -7,8 +7,9 @@ import { TEMA } from "./tema.mjs";
 import { VIS_PRESSE } from "./samlet-valg.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appIkon, esc, hoved, overskrift, raekker, sagsliste } from "./appdele.mjs";
+import { appIkon, esc, overskrift, raekker, sagsliste } from "./appdele.mjs";
 import { EMNER } from "./beriget.mjs";
+import { glasMenu } from "./nyforside.mjs";
 
 const ROD = join(import.meta.dirname, ".."), SITE = "https://sagsvagt.dk/", VIST = 8;
 const MD = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
@@ -64,10 +65,10 @@ ${TEMA}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>
-${hoved(rod, rod || "./", [["Søg", `${rod}soeg.html`], ["Møder", `${rod}moeder.html`], ["Log ind", `${rod}min/`]])}
+${glasMenu({ rod, aktiv: /^emne\//.test(sti) ? "emne" : "", esc })}
 <main id="indhold">`;
 // Er man logget ind, fører hovedet til Min avis, og knappen til tilmeldingen er væk. assets/konto.js sender ?fra= videre til tilmeldingen
-const inde = (rod) => `<script>try{if(localStorage.getItem("sv-inde")){document.querySelector(".a-top nav a:last-child").textContent="Min avis";var k=document.querySelector(".em-mail");if(k)k.remove()}}catch(e){}</script><script src="${rod}assets/konto.js" defer></script>`;
+const inde = (rod) => `<script>try{if(localStorage.getItem("sv-inde")){var k=document.querySelector(".em-mail");if(k)k.remove()}}catch(e){}</script><script src="${rod}assets/konto.js" defer></script>`;
 export const bund = (mere = "", rod = "../") => `</main>
 <footer class="a-w a-fod"><img class="maerke" src="${rod}assets/landing/maerke.svg" width="36" height="44" alt="">${mere}<nav aria-label="Om Sagsvagt"><a href="${rod}oversigt.html">Alle sider</a>${VIS_PRESSE ? `<a href="${rod}presse.html">Presse</a>` : ""}<a href="${rod}om.html">Om Sagsvagt</a></nav><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI. <a href="${rod}privatliv.html" style="text-decoration:underline">Privatliv</a></p></footer>${inde(rod)}</body></html>
 `;
@@ -83,7 +84,7 @@ export function emneside(e, { svar = [], sager, hoeringer = [], alle = [], opdat
   const h = hoeringer.length ? `<ul class="em-hoer">${hoeringer.map((x) => `<li><a href="${esc(x.url)}" rel="noopener"><span><span class="a-raekke">${esc(hoeringstitel(x.titel))}</span><span class="a-meta">Svar senest ${langDag(x.frist)}</span></span>${appIkon("videre")}</a></li>`).join("")}</ul>` : "";
   const listerne = `<div>${naa.length || h ? `<section>${overskrift("Det kan du nå")}${naa.length ? liste(naa) : ""}${h}</section>` : ""}${sket.length ? `<section>${overskrift("Det er sket")}${liste(sket)}</section>` : ""}</div>`;
   const andre = alle.filter((a) => a.slug !== e.slug);
-  return `${hovedet({ titel: e.titel, beskrivelse: e.beskrivelse, sti: `emne/${e.slug}.html`, jsonld: maskinlaest(e, svar, sager, opdateret) })}<div class="a-w em"><div class="em-kort"><a class="em-op" href="./">${appIkon("videre")}Emner</a><h1 class="a-titel${/\S{19}/.test(e.h1) ? " langt" : ""}">${esc(e.h1)}</h1><p>${antal(sager.length, e.h1)}</p><a class="em-mail" href="../vagt.html?fra=emne-${e.slug}#tilmeld">Få nye sager på mail</a></div>
+  return `${hovedet({ titel: e.titel, beskrivelse: e.beskrivelse, sti: `emne/${e.slug}.html`, jsonld: maskinlaest(e, svar, sager, opdateret) })}<div class="a-w em"><div class="em-kort"><h1 class="a-titel${/\S{19}/.test(e.h1) ? " langt" : ""}">${esc(e.h1)}</h1><p>${antal(sager.length, e.h1)}</p><a class="em-mail" href="../vagt.html?fra=emne-${e.slug}#tilmeld">Få nye sager på mail</a></div>
 <div class="em-to${svar.length ? " to" : ""}${e.udvalg ? "" : " em-ens"}">${svar.length ? `<div class="em-svar">${svar.map((x) => `<section><h2>${esc(x.q)}</h2><p>${esc(holdt(x.a))}</p>${kilde(x)}</section>`).join("\n")}</div>` : ""}
 ${listerne}</div></div>
 ${andre.length ? `<nav class="a-w em-andre" aria-label="Andre emner">${overskrift("Andre emner")}<div class="em-piller">${andre.map((a) => `<a class="a-pille" href="${a.slug}.html">${esc(a.kort)}</a>`).join("")}</div></nav>` : ""}${bund(fod)}`;

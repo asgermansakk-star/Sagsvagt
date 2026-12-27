@@ -1,5 +1,5 @@
 /* bjarvik.html (avis/selskaber.mjs): rækker som i appen */
-.bj{max-width:680px;margin-inline:auto;padding-block:12px 64px}
+.bj{max-width:680px;padding-block:12px 64px}
 .bj h1{margin:0 0 20px;text-wrap:balance}
 .bj ul{list-style:none;margin:0;padding:0}
 .bj li+li{border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}

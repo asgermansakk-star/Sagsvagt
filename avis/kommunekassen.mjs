@@ -10,7 +10,8 @@ import { VIS_SKAT, venter } from "./samlet-valg.mjs";
 import { readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appIkon, esc, hoved, sagsliste } from "./appdele.mjs";
+import { appIkon, esc, sagsliste } from "./appdele.mjs";
+import { glasMenu } from "./nyforside.mjs";
 
 const ROD = join(import.meta.dirname, ".."), laesNu = (f) => JSON.parse(readFileSync(join(ROD, f), "utf8"));
 const REGNSKAB = laesNu("avis/regnskab.json"), SKATTELISTE = laesNu(venter("skat.json", VIS_SKAT));
@@ -255,7 +256,7 @@ ${TEMA}
 <link rel="icon" href="assets/landing/maerke.svg"><link rel="stylesheet" href="assets/app.css"><style>${STIL}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>
-${hoved("", "./", [["Bjarvik", "bjarvik.html"], ["Log ind", "min/"]])}
+${glasMenu({ rod: "", esc })}
 <main id="indhold"><div class="a-w kk"><div class="kk-venstre"><h1 class="a-titel">Kommunekassen</h1><p class="kk-ialt">${esc(k.tal)} kr. i ${k.aar}</p>
 <nav class="kk-valg" aria-label="Kassen"><a class="a-pille" href="#gaar-til">Går til</a><a class="a-pille" href="#kommer-fra">Kommer fra</a></nav>
 ${kasse("ud", "Det går pengene til")}

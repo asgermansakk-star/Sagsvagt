@@ -55,7 +55,7 @@ try {
       await p.goto(`${B}/vagt?fra=proeve1`); await p.waitForURL(`${B}/?fra=proeve1`); await p.getByRole("link", { name: "Læs avisen" }).click(); await p.waitForURL(/index\.html\?via=proeve1|\/index\?via/); await p.locator("#av-top .a-top-sag").click(); await p.waitForURL(/\/sag\/[^.]+\?via=proeve1$/); ok(`${navn}: filmens link fører gennem avisen til en sag med koden`, true, sti());
     }
     await p.goto(B + side0); await p.locator(felt).click(); await p.locator(felt).pressSequentially("Vejle"); await p.locator('[role="option"]').first().click(); await p.waitForURL(/kommune\/vejle/); ok(`${navn}: kommunen fra søgefeltet`, sti() === "/kommune/vejle", sti());
-    if (FORSIDE_NY) { await p.locator(".sh-logo").click(); await p.waitForLoadState("networkidle"); ok(`${navn}: logoet fører til forsiden med Vejle`, sti() === "/" && /Vejle/.test(await p.locator("[data-moede]").textContent()), sti()); }
+    if (FORSIDE_NY) { await p.locator(".tm-logo").click(); await p.waitForLoadState("networkidle"); ok(`${navn}: logoet fører til forsiden med Vejle`, sti() === "/" && /Vejle/.test(await p.locator("[data-moede]").textContent()), sti()); }
     await p.goto(`${B}/gade?k=koebenhavn&g=N%C3%B8rrebrogade`); const s = p.locator("#gade-sager article h2 a").first(); await s.waitFor(); await s.click(); await p.waitForLoadState("domcontentloaded"); ok(`${navn}: fra gaden til en sag`, /^\/sag\/[^.]+$/.test(sti()), sti());
     ok(`${navn}: ingen fejl i browseren`, js.length === 0, [...new Set(js)].slice(0, 5).join(" · ")); await c.close();
   }

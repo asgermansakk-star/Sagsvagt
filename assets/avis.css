@@ -88,7 +88,8 @@ p.lille { font-size: var(--sekundaer); color: var(--muted); } /* småtekst under
 .kort-liste li { padding: 10px 0; border-top: 1px solid var(--rule); }
 .kort-liste li a { font-weight: 600; }
 .kort-liste li span { display: block; font-size: var(--sekundaer); color: var(--muted); }
-.wrap { max-width: calc(1120px + var(--gm-ekstra, 0px)); margin: 0 auto; padding: 0 24px; } /* --gm-ekstra: avisen vokser, når glaspanelet foldes sammen (glasbund.css) */
+:root { --side-kant: 20px; } @media (min-width: 760px) { :root { --side-kant: 40px; } }
+.wrap { max-width: calc(1120px + 2 * var(--side-kant)); margin: 0 auto; padding: 0 var(--side-kant); } /* samme bredde og kanter som bjælken og avisens forside (assets/app.css) */
 h1, h2, h3, h4 { margin: 0; letter-spacing: -.02em; line-height: 1.15; }
 p { margin: 0; }
 
@@ -404,7 +405,6 @@ footer.foot a:hover { text-decoration: underline; }
   .mh-edition { display: none; } /* mellem 720 og 1120 px er der ikke plads til både menu, udgave og knap */
 }
 @media (max-width: 720px) {
-  .wrap { padding: 0 16px; }
   .masthead .wrap { gap: 0 12px; padding-top: 4px; padding-bottom: 4px; flex-wrap: wrap; }
   .mh-logo svg { height: 36px; }
   .mh-nav { order: 3; flex-basis: 100%; margin: 0 -16px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -969,23 +969,7 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 .soeg-felt input, .soeg-felt select { background-color: var(--a-flade) !important; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(14,15,20,.16); }
 .soeg-felt input:focus, .soeg-felt select:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--indigo); }
 
-/* Glaspanelet til venstre på computeren, som på avisens forside (assets/avisforside.css), på alle avisens sider, logget ind og
-   ud (Asger 6/12 og 7/12-2026: "Det skal være et gennemgående design", én menu). */
-.gm { display: none; }
-@media (min-width: 1000px) {
-  html body { padding-left: var(--gm-x, 284px); } /* --gm-x: panelets plads, bred eller sammenfoldet (assets/glasbund.css) */
-  html .masthead:not(.min-hoved) { display: none !important; }
-  html .gm { display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none; position: fixed; z-index: 45; left: 20px; top: 50%; transform: translateY(-50%); width: 244px; padding: 18px 10px 12px; border-radius: 30px;
-    background: var(--a-flade); }
-}
-.gm-logo { display: block; padding: 0 10px 14px; }
-.gm-logo img { height: 34px; width: auto; margin-left: -8px; }
-.gm .logo-kalk { display: none; }
-/* Min avis: panelet afløser sidernes faner og logoet på computeren; datoen og Konto bliver stående øverst */
-@media (min-width: 1000px) {
-  html .min-hoved .mh-logo, html .min-hoved .mh-nav > a { display: none !important; }
-  html .min-hoved .mh-edition { border-left: 0; padding-left: 0; }
-}
+/* Menuen (bjælken øverst, fanerne på telefonen og Profil-arket) står i assets/glasbund.css; her er kun arkets rækker (27/12-2026: én menu) */
 .gm-p { display: flex; flex: none; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 14px; color: var(--muted); font: 600 15px var(--rund); text-decoration: none; transition: background .2s, color .2s; }
 .gm-p:hover { background: rgba(14,15,20,.05); color: var(--nat); }
 .gm-p[aria-current] { background: var(--a-flade-2); color: var(--nat); }
@@ -1059,8 +1043,6 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
   --a-bund: #0E0F14; --a-flade: #1C1D25; --a-flade-2: #282932; --a-kant: #34353F;
   --vin: #EEE8DE; --indigo: #EEE8DE; --fejl: #DCA9A5; --ok: #B7BBD8; --fejl-flade: #3A1E22; --ok-flade: #1E2238;
 }
-[data-tema="nat"] .gm .logo-nat { display: none; }
-[data-tema="nat"] .gm .logo-kalk { display: block; }
 [data-tema="nat"] .gm-p:hover { background: rgba(238,232,222,.06); }
 [data-tema="nat"] .gm-p[aria-current] { background: rgba(238,232,222,.09); }
 [data-tema="nat"] .gm-p small { color: #8D8A86; }

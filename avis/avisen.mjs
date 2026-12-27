@@ -4,7 +4,7 @@
 import { TEMA } from "./tema.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appIkon, egetBillede, hoved, udfaldKort } from "./appdele.mjs";
+import { appIkon, egetBillede, udfaldKort } from "./appdele.mjs";
 import { EMNER } from "./beriget.mjs";
 import { IKONER } from "./ikoner.mjs";
 import { minikasse, VIRKSOMHEDERNE } from "./kommunekassen.mjs";
@@ -37,7 +37,7 @@ const STIL = `
 .av-stemmer i{display:grid;grid-template-columns:repeat(10,6px);gap:3px;margin-top:8px}.av-stemmer i b{width:6px;height:6px;border-radius:50%;background:var(--blaek)}.av-stemmer .nej b{background:none;box-shadow:inset 0 0 0 1.5px var(--blaek)}
 .av-slut{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:20px;font:600 17px/1.3 var(--a-serif);color:var(--daempet)}.a-side .av-slut img{width:36px;height:44px}
 @media(hover:hover){:is(.av-rul a,.av-kasse,.av-moeder a,.av-uenige a):hover :is(.a-raekke,b:first-child){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}.av-uenige a:hover .av-stemmer b,.av-moeder a:hover .av-dag b{text-decoration:none!important}}
-@media(max-width:999px){.a-side .a-fod{padding-bottom:132px}}.a-side .gm-bund .gm-menu{font:600 12px/1.2 var(--a-sans);color:var(--daempet)}.a-side .gm-bund .gm-menu[aria-expanded=true]{color:var(--blaek)}.av-side .gm{display:none!important}
+@media(max-width:999px){.a-side .a-fod{padding-bottom:132px}}.a-side .gm-bund .gm-menu{font:600 12px/1.2 var(--a-sans);color:var(--daempet)}.a-side .gm-bund .gm-menu[aria-expanded=true]{color:var(--blaek)}
 @media(min-width:900px){.av{padding-top:12px}.av-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;align-items:start;padding-top:12px}.av-top .a-top-sag{border:0;padding:0}.av-top .a-forside{font-size:40px;line-height:1.1}.av-top .a-sager .a-sag:first-child{padding-top:0}
 #av-fast,#av-rest{gap:56px;padding-top:56px}#av-rest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px 72px;align-items:start}#av-rest .av-nej{grid-column:2;grid-row:1/span 2}.av-slut{grid-column:1/-1}.av-rul a{width:264px}.av-bj a{width:300px}.av-kasse{max-width:460px}}
 @media(prefers-reduced-motion:no-preference){.av-rul a,.av-kasse{transition:transform .16s cubic-bezier(.2,.8,.2,1)}:is(.av-rul a,.av-kasse):active{transform:scale(.98)}}`;
@@ -66,15 +66,13 @@ ${TEMA}
 <script src="assets/konto.js" defer></script><script src="assets/avisen.js" type="module"></script>${besoeg}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>
 </head><body class="a-side av-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>
-${hoved("", "./", [["Nær dig", "gade.html"], ["Søg", "soeg.html"], ["Møder", "moeder.html"], ["Skriv dig op", "vagt.html?fra=forside#tilmeld"], ["Log ind", "min/"]])}
+${glasMenu({ rod: "", aktiv: "forside", esc })}
 <main id="indhold" class="a-w av"><div class="av-hoved"><h1 class="a-titel" id="av-h1">København</h1><p id="av-linje">${langDag(idag, idag)}</p></div>
 <nav class="av-emner" id="av-emner" aria-label="Vælg emne"><a class="a-pille" href="index.html" data-e="alt" aria-current="true">Alt</a>${Object.entries(emner).filter(([id]) => taeller[id]).map(([id, n]) => `<a class="a-pille" href="emne/${id}.html" data-e="${id}">${esc(n)}</a>`).join("")}</nav>
 <div id="av-dine"></div><div id="av-top">${toppen(f, D)}</div>
 <div id="av-fast">${fast}</div>
 <div id="av-rest">${resten(f, D)}</div></main>
-<footer class="a-w a-fod"><nav aria-label="Om Sagsvagt"><a href="oversigt.html">Alle sider</a><a href="priser.html">Priser</a><a href="om.html">Om Sagsvagt</a><a href="kommune/">Kommuner</a><a href="privatliv.html">Privatliv</a></nav><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI. Læs altid den originale sag.<br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</p></footer>
-<script>try{if(localStorage.getItem("sv-inde")){var n=document.querySelector(".a-top nav");n.querySelector("a[href*=tilmeld]").remove();n.lastElementChild.textContent="Min avis"}}catch(e){}</script>
-${glasMenu({ rod: "", aktiv: "forside", esc, nat: false })}</body></html>
+<footer class="a-w a-fod"><nav aria-label="Om Sagsvagt"><a href="oversigt.html">Alle sider</a><a href="priser.html">Priser</a><a href="om.html">Om Sagsvagt</a><a href="kommune/">Kommuner</a><a href="privatliv.html">Privatliv</a></nav><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI. Læs altid den originale sag.<br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</p></footer></body></html>
 `;
   await writeFile(join(ROD, "index.html"), side);
   await writeFile(join(ROD, "assets", "avis.json"), JSON.stringify({ idag, emner, videre: IKONER.videre, moeder: m, sager: lidt }));

@@ -280,7 +280,7 @@ const publicerbar = (s) => !STOEJ.test(renTitel(s.titel)) && !/fortrolig/i.test(
 const udgivetFoer = (s) => !STOEJ.test(renTitel(s.titel)) && !/fortrolig/i.test(s.titel);
 
 // ---------- Skabeloner ----------
-// Menuen er glaspanelet med de fire faner (glasMenu i avis/nyforside.mjs), Asger 7/12-2026.
+// Menuen er den fælles bjælke øverst og fanerne nederst på telefonen (glasMenu i avis/nyforside.mjs), Asger 27/12-2026.
 // TOPRAAD: kommunens øverste råd ("Byrådet" eller "Kommunalbestyrelsen"), der står, hvor København har Borgerrepræsentationen.
 const TOPRAAD = new Map();
 const cur = (on) => (on ? ' aria-current="page"' : "");
@@ -318,15 +318,6 @@ const delteHoveder = new Map();
 const rivPapir = (rod) => `<script src="${rod}assets/konto.js" defer></script>
 `; // Riv op-åbningen (papir og lyd) er fjernet 6/12-2026; kun kontoscriptet er tilbage
 const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}${glasMenu({ rod, aktiv: rod === "/" ? "" : aktiv, k: kommune, did: (id) => did(rod, id), esc })}
-<!-- Telefonens hoved (Asger 7/12-2026, én menu): logoet til avisen og kommunen. Fanerne står i glasbjælken nederst og
-     Log ind, Skriv dig op og resten under Mig; på computeren afløses hovedet af glaspanelet. -->
-<header class="masthead to">
-  <div class="wrap mh-top">
-    <a class="mh-logo" href="${rod}${kommune ? `kommune/${kommune.slug}.html` : "index.html"}" data-idag aria-label="Sagsvagt">${logo(196, 60)}</a>
-    <details class="mh-edition mere mh-kommune"><summary><b>${esc(kommune?.navn || "København")}</b><br>${aktiv === "forside"
-      ? `${esc(ugedag(IDAG).replace(/^./, (c) => c.toUpperCase()))} ${datoTekst(IDAG)}` : "Skift kommune"}</summary><div>${kommuneValg(rod, kommune)}</div></details>
-  </div>
-</header>
 `;
 const sidefod = (rod) => `<footer class="foot">
   <div class="wrap">
@@ -350,7 +341,7 @@ async function bygFaelles() {
     await writeFile(join(ROD, "assets", "kommune-midte.json"), JSON.stringify(Object.fromEntries(Object.entries(st).map(([k, v]) => [k, [+v.lat.toFixed(4), +v.lon.toFixed(4)]])))); } catch {}
   await writeFile(join(ROD, "del", "fod.html"), sidefod("/"));
   // Menuen nederst på sagsvagt.dk's forside (vagt.html): avisen og alle kommuner står først
-  await writeFile(join(ROD, "del", "menu.html"), glasMenu({ rod: "/", esc, nat: false }) /* samme fire faner på telefonen; forsiden har ingen nattilstand, så knappen er der ikke (Testpipeline 7/12-2026) */);
+  await writeFile(join(ROD, "del", "menu.html"), glasMenu({ rod: "/", esc, nat: false, top: false }) /* samme fire faner på telefonen; forsiden har ingen nattilstand, så knappen er der ikke (Testpipeline 7/12-2026) */);
   if (forsidePapir) for (const [navn, html] of Object.entries(forsidePapir)) await writeFile(join(ROD, "del", `forside-${navn}.html`), html);
   // Forsidens (vagt.html) stilark sat direkte ind i siden, så browseren ikke skal hente fire filer, før den kan tegne (Testpipeline 7/12-2026:
   // ca. 300 ms hver på mobil). Filerne i assets/ er stadig dem, man retter i; adresserne i url() gøres absolutte, fordi siden ligger i roden.
