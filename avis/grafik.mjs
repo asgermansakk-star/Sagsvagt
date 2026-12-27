@@ -71,11 +71,11 @@ export async function bygLuftfotos(plankort, h) {
   const lag = process.env.LUFTFOTO_LAG || "orto_foraar", W = 1200, H = 800, R = 20037508.34;
   const planer = new Map();                                            // samme plan på flere sager: ét billede
   for (const [id, k] of plankort) (planer.get(k.fil) || planer.set(k.fil, []).get(k.fil)).push([id, k]);
-  let nye = 0;
+  let nye = 0, fejl = 0; // svarer tjenesten ikke tre gange i træk (nøglen er afvist, eller den er nede), prøves resten næste gang. 27/12-2026 stod bygningen stille i en halv time
   for (const [pfil, sager] of planer) {
     const k = sager[0][1], fil = pfil.replace("plankort", "luftfoto");
     if (!existsSync(join(h.ROD, fil))) {
-      if (!token || nye >= +(process.env.MAKS_LUFTFOTO || 25)) continue; // uden nøgle (lokalt og i testene) bruges kun de fotos, der findes
+      if (!token || fejl >= 3 || nye >= +(process.env.MAKS_LUFTFOTO || 25)) continue; // uden nøgle (lokalt og i testene) bruges kun de fotos, der findes
       try {
         const planid = pfil.match(/(\d+)\.jpg$/)[1];
         const q = new URLSearchParams({ service: "WFS", version: "2.0.0", request: "GetFeature", typeNames: `pdk:theme_pdk_lokalplan_${k.status === "F" ? "forslag" : "vedtaget"}`,
@@ -98,8 +98,8 @@ export async function bygLuftfotos(plankort, h) {
   <rect x="${W - 520}" y="${H - 34}" width="520" height="34" fill="${C.kalkLys}" fill-opacity="0.85"/>
   <text x="${W - 506}" y="${H - 12}" font-family="Montserrat" font-weight="500" font-size="15" fill="${C.muted}">${xml("Luftfoto: Klimadatastyrelsen · Plangrænse: Plandata.dk · Sagsvagt")}</text></svg>`;
         await writeFile(join(h.ROD, fil), svgTilJpeg(svg, fontFiles, 60, 1000));
-        nye++;
-      } catch (e) { console.warn(`Luftfoto: ${k.plannavn}: ${e.message}`); continue; }
+        nye++; fejl = 0;
+      } catch (e) { fejl++; console.warn(`Luftfoto: ${k.plannavn}: ${e.message.split("?")[0]}`); continue; }
     }
     for (const [id] of sager) ud.set(id, { fil, plannavn: k.plannavn });
   }
