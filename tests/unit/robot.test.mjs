@@ -194,3 +194,10 @@ test("tidsvagten siger nej, når der ikke er tid nok tilbage, og ja ellers", () 
   assert.ok(+readFileSync(join(ROD, ".github", "scripts", "uploadtid.sh"), "utf8").match(/^RESERVE=(\d+)$/m)[1] >= 80);
   assert.equal(svar(undefined, 50), "ok=true", "uden starttidspunkt startes bidden");
 });
+
+// 27/12-2026: pressesiden blev tændt i avis/samlet.json, men robotten udelod stadig assets/presse, så logoerne gav 404 på sagsvagt.dk
+test("en del, der er tændt i samlet.json, får også sine filer lagt op", async () => {
+  const valg = JSON.parse(await readFile(join(ROD, "avis", "samlet.json"), "utf8"));
+  for (const [del, mappe] of [["presse", "presse"], ["shop", "shop"], ["aktier", "sektorer"]])
+    if (valg[del]) assert.ok(!yml.includes(`--exclude '/assets/${mappe}'`), `${del} er tændt, men robotten udelader assets/${mappe}`);
+});

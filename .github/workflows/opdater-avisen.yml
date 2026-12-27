@@ -346,14 +346,14 @@ jobs:
       # Kun de offentlige filer kommer på webhotellet (plan/ er interne noter og bliver hjemme; testene ligeså). .htaccess skal med (forside og
       # midlertidig lukning af avisen styres dér), og api/.htaccess lukker for api/_*-filerne; alle andre dotfiler bliver hjemme.
       # .well-known/assetlinks.json skal med: den beviser over for Android, at Google Play-appen (android/) hører til sagsvagt.dk.
-      # assets/shop, sektorer og presse hører til dele, der er slået fra (avis/samlet.json); tag dem med, når de slås til.
+      # assets/shop og sektorer hører til dele, der er slået fra (avis/samlet.json); tag dem med, når de slås til.
       - name: Saml de offentlige filer
         run: |
           rsync -a --delete \
             --include '/.htaccess' --include '/api/.htaccess' --include '/adresseprove/.htaccess' --include '/.well-known/' --include '/.well-known/assetlinks.json' \
             --exclude '.*' --exclude '_deploy' --exclude 'node_modules' --exclude '/android' \
             --exclude 'avis' --exclude 'data' --exclude 'plan' --exclude '/identitet' --exclude 'package*.json' --exclude 'README.md' \
-            --exclude '/assets/shop' --exclude '/assets/sektorer' --exclude '/assets/presse' \
+            --exclude '/assets/shop' --exclude '/assets/sektorer' \
             --exclude '/tests' --exclude '/test-resultater' --exclude '/playwright.config.mjs' --exclude '/lighthouserc.cjs' \
             ./ _deploy/
           echo "Filer til upload: $(find _deploy -type f | wc -l)"
