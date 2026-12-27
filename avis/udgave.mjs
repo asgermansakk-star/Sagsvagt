@@ -1,10 +1,12 @@
 // Sektionerne Emner, Udvalg, Møder og Søg for de andre kommuner (fx Viborg), bygget som Københavns, så der er
 // så lidt forskel på kommunerne som muligt. Siderne ligger under kommune/<navn>/. Søgesiden (soegIndhold) bruges
 // også af København, så søgningen er den samme overalt og man kan skifte kommune i den.
+import { listeDek } from "./tekst.mjs";
 import { writeFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { findSteder, bygSteder } from "./steder.mjs";
 import { bygPartier, bygHoeringer } from "./ekstra.mjs";
+import { sidstHentet, hentetLinje } from "./friskhed.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { emneGitter } from "./emnekort.mjs";
 import { regionFor } from "./niveauer.mjs";
@@ -40,11 +42,12 @@ export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug, veje =
   .soeg-kommune { display: flex; align-items: center; gap: 10px; font-size: var(--sekundaer); font-weight: 600; margin-bottom: 16px; }
   /* Samme udseende som søgefeltet */
   .soeg-kommune select { min-height: 52px; padding: 0 40px 0 16px; border: 0; box-shadow: inset 0 0 0 1.5px var(--felt-kant); border-radius: var(--r-felt); background: var(--kalk-lys) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230E0F14' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 16px center; appearance: none; font: 500 var(--broed) var(--sans); color: var(--nat); cursor: pointer; }
+  [data-tema="nat"] .soeg-kommune select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23A8A4A0' stroke-width='1.6'/%3E%3C/svg%3E"); } /* før en mørk pil på mørk bund */
   .soeg-kommune select:focus { outline: 3px solid var(--skifer); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--indigo); }
 </style>
 <script>
 (function () {
-  var ROD = ${JSON.stringify(rod)}, SLUG = ${JSON.stringify(slug)};
+  var ROD = ${JSON.stringify(rod)}, SLUG = ${JSON.stringify(slug)}, NAVN = ${JSON.stringify(aktiv)};
   var q = document.getElementById("q"), ud = document.getElementById("resultater"), antal = document.getElementById("antal"), emne = "", data = null;
   // Fund i hele sagsteksten (api/soeg.php): pladserne i data.sager for søgningen fuld.q. Overskrift og resumé søges her i siden.
   var fuld = { q: "", i: null }, henter = null;
@@ -60,12 +63,15 @@ export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug, veje =
     var iTekst = fuld.q === q.value.trim() && fuld.i ? fuld.i : {};
     var hits = data.sager.filter(function (s, i) {
       if (emne && s.e.indexOf(emne) < 0) return false;
-      var t = (s.t + " " + s.d + " " + s.x + " " + s.u).toLowerCase();
+      // Sager, der handler om ordet (det står i overskriften), kommer før dem, der nævner det. Før stod de kun efter dato, så
+      // "cykelsti" begyndte med lokaludvalgets budgetønsker
+      var har = function (t) { t = t.toLowerCase(); return ord.every(function (o) { return t.indexOf(o) >= 0; }); };
       s.iTekst = false;
-      if (ord.every(function (o) { return t.indexOf(o) >= 0; })) return true;
-      return (s.iTekst = !!iTekst[i]);
-    });
-    antal.textContent = hits.length ? hits.length.toLocaleString("da-DK") + (hits.length === 1 ? " sag" : " sager") + (hits.length > 60 ? ". Viser de 60 nyeste." : "") : "Ingen sager matcher søgningen.";
+      s.rang = !ord.length || har(s.t) ? 0 : har(s.t + " " + s.d) ? 1 : 2;
+      if (s.rang < 2 || har(s.t + " " + s.d + " " + s.x + " " + s.u)) return true;
+      s.rang = 3; return (s.iTekst = !!iTekst[i]);
+    }).sort(function (a, b) { return a.rang - b.rang; });
+    antal.textContent = hits.length ? hits.length.toLocaleString("da-DK") + (hits.length === 1 ? " sag" : " sager") + (hits.length > 60 ? (ord.length ? ". Viser de 60 første." : ". Viser de 60 nyeste.") : "") : ord.length && NAVN ? "Ingen sager om " + q.value.trim() + " i " + NAVN + (document.getElementById("kommune-valg") ? ". Prøv en anden kommune." : ".") : "Ingen sager matcher søgningen.";
     // Samlede celler (Asger 6/12-2026: mere overskueligt). Emnet, man har valgt, står ikke igen under hver sag.
     ud.innerHTML = '<div class="celler">' + hits.slice(0, 60).map(function (s) {
       var em = s.e.filter(function (id) { return id !== emne; });
@@ -123,7 +129,7 @@ export function soegIndhold({ rod, data, antal, valg, aktiv, emner, slug, veje =
 // Kompakt udgave af sagerne til søgningen (samme felter, som søgningen bruger i Københavns assets/sager.json)
 const soegData = (sager, EMNER, saetninger) => ({
   emner: Object.fromEntries(Object.entries(EMNER).map(([id, e]) => [id, { navn: e.navn, f: e.f }])),
-  sager: sager.map((s) => ({ id: s.id, t: s.titel, d: s.dek, u: s.udvalg, dato: s.dato, st: s.status, e: s.emner, url: s.url, x: saetninger(s.afsnit.map((a) => a.tekst).join(" "), 600) })),
+  sager: sager.map((s) => ({ id: s.id, t: s.titel, d: listeDek(s.dek), u: s.udvalg, dato: s.dato, st: s.status, e: s.emner, url: s.url, x: saetninger(s.afsnit.map((a) => a.tekst).join(" "), 600) })),
 });
 
 // Emner, Udvalg, Møder og Søg for én kommune. k: kommunen fra kommuner.json. egne: kommunens publicerede sager.
@@ -166,6 +172,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
   // Møder: ét møde er et udvalg på en dato, som på Københavns moeder.html
   const moeder = new Map();
   for (const s of raa) {
+    if (/h[åa]ndbog|^spørgsmål/i.test(s.udvalg || "")) continue; // Skanderborgs politikerhåndbog og Greves spørgsmål og svar er ikke møder
     const key = `${s.dato}|${s.udvalg}`;
     if (!moeder.has(key)) moeder.set(key, { dato: s.dato, udvalg: s.udvalg, url: s.kilde.replace(/\/punkt-[^/]+$/, ""), antal: 0, referat: false, sager: [] });
     const m = moeder.get(key); m.antal++; if (s.type === "referat") m.referat = true;
@@ -174,16 +181,28 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
   for (const m of moeder.values()) m.sager.sort((a, b) => (a.rutine - b.rutine) || a.nr - b.nr);
   const kommende = [...moeder.values()].filter((m) => m.dato >= IDAG).sort((a, b) => a.dato.localeCompare(b.dato) || a.udvalg.localeCompare(b.udvalg, "da"));
   const seneste = [...moeder.values()].filter((m) => m.dato < IDAG && (d(IDAG) - d(m.dato)) / 864e5 <= 21).sort((a, b) => b.dato.localeCompare(a.dato) || a.udvalg.localeCompare(b.udvalg, "da"));
+  // Høringer og Sådan stemmer partierne, som i København. Er der ingenting, skrives siden stadig (gamle links), men uden
+  // for Google, sitemap og menuerne, så ingen bliver sendt ind på en tom side
+  const hentet = hentetLinje({ hentet: sidstHentet(h.opdateret?.[k.slug], IDAG), hvem: k.kommune, web: k.web, esc });
+  const harHoeringer = await bygHoeringer(egne, h, { sti: `${R}/hoeringer.html`, rod: "../../", kommune: k, hvor: k.kommune, aktiv: "k-hoeringer", web: k.web, hentet });
+  if (harHoeringer) stier.push(`${R}/hoeringer.html`);
+  const partier = await bygPartier(egne, h, { sti: `${R}/partier.html`, rod: "../../", kommune: k, hvor: k.kommune, top: top || "Byrådet", aktiv: "k-partier" });
+  if (partier === false) await writeFile(join(ROD, R, "partier.html"), side({
+    titel: `Sådan stemmer partierne, ${k.navn} – Sagsvagt`, beskrivelse: `Hvordan partierne i ${k.kommune} stemmer.`, rod: "../../", aktiv: "k-partier", sti: `${R}/partier.html`, kommune: k, noindex: true,
+    indhold: `<div class="wrap"><div class="listing"><h1>Sådan stemmer partierne</h1><p class="intro">Vi har ingen afstemninger fra ${esc(k.kommune)} at tælle sammen endnu.</p><p class="intro"><a href="soeg.html">Søg i beslutningerne</a></p></div></div>`,
+  }));
+  else stier.push(`${R}/partier.html`);
+
   await skriv(`${R}/moeder.html`, {
     titel: `Møder, ${k.navn} – Sagsvagt`, beskrivelse: `Kommende og seneste møder i byrådet og udvalgene i ${k.kommune}, med punkterne på dagsordenen.`, rod: "../../", aktiv: "k-moeder",
     indhold: `<div class="wrap"><div class="listing moeder">
   <h1>Møder</h1>
-  ${moedeListe({ kommende, seneste, idag: IDAG, esc,
+  ${moedeListe({ kommende, seneste, idag: IDAG, esc, hentet,
     href: (s) => `../../${s.url}`, billede: (s) => `../../${billedeSti(s)}`,
     tag: (s) => s.emner.length ? `<span class="emne-tag ${EMNER[s.emner[0]].f}">${esc(EMNER[s.emner[0]].navn)}</span>` : "",
     navn: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">${esc(m.udvalg)}</a>` : esc(m.udvalg),
     // Kun udvalg med egen side: mødelisten viser nu linket under hvert møde, også uden "flere sager" (10/12-2026: seks døde links)
-    mere: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>` : "", veje: [["udvalg.html", "Udvalg"], ["partier.html", "Politikerne"], ["hoeringer.html", "Høringer"]] })}
+    mere: (m) => prUdvalg[m.udvalg] ? `<a href="${udvalgUrl(m.udvalg)}">Se alle sager fra ${esc(m.udvalg)}</a>` : "", veje: [["udvalg.html", "Udvalg"], partier !== false && ["partier.html", "Partierne"], harHoeringer && ["hoeringer.html", "Høringer"]].filter(Boolean) })}
 </div></div>`,
   });
 
@@ -199,16 +218,6 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
     indexIntro: `Gader, pladser, parker og skoler, som politikerne i ${k.kommune} har haft på dagsordenen flere gange. Find din gade, og se, hvad der er besluttet.`,
   }));
 
-  // Høringer og Sådan stemmer partierne, som i København
-  await bygHoeringer(egne, h, { sti: `${R}/hoeringer.html`, rod: "../../", kommune: k, hvor: k.kommune, aktiv: "k-hoeringer", web: k.web });
-  stier.push(`${R}/hoeringer.html`);
-  const partier = await bygPartier(egne, h, { sti: `${R}/partier.html`, rod: "../../", kommune: k, hvor: k.kommune, top: top || "Byrådet", aktiv: "k-partier" });
-  if (partier === false) await skriv(`${R}/partier.html`, {
-    titel: `Sådan stemmer partierne, ${k.navn} – Sagsvagt`, beskrivelse: `Hvordan partierne i ${k.kommune} stemmer.`, rod: "../../", aktiv: "k-partier",
-    indhold: `<div class="wrap"><div class="listing"><h1>Sådan stemmer partierne</h1><p class="intro">Referaterne fra ${esc(k.kommune)} skriver endnu ikke partiernes stemmer på en måde, vi kan tælle sammen. Når de gør, kan du her se, hvor ofte partierne stemmer for og imod, og hvem der oftest stemmer ens.</p><p class="intro">Se i stedet beslutningerne i de enkelte sager under <a href="moeder.html">Møder</a>.</p></div></div>`,
-  });
-  else stier.push(`${R}/partier.html`);
-
   // Søg
   // Samme fil bruges af Min avis, så den får de felter, Københavns assets/sager.json har: udfald, stemmer,
   // emner i titlen, kilden hos kommunen, vægt, rutine og møderne (kommende og de seneste tre uger)
@@ -218,7 +227,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../../../", esc, dat
   await writeFile(join(ROD, R, "sager.json"), JSON.stringify(data));
   await skriv(`${R}/soeg.html`, {
     titel: `Søg i sagerne, ${k.navn} – Sagsvagt`, beskrivelse: `Søg i alle sager fra byrådet og udvalgene i ${k.kommune}.`, rod: "../../", aktiv: "k-soeg",
-    indhold: soegIndhold({ rod: "../../", data: "sager.json", antal: egne.length, valg, aktiv: k.navn, emner: EMNER, slug: k.slug, veje: [["emne/", "Emner"], ["sted/", "Steder"], ["bydel/", "Bydele"], ...(regionFor(k.region) ? [[`../../region/${regionFor(k.region).sti}/`, regionFor(k.region).kommune]] : []), ["../../folketinget/", "Folketinget"]] }),
+    indhold: soegIndhold({ rod: "../../", data: "sager.json", antal: egne.length, valg, aktiv: k.navn, emner: EMNER, slug: k.slug, veje: [["emne/", "Emner"], ks.prSted.size && ["sted/", "Steder"], ks.prBy.size && ["bydel/", "Bydele"], [`../../gade.html?k=${k.slug}`, "Gader"], ...(regionFor(k.region) ? [[`../../region/${regionFor(k.region).sti}/`, regionFor(k.region).kommune]] : []), ["../../folketinget/", "Folketinget"]].filter(Boolean) }),
   });
   return stier;
 }

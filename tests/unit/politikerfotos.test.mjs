@@ -105,7 +105,9 @@ test("fotos: så længe VIS_FOTOS er slået fra, viser ingen side et portræt el
   const rod = join(import.meta.dirname, "..", "..");
   const fund = [];
   const gaa = (d) => { for (const n of readdirSync(d)) { if (n === "node_modules" || n.startsWith(".")) continue; const p = join(d, n); if (statSync(p).isDirectory()) gaa(p); else if (n.endsWith(".html") && readFileSync(p, "utf8").includes("assets/politikere/foto/")) fund.push(p.slice(rod.length + 1)); } };
-  for (const d of ["folketinget", "kommune", "region", "sag", "politikere"]) { try { gaa(join(rod, d)); } catch {} }
+  for (const d of ["folketinget", "kommune", "region", "sag", "politikere", "kommune-samlet", "sektor", "shop", "min", "erhverv"]) { try { gaa(join(rod, d)); } catch {} }
+  // De nye flader: forsiden til loggede ind tegner "Politikere du følger" i browseren og må hverken hente fotos eller fotolisten
+  for (const f of readdirSync(rod)) if (f.endsWith(".html") && /assets\/politikere\/(foto\/|fotos\.json)/.test(readFileSync(join(rod, f), "utf8"))) fund.push(f);
   assert.deepEqual(fund.slice(0, 5), [], `${fund.length} sider viser stadig portrætter`);
   assert.match(readFileSync(join(rod, ".htaccess"), "utf8"), /RedirectMatch 410 \^\/assets\/politikere\/foto\//);
 });

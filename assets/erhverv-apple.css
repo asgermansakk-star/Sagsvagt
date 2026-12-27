@@ -1,164 +1,88 @@
-/* Erhverv i det stilrene Apple-design (Asger 6/12-2026: "Erhverv skal laves om"; "Alt skal være i samme stilrene design").
-   Lægges efter sidens eget <style> i erhverv.html og vinder derfor over papirdesignet: lys bund med Mødets blå og røde lys,
-   toppen og introduktionsprisen som natkort, hvide kort med runde hjørner, pille-knapper, Apples rubrikskrift til overskrifter
-   og den runde til knapper og små ord. Ingen papir, korn, skiver, revne kanter eller skæve kort. Tekst og priser er uændrede. */
-:root {
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
-  --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  --rund: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
-  --a-bund: #F2EEE7; --a-flade: #FCFBF8; --a-flade-2: #F6F3EE; --a-kant: rgba(14,15,20,.08);
-  --r-knap: 999px; --r-felt: 14px; --r-kort: 22px; --rule: rgba(14,15,20,.1);
-  --skygge-kort: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.45);
-  --natkort: linear-gradient(180deg, rgba(14,15,20,.35), rgba(14,15,20,.72));
-}
-html { background: var(--a-bund); }
-body { background: radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.2), transparent 70%) center top / 100% 900px no-repeat,
-  radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%) center top / 100% 900px no-repeat, var(--a-bund); letter-spacing: -.011em; }
-h1, h2, h3, .helt h1, .afsnit h2, .produkt h3, .trin h3, .valg-kort h3, .tilmeld-top h2, .tilmeld-kort .done h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -.02em; }
-.kicker, .btn, .bar a.link, .logo span, .tal span, .pris span, .felt-note, .form-note, .valgte button { font-family: var(--rund); }
-.kicker { letter-spacing: .08em; }
+/* Salgssiden for Sagsvagt Erhverv i appens design (Asger 24/12-2026). Farver, knapper og hoved kommer fra assets/app.css; her står
+   kun det, siden selv har brug for: natkortet med "Hvad laver I?", produkterne, introduktionsprisen og formularerne trin for trin.
+   Mærkets glidende farver står på det valgte, på de tidlige stadier og på introduktionsprisen. Priser og vilkår er uændrede. */
+html{scroll-padding-top:24px}
+[hidden]{display:none!important}
+.a-side main a:not(.a-knap),.felt-note a,.flueben a,.form-note a,.a-fod a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
 
-/* Papiret og de revne kanter væk */
-.top::before, .top::after, .pilot::before, footer::before { content: none !important; display: none !important; }
-.pilot, .produkt img { -webkit-mask: none !important; mask: none !important; }
+/* Toppen: natkortet med projekterne som prikker, og "Hvad laver I?" i et lyst kort som i appen */
+.top{padding-bottom:56px}.top .gader{container-type:size}.lag{position:absolute;left:50%;top:50%;translate:-50% -50%;width:max(100cqw,145.16cqh);aspect-ratio:1800/1240}.lag img{position:static!important;width:100%;height:100%}
+.lag i{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#F4F0E9;box-shadow:0 0 0 3px #0B0C12,0 0 0 5px #F4F0E966;transition:opacity .35s,scale .35s}.lag i.svag{opacity:.22;scale:.6}
+.top .gader::after{content:"";position:absolute;inset:0;background:linear-gradient(#0B0C12c4,#0B0C1299 24%,#0B0C1222 46%,#0B0C1266)}
+.top .a-top nav a:last-child{background:#F4F0E9;color:#0E0F14}@media(hover:hover){.top .a-top nav a:hover{background:#ffffff24}.top .a-top nav a:last-child:hover{background:#fff}}.top .a-ord img{display:block!important}
+.helt{display:grid;gap:44px;padding-top:44px}.helt .a-stor{margin-left:-.03em;font-size:clamp(46px,6vw,80px);line-height:1}.top .hent b{color:#F4F0E9}.top .hent span span{color:#C9C3BA}
+.knapper{display:flex;flex-direction:column;gap:8px;margin:30px 0 28px}
+.til-jer{padding:26px 22px 10px}.til-jer h2{font:700 28px/1.15 var(--a-serif);letter-spacing:-.015em}.til-jer .piller{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.a-side .til-jer .a-pille{min-height:44px;padding:0 16px}.a-side .til-jer .antal{margin:18px 0 2px;font-size:15px;color:var(--daempet)}
+#projekter{view-transition-name:projekter}::view-transition-group(projekter){animation-duration:.25s}
+.tal{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:16px;margin-top:40px;padding-top:28px;border-top:1px solid var(--streg)}
+.tal b{display:block;font:600 28px/1.2 var(--a-serif)}.tal span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--daempet)}
+/* Stadierne: så mange projekter er der på hvert trin lige nu. Udbuddet kommer først bagefter */
+.stadier{display:grid;gap:2px;margin-top:36px!important}.stadier li{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:14px;min-height:46px;font-size:15px;font-weight:600}
+.stadier span{display:flex;align-items:center;gap:12px;font:600 22px/1 var(--a-serif)}.stadier span::before{content:"";width:calc(var(--n)*1%);min-width:6px;height:30px;border-radius:9px 9px 9px 3px;background:var(--blaek)}.stadier .tidlig span::before{background:var(--glidende)}
+.stadier .udbud{color:var(--daempet);border-top:1px dashed var(--daempet);margin-top:8px;padding-top:10px}.stadier .udbud span{font:400 15px/1.4 var(--a-sans)}.stadier .udbud span::before{display:none}
 
-/* Knapperne som piller */
-.btn { border-radius: 999px; font-weight: 600; transition: background .2s, transform .2s; }
-.btn:hover { transform: translateY(-1px); }
-.btn:hover:active { transform: none; }
-.btn-lys { background: var(--kalk-lys); color: var(--nat); }
-.btn-lys:hover { background: #fff; }
-.btn-stille { color: var(--kalk-lys); background: rgba(238,232,222,.1); box-shadow: inset 0 0 0 1px rgba(238,232,222,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.btn-stille:hover { background: rgba(238,232,222,.18); }
-.btn-ramme { background: var(--a-flade); box-shadow: inset 0 0 0 1px rgba(14,15,20,.18); }
-.btn-ramme:hover { background: #fff; }
-
-/* Toppen: et natkort over Vejle, en af kommunerne i udsnittet */
-.top { margin: 16px auto 0; max-width: 1240px; width: calc(100% - 32px); border-radius: 32px; overflow: hidden;
-  background: var(--natkort), var(--nat) url(natkort/vejle.jpg) 60% 45% / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 30px 60px -36px rgba(14,15,20,.7); }
-.bar { border-bottom: 0; min-height: 76px; }
-.bar a.link { border-radius: 999px; padding: 9px 14px; }
-.bar a.link:hover { background: rgba(238,232,222,.1); }
-.bar .btn { min-height: 40px; }
-.logo span { color: var(--rosen); border-left-color: rgba(238,232,222,.25); letter-spacing: .1em; }
-.helt { padding: 64px 0 76px; gap: 64px; }
-.helt h1 { font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem); line-height: 1.02; letter-spacing: -.03em; margin-left: -.04em; } /* optisk: versalen hænger lidt ud */
-.tal { border-top-color: rgba(238,232,222,.18); }
-.tal div + div { border-left-color: rgba(238,232,222,.18); }
-.tal b { font-family: var(--rund); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-/* Udsnittet: kundens overblik i lille format (natkortet med sagerne som nåle, ugens tal og de seneste sager), og et link til
-   eksemplet. Data fra erhverv/overblik-eksempel.json, se scriptet nederst i erhverv.html. */
-.udsnit { display: block; color: var(--nat); text-decoration: none; border-radius: 26px; padding: 8px; background: rgba(252,251,248,.95);
-  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 30px 70px -30px rgba(0,0,0,.8);
-  transition: transform .25s, box-shadow .25s; }
-.udsnit:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 36px 80px -30px rgba(0,0,0,.85); }
-.udsnit:focus-visible { outline: 3px solid var(--rosen); outline-offset: 4px; }
-.u-kort { position: relative; height: 176px; border-radius: 19px; overflow: hidden; isolation: isolate; background: var(--nat); }
-.u-kort::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(14,15,20,.5), transparent 34%, transparent 62%, rgba(14,15,20,.72)); }
-.u-lag { position: absolute; inset: 0; }
-.u-lag::before { content: ""; position: absolute; inset: 0; background: url(erhverv/kort-trekant.jpg) center / cover no-repeat; filter: brightness(1.45) contrast(1.1); }
-.u-lag i { position: absolute; z-index: 1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--c);
-  box-shadow: 0 0 0 2px rgba(14,15,20,.75), 0 0 8px var(--c); }
-.u-eks { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: var(--rosen); color: var(--nat);
-  font: 700 .75rem/1.3 var(--rund); letter-spacing: .01em; }
-.u-kom { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 10px; font: 600 .75rem/1.3 var(--rund); color: rgba(238,232,222,.86);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.u-krop { padding: 16px 12px 10px; }
-.u-h { font: 700 1.0625rem/1.2 var(--serif); letter-spacing: -.01em; margin: 0 0 12px; }
-.u-tal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.u-tal div { display: grid; grid-template-columns: 1fr auto; align-items: end; row-gap: 2px; padding: 10px 12px 12px; border-radius: 14px; background: var(--a-flade-2);
-  box-shadow: inset 0 0 0 1px var(--a-kant); }
-.u-tal span { grid-column: 1 / -1; font: 600 .75rem var(--rund); color: var(--muted); }
-.u-tal b { min-width: 1.6em; min-height: 1.1em; font: 700 1.75rem/1.1 var(--rund); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.u-tal b:empty { border-radius: 8px; background: rgba(14,15,20,.06); }
-.u-tal small { justify-self: end; margin-bottom: 4px; padding: 2px 8px; border-radius: 999px; background: var(--indigo); color: #fff; font: 700 .75rem/1.3 var(--rund); }
-.u-feed { list-style: none; margin: 10px 0 0; padding: 0; min-height: 124px; }
-.u-feed li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--a-kant); }
-.u-feed li:first-child { border-top: 0; }
-.u-feed i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c); color: var(--nat); font: 700 .75rem var(--rund); font-style: normal; }
-.u-feed b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 .875rem/1.3 var(--sans); letter-spacing: -.01em; }
-.u-feed small { display: block; margin-top: 2px; font: 600 .75rem var(--rund); color: var(--muted); }
-.u-aabn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 6px; border-radius: 999px; background: var(--nat); color: var(--kalk-lys);
-  font: 600 .9375rem var(--rund); transition: background .2s; }
-.u-aabn svg { width: 18px; height: 18px; transition: transform .2s; }
-.udsnit:hover .u-aabn { background: #262833; }
-.udsnit:hover .u-aabn svg { transform: translateX(3px); }
-@media (prefers-reduced-motion: reduce) { .udsnit, .u-aabn, .u-aabn svg { transition: none; } .udsnit:hover, .udsnit:hover .u-aabn svg { transform: none; } }
-@media (max-width: 600px) { .u-kort { height: 164px; } }
-
-/* Afsnittene: luft i stedet for streger */
-section.afsnit + section.afsnit { border-top: 0; }
-section.afsnit { padding: 72px 0; }
-.afsnit h2 { font-size: clamp(2rem, 1.3rem + 2vw, 3rem); line-height: 1.06; letter-spacing: -.025em; }
-
-/* Hvide kort */
-.produkt, .funk div, .valg-kort { background: var(--a-flade); border: 0; border-radius: var(--r-kort); box-shadow: var(--skygge-kort); }
-.produkt { padding: 26px; transition: transform .25s; }
-.produkt:hover { transform: translateY(-2px); }
-.produkt img { border-radius: 16px; background: var(--a-flade-2); }
-.produkt .pris, .pris { border-top-color: var(--a-kant); }
-.pris b { font-family: var(--rund); font-weight: 700; color: var(--vin); }
-.pro { border: 0; border-radius: var(--r-kort); background: rgba(252,251,248,.55); box-shadow: inset 0 0 0 1px var(--a-kant); }
-.pro .pris b { color: var(--nat); }
-.funk div { padding: 24px 24px 26px; }
-.funk b { font-family: var(--serif); font-size: 1.1875rem; font-weight: 700; letter-spacing: -.015em; }
-.valg-kort { padding: 28px 30px 30px; }
-
-/* Introduktionsprisen som natkort */
-.pilot { border-radius: 32px; padding: 56px 56px; background: var(--natkort), var(--nat) url(natkort/koebenhavn.jpg) 30% 40% / cover;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 30px 60px -36px rgba(14,15,20,.7); }
-.pilot .pris-stor b { font-family: var(--rund); font-weight: 700; color: var(--rosen); }
-
-/* Sådan virker det: tallene i vin, løfterne som små kort */
-.trin li { border-top: 1px solid var(--rule); }
-.trin li::before { font: 700 2.75rem/1 var(--serif); color: var(--vin); letter-spacing: -.02em; }
-.loefter div { border-left: 0; padding: 18px 20px; border-radius: 18px; background: rgba(252,251,248,.6); box-shadow: inset 0 0 0 1px var(--a-kant); }
-
-/* Sidefoden som et natkort nederst */
-footer { margin: 48px auto 16px; max-width: 1240px; width: calc(100% - 32px); border-radius: 28px; background: var(--nat); }
-footer .wrap { padding-top: 28px; padding-bottom: 30px; }
-
-/* Prøven og bookingen: mørk top uden skive og mærkat, felterne på et lyst ark med runde hjørner i stedet for den revne kant */
-.tilmeld-side { background: var(--natkort), var(--nat) url(natkort/vejle.jpg) 60% 30% / cover fixed; }
-.tilmeld-top .del, .proeve-maerke img, .tilmeld-ark .kant { display: none !important; }
-.proeve-maerke { width: auto; margin: 0 0 6px; align-self: flex-start; }
-.proeve-maerke b { position: static; display: inline-flex; min-height: 30px; padding: 0 14px; border-radius: 999px; background: var(--vin); font: 600 .75rem var(--rund); letter-spacing: .1em; }
-.kaempe { font-family: var(--serif); font-weight: 700; letter-spacing: -.04em; }
-.tilmeld-ark { background: var(--a-flade); border-radius: 32px 32px 0 0; padding-top: 18px; box-shadow: 0 -20px 50px -30px rgba(0,0,0,.6); }
-.tilmeld-kort .felt label { font-family: var(--serif); font-weight: 700; }
-.tilmeld-kort .felt input, .tilmeld-kort .felt select, .tilmeld-kort .felt textarea { font-family: var(--sans); font-weight: 600; }
-.valgte button { border-radius: 999px; }
-.henvis { border-top-color: var(--a-kant); }
-.henvis-rad input { background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); }
-
-@media (prefers-reduced-motion: reduce) { .btn, .produkt { transition: none; } .btn:hover, .produkt:hover { transform: none; } }
-@media (max-width: 960px) { .pilot { padding: 44px 36px; } }
-@media (max-width: 600px) {
-  .top, footer { width: calc(100% - 20px); margin-top: 10px; border-radius: 26px; }
-  .helt { padding: 36px 0 48px; }
-  .pilot { padding: 40px 26px 44px; border-radius: 26px; }
-  .produkt { padding: 20px; }
-  .tilmeld-side { background-attachment: scroll; }
+/* Afsnittene */
+.afsnit{padding-block:52px}.afsnit .intro{max-width:40em;margin-top:16px;color:var(--daempet)}
+.a-kort{padding:24px;background:var(--flade);border-radius:26px 26px 26px 5px}
+.produkter,.valg{display:grid;gap:16px;margin-top:28px}
+.produkt{display:flex;flex-direction:column}.produkt h3,.valg-kort h3{font:700 28px/1.2 var(--a-serif);letter-spacing:-.01em}
+.produkt .hvem{margin-top:4px;font-size:15px;color:var(--daempet)}
+.a-side .produkt ul{margin:18px 0 22px}.produkt li{padding:12px 0;border-top:1px solid var(--streg);line-height:1.4}
+.pris{margin-top:auto}.pris b{display:block;font:600 28px/1.2 var(--a-serif)}.pris span{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--daempet)}
+.pro{display:flex;flex-direction:column;gap:14px;margin-top:24px;padding-top:24px;border-top:1px solid var(--streg)}.pro p{max-width:42em}.pro p b{font-weight:600}.pro .pris{margin:0;white-space:nowrap}
+.pilot{display:grid;gap:28px;padding:28px 24px;background:var(--glidende);color:#fff;border-radius:26px 26px 26px 5px}.pilot p{margin-top:14px;max-width:36em}
+.pilot .a-emne{margin:0 0 6px;font-size:15px;color:#ffffffd8}.pilot .pris-stor b{display:block;font:700 48px/1.05 var(--a-serif);letter-spacing:-.02em}.pilot .pris-stor span{display:block;margin-top:6px;font-size:15px;line-height:1.4}
+.a-side .pilot .a-knap{margin-top:20px;background:#F4F0E9;color:#0E0F14}
+.funk,.trin,.loefter{display:grid;margin-top:20px!important}.funk>div,.trin>li,.loefter>div{padding:18px 0;border-top:1px solid var(--streg);color:var(--daempet)}
+.funk>:first-child,.trin>:first-child,.loefter>:first-child{border-top:0}
+.funk b,.trin h3,.loefter b{display:block;margin-bottom:5px!important;font:600 19px/1.3 var(--a-serif);color:var(--blaek)}.loefter b{font-size:17px}
+.trin{counter-reset:t}.trin li{counter-increment:t}.trin h3::before{content:counter(t) ". "}
+.valg-kort{display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:100px}.valg-kort p{flex:1;margin:10px 0 24px;color:var(--daempet)}.a-side .valg-kort .a-knap{width:100%}
+@media(min-width:480px){.knapper{flex-direction:row;flex-wrap:wrap}.a-side .valg-kort .a-knap{width:auto}}
+@media(min-width:900px){
+.top{padding-bottom:88px}.top .gader::after{background:linear-gradient(90deg,#0B0C12cc,#0B0C1299 38%,#0B0C1200 62%),linear-gradient(#0B0C1299,#0B0C1200 24%)}.helt{grid-template-columns:minmax(0,1fr) 450px;gap:80px;align-items:center;padding-top:36px}.til-jer{padding:32px 30px 14px}.tal{margin-top:48px}
+.stadier{grid-template-columns:repeat(7,1fr);gap:14px;align-items:end;height:330px}.stadier li{display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-start;height:100%;gap:12px}.stadier span{flex-direction:column-reverse;align-items:flex-start;width:100%;height:100%;font-size:34px}.stadier span::before{width:100%;min-width:0;height:calc(var(--n)*2.2px);min-height:6px;border-radius:16px 16px 16px 4px}.stadier .udbud{border:0;border-left:1px dashed var(--daempet);margin:0;padding:0 0 0 16px}.stadier .udbud span{justify-content:flex-start;height:auto}
+.afsnit{padding-block:72px}.produkter,.valg{grid-template-columns:1fr 1fr;gap:20px}.a-kort{padding:40px}
+.pro{flex-direction:row;align-items:center;justify-content:space-between;gap:60px;margin-top:32px;padding-top:28px}
+.pilot{grid-template-columns:1fr 1fr;gap:100px;padding:48px 40px;align-items:end}
+.funk,.trin{grid-template-columns:repeat(3,1fr);column-gap:40px}.funk>:nth-child(-n+3),.trin>li{border-top:0}
+.loefter{grid-template-columns:repeat(4,1fr);column-gap:40px;border-top:1px solid var(--streg)}.loefter>div{border:0;font-size:15px;line-height:1.45}
 }
 
-/* Telefonen henter lette WebP-udgaver af baggrundene (teknisk gennemgang 9/12-2026, fund 3; 1 MB → ca. 420 KB).
-   vejle-1200 og koebenhavn-1200 er udsnit på 1200×1100 af natkortene på 2400×1100 i fuld opløsning, skåret ud, så de står
-   præcis som før, når kassen er højere end bred (cover skalerer så efter højden): udsnittet starter ved position × 1200 px,
-   dvs. x = 720 for vejle (60 %) og x = 360 for koebenhavn (30 %). Grænserne nedenfor holder kasserne godt under 1200/1100 i
-   bredden. kort-trekant-1200 er hele kortet skaleret ned. Laves igen, hvis natkortene skifter:
-     cwebp -q 78 -crop 720 0 1200 1100 assets/natkort/vejle.jpg -o assets/erhverv/vejle-1200.webp
-     cwebp -q 78 -crop 360 0 1200 1100 assets/natkort/koebenhavn.jpg -o assets/erhverv/koebenhavn-1200.webp
-     cwebp -q 78 -resize 1200 0 assets/erhverv/kort-trekant.jpg -o assets/erhverv/kort-trekant-1200.webp */
-@media (max-width: 760px) {
-  .top { background-image: var(--natkort), url(erhverv/vejle-1200.webp); }
-}
-@media (max-width: 760px) and (max-aspect-ratio: 1/1) {
-  .tilmeld-side { background-image: var(--natkort), url(erhverv/vejle-1200.webp); }
-}
-@media (max-width: 600px) {
-  .u-lag::before { background-image: url(erhverv/kort-trekant-1200.webp); }
-}
-@media (max-width: 430px) {
-  .pilot { background-image: var(--natkort), url(erhverv/koebenhavn-1200.webp); }
-}
+/* Prøven og bookingen: én helskærmsside med ét felt ad gangen (samme trin som avisens tilmelding i vagt.html). Uden JavaScript står alle felter */
+body.tak-aaben{overflow:hidden}
+.tilmeld-side{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;background:var(--bund);color:var(--blaek)}
+/* Kun indholdet toner frem, ikke laget selv, så siden bagved altid er dækket */
+.tilmeld-side>*{animation:tak-ind .3s ease both}.tilmeld-side.straks>*{animation:none}@keyframes tak-ind{from{opacity:0}}
+.tilmeld-side .a-top{width:100%;flex:none}.a-side .luk{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--flade)}
+.tilmeld-top,.tilmeld-kort{width:min(100% - 40px,34rem);margin-inline:auto}.tilmeld-top{padding:28px 0 32px}
+.tilmeld-top .a-emne{margin-bottom:6px;font-size:15px}
+.tilmeld-kort{padding-bottom:64px}.tilmeld-kort form{display:grid;gap:20px}
+.felt label{display:block;margin-bottom:8px;font:600 19px/1.3 var(--a-serif)}.felt label small{font:400 15px/1.3 var(--a-sans);color:var(--daempet)}
+.felt input,.felt select,.felt textarea,.henvis-rad input{width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:18px;background-color:var(--flade);color:var(--blaek);font:400 17px/1.4 var(--a-sans);appearance:none}
+.felt textarea{min-height:110px;resize:vertical}.felt select{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238D8A86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 18px center;background-repeat:no-repeat}
+.felt ::placeholder{color:var(--daempet);opacity:1}
+.felt input:focus,.felt select:focus,.felt textarea:focus{outline:2px solid var(--blaek);outline-offset:0}
+.tilmeld-side{--advarsel:#8A2430}@media(prefers-color-scheme:dark){.tilmeld-side{--advarsel:#F0A6A1}}
+.felt.bad input,.felt.bad textarea{outline:2px solid var(--advarsel);outline-offset:0}.flueben.bad span{color:var(--advarsel)}
+.a-side .felt-note{margin-top:8px;font-size:13px;color:var(--daempet)}.form-note{font-size:13px;color:var(--daempet)}
+.a-side .valgte{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.a-side .valgte:empty{display:none}.valgte button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--blaek);color:var(--bund);font-size:15px;font-weight:600}
+.flueben{display:flex;gap:14px;align-items:flex-start;min-height:44px;padding:10px 0;font-size:15px;line-height:1.45;cursor:pointer}.flueben input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--blaek)}
+.a-side .send{width:100%}.form-msg{min-height:1.5em;font-size:15px;font-weight:600;color:var(--advarsel)}.a-side .form-msg.trin-fejl{margin:12px 0}
+.tilmeld-kort .done{display:none;gap:14px}.done h3{font:700 34px/1.12 var(--a-serif);letter-spacing:-.015em;outline-offset:6px}.done .tjek{font-size:15px;color:var(--daempet)}
+.tilmeld-kort.sendt form{display:none}.tilmeld-kort.sendt .done{display:grid}.tilmeld-side:has(.tilmeld-kort.sendt:not([hidden])) .tilmeld-top>*{display:none}
+.henvis{margin-top:18px;padding-top:22px;border-top:1px solid var(--streg)}.henvis-titel{font-weight:600}.henvis-rad{display:flex;gap:8px;margin-top:12px}.henvis-rad input{flex:1;min-width:0}.a-side .henvis-svar{min-height:1.5em;margin-top:8px;font-size:15px}
+/* Det udfyldte felt rykker op og bliver svagt (tryk på det for at gå tilbage), og det næste glider ind nedefra */
+.tilmeld-kort form.trinvis{display:flex;flex-direction:column;gap:0}
+.trinvis .felt,.trinvis .flueben{max-height:0;min-height:0;margin:0;padding-block:0;overflow:hidden;opacity:0;transform:translateY(18px);pointer-events:none;transition:max-height .3s ease,opacity .25s ease,transform .3s ease,margin .3s ease}
+.trinvis .aktiv,.trinvis .forrige{max-height:360px;margin-bottom:20px;overflow:visible;opacity:1;transform:none;pointer-events:auto}.trinvis .flueben.aktiv,.trinvis .flueben.forrige{padding:10px 0;min-height:44px}
+.trinvis.start .felt,.trinvis.start .flueben{transition:none}
+.trin-bar{display:none;height:4px;margin-bottom:28px;border-radius:99px;background:var(--flade);overflow:hidden}.trinvis .trin-bar{display:block}
+.trin-bar i{display:block;height:100%;border-radius:inherit;background:var(--glidende);transform:scaleX(var(--del,.14));transform-origin:0 50%;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.trinvis .forrige{opacity:.6;cursor:pointer}.trinvis .forrige label{font:600 13px/1.35 var(--a-sans);margin-bottom:4px}
+.trinvis .forrige .valgte button,.trinvis .forrige .felt-note,.trinvis .forrige label small,.valgte-navne{display:none}.a-side .trinvis .forrige .valgte{margin:0}
+.trinvis .forrige .valgte-navne{display:block;flex:1 1 100%;padding:14px 18px;border-radius:18px;background:var(--flade)}
+.trinvis .forrige:has(.valgte-navne) input{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0}
+.tilmeld-kort input::-webkit-calendar-picker-indicator{display:none!important}
+.trinvis .aktiv.bad{animation:trin-ryst .32s}@keyframes trin-ryst{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.tilmeld-side>*,.trinvis .aktiv.bad{animation:none}.trinvis .felt,.trinvis .flueben,.trin-bar i{transition:none}}

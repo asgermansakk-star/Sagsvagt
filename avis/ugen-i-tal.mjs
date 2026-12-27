@@ -62,7 +62,7 @@ function billede(B, H) {
   const M = 80, story = H > 1500;
   let y = story ? 150 : 90;
   const dele = [];
-  dele.push(`<g transform="translate(${M - 14} ${y - 10}) scale(${(60 / 300).toFixed(3)})">${logo}</g>`);
+  dele.push(`<g transform="translate(${M - 14} ${y - 10}) scale(${(60 / 207).toFixed(3)})">${logo}</g>`);
   y += story ? 190 : 150;
   dele.push(tekst(M, y, 26, 700, C.rosen, `UGEN I KØBENHAVN · UGE ${nr}`, 'letter-spacing="3"'));
   y += 96; dele.push(tekst(M, y, 92, 700, C.kalk, "Ugen i tal", 'letter-spacing="-2.5"'));

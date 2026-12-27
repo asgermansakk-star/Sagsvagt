@@ -1,7 +1,7 @@
 // E2E-test af det byggede site i Chromium (tests/e2e/). Serveren er tests/server.mjs, som efterligner Simply.
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4400;
+const PORT = Number(process.env.E2E_PORT || 4400); // egen port, når to arbejdstræer testes samtidig (ellers genbruges den andens server)
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 30_000,

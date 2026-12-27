@@ -7,13 +7,14 @@
 // Kør: node tests/server.mjs   (PORT=4400 som standard). Med LOKAL_LOGIN=1 (npm run lokal) kan redaktionen logge ind.
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
 import { brotliCompressSync, gzipSync, constants } from "node:zlib";
 import { lokalLogin } from "./lokal-login.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const PORT = Number(process.env.PORT || 4400);
-const FORSIDER = ["vagt.html", "index.html"]; // DirectoryIndex i .htaccess
+const FORSIDER = readFileSync(join(ROD, ".htaccess"), "utf8").match(/^DirectoryIndex (.+)$/m)[1].trim().split(/\s+/); // samme rækkefølge som serveren
 const TYPER = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",

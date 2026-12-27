@@ -1,0 +1,600 @@
+{
+ "om": "Københavns Kommunes regnskab fra Danmarks Statistik (REGK31 og REGK100), i mio. kr. Skrevet af avis/hent-regnskab.mjs; ret ikke i hånden.",
+ "aar": 2025,
+ "ud": [
+  {
+   "id": "boern",
+   "navn": "Børn og skole",
+   "mio": 12285.5,
+   "dele": [
+    {
+     "navn": "Folkeskoler",
+     "mio": 4455.5
+    },
+    {
+     "navn": "Vuggestuer og børnehaver",
+     "mio": 4175.5
+    },
+    {
+     "navn": "Fritidshjem og klubber",
+     "mio": 952.2
+    },
+    {
+     "navn": "Specialskoler",
+     "mio": 872.2
+    },
+    {
+     "navn": "Elever på privatskoler",
+     "mio": 662.5
+    },
+    {
+     "navn": "Private institutioner",
+     "mio": 307.1
+    },
+    {
+     "navn": "Unge efter 9. klasse",
+     "mio": 232.6
+    },
+    {
+     "navn": "Kørsel til skole",
+     "mio": 104.8
+    },
+    {
+     "navn": "Ungdomsskoler",
+     "mio": 99.6
+    },
+    {
+     "navn": "Efterskoler",
+     "mio": 97.4
+    },
+    {
+     "navn": "Dagpleje",
+     "mio": 82.3
+    },
+    {
+     "navn": "Andet",
+     "mio": 243.8
+    }
+   ]
+  },
+  {
+   "id": "job",
+   "navn": "Job og ydelser",
+   "mio": 10568.7,
+   "dele": [
+    {
+     "navn": "Førtidspension",
+     "mio": 3043.7
+    },
+    {
+     "navn": "Dagpenge",
+     "mio": 1897.8
+    },
+    {
+     "navn": "Sygedagpenge",
+     "mio": 907.1
+    },
+    {
+     "navn": "Kontanthjælp",
+     "mio": 811.5
+    },
+    {
+     "navn": "Jobcentre",
+     "mio": 789.2
+    },
+    {
+     "navn": "Fleksjob",
+     "mio": 698.2
+    },
+    {
+     "navn": "Kurser og hjælp til job",
+     "mio": 660.1
+    },
+    {
+     "navn": "Boligstøtte",
+     "mio": 552.4
+    },
+    {
+     "navn": "Afklaring og revalidering",
+     "mio": 540.4
+    },
+    {
+     "navn": "Hjælp til enkelte udgifter",
+     "mio": 297.5
+    },
+    {
+     "navn": "Seniorpension",
+     "mio": 241.8
+    },
+    {
+     "navn": "Integration",
+     "mio": 84.9
+    },
+    {
+     "navn": "Tillæg til pensionister",
+     "mio": 46.1
+    },
+    {
+     "navn": "Andet",
+     "mio": -2
+    }
+   ]
+  },
+  {
+   "id": "social",
+   "navn": "Socialt og handicap",
+   "mio": 7332,
+   "dele": [
+    {
+     "navn": "Botilbud",
+     "mio": 2976
+    },
+    {
+     "navn": "Støtte til børn og familier",
+     "mio": 1018.3
+    },
+    {
+     "navn": "Anbragte børn og unge",
+     "mio": 977.4
+    },
+    {
+     "navn": "Hjælp i hverdagen ved handicap",
+     "mio": 803.6
+    },
+    {
+     "navn": "Dagtilbud og værksteder til voksne",
+     "mio": 483.3
+    },
+    {
+     "navn": "Særlige dagtilbud til børn",
+     "mio": 473.7
+    },
+    {
+     "navn": "Herberger og krisecentre",
+     "mio": 458.7
+    },
+    {
+     "navn": "Behandling for alkohol og stoffer",
+     "mio": 403.6
+    },
+    {
+     "navn": "Hjælpemidler",
+     "mio": 148.7
+    },
+    {
+     "navn": "Rådgivning",
+     "mio": 125.5
+    },
+    {
+     "navn": "Frivilligt socialt arbejde",
+     "mio": 24.3
+    },
+    {
+     "navn": "Staten dækker de dyreste sager",
+     "mio": -561
+    }
+   ]
+  },
+  {
+   "id": "adm",
+   "navn": "Administration og pensioner",
+   "mio": 6581.2,
+   "dele": [
+    {
+     "navn": "Forvaltningerne",
+     "mio": 2947.1
+    },
+    {
+     "navn": "Pension til tidligere tjenestemænd",
+     "mio": 1599.3
+    },
+    {
+     "navn": "Kontorbygninger",
+     "mio": 519.7
+    },
+    {
+     "navn": "It og telefoner",
+     "mio": 502
+    },
+    {
+     "navn": "Sagsbehandlere på social- og ældreområdet",
+     "mio": 441
+    },
+    {
+     "navn": "Forsikringer",
+     "mio": 150.7
+    },
+    {
+     "navn": "Byggesager",
+     "mio": 142.8
+    },
+    {
+     "navn": "Udbetaling Danmark",
+     "mio": 118
+    },
+    {
+     "navn": "Turisme og erhverv",
+     "mio": 69.9
+    },
+    {
+     "navn": "Politikere, råd og nævn",
+     "mio": 40.9
+    },
+    {
+     "navn": "Valg",
+     "mio": 37.3
+    },
+    {
+     "navn": "Andet",
+     "mio": 12.5
+    }
+   ]
+  },
+  {
+   "id": "aeldre",
+   "navn": "Ældre",
+   "mio": 4826.3,
+   "dele": [
+    {
+     "navn": "Plejehjem",
+     "mio": 2711.4
+    },
+    {
+     "navn": "Hjemmehjælp",
+     "mio": 1050.2
+    },
+    {
+     "navn": "Aktiviteter og aflastning",
+     "mio": 435.7
+    },
+    {
+     "navn": "Hjemmesygepleje",
+     "mio": 406.2
+    },
+    {
+     "navn": "Hjælpemidler",
+     "mio": 188.6
+    },
+    {
+     "navn": "Ældreboliger",
+     "mio": 22.8
+    },
+    {
+     "navn": "Pasning af døende",
+     "mio": 11.4
+    }
+   ]
+  },
+  {
+   "id": "sundhed",
+   "navn": "Sundhed",
+   "mio": 4210.6,
+   "dele": [
+    {
+     "navn": "Kommunens del af sygehusregningen",
+     "mio": 2433.2
+    },
+    {
+     "navn": "Forebyggelse",
+     "mio": 828
+    },
+    {
+     "navn": "Genoptræning",
+     "mio": 349.3
+    },
+    {
+     "navn": "Tandpleje",
+     "mio": 284.7
+    },
+    {
+     "navn": "Sundhedspleje til børn",
+     "mio": 191.2
+    },
+    {
+     "navn": "Fysioterapi",
+     "mio": 81.2
+    },
+    {
+     "navn": "Andet",
+     "mio": 43.1
+    }
+   ]
+  },
+  {
+   "id": "kultur",
+   "navn": "Kultur og fritid",
+   "mio": 1588.1,
+   "dele": [
+    {
+     "navn": "Stadioner og idrætshaller",
+     "mio": 386.5
+    },
+    {
+     "navn": "Huse til både kultur og idræt",
+     "mio": 313.1
+    },
+    {
+     "navn": "Kulturhuse, spillesteder og udstillinger",
+     "mio": 246.3
+    },
+    {
+     "navn": "Biblioteker",
+     "mio": 210.9
+    },
+    {
+     "navn": "Teatre",
+     "mio": 91.9
+    },
+    {
+     "navn": "Lokaler til foreninger",
+     "mio": 82.8
+    },
+    {
+     "navn": "Museer",
+     "mio": 54.1
+    },
+    {
+     "navn": "Musik",
+     "mio": 44.8
+    },
+    {
+     "navn": "Aftenskoler",
+     "mio": 40.5
+    },
+    {
+     "navn": "Foreninger",
+     "mio": 35.7
+    },
+    {
+     "navn": "Daghøjskoler",
+     "mio": 33.1
+    },
+    {
+     "navn": "Andet",
+     "mio": 48.4
+    }
+   ]
+  },
+  {
+   "id": "gader",
+   "navn": "Veje, parker og klima",
+   "mio": 1483.9,
+   "dele": [
+    {
+     "navn": "Bedre cykelstier, gader og pladser",
+     "mio": 609.5
+    },
+    {
+     "navn": "Busser",
+     "mio": 436.8
+    },
+    {
+     "navn": "Vedligehold af veje",
+     "mio": 417.8
+    },
+    {
+     "navn": "Parker og natur",
+     "mio": 278.4
+    },
+    {
+     "navn": "Miljø og klimatilpasning",
+     "mio": 221.4
+    },
+    {
+     "navn": "Vejenes fælles udgifter",
+     "mio": 196.9
+    },
+    {
+     "navn": "Nye veje",
+     "mio": 40.2
+    },
+    {
+     "navn": "Sne og salt",
+     "mio": 37.7
+    },
+    {
+     "navn": "Kirkegårde",
+     "mio": 25.2
+    },
+    {
+     "navn": "Affald",
+     "mio": -156.6
+    },
+    {
+     "navn": "Parkering",
+     "mio": -602.3
+    },
+    {
+     "navn": "Andet",
+     "mio": -21.2
+    }
+   ]
+  },
+  {
+   "id": "gaeld",
+   "navn": "Afdrag og opsparing",
+   "mio": 1291.2,
+   "dele": [
+    {
+     "navn": "Afdrag på lån",
+     "mio": 704.4
+    },
+    {
+     "navn": "Opsparing og mellemregninger",
+     "mio": 586.8
+    }
+   ]
+  },
+  {
+   "id": "by",
+   "navn": "Byen og boliger",
+   "mio": 917.4,
+   "dele": [
+    {
+     "navn": "Brandvæsen",
+     "mio": 360
+    },
+    {
+     "navn": "Byfornyelse",
+     "mio": 330.8
+    },
+    {
+     "navn": "Kommunens boliger",
+     "mio": 165.2
+    },
+    {
+     "navn": "Støtte til almene boliger",
+     "mio": 51.1
+    },
+    {
+     "navn": "Udlejning til erhverv",
+     "mio": -84.3
+    },
+    {
+     "navn": "Andet",
+     "mio": 94.6
+    }
+   ]
+  }
+ ],
+ "ind": [
+  {
+   "id": "indkomst",
+   "navn": "Skat af indkomst",
+   "mio": 38430.1,
+   "dele": [
+    {
+     "navn": "Kommuneskat",
+     "mio": 37827.1
+    },
+    {
+     "navn": "Udenlandske forskere og eksperter",
+     "mio": 527.7
+    },
+    {
+     "navn": "Skat af dødsboer",
+     "mio": 75.4
+    }
+   ]
+  },
+  {
+   "id": "grundskyld",
+   "navn": "Grundskyld",
+   "mio": 4108.1,
+   "dele": [
+    {
+     "navn": "Grundskyld",
+     "mio": 4108.1
+    }
+   ]
+  },
+  {
+   "id": "staten",
+   "navn": "Staten og andre kommuner",
+   "mio": 4014.5,
+   "dele": [
+    {
+     "navn": "Tilskud fra staten",
+     "mio": 10250.2
+    },
+    {
+     "navn": "Skat af offentlige bygninger",
+     "mio": 295.3
+    },
+    {
+     "navn": "Til regionen",
+     "mio": -83.7
+    },
+    {
+     "navn": "Regulering af tidligere år",
+     "mio": -446.6
+    },
+    {
+     "navn": "Andre kommuners del af selskabsskatten",
+     "mio": -560.5
+    },
+    {
+     "navn": "Udligning til andre kommuner",
+     "mio": -5405.8
+    },
+    {
+     "navn": "Andet",
+     "mio": -34.3
+    }
+   ]
+  },
+  {
+   "id": "virksomheder",
+   "navn": "Virksomhederne",
+   "mio": 3696.7,
+   "dele": [
+    {
+     "navn": "Selskabsskat",
+     "mio": 2554.3
+    },
+    {
+     "navn": "Skat af kontorer og butikker",
+     "mio": 1142.4
+    }
+   ]
+  },
+  {
+   "id": "renter",
+   "navn": "Renter og lån",
+   "mio": 835.3,
+   "dele": [
+    {
+     "navn": "Renter og afkast",
+     "mio": 745.1
+    },
+    {
+     "navn": "Nye lån",
+     "mio": 90.2
+    }
+   ]
+  }
+ ],
+ "ialt": 51084.9,
+ "virksomheder": [
+  {
+   "aar": 2016,
+   "mio": 2347
+  },
+  {
+   "aar": 2017,
+   "mio": 2209
+  },
+  {
+   "aar": 2018,
+   "mio": 2371.4
+  },
+  {
+   "aar": 2019,
+   "mio": 2684.3
+  },
+  {
+   "aar": 2020,
+   "mio": 3324
+  },
+  {
+   "aar": 2021,
+   "mio": 2438.5
+  },
+  {
+   "aar": 2022,
+   "mio": 2623.7
+  },
+  {
+   "aar": 2023,
+   "mio": 2921.5
+  },
+  {
+   "aar": 2024,
+   "mio": 3750.6
+  },
+  {
+   "aar": 2025,
+   "mio": 3696.7
+  }
+ ]
+}

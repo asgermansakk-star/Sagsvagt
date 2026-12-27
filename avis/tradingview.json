@@ -1,0 +1,131 @@
+{
+ "om": "Symboler til TradingViews gratis widgets (Asger 21/12: \"Ja, TradingView\"). Båndet: de nyeste nordiske analyser fra Bjarvik. Sektorerne: det nærmeste Nasdaq Nordic-brancheindeks, som har en graf i widgetten (tjekket 21/12). Ingen kurstal gemmes her.",
+ "baand": [
+  {
+   "proName": "OMXHEX:NESTE",
+   "title": "Neste"
+  },
+  {
+   "proName": "OMXCOP:FLS",
+   "title": "FLSmidth"
+  },
+  {
+   "proName": "OMXCOP:VWS",
+   "title": "Vestas"
+  },
+  {
+   "proName": "OSL:AUTO",
+   "title": "AutoStore"
+  },
+  {
+   "proName": "OMXCOP:NKT",
+   "title": "NKT"
+  },
+  {
+   "proName": "OMXSTO:WSG",
+   "title": "WS WeSports Group"
+  },
+  {
+   "proName": "OMXSTO:TANGEN_B",
+   "title": "Tången Industrikapital"
+  },
+  {
+   "proName": "OMXSTO:EPRO_B",
+   "title": "Electrolux Professional"
+  },
+  {
+   "proName": "OSL:AKER",
+   "title": "Aker"
+  },
+  {
+   "proName": "OSL:BOHUS",
+   "title": "Bohus"
+  },
+  {
+   "proName": "OMXHEX:DETEC",
+   "title": "Detection Technology"
+  },
+  {
+   "proName": "OMXSTO:EQT",
+   "title": "EQT"
+  },
+  {
+   "proName": "OMXHEX:KCR",
+   "title": "Konecranes"
+  },
+  {
+   "proName": "OMXSTO:GENI",
+   "title": "Generic Sweden"
+  }
+ ],
+ "sektorindeks": {
+  "software-og-internet": [
+   "OMXCOP:CX10PI",
+   "OMX København Teknologi"
+  ],
+  "tech-hardware": [
+   "OMXCOP:CX10PI",
+   "OMX København Teknologi"
+  ],
+  "halvledere": [
+   "OMXSTO:SX10PI",
+   "OMX Stockholm Teknologi"
+  ],
+  "halvlederudstyr": [
+   "OMXSTO:SX10PI",
+   "OMX Stockholm Teknologi"
+  ],
+  "medicin": [
+   "OMXCOP:CX20PI",
+   "OMX København Sundhed"
+  ],
+  "sundhed": [
+   "OMXCOP:CX20PI",
+   "OMX København Sundhed"
+  ],
+  "finans": [
+   "OMXCOP:CX30PI",
+   "OMX København Finans"
+  ],
+  "byggeri": [
+   "OMXCOP:CX5010PI",
+   "OMX København Byggeri og materialer"
+  ],
+  "maskiner": [
+   "OMXCOP:CX50PI",
+   "OMX København Industri"
+  ],
+  "transport": [
+   "OMXCOP:CX50PI",
+   "OMX København Industri"
+  ],
+  "elnet": [
+   "OMXCOP:CX50PI",
+   "OMX København Industri"
+  ],
+  "forsvar-og-rumfart": [
+   "OMXSTO:SX502010PI",
+   "OMX Stockholm Luftfart og forsvar"
+  ],
+  "foedevarer-og-forbrug": [
+   "OMXCOP:CX45PI",
+   "OMX København Dagligvarer"
+  ],
+  "raavarer": [
+   "OMXSTO:SX55PI",
+   "OMX Stockholm Råvarer"
+  ],
+  "olie-og-gas": [
+   "OMXCOP:CX60PI",
+   "OMX København Energi"
+  ],
+  "forsyning": [
+   "OMXCOP:CX65PI",
+   "OMX København Forsyning"
+  ],
+  "biler": [
+   "OMXCOP:CX40PI",
+   "OMX København Forbrugsgoder"
+  ]
+ }
+}

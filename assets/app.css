@@ -1,0 +1,80 @@
+/* Appens design på nettet (Asger 24/12-2026: "Hjemmesiden skal have samme design som appen"). Mål og farver er dem i appens
+   Design/Farver.swift, Dele.swift og Ikon.swift: kalk og blæk, New York, Blad (tre runde hjørner og ét spidst), samlede rækker.
+   Klasserne begynder med a-, så filen kan ligge oven på de ældre stilark. HTML'en til delene står i avis/appdele.mjs.
+   --glidende er mærkets farver: kun på det valgte, ved "Ny" og på ét kort pr. skærm. Aldrig om emner eller udfald. */
+:root{
+  --bund:#F4F0E9;--flade:#E9E2D6;--blaek:#0E0F14;--daempet:#5A565B;--streg:#CFC7B9;
+  --glidende:linear-gradient(30deg,#8F2733,#4A2B5E 52%,#25347A);
+  --a-serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;--a-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --kant:20px;--bred:1120px;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bund:#0E0F14;--flade:#1C1D25;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}}
+@media(min-width:760px){:root{--kant:40px}}
+
+.a-side,.a-side *,.a-side ::before,.a-side ::after{box-sizing:border-box}
+body.a-side{margin:0;background:var(--bund);color:var(--blaek);font:400 17px/1.5 var(--a-sans);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+.a-side h1,.a-side h2,.a-side h3,.a-side p,.a-side ul,.a-side ol,.a-side figure{margin:0;padding:0}.a-side ul,.a-side ol{list-style:none}
+.a-side img{display:block;max-width:100%}.a-side a{color:inherit;text-decoration:none}.a-side button{font:inherit;color:inherit;cursor:pointer}
+.a-side :focus-visible{outline:3px solid var(--blaek);outline-offset:3px;border-radius:6px}
+.a-w{max-width:calc(var(--bred) + 2*var(--kant));margin-inline:auto;padding-inline:var(--kant)}
+.a-blad{border-radius:22px 22px 22px 5px}
+.a-skjult{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.a-spring{position:absolute;left:-999px;top:8px;z-index:9;padding:12px 18px;border-radius:99px;background:var(--blaek);color:var(--bund)!important}.a-spring:focus{left:var(--kant)}
+.a-ikon{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Hovedet: ordmærket alene */
+.a-top{display:flex;align-items:center;gap:4px;min-height:72px}
+.a-ord{display:flex;align-items:center;min-height:44px;margin-right:auto}.a-ord img{height:30px;width:auto;margin-left:-5px}
+.a-ord .m{display:none}@media(prefers-color-scheme:dark){.a-ord .m{display:block}.a-ord .l{display:none}}
+.a-top nav{display:flex;gap:4px}.a-top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:600}
+.a-top nav a:last-child{background:var(--flade)}
+@media(hover:hover){.a-top nav a:hover{background:var(--flade)}}
+@media(max-width:759px){.a-top{min-height:60px}.a-top nav a:not(:last-child):not(.vis){display:none}}
+
+/* Overskrifter */
+.a-stor{font:700 clamp(44px,7vw,84px)/1.02 var(--a-serif);letter-spacing:-.022em;text-wrap:balance}
+.a-titel{font:700 clamp(34px,4.2vw,48px)/1.08 var(--a-serif);letter-spacing:-.015em;text-wrap:balance}
+.a-afsnit{font:600 22px/1.25 var(--a-serif);letter-spacing:-.005em;min-height:44px;display:flex;align-items:center}
+.a-afsnit a{display:flex;align-items:center;gap:6px;min-height:44px}.a-afsnit .a-ikon{width:16px;height:16px;color:var(--daempet);stroke-width:2.4}
+
+/* Knapper og piller */
+.a-side .a-knap{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:99px;background:var(--blaek);color:var(--bund);font:600 17px/1.2 var(--a-sans);text-align:center;transition:opacity .15s}
+.a-side .a-knap.stille{background:none;color:var(--blaek);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blaek) 35%,transparent)}
+@media(hover:hover){.a-side .a-knap:hover{opacity:.86}}
+.a-side .a-pille{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:var(--flade);color:var(--blaek);font:600 15px/1.2 var(--a-sans);white-space:nowrap}
+.a-side .a-pille[aria-pressed=true],.a-side .a-pille[aria-current]{background:var(--glidende);color:#fff}
+
+/* En sag i en liste: emne, overskrift, tegnet for hvor langt den er, og hvornår og hvor. Billedet kun, når det viser selve stedet */
+.a-sager>li+li{border-top:1px solid var(--streg)}
+.a-sag{display:flex;gap:14px;align-items:flex-start;padding:14px 0}.a-sag>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.a-sag img{width:76px;height:76px;object-fit:cover;border-radius:20px 20px 20px 5px;background:var(--flade)}
+.a-emne{font-size:13px;line-height:1.35;font-weight:600;color:var(--daempet)}
+.a-raekke{font:600 17px/1.3 var(--a-serif);text-wrap:pretty}
+.a-meta{display:flex;align-items:baseline;gap:6px;font-size:13px;line-height:1.4;color:var(--daempet)}
+.a-meta span+span::before{content:"";display:inline-block;width:2.5px;height:2.5px;margin:0 .35em .22em;border-radius:50%;background:currentColor}
+.a-tegn{flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--blaek);transform:translateY(.5px)}
+.a-tegn.besluttet{background:var(--blaek)}.a-tegn.behandlet{background:linear-gradient(transparent 50%,var(--blaek) 50%)}
+@media(hover:hover){.a-sag:hover .a-raekke,.a-top-sag:hover .a-forside{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}}
+.a-top-sag{display:block;padding-bottom:18px}.a-top-sag img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:24px 24px 24px 5px;background:var(--flade);margin-bottom:14px}
+.a-top-sag>span{display:flex;flex-direction:column;gap:8px}.a-forside{font:700 28px/1.2 var(--a-serif);letter-spacing:-.01em;text-wrap:balance}
+
+/* Rækker, der fører videre, som under Profil i appen */
+.a-raekker>li+li{border-top:1px solid var(--streg)}.a-raekker a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:14px 0}
+.a-raekker .a-ikon{width:18px;height:18px;color:var(--daempet)}
+
+/* Bunden */
+.a-fod{padding-block:56px 64px;font-size:13px;line-height:1.6;color:var(--daempet)}.a-fod .maerke{width:36px;height:44px;margin-bottom:20px}
+.a-fod nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:12px;font-size:15px;color:var(--blaek)}.a-fod nav a{display:flex;align-items:center;min-height:44px}
+@media(prefers-reduced-motion:no-preference){html:has(.a-side){scroll-behavior:smooth}}
+
+:is(h1,h2,h3){text-wrap:balance}
+
+/* Knapper svarer på tryk. En transition, så den kan afbrydes midt i */
+@media (prefers-reduced-motion:no-preference){
+  :is(.a-side .a-knap,.a-spring){transition:background-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .16s cubic-bezier(.2,.8,.2,1)}
+  :is(.a-side .a-knap,.a-spring):active{transform:scale(.97)}
+}
+
+/* Fra side til side uden blink: den gamle side toner over i den nye. Reglen @view-transition står i sidens <head>, for i en stilfil læses den for sent */
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+}

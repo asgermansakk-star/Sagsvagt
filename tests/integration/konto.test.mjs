@@ -308,6 +308,27 @@ test("profil.php: kræver login, gemmer profilen renset og kun adresser i Danmar
   assert.equal((await mig(c)).profil.adresse, null);
 });
 
+test("dele.php: kræver login, slår kendte dele til og fra, og profil.php beholder dem", async () => {
+  assert.equal((await post("dele.php", { del: "erhverv" })).status, 401);
+  const c = await bekraeftetKonto("dele@example.test");
+  assert.equal((await mig(c)).profil?.dele ?? null, null, "ingen dele fra start");
+  assert.equal((await post("dele.php", { del: "aktier" }, c)).status, 400, "ukendt del afvises");
+  assert.deepEqual((await (await post("dele.php", { del: "shop" }, c)).json()).dele, ["shop"]);
+  assert.deepEqual((await (await post("dele.php", { del: "erhverv", til: true }, c)).json()).dele, ["erhverv", "shop"]);
+  assert.deepEqual((await (await post("dele.php", { del: "erhverv" }, c)).json()).dele, ["erhverv", "shop"], "to gange giver kun én");
+  assert.deepEqual((await mig(c)).profil.dele, ["erhverv", "shop"]);
+  // Min avis gemmer profilen uden dele: de bliver stående
+  assert.equal((await post("profil.php", { navn: "Dorte" }, c)).status, 200);
+  assert.deepEqual((await mig(c)).profil.dele, ["erhverv", "shop"]);
+  assert.equal((await mig(c)).profil.navn, "Dorte");
+  // dele.php rører ikke resten af profilen
+  assert.deepEqual((await (await post("dele.php", { del: "shop", til: false }, c)).json()).dele, ["erhverv"]);
+  assert.equal((await mig(c)).profil.navn, "Dorte");
+  // profil.php ændrer aldrig delene, heller ikke når en gammel kopi af profilen sender dem med
+  assert.equal((await post("profil.php", { navn: "Dorte", dele: ["sd", "shop"] }, c)).status, 200);
+  assert.deepEqual((await mig(c)).profil.dele, ["erhverv"]);
+});
+
 test("afmeld.php: kræver det signerede link, GET ændrer intet, POST afmelder mails, men kontoen findes stadig", async () => {
   const m = "afmeld@example.test";
   const c = await bekraeftetKonto(m);

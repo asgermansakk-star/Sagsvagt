@@ -80,6 +80,14 @@ test("noter om stedfortrædere og fravær står ikke i kortformen, heller ikke o
   assert.equal(besl("Hillerød", "Folkeoplysningsudvalget godkendte indstillingen.\nStedfortræder: Morten Meldgaard (C)\nSusanne Sandholt, Michael Albrechtsen, Henriette Døssing (C) og Lotte Reffs.").statusTekst, "Folkeoplysningsudvalget godkendte indstillingen.");
 });
 
+test("fravær uden kolon, to navne på samme linje og sidehoveder er heller ikke beslutningen (Skive, Varde, Roskilde, 23/12-2026)", () => {
+  assert.equal(besl("Skive", "Fraværende\nKim Jepsen i stedet deltog Lissa Højmose.\nIndstillingen fra Udviklingsudvalget anbefales.").statusTekst, "Indstillingen fra Udviklingsudvalget anbefales.");
+  assert.equal(besl("Varde", "Drøftet.\nFraværende\nMikkel Schmidt").statusTekst, "Drøftet.");
+  assert.equal(besl("Roskilde", "Kim Raben (F) var fraværende. Mette Truesen (F) mødte som stedfortræder.").statusTekst, "");
+  assert.equal(besl("Ringsted", "Taget til efterretning (Stedfortræder: Oliver Larsen).").statusTekst.replace(/\.$/, ""), "Taget til efterretning");
+  assert.equal(besl("Odsherred", "Ad 1: Udsat grundet afbud fra oplægsholder.").statusTekst, "Ad 1: Udsat grundet afbud fra oplægsholder.");
+});
+
 test("en afgørelse forsvinder aldrig, selvom den nævner stedfortrædere eller inhabilitet (Hillerød, Viborg, Ringsted)", () => {
   assert.equal(besl("Hillerød", "Kommunalbestyrelsen godkendte stedfortræderne.\nStedfortrædere: Stefan S. Madsen (C), Morten Bille (V)").statusTekst, "Kommunalbestyrelsen godkendte stedfortræderne.");
   assert.match(besl("Viborg", "Sagen blev ved mødets start taget af dagsordenen, da Økonomi- og Erhvervsudvalget\ngrundet fravær og inhabilitet ikke var beslutningsdygtigt i sagen.\nFraværende:\nMads Panny\nLone Langballe").statusTekst, /^Sagen blev ved mødets start taget af dagsordenen/);

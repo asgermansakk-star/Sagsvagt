@@ -2,8 +2,12 @@
 // Apache 2.4 (9/12-2026), men Simply kan ikke testes herfra, så testen holder fast i det, der virkede.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { BEHOLD } from "../../avis/rene-adresser.mjs";
 
 const ROD = join(import.meta.dirname, "..", "..");
 const rod = await readFile(join(ROD, ".htaccess"), "utf8");
@@ -44,18 +48,30 @@ test("pæne adresser: mod_rewrite kun med FollowSymLinks og uden løkke", () => 
   const regler = blok.split(/(?<=RewriteRule [^\n]+)\n/).filter((r) => /RewriteRule/.test(r));
   for (const r of regler.filter((r) => /R=301/.test(r))) assert.match(r, /THE_REQUEST|REQUEST_FILENAME\} !-d/, r);
   // Forsiden, offline-siden og fejlsiden beholder .html (samme liste som BEHOLD i avis/rene-adresser.mjs)
-  assert.match(blok, /!\^\(\?:index\|vagt\|offline\|404\|kommune\/koebenhavn\)\$/);
+  const [, liste] = blok.match(/%1 !\^\(\?:([^)]+)\)\$/) ?? [];
+  assert.deepEqual(liste?.split("|").map((x) => `${x}.html`).sort(), [...BEHOLD].sort());
   // DirectorySlash slås kun fra, når der findes en side med samme navn som mappen (prøve 3, 16/12-2026)
   assert.match(R, /<If "-f '%\{REQUEST_FILENAME\}\.html'">\s*\n\s*DirectorySlash Off\s*\n\s*<\/If>/);
   assert.equal(R.match(/DirectorySlash/g).length, 1, "DirectorySlash står kun ét sted");
 });
 
-test("den gamle Københavnside sendes med 301 til samme sted som dens meta refresh", async () => {
+test("den gamle Københavnside sendes med 301 til samme sted som dens meta refresh", { skip: !BEHOLD.has("kommune/koebenhavn.html") && "det nye design er live: København er en rigtig side" }, async () => {
   const [, maal] = R.match(/^\s*Redirect 301 \/kommune\/koebenhavn\.html (\S+)$/m) ?? [];
   assert.equal(maal, "/index.html");
   // avis/kommuner.mjs skriver siden med meta refresh til ../index.html (set fra kommune/)
   const kommuner = await readFile(join(ROD, "avis", "kommuner.mjs"), "utf8");
   assert.match(kommuner, /http-equiv="refresh" content="0; url=\.\.\/index\.html"/);
+});
+
+// Forsiden er landingssiden (start.html, 27/12-2026). Mangler den på serveren, mens robotten lægger op, vises tilmeldingen som før
+test("sagsvagt.dk/ er landingssiden, og de andre indgange er urørte", async () => {
+  assert.match(R, /^DirectoryIndex start\.html vagt\.html index\.html$/m);
+  assert.match(R, /!\^\(\?:index\|start\|vagt\|offline\|404\|kommune\/koebenhavn\)\$/); assert.ok(BEHOLD.has("start.html"));
+  assert.match(R, /'www\.sagsvagt\.dk'/); assert.match(R, /RedirectMatch 410 \^\/assets\/politikere\/foto\//);
+  const start = await readFile(join(ROD, "start.html"), "utf8"), vagt = await readFile(join(ROD, "vagt.html"), "utf8");
+  assert.match(start, /<link rel="canonical" href="https:\/\/sagsvagt\.dk\/">/); assert.doesNotMatch(start, /noindex|"\.\.\//);
+  assert.match(vagt, /<link rel="canonical" href="https:\/\/sagsvagt\.dk\/vagt\.html">/);
+  for (const h of [start, vagt]) assert.equal(h.match(/"@id":"https:\/\/sagsvagt\.dk\/#organisation","name"/g).length, 1);
 });
 
 test("billeder og skrift caches længe, CSS/JS moderat og sider og data slet ikke", () => {

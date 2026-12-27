@@ -40,6 +40,8 @@ jobs:
             /vagt.html
             /salgsbetingelser.html
             /priser.html
+            /privatliv.html
+            /start.html
             /erhverv.html
             /llms.txt
             /package.json
@@ -56,6 +58,31 @@ jobs:
             /assets/emne-ikoner.svg
             /assets/smaa/
             /assets/tragt.js
+            /assets/gadesoeg.js
+            /assets/gadesoeg.css
+            /assets/politiker.css
+            /assets/glasbund.css
+            /assets/avisforside.css
+            /assets/avis.css
+            /assets/konto.js
+            /assets/
+            !/assets/sager/
+            /sag/kk-*
+            /bydel/
+            /udvalg/
+            /*.html
+            /assets/sager.json
+            /assets/avis.json
+            /assets/naerhed.json
+            /assets/kort-sager.json
+            /assets/selskaber.json
+            /erhverv/
+            /emne/
+            /identitet/*.json
+            /kommune/*.json
+            /kommune/*.html
+            /assets/avisen.js
+            /assets/kommunekassen.json
             /assets/mandagsmail.js
             /assets/niveauvalg.js
             /assets/profil.js
@@ -101,6 +128,7 @@ jobs:
           sparse-checkout: |
             /*
             !/identitet/
+            /identitet/*.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
@@ -135,6 +163,7 @@ jobs:
           sparse-checkout: |
             /*
             !/identitet/
+            /identitet/*.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:

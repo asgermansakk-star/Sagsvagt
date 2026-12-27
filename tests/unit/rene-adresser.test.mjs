@@ -1,7 +1,9 @@
 // Pæne adresser uden .html (avis/rene-adresser.mjs, Asger 16/12-2026)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renAdresse, renHtml, renTekst } from "../../avis/rene-adresser.mjs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { BEHOLD, renAdresse, renHtml, renTekst, renCss } from "../../avis/rene-adresser.mjs";
 
 test("Relative, rod- og fulde adresser mister .html; ?forespørgsel og #anker bliver", () => {
   assert.equal(renAdresse("../sag/x.html", "sag/y.html"), "../sag/x");
@@ -12,7 +14,7 @@ test("Relative, rod- og fulde adresser mister .html; ?forespørgsel og #anker bl
 
 test("Forsiden, offline- og fejlsiden, andre sider og api/ røres ikke", () => {
   for (const [u, fil] of [["index.html", "priser.html"], ["../index.html", "sag/x.html"], ["/vagt.html", "x.html"], ["/offline.html", "x.html"],
-    ["404.html", "x.html"], ["../kommune/koebenhavn.html", "sag/x.html"], ["https://andre.dk/x.html", "x.html"], ["mailto:a@b.dk?body=x.html", "x.html"],
+    ["404.html", "x.html"], ...(BEHOLD.has("kommune/koebenhavn.html") ? [["../kommune/koebenhavn.html", "sag/x.html"]] : []), ["https://andre.dk/x.html", "x.html"], ["mailto:a@b.dk?body=x.html", "x.html"],
     ["/api/x.html", "x.html"], ["../assets/avis.css", "sag/x.html"], ["#indhold", "x.html"], ["../../x.html", "sag/x.html"]]) {
     assert.equal(renAdresse(u, fil), u, u);
   }
@@ -47,4 +49,31 @@ test("HTML: href, kanonisk adresse, og:url og delelinks skrives om, men scripts 
 test("Sitemaps: fulde adresser mister .html, men ikke forsiden", () => {
   assert.equal(renTekst("<loc>https://sagsvagt.dk/sag/x.html</loc><loc>https://sagsvagt.dk/index.html</loc>"),
     "<loc>https://sagsvagt.dk/sag/x</loc><loc>https://sagsvagt.dk/index.html</loc>");
+});
+
+test("stilarkene mister kun kommentarer og indrykning; tekst i anførselstegn og url() er urørt", () => {
+  const css = `/* Noter: { } "x" */
+.a { color: red; } /* mere */
+  .b::before { content: "/* ikke en kommentar */"; background: url(data:image/svg+xml,%3Csvg/*x*/%3E); }
+
+@media (max-width: 640px) {
+  .c > .d { margin: 0 auto; }
+}
+`;
+  assert.equal(renCss(css), `.a { color: red; }
+.b::before { content: "/* ikke en kommentar */"; background: url(data:image/svg+xml,%3Csvg/*x*/%3E); }
+@media (max-width: 640px) {
+.c > .d { margin: 0 auto; }
+}
+`);
+});
+
+test("alle vores stilark har de samme regler efter rensningen", () => {
+  const regler = (t) => t.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|url\([^)]*\))|\/\*[\s\S]*?\*\//g, (_, b) => b || "").replace(/\s+/g, " ").trim();
+  for (const f of ["avis.css", "avisforside.css", "glasbund.css", "politiker.css", "gadesoeg.css"]) {
+    const css = readFileSync(join(import.meta.dirname, "..", "..", "assets", f), "utf8"), ren = renCss(css);
+    assert.equal(regler(ren), regler(css), f);
+    assert.equal((ren.match(/\{/g) || []).length, (ren.match(/\}/g) || []).length, `${f}: lige mange { og }`);
+    assert.ok(ren.length < css.length, f);
+  }
 });

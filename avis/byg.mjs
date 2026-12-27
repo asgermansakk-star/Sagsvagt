@@ -1,6 +1,11 @@
 // Bygger avisen (forside, en side pr. sag, udvalgs- og bydelssider, sitemap)
 // ud fra data/*.json. Kør: npm run byg
-import { emneGitter } from "./emnekort.mjs";
+import { listeDek } from "./tekst.mjs";
+import { bygEmnesider } from "./soegesider.mjs";
+import { bygAlleSider } from "./allesider.mjs";
+import { bygPresse } from "./presse.mjs";
+import { skrivFakta } from "./fakta.mjs";
+import { alleAabne, erAaben, sagErAaben, skrivHtaccess } from "./aabning.mjs";
 import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { EMNER, emnerFor, deltagere, stemmetal, indstillingPunkter, videreTil, afstemninger, hoeringsfrist, iHoering, forklar } from "./beriget.mjs";
@@ -8,28 +13,38 @@ import { bygDelebilleder } from "./delebilleder.mjs";
 import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
+import { lavBilledvalg } from "./billedvalg.mjs";
+import { KORTKILDE } from "./kortbase.mjs";
 import { bygSmaa, smaaAttr } from "./smaabilleder.mjs";
 import { stemmeMini } from "./stemmegrafik.mjs";
-import { sagsside } from "./sagsside.mjs";
+import { sagsside, udfaldOrd } from "./sagsside.mjs";
 import { hoeringsMaerke, laesLaeserfotos, laeserfotoFigur, fotoSideIndhold, bygLuftfotos, luftfotoFigur } from "./grafik.mjs";
 import { spoergeskemaIndhold } from "./spoergeskema.mjs";
 import { findSteder, stedLinks, bygSteder, delRad, DEL_SCRIPT } from "./steder.mjs";
 import { bygBokse } from "./boks.mjs";
 import { forsideDele, forsideTal, aktiveKommuner } from "./forside.mjs";
+import { bygGader, gadeIndhold } from "./gader.mjs";
 import { nyForside, glasMenu } from "./nyforside.mjs";
+import { bygLanding } from "./landing.mjs";
+import { bygAvisen } from "./avisen.mjs";
+import { findSelskaber, hold, selskabsside } from "./selskaber.mjs";
+import { bygKommunekassen, medSkat } from "./kommunekassen.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
 import { ERHVERV_AABEN, naarAaben, skrivErhverv } from "./erhverv-kontakt.mjs";
-import { erAaben, sagErAaben, alleAabne, skrivHtaccess } from "./aabning.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet } from "./forenklet.mjs";
 import { laesResume, medResume, resumeBoks } from "./resume.mjs";
 import { laesPerspektiv, hverdagBoks, forImodBoks } from "./perspektiv.mjs";
 import { skrivSitemap } from "./sitemap.mjs";
+import { APPAVIS, FORSIDE_LIVE, LIVE, SAGSBILLEDER, VIS_PRESSE, VIS_SKAT } from "./samlet-valg.mjs";
 import { sagTitler, sagDatoer, skalNoindex } from "./seo.mjs";
 import { bygNiveauer, laesFolketinget, laesRegioner, regionAdresser } from "./niveauer.mjs";
 import { bygSkole } from "./skole.mjs";
 import { tidligereSider, gemForsvundne, skrivForsvundne } from "./adresser.mjs";
+import { aktualitet } from "./aktualitet.mjs";
+import { medBeslutning } from "./beslutning.mjs";
+import { laesUdfald, hovedafstemning, udfaldEtiket, passerTal, erByraad, erSideforslag, udfaldssaetning, udenHistorik, erBudget, erBudget2, ER_FORSLAG } from "./udfald.mjs";
 import { bygPolitikere, kbhPartiLinks } from "./politikere.mjs";
 import { sagensVej, vejBoks, bygPartier, bygHoeringer, bygKalendere, bygFeeds, kalenderLink, feedLink } from "./ekstra.mjs";
 
@@ -47,9 +62,9 @@ const erKK = (s) => !s.kommune || s.kommune === "København";
 // Regionsrådene (avis/niveauer.mjs) hedder "Region Midtjylland", ikke "Region Midtjyllands Kommune"
 const kommunensNavn = (s) => KOMMUNE[s.kommune]?.kommune || (/^Region /.test(s.kommune || "") ? s.kommune : `${s.kommune}s Kommune`);
 const LOGO_VB = LOGO_SVG.match(/viewBox="([^"]+)"/)[1];
-const LOGO_SYMBOL = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="${LOGO_VB}">${
+const LOGO_SYMBOL = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="${LOGO_VB}" preserveAspectRatio="xMinYMid meet">${
   LOGO_SVG.replace(/^[\s\S]*?<svg[^>]*>|<\/svg>\s*$/g, "").replace(/<title>[\s\S]*?<\/title>/, "")}</symbol></svg>`;
-const logo = (w, h) => `<svg viewBox="${LOGO_VB}" width="${w}" height="${h}" role="img" aria-label="Sagsvagt"><use href="#logo"/></svg>`;
+const logo = (w, h) => `<svg viewBox="${LOGO_VB}" preserveAspectRatio="xMinYMid meet" width="${w}" height="${h}" role="img" aria-label="Sagsvagt"><use href="#logo"/></svg>`;
 
 // ---------- Hjælpere ----------
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -145,7 +160,8 @@ export function renBeslutning(t, dato = "") {
 }
 
 export function berig(s) {
-  s.afsnit = s.afsnit.map((a) => (/beslutning/i.test(a.titel) ? a : { ...a, tekst: udenUnderskrift(a.tekst) }));
+  // Står mødets beslutning inde i teksten, får den sit eget afsnit først (avis/beslutning.mjs)
+  s.afsnit = medBeslutning(s).map((a) => (/beslutning/i.test(a.titel) ? a : { ...a, tekst: udenUnderskrift(a.tekst) }));
   const titel = renTitel(udenPraefiks(s.titel, KODER.get(s.kommune)));
   const find = (re) => s.afsnit.find((a) => re.test(a.titel));
   const resume = find(/^Resumé$/) || find(/^Problemstilling/) || find(/^Indstilling/) || s.afsnit[0];
@@ -164,30 +180,60 @@ export function berig(s) {
   const hoved = new RegExp(`(?<![a-zæøå])(Indstillingen|Den således ændrede indstilling|Medlemsforslaget|Forslaget|Sagen)\\b[^.\\n]*\\b(${UDFALD})\\b[^.\\n]*\\.`, "gi");
   const andet = new RegExp(`[^.:”"\\n]*\\b(blev|er|var)\\b[^.\\n]{0,60}\\b(${UDFALD})\\b[^.\\n]*\\.`, "gi");
   // Afstemninger om ændringsforslag kommer ofte før selve afgørelsen og springes over
-  let m = [...beslutning.matchAll(hoved)][0] || [...beslutning.matchAll(andet)].find((x) => !/ændringsforslag/i.test(x[0]));
+  // Uden for København står sagsfremstillingen og tidligere møder tit i samme tekst; et udfald dér er ikke mødets
+  const egen = erKK(s) ? beslutning : udenHistorik(beslutning);
+  let m = [...egen.matchAll(hoved)][0] || [...egen.matchAll(andet)].find((x) => !/ændringsforslag/i.test(x[0]));
   // Andre kommuner skriver beslutninger anderledes, fx flere afstemninger efter hinanden ("Forslaget er dermed
   // forkastet" om et ændringsforslag, derefter budgettet). Der viser vi kun et kort udfald, når der er præcis én
   // afstemning og ingen ændringsforslag; ellers vises beslutningens egen tekst.
-  if (!erKK(s) && ([...beslutning.matchAll(hoved)].length + [...beslutning.matchAll(andet)].length !== 1 || /ændringsforslag/i.test(beslutning))) m = null;
+  if (!erKK(s) && ([...egen.matchAll(hoved)].length + [...egen.matchAll(andet)].length !== 1 || /ændringsforslag/i.test(egen))) m = null;
   // Andre kommuner skriver stemmerne lige før afgørelsen på samme linje ("(A), (B) og Helge Bo Jensen (Ø) Den samlede
   // indstilling blev godkendt."); navne og partibogstaver foran selve afgørelsen skæres fra
   // PDF-afkrydsningen "X Supplerende sagsfremstilling x" (også "… X X" og uden X) kan også stå foran
   const udenStemmer = (t) => t.replace(/(?:\b[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/g, "").replace(/^(?:[^().]*\([A-ZÆØÅ]{1,2}\)[,\s]*(?:og\s+)?)+/, "");
-  const udfaldTekst = m ? udenStemmer(m[0].trim()).replace(/^./, (c) => c.toUpperCase()) : "";
+  let udfaldTekst = m ? udenStemmer(m[0].trim()).replace(/^./, (c) => c.toUpperCase()) : "";
+  // "… sættes på pause, indtil et nyt kommissorium / er vedtaget.": midt i en sætning er det ikke et udfald
+  if (m && /^\s*\p{Ll}/u.test(m[0]) && !/(?:^|[.:!?)”"])\s*$/.test(egen.slice(0, m.index))) { m = null; udfaldTekst = ""; }
   // Uden et klart udfald: den sidste sætning, der siger, hvad der blev besluttet ("Godkendte indstillingen."). Den første
   // er tit et ændringsforslag eller et mindretal ("(Ø) kunne ikke godkende"), så dem springer vi over.
   // En tom linje skiller også sætninger (Aalborgs "Takster …\n\nGodkendt" uden punktum), og en sætning slutter kun før
   // et stort bogstav, så "evt." og "den 16. november" ikke skærer den over.
   const sidsteUdfald = (t) => t.replace(/(?:\b[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/g, "").split(/\n\s*\n/).flatMap((p) => p.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-ZÆØÅ"”])/))
     .map((x) => udenStemmer(x).trim()).filter((x) => x.length < 260 && /\b(godkend|vedt[ao]g|anbefal|tiltr[åa]d|forkast|nedstem|oversend|taget til efterretning|besluttede)/i.test(x)
-      && !/ændringsforslag|^\(|kunne ikke|stemte (imod|for)|undlod/i.test(x)).at(-1)?.replace(/^./, (c) => c.toUpperCase()) || "";
-  // Partiernes stemmer står lige efter afgørelsen: "For: Ø, F og A\nImod: Å" eller "For stemte: …\nImod stemte: …"
-  const hovedAfst = m ? afstemninger(beslutning).find((a) => a.om && m[0].includes(a.om.slice(0, 40))) : null;
-  const navne = (l) => l.map((x) => x.b || x.navn).join(", ");
-  const stemmer = hovedAfst && (hovedAfst.for.length || hovedAfst.imod.length)
-    ? { for: navne(hovedAfst.for), imod: navne(hovedAfst.imod), undlod: navne(hovedAfst.undlod) } : null;
+      && !/ændringsforslag|^\(|^(?:vi|jeg|vores|min|mindretal\w*|protokol\w*|stemmeforklaring)\b|kunne ikke|stemte (imod|for)|undlod/i.test(x)).at(-1)?.replace(/^./, (c) => c.toUpperCase()) || "";
   const fremtid = s.dato >= IDAG;
   const status = s.type === "referat" && beslutning ? "besluttet" : fremtid ? "kommer" : "behandlet";
+  // Udfaldet og, uden for København, afstemningerne læst af beslutningen (avis/udfald.mjs og avis/stemmer.mjs). Tallene
+  // bruges kun, når de passer til udfaldet
+  const om = { titel, byraad: erByraad(s.udvalg), dato: s.dato };
+  const laest = status === "besluttet" ? laesUdfald(beslutning, { forslag: ER_FORSLAG.test(titel), dato: s.dato, budget: erBudget2(titel, s.udvalg) }) : null;
+  const hovedstemme = laest && !erKK(s) ? hovedafstemning(laest, om) : null;
+  // Er der også stemt om andet, er det beslutningen om selve sagen, der vises, og ikke det første forslag, der faldt
+  // ("Det … fremsatte forslag om udvalgshenvisning … blev forkastet med 36 stemmer mod 18")
+  // Er der flere nummererede punkter, end der er læst en afgørelse om, vises beslutningen i stedet, så intet punkt bliver væk
+  const NR = /^\s*(?:ad|at|punkt|pkt|indstillingspunkt|indstillingens punkt)\.?\s*\d/gim, punkter = laest ? egen.split("\n").filter((x) => x.match(NR) && !/afstemning/i.test(x)).length : 0;
+  const mangler = punkter > 1 && !laest.side && laest.saetninger.filter((x) => x.match(NR)).length < punkter;
+  const omSagen = laest && !mangler && (laest.stemmer.length || laest.side || laest.iUdvalgOrd || laest.udsatOrd) ? udfaldssaetning(laest, hovedstemme) : "";
+  // eller et partis egne ord ("Partierne arbejder for en fossilfri havn, som det er vedtaget af et flertal")
+  const kendt = (t) => laest.saetninger.some((x) => x.replace(/\s+/g, " ").includes(t.replace(/\s+/g, " ").slice(0, 50)));
+  // "Indstillingens 1. at-punkt blev godkendt …": punktummet efter tallet skar begyndelsen af, så der stod "At-punkt blev godkendt"
+  if (/^at-punkt/i.test(udfaldTekst)) udfaldTekst = (laest && udfaldssaetning(laest, hovedstemme)) || beslutning.match(/(?:Indstillingens?|Medlemsforslagets?) \d+\.(?:\s*(?:-|–|og|,)\s*\d+\.)*\s+at-punkt[^.\n]*\./i)?.[0] || udfaldTekst;
+  // Budgettet er vedtaget, også når det er et ændringsforslag, der gjorde det; så siger borgmesterens "budget 2027-2030 nu er vedtaget" mere
+  const budget = laest && erBudget(titel, om.byraad, s.dato);
+  if (udfaldTekst && omSagen && !(budget && !erSideforslag(udfaldTekst)) && (laest.andetForslag || erSideforslag(udfaldTekst) || !kendt(udfaldTekst))) udfaldTekst = omSagen;
+  // Faldt et af punkterne, står det også ("1. Taget til efterretning. 2. Ikke godkendt.")
+  if (udfaldTekst && laest?.nej && laest.saetninger.length > 1 && kendt(udfaldTekst) && (laest.ja || laest.anbefalet || !/\bikke\b|forkast|afvis|afsl|fald|nedstem/i.test(udfaldTekst))) udfaldTekst = udfaldssaetning(laest, hovedstemme);
+  const etiket = laest ? udfaldEtiket({ ...om, udvalg: s.udvalg, beslutning, tekst: udfaldTekst, laest, hoved: hovedstemme }) : "";
+  const taelt = hovedstemme && passerTal(etiket, hovedstemme.tal) ? hovedstemme.tal : null;
+  // København: står der flere afstemninger om sagen med forskellige tal (et at-punkt ad gangen), er ingen af dem sagens
+  const sagstal = laest ? laest.stemmer.filter((v) => v.slags === "sag" && v.tal).map((v) => `${v.tal.for}-${v.tal.imod}`) : [];
+  const kkTal = () => { const t = stemmetal(beslutning.slice(Math.max(0, beslutning.indexOf(udfaldTekst.slice(0, 60))))); return t && new Set(sagstal).size < 2 && passerTal(etiket, t) ? t : null; };
+  // Partiernes stemmer står lige efter afgørelsen: "For: Ø, F og A\nImod: Å" eller "For stemte: …\nImod stemte: …"
+  const hovedAfst = !erKK(s) ? taelt && { for: hovedstemme.for?.hvem || [], imod: hovedstemme.imod?.hvem || [], undlod: hovedstemme.undlod?.hvem || [] }
+    : udfaldTekst ? afstemninger(beslutning).find((a) => a.om && (udfaldTekst.includes(a.om.slice(0, 40)) || m?.[0].includes(a.om.slice(0, 40)) && udfaldTekst.slice(0, 40) === udenStemmer(m[0].trim()).slice(0, 40))) : null;
+  const navne = (l) => l.map((x) => x.b || x.navn).join(", ");
+  const stemmer = new Set(sagstal).size < 2 && hovedAfst && (hovedAfst.for.length || hovedAfst.imod.length)
+    ? { for: navne(hovedAfst.for), imod: navne(hovedAfst.imod), undlod: navne(hovedAfst.undlod) } : null;
   const laengde = s.afsnit.reduce((n, a) => n + a.tekst.length, 0);
   const vaegt = !erKK(s)
     ? (/^(Byrådet|Kommunalbestyrelsen|Økonomi)/i.test(s.udvalg) ? 3 : /(råd|rådet|nævn)$/i.test(s.udvalg) ? 1 : 2)
@@ -203,19 +249,25 @@ export function berig(s) {
   return {
     ...s, titel, beslutning, udfald: udfaldTekst, stemmer, status, vaegt, score, rutine, dek,
     // Kort beslutning til mails og Min avis, når der ikke er et klart udfald (mest andre kommuner)
-    kortBesl: status === "besluttet" && !udfaldTekst ? udenStemmer(sidsteUdfald(beslutning) || kortBeslutning(beslutning, 180)).replace(/^./, (c) => c.toUpperCase()) : "",
+    kortBesl: status === "besluttet" && !udfaldTekst ? udenStemmer(omSagen || sidsteUdfald(egen) || kortBeslutning(beslutning, 180, erKK(s) ? undefined : taelt)).replace(/^./, (c) => c.toUpperCase()) : "",
     // Statuslinjen på sagssiden uden et klart udfald: beslutningen forkortet, men begynder den med ændringsforslag, den
     // sidste sætning, der siger, hvad der blev besluttet. Før viste Lollands elkedel "Enhedslisten fremsatte følgende
     // ændringsforslag …", og udfaldet ("Sagens oprindelige indstilling: Godkendt.") blev skåret væk efter 520 tegn.
     statusTekst: status === "besluttet" && !udfaldTekst ? (() => {
-      const k = kortBeslutning(beslutning).replace(/^(?:[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/, "");
-      return /ændringsforslag/i.test(k.slice(0, 80)) && sidsteUdfald(beslutning) || k;
+      if (omSagen) return `${omSagen}${taelt && !/\d+\s+(?:for|i?mod|stemmer)\b/i.test(omSagen) ? ` ${taelt.for} stemte for, ${taelt.imod} imod${taelt.undlod ? ` og ${taelt.undlod} undlod at stemme` : ""}.` : ""}`;
+      const k = kortBeslutning(erKK(s) ? beslutning : udenHistorik(beslutning), 520, erKK(s) ? undefined : taelt).replace(/^(?:[xX]\s+)*Supplerende sagsfremstilling(?:\s+[xX]\b)*\s*/, "");
+      if (!/ændringsforslag/i.test(k.slice(0, 80))) return k;
+      // Kun ændringsforslaget er afgjort i teksten (Varde sætter krydser i en tabel, der ikke kan læses): så siger siden det og
+      // viser hverken forslagets ordlyd eller et mindretals udtalelse, som var de beslutningen
+      return sidsteUdfald(egen) || (laest.side === "nej" && !laest.klar && !laest.sideJa && !/\bbeslut(?:tede|ter|tet)\b/i.test(beslutning) ? "Ændringsforslaget faldt. Referatet siger ikke klart, hvad der så blev besluttet." : k);
     })() : "",
     // Stemmetallet hentes fra selve afgørelsen; tidligere afstemninger i referatet kan være om ændringsforslag
-    tal: status === "besluttet" && /stemmer mod/i.test(udfaldTekst) ? stemmetal(beslutning.slice(m.index)) : null,
+    tal: !erKK(s) ? taelt : status === "besluttet" && /stemmer i?mod/i.test(udfaldTekst) ? kkTal() : null,
     emner: emnerFor(`${titel} ${dek}`), emnerTitel: emnerFor(titel),
     punkter: indstillingPunkter(indst), videre: videreTil(indst), naeste: videre ? saetninger(videre.tekst, 260) : "",
-    afstemninger: s.type === "referat" ? afstemninger(beslutning) : [],
+    afstemninger: s.type !== "referat" ? [] : erKK(s) ? afstemninger(beslutning)
+      : (laest?.stemmer || []).map((v) => ({ om: v.om, vandt: v.vandt, aendring: v.slags === "side", tal: v.tal, for: v.for?.hvem || [], imod: v.imod?.hvem || [], undlod: v.undlod?.hvem || [], hoved: v === hovedstemme })),
+    laest, hovedstemme,
     frist: hoeringsfrist(s.afsnit.map((a) => a.tekst).join("\n")), hoering: iHoering(`${indst}\n${videre?.tekst || ""}\n${beslutning}`),
     url: `sag/${slug(s.id)}.html`,
     udvalgUrl: !erKK(s) ? `kommune/${KOMMUNE[s.kommune]?.slug || slug(s.kommune)}/${slug(s.udvalg)}.html`
@@ -265,11 +317,11 @@ const delteHoveder = new Map();
 const rivPapir = (rod) => `<script src="${rod}assets/konto.js" defer></script>
 `; // Riv op-åbningen (papir og lyd) er fjernet 6/12-2026; kun kontoscriptet er tilbage
 const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}${glasMenu({ rod, aktiv: rod === "/" ? "" : aktiv, k: kommune, did: (id) => did(rod, id), esc })}
-<!-- Telefonens hoved (Asger 7/12-2026, én menu): logoet til I dag og kommunen. Fanerne står i glasbjælken nederst og
+<!-- Telefonens hoved (Asger 7/12-2026, én menu): logoet til avisen og kommunen. Fanerne står i glasbjælken nederst og
      Log ind, Skriv dig op og resten under Mig; på computeren afløses hovedet af glaspanelet. -->
 <header class="masthead to">
   <div class="wrap mh-top">
-    <a class="mh-logo" href="${rod}${kommune ? `kommune/${kommune.slug}.html` : "index.html"}" data-idag aria-label="Sagsvagt, I dag">${logo(196, 60)}</a>
+    <a class="mh-logo" href="${rod}${kommune ? `kommune/${kommune.slug}.html` : "index.html"}" data-idag aria-label="Sagsvagt">${logo(196, 60)}</a>
     <details class="mh-edition mere mh-kommune"><summary><b>${esc(kommune?.navn || "København")}</b><br>${aktiv === "forside"
       ? `${esc(ugedag(IDAG).replace(/^./, (c) => c.toUpperCase()))} ${datoTekst(IDAG)}` : "Skift kommune"}</summary><div>${kommuneValg(rod, kommune)}</div></details>
   </div>
@@ -278,7 +330,9 @@ const avishoved = (rod, aktiv, kommune) => `${rivPapir(rod)}${LOGO_SYMBOL}${glas
 const sidefod = (rod) => `<footer class="foot">
   <div class="wrap">
     ${logo(110, 34)}
-    <span>Sagsvagt bygger på kommunernes offentlige dagsordener og referater. Læs altid den originale sag. <a href="${rod}om.html">Om Sagsvagt</a> · ${naarAaben(`<a href="${rod}erhverv.html">Sagsvagt Erhverv</a> · `)}<a href="${rod}boks.html">Sæt Sagsvagt på din hjemmeside</a> · <a href="${rod}privatliv.html">Privatliv</a><br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</span>
+    <p>Sagsvagt bygger på kommunernes offentlige dagsordener og referater. Læs altid den originale sag.</p>
+    <nav aria-label="Om Sagsvagt"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}boks.html">Sæt Sagsvagt på din hjemmeside</a><a href="${rod}salgsbetingelser.html">Salgsbetingelser</a><a href="${rod}privatliv.html">Privatliv</a></nav>
+    <p>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</p>
   </div>
 </footer>
 `;
@@ -305,7 +359,7 @@ async function bygFaelles() {
     // url(%23n) i riv.css) peger på noget i selve billedet og må ikke røres (Testpipeline 8/12-2026: flaget blev sort uden korn).
     .replace(/url\((["'])data:.*?\1\)|url\((["']?)(?![a-z]+:|\/|#|%23)([^)"']+)\2\)/gi, (hel, _d, q, u) => u === undefined ? hel : `url(${q}/${f.slice(0, f.lastIndexOf("/") + 1)}${u}${q})`)))).join("\n")}</style>\n`;
   await writeFile(join(ROD, "del", "vagt-stil-foer.html"), await indlejr(["assets/fonts/montserrat.css", "assets/riv.css"]));
-  await writeFile(join(ROD, "del", "vagt-stil-efter.html"), await indlejr(["assets/forside.css", "assets/stilren.css"]));
+  await writeFile(join(ROD, "del", "vagt-stil-efter.html"), await indlejr(["assets/forside.css", "assets/stilren.css", "assets/gadesoeg.css"]));
   // Prøveside til at tjekke, at serveren sætter filerne ind: https://sagsvagt.dk/del/proeve.html skal vise sidefoden
   await writeFile(join(ROD, "del", "proeve.html"), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Prøve</title>\n<!--#include virtual="/del/fod.html" -->\n`);
   console.log(`Fælles filer: ${delteHoveder.size} avishoveder og én sidefod i del/ (${FAELLES ? "siderne bruger dem" : "siderne bruger dem ikke endnu"})`);
@@ -341,11 +395,11 @@ html.laast .ll-smag,html.smag .ll-mur,html.smag .ll-luk{display:none}
 .ll-luk{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
 .ll-luk:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
 .ll-mail{margin-top:22px;padding-top:20px;border-top:1px solid var(--kant,rgba(14,15,20,.1));text-align:left}
-.ll-mail>label:not(.ll-ja){display:block;margin:0 4px 10px;font-weight:600;font-size:.9375rem}
+.ll-mail>label:not(.ll-ja){display:block;margin:0 4px 8px;font-weight:600;font-size:.9375rem}
 .ll-rad{display:flex;gap:8px}
 .ll-rad input{flex:1;min-width:0;height:46px;padding:0 16px;border:0;border-radius:999px;background:var(--flade-2,#F6F3EE);box-shadow:inset 0 0 0 1px var(--kant,rgba(14,15,20,.12));color:inherit;font:inherit}
 .ll-rad button{height:46px;padding:0 18px;border:0;border-radius:999px;background:var(--vin,#8A2430);color:var(--paa-vin,#FCFBF8);font:600 1rem ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;cursor:pointer}
-.ll-ja{display:flex;gap:10px;align-items:flex-start;margin:12px 4px 0;font-size:.8125rem;line-height:1.4;color:var(--graa,#56535A);cursor:pointer}
+.ll-ja{display:flex;gap:10px;align-items:flex-start;margin:8px 4px 0;font-size:.8125rem;line-height:1.4;color:var(--graa,#56535A);cursor:pointer}
 .ll-ja input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--vin,#8A2430)}
 .ll-svar{margin:10px 4px 0;font-size:.875rem;font-weight:600}.ll-svar:empty{display:none}.ll-svar.fejl{color:var(--vin,#8A2430)}
 .login-lag a:focus-visible,.login-lag button:focus-visible,.login-lag input:focus-visible{outline:3px solid var(--vin,#8A2430);outline-offset:2px}
@@ -463,7 +517,7 @@ function afstemning(s) {
 // beslutningen, når den er forkortet. Bruges i "Kort fortalt" og i Status og næste skridt på sagssiden (avis/sagsside.mjs).
 export function statusDel(s) {
   if (s.status !== "besluttet") return { tekst: "", link: "" };
-  const tekst = s.resumeStatus || s.udfald || s.statusTekst || kortBeslutning(s.beslutning);
+  const tekst = s.resumeStatus || s.udfald || s.statusTekst || kortBeslutning(s.beslutning, 520, erKK(s) ? undefined : s.tal);
   return { tekst, link: s.resumeStatus ? `<span class="kf-forkortet"><a class="kf-mere-link" href="#beslutning">Læs hele beslutningen</a></span>` : helBeslutning(s, tekst) };
 }
 // Kort fortalt: forslaget, hvem der beslutter, hvornår, status og næste skridt, øverst på sagen
@@ -473,7 +527,7 @@ export function kortFortalt(s) {
   r.push(["Hvem", `${esc(erKK(s) ? hvorNavn(s.udvalg) : `${s.udvalg}, ${kommunensNavn(s)}`)}${s.videre ? `<span class="kf-videre">Går videre til ${esc(s.videre)}</span>` : ""}`]);
   r.push(["Hvornår", `${stor(ugedag(s.dato))} ${datoTekst(s.dato)}`]);
   r.push(["Status", s.status === "besluttet" ? `<b class="status besluttet">Besluttet.</b> ${esc(statusDel(s).tekst)}${statusDel(s).link}`
-    : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Politikerne tager stilling til sagen på mødet.` : `<b class="status">Behandlet.</b> Politikerne har haft sagen på mødet, men kommunen har ikke lagt beslutningen ud endnu.`]);
+    : s.status === "kommer" ? `<b class="status kommer">På dagsordenen.</b> Politikerne tager stilling til sagen på mødet.` : `<b class="status">Behandlet.</b> ${s.type === "referat" ? "Politikerne har haft sagen på mødet, men vi kunne ikke læse beslutningen i referatet." : "Politikerne har haft sagen på mødet, men vi har ikke fået referatet endnu."}`]);
   if (s.naeste) r.push(["Næste skridt", esc(s.naeste)]);
   // Mærket og kilden (Asger 9/12-2026, efter citymeetings.nyc): "AI-resumé" ved overskriften, når teksten er skrevet med AI,
   // og nederst én linje med det præcise punkt hos kommunen. Uden resumé er teksten kommunens egen, og så står kun kilden.
@@ -484,20 +538,22 @@ export function kortFortalt(s) {
 
 // Beslutningen i kort form, når der ikke er et klart udfald ("Indstillingen blev godkendt …"). Lokaludvalg skriver ofte
 // først, hvem der forlod mødet, og bagefter lange navnelister; noterne springes over, og listerne bliver til tal.
-const PROCEDURE = /forlader mødet|forlod mødet|forlader lokalet|deltog ikke|deltager ikke|var fraværende|er fraværende|inhabil|ankom|kom til mødet|deltog fra|deltog under|(?:deltog|deltager|mødt|indkaldt) som stedfortræder|som stedfortræder deltog|ikke til stede|ej til stede/i;
-const LISTE = /^(?:følgende stemte for|for stemte|stemte for|for|imod stemte|stemte imod|imod|undlader|undlod(?: at stemme)?|hverken for eller imod)\s*:\s*/i;
+const PROCEDURE = /forlader mødet|forlod mødet|forlader lokalet|deltog ikke|deltager ikke|var fraværende|er fraværende|inhabil|ankom|kom til mødet|deltog fra|deltog under|(?:deltog|deltager|mødt|indkaldt) som stedfortræder|som (?:stedfortræder|suppleant) delt(?:og|ager)|deltog i mødet som|(?:mødte|deltog) som (?:stedfortræder|suppleant)|som (?:stedfortræder|suppleant) for|ikke til stede|ej til stede|^afbud fra\b|\b(?:er|var) afbud fra\b|^i stedet (?:deltog|deltager|mødte|møder)\b|i stedet deltog|delt(?:og|ager) i stedet|(?:havde|har) (?:meldt )?(?:forfald|afbud)|ikke tilstede|ikke var til stede|fraværende med afbud|ønsker sin habilitet prøvet/i;
+const LISTE = /^(?:følgende stemte for|for stemte|stemte for|for|imod stemte|stemte imod|imod|undlader|undlod(?: at stemme)?|hverken for eller imod)(?:\s*\(?\d{1,2}\)?)?\s*:\s*/i;
 // En linje med kun navne og partibogstaver: "Peter Munch (V)." eller "Henriette Døssing (C), Susanne Due Kristensen (A) og Dan Riise (V)."
-const NAVNELINJE = /^(?:[A-ZÆØÅ][\wæøåÆØÅéü.-]*(?:\s+[A-ZÆØÅ][\wæøåÆØÅéü.-]*)*(?:\s*\([A-ZÆØÅ]{1,2}\))?(?:,\s*|\s+og\s+)?)+\.?$/;
+const NAVNELINJE = /^(?:[A-ZÆØÅ][\wæøåÆØÅéü.-]*(?:\s+[A-ZÆØÅ][\wæøåÆØÅéü.-]*)*(?:\s*\([A-ZÆØÅ]{1,2}\))?(?:,\s*|\s+og(?:\s+|$))?)+\.?$/;
 // En sætning, der siger, hvad der blev besluttet, er aldrig en mødenote, selvom den nævner inhabilitet eller stedfortrædere
-const AFGOERELSE = /\b(godkend|vedt[ao]g|anbefal|tiltr[æå]d|forkast|efterretning|besluttede|udsæt|af dagsordenen|beslutningsdygtig|udgår|trukket)/i;
-function kortBeslutning(t, max = 520) {
+const AFGOERELSE = /\b(godkend|vedt[ao]g|anbefal|tiltr[æå]d|forkast|efterretning|besluttede|udsæt|udsat\b|af dagsordenen|beslutningsdygtig|udgår|trukket)/i;
+// optalt: afstemningen om selve sagen, når den er læst (de andre kommuner), eller null, når tallene ikke kendes. Uden optalt tælles
+// Københavns navnelister her.
+function kortBeslutning(t, max = 520, optaltTal) {
   const tal = { for: new Set(), imod: new Set(), undlod: new Set() };
   const lister = { for: 0, imod: 0, undlod: 0 }; // flere lister af samme slags = flere afstemninger, så tæller vi ikke
   let liste = null, note = false;
   const linjer = [];
   // En sætning, der fortsætter på næste linje ("Harun Avdal (A) var\nmødt som stedfortræder"), samles først, så noten kan
   // springes over som én sætning
-  t = t.replace(/([^.!?:\n])[ \t]*\n[ \t]*(?=[a-zæøå])/g, "$1 ");
+  t = t.replace(/([^.!?:\n])[ \t]*\n[ \t]*(?=[a-zæøå(])/g, "$1 ").replace(/(?:,?[ \t]*(?:\p{Lu}[\p{L}.-]*[ \t]+){1,4}|[ \t]*)\((?:Stedfortræder|Suppleant):[^)\n]*\),?/gu, "").replace(/^[ \t]*UDVALGTE[ \t]*$/gm, "");
   for (const l of t.split("\n").map((x) => x.trim())) {
     const m = l.match(LISTE);
     if (m) {
@@ -513,21 +569,29 @@ function kortBeslutning(t, max = 520) {
     liste = null;
     // Mødenoter som "Fraværende: Henrik Hertz (C)" eller "Afbud: …" er ikke en del af beslutningen
     // Navnelisten kan fortsætte på næste linje ("Fraværende:\nPeter Munch (V)."), og den springes også over
-    if (/^(?:fraværende|afbud|ikke til stede|ej til stede|stedfortrædere?)\b[^:]{0,30}:|^stedfortræder\b/i.test(l)) { note = /:\s*$/.test(l) ? "tom" : "liste"; continue; }
+    if (/^(?:fraværende|fravær|afbud|forfald|ikke til ?stede|ej til ?stede|stedfortrædere?)\b[^:]{0,60}:|^stedfortræder\b/i.test(l)) { note = /:\s*$/.test(l) ? "tom" : "liste"; continue; }
+    // Skive og Varde skriver "Fraværende" uden kolon på en linje for sig, og Faaborg-Midtfyn "Afbud Kim, Steen, Marianne"
+    if (/^(?:fraværende|fravær|afbud)(?: med afbud)?$/i.test(l)) { note = "tom"; continue; }
+    if (/^(?:fraværende|afbud) \p{Lu}/iu.test(l) && NAVNELINJE.test(l.replace(/^\p{L}+ /u, "")) && !AFGOERELSE.test(l)) { note = "liste"; continue; }
     // Kun navne (med partibogstav, eller lige efter en overskrift som "Fraværende:" uden navne), aldrig en afgørelse
     if (note && NAVNELINJE.test(l) && !AFGOERELSE.test(l) && (note === "tom" || /\([A-ZÆØÅ]{1,2}\)/.test(l))) continue;
+    // Navne, der ikke hører til en sætning: "Drøftet." og så "Maja Højgaard (A), John Hansen (A), …"
+    if (/\([A-ZÆØÅ]{1,2}\)/.test(l) && NAVNELINJE.test(l) && /[.!?]$/.test(linjer.at(-1) || "")) continue;
+    if (/^Rådets\/Udvalgets beslutning$/i.test(l)) continue; // Region Østdanmarks overskrift
     note = false;
     // Sætning for sætning, for beslutningen og noten kan stå på samme linje ("Tiltrådte indstillingen. X deltog ikke.")
     // (et forbogstav som "Stefan S. Madsen" slutter ikke en sætning)
-    const ren = l.split(/(?<=[^A-ZÆØÅ][.!?])\s+/).filter((x) => !(PROCEDURE.test(x) && x.length < 200 && !AFGOERELSE.test(x))).join(" ");
-    if (ren) linjer.push(ren);
+    const ren = l.split(/(?<=[^A-ZÆØÅ][.!?])\s+/).filter((x) => !(PROCEDURE.test(x) && x.length < 200 && !AFGOERELSE.test(x) && !/^orientering|\borienterede\b|\boplyste\b/i.test(x))).join(" ");
+    if (ren && !(ren !== l && NAVNELINJE.test(ren))) linjer.push(ren); // "Mark Hjorth (O)." er tilbage, når "I stedet deltog …" er væk
   }
+  const tekst = saetninger(linjer.join("\n").replace(/\n{2,}/g, "\n").trim().replace(/^[:;,]\s*/, ""), max).replace(/,\s*$/, "").replace(/([^.!?…:”"])$/, "$1.");
   // Partiforkortelser ("For: A, B, Ø") er ikke navnelister; dem viser afstemningen i forvejen
-  const navne = (s) => [...s].filter((n) => n.length > 3);
-  const n = { for: navne(tal.for).length, imod: navne(tal.imod).length, undlod: navne(tal.undlod).length };
-  const tekst = saetninger(linjer.join("\n").replace(/\n{2,}/g, "\n").trim(), max).replace(/([^.!?…:”"])$/, "$1.");
+  const navne = (l) => [...l].filter((n) => n.length > 3 && !/^ingen\.?$/i.test(n)).length;
+  // Begge lister skal være der, og hver kun én gang: uden listen over dem, der stemte imod, ved vi ikke, hvor mange de var
+  const n = optaltTal !== undefined ? optaltTal : lister.for === 1 && lister.imod === 1 && lister.undlod < 2 && navne(tal.for) + navne(tal.imod) > 2
+    ? { for: navne(tal.for), imod: navne(tal.imod), undlod: navne(tal.undlod) } : null;
   // Står stemmetallet allerede i teksten ("6 for, 1 imod", "med 10 stemmer mod 1"), tæller vi ikke selv
-  const optalt = n.for + n.imod + n.undlod > 2 && Math.max(...Object.values(lister)) === 1 && !/\d+\s+(for|imod|stemmer)\b/i.test(tekst)
+  const optalt = n && !/\d+\s+(for|imod|stemmer)\b/i.test(tekst)
     ? ` ${n.for} stemte for, ${n.imod} imod${n.undlod ? ` og ${n.undlod} undlod at stemme` : ""}.` : "";
   return (tekst + optalt).trim();
 }
@@ -586,6 +650,8 @@ const vagtBoks = (rod, fra = "", kommune = "") => {
 // "Hvad kan du gøre?": kun det, sagen og reglerne dækker. Byrådets møder er offentlige (styrelseslovens § 10),
 // udvalgenes er lukkede (§ 20). Høringsfristen står i sagen. Uden noget at gøre vises boksen ikke.
 // Nogle kommuner sætter navnet foran ("Herning Byråd", "Odense Byråd")
+// Åbne høringer og de sager, de hører til (avis/hoering-sag.json). avis/naerhed.mjs henter høringerne
+const HOERINGER = await Promise.all([readFile(join(ROD, "assets", "naerhed.json"), "utf8"), readFile(join(ROD, "avis", "hoering-sag.json"), "utf8")]).then(([n, k]) => { const kob = JSON.parse(k); return (JSON.parse(n).hoeringer || []).filter((h) => kob[h.id] && h.start && h.frist).map((h) => ({ ...h, re: new RegExp(kob[h.id], "i") })); }).catch(() => []);
 const BYRAAD = /^(Borgerrepræsentationen|Kommunalbestyrelsen|Byrådet)$|Byråd$/i;
 function hvadKanDuGoere(s) {
   const web = KOMMUNE[s.kommune || "København"]?.web || "https://www.kk.dk/";
@@ -594,14 +660,15 @@ function hvadKanDuGoere(s) {
   const hoering = erKK(s) ? "https://blivhoert.kk.dk" : web;
   const naar = `${ugedag(s.dato)} ${datoTekst(s.dato)}`;
   // Ældre sager er sandsynligvis afgjort videre oppe eller færdighørt, så dér lover vi ikke noget
-  const siden = (Date.parse(IDAG) - Date.parse(s.dato)) / 864e5, forkastet = /forkast|afvist|ikke godkendt/i.test(s.udfald || "");
-  const r = [];
+  const siden = (Date.parse(IDAG) - Date.parse(s.dato)) / 864e5, forkastet = !!s.laest?.nej && !s.laest.ja && !s.laest.anbefalet; // sagen selv, ikke et ændringsforslag (avis/udfald.mjs)
+  const r = [], aabenH = erKK(s) && HOERINGER.find((h) => s.dato >= new Date(Date.parse(h.start) - 75 * 864e5).toISOString().slice(0, 10) && s.dato <= h.frist && h.start <= IDAG && h.frist >= IDAG && h.re.test(`${s.titel} ${s.kommunensTitel || ""}`));
   // "Alle kan svare" kun, når sagen selv siger offentlig høring; mange høringer er kun for bestemte parter (fx skolebestyrelser)
   const offentlig = /offentlig\s+høring/i.test(s.afsnit.map((a) => a.tekst).join(" "));
-  if (s.frist && s.frist >= IDAG) r.push(offentlig
+  if (aabenH && !forkastet) r.push(["Svar i høringen", `Høringen er åben. Du kan svare til og med ${ugedag(aabenH.frist)} ${datoTekst(aabenH.frist)} på <a href="${esc(aabenH.url)}" rel="nofollow">Bliv hørt</a>.`]);
+  else if (s.frist && s.frist >= IDAG) r.push(offentlig
     ? ["Svar i høringen", `Alle kan sende et høringssvar, før forslaget bliver endeligt vedtaget. Fristen er ${ugedag(s.frist)} ${datoTekst(s.frist)}, og du svarer på ${lnk(hoering)}.`]
     : ["Høringsfrist", `Sagen nævner en høringsfrist ${ugedag(s.frist)} ${datoTekst(s.frist)}. Læs i sagen, hvem høringen er for.`]);
-  else if (s.hoering && offentlig && !s.frist && siden <= 60 && !forkastet) r.push(["Hold øje med høringen", `Forslaget lægger op til en offentlig høring. Når den åbner, kan alle sende et høringssvar på ${lnk(hoering)}.`]);
+  else if (s.hoering && offentlig && !s.frist && siden <= 60 && !forkastet) r.push(["Sig din mening i høringen", `Forslaget lægger op til en offentlig høring, hvor alle kan svare. Se, om den er åben, på ${lnk(hoering)}.`]);
   if (s.status === "kommer") {
     if (BYRAAD.test(s.udvalg)) r.push(["Sid med til mødet", `Byrådets møder er offentlige, så du kan selv sidde med, når sagen behandles ${naar}.`]);
     else if (erLokaludvalg(s.udvalg)) r.push(["Mød op", `Lokaludvalgets møder er som regel åbne for alle i bydelen. Sagen behandles ${naar}.`]);
@@ -664,10 +731,52 @@ function udenVersaler(t, tekst = "") {
   return u.replace(/^./, (c) => c.toUpperCase());
 }
 
-export const kommuneTitel = (t, nummereret, tekst) => {
+// Punktnumre og koder, som kun er kommunens egen orden i titlerne (22/12-2026: 1.000 titler begyndte med "5. ", og 1.400 endte
+// på "(B)"). koder: bogstavkoder sidst i titlen, som kommunen bruger fast (Slagelse, Vejen, Ikast-Brande: B, D, E, O, C; Struer og
+// Ringsted: ØK, SA, KU, BU). Partibogstaver i enkelte titler ("Vivi Nør Jacobsen (F)") er ikke faste og bliver stående.
+// punktnumre: kommunen nummererer mange af titlerne. "1. behandling" og "2. budgetopfølgning" er ikke punktnumre.
+const ORDENSTAL = /^\d+\.\s+(?:(?:og|-|–)\s*\d+\.\s+)?(?:behandling|budget(?:opfølgning|revision|kontrol|seminar|forslag|vurdering|reguler)|kvartal|halvår|total|økonomi|opfølgning|bevilling|delår|etape|udkast|runde|revision|regnskab|version|prioritet|fase|forhandling|år|samling|møde|rettelse|tillæg|finansiel|status(?:redegørelse|rapport)|forventet|forventede|klasse|del\b|jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)/i;
+const SLUTKODE = /\s+\(([A-ZÆØÅ]{1,2})\)\s*$/;
+// Sagens vej gennem udvalgene sidst i titlen: "– TU-ØU-KB" (Samsø), "(TMK - ØK - BY)" (Struer), "(ULBTM, SKFU)" (Ringsted) og "– ØU"
+// (Høje-Taastrup). Et udvalg ender på U eller er ØK, KB eller BY. En enkelt kode skæres kun fra, når kommunen bruger den igen og
+// igen, og når titlen ikke selv forklarer den: "Særligt Tilrettelagt Ungdomsuddannelse (STU)" og "(BNBO)" bliver stående.
+const UDVALGSVEJ = /(?:\s+[-–]\s*|\s*\(\s*)([A-ZÆØÅ]{2,6}(?:\s*[-–\/,]\s*[A-ZÆØÅ]{2,6})*)\s*\)?\s*$/;
+const erUdvalg = (k) => (/U$/.test(k) && !/^(?:STU|FGU|EGU|EU)$/.test(k)) || /^(?:ØK|KB|BY|BR)$/.test(k);
+const forklaret = (foran, k) => { const f = (foran.match(/[A-Za-zÆØÅæøå]+/g) || []).slice(-k.length).map((o) => o[0].toUpperCase()).join(""); return f === k; };
+// Egedal, Stevns og Rudersdal skriver sagstypen bagest ("… - beslutning"). Er der næsten intet foran ("UNESCO - orientering"), bliver den stående
+const udenType = (t) => { const u = t.replace(/\s+[-–]\s*(?:beslutning|orientering|drøftelse|genoptagelse)\s*$/i, ""); return u.length > 11 ? u : t; };
+export const titelRegler = (titler) => {
+  titler = titler.map(udenType);
+  const n = {}, enkelt = {}, antal = titler.length || 1;
+  for (const t of titler) { const k = t.match(SLUTKODE)?.[1]; if (k) n[k] = (n[k] || 0) + 1; }
+  for (const t of titler) { const k = t.match(UDVALGSVEJ)?.[1]; if (k && /^\p{L}+$/u.test(k)) enkelt[k] = (enkelt[k] || 0) + 1; }
+  return { koder: new Set(Object.entries(n).filter(([, a]) => a >= 12 && a >= 0.025 * antal).map(([k]) => k)),
+    udvalg: new Set(Object.entries(enkelt).filter(([k, a]) => a >= 5 || (a >= 2 && erUdvalg(k))).map(([k]) => k)),
+    punktnumre: titler.filter((t) => /^\d+\.\s/.test(t) && !ORDENSTAL.test(t)).length > 0.08 * antal };
+};
+export const kommuneTitel = (t, nummereret, tekst, { koder = null, udvalg = null, punktnumre = false, punkt = 0 } = {}) => {
+  const nr = +(t.match(/^(\d+)\.\s/)?.[1] || 0), kode = t.match(SLUTKODE)?.[1];
+  if (nr && (punktnumre || nr === punkt) && !ORDENSTAL.test(t)) nummereret = true;
+  if (kode && koder?.has(kode)) t = t.replace(SLUTKODE, "");
+  // " *" og "#" er kommunens mærke for et bilag eller en lukket del, og "(20 min. kl. 13.35-13.55)" er dagsordenens tidsplan
+  const rens = (x) => x.replace(/\s*[*#¤]+\s*$/, "").replace(/\s*\(?(?:\d{1,3}\s*min\.?\s*,?\s*)?[Kk]l\.?\s*\d{1,2}[.:]\d{2}(?:\s*[-–]\s*\d{1,2}[.:]\d{2})?\s*\)?\s*$/, "").replace(/\s*\(\d{1,3}\s*min\.?\)\s*$/i, "");
+  const helt = t; t = udenType(rens(t));
+  const vej = t.match(UDVALGSVEJ), led = vej?.[1].split(/\s*[-–\/,]\s*/) || [], foran = vej ? t.slice(0, vej.index) : "";
+  if (foran.length > 5 && (led.length > 1 ? led.every((k) => erUdvalg(k) || udvalg?.has(k)) : led.length && udvalg?.has(led[0]) && !forklaret(foran, led[0]))) t = foran;
+  // "Orientering (ÆOS)" og "Evt. - kl. 16:20" bliver stående: uden tilføjelsen er det mødeteknik, og så forsvandt en side, der er udgivet
+  const ud = rensTitel(t, nummereret, tekst);
+  if (t === helt || !STOEJ.test(ud)) return ud;
+  const hel = rensTitel(helt, nummereret, tekst); return STOEJ.test(hel) ? ud : hel;
+};
+const rensTitel = (t, nummereret, tekst) => {
   let u = udenVersaler(nummereret ? t.replace(/^\d+\.\s+/, "") : t, tekst);
+  u = u.replace(/^(?:Beslutning|Orientering|Drøftelse|Indstilling|Efterretning)\.\s+(?=[A-ZÆØÅ])/, "")
+    // Klokkeslæt foran ("17.05 - 17.25 Handicappolitik", "Kl. 10.30 - Status på …") og en parentes, der er klippet over ("… (B9")
+    .replace(/^(?:[Kk]l\.?\s*)?\d{1,2}[.:]\d{2}\s*(?:[-–]\s*(?:[Kk]l\.?\s*)?\d{1,2}[.:]\d{2})?\s*[-–:.]?\s+(?=[A-ZÆØÅ])/, "").replace(/\s*\([^)]{0,4}$/, "");
   u = u.replace(/^[A-ZÆØÅ]\s+[-–]\s+/, "").replace(/^(?:Beslutningssag|Orienteringssag|Drøftelsessag|Temasag)\s*:\s*/i, "").replace(/^Beslutning\s*[-–;:]\s+/, "")
     .replace(/\s*\((?:Beslutning|Orientering|Drøftelse|Godkendelse|Indstilling)\)\s*$/i, "")
+    // Allerød skriver "Genoptagelse: Beslutning – …" foran og "Genoptagelse" bagved
+    .replace(/^Genoptagelse\s*[.:]\s*(?:Beslutning\s*(?:[-–:]\s*)?)?(?=\S{3})/i, "").replace(/\s*\((?:genoptagelse|genoptaget)\)\s*$|\s+Genoptagelse\s*$/i, "").replace(/[\s,;:–-]+$/, "")
     .replace(/\s+[-–]\s+(?:\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4})\s*$/, "")
     .replace(/\s+[-–]\s+(?:ØU|TU|KB|BR|PMU|ISU|ÆSU|FKU|SBU|BMU|ByR|KMU|BU|SU|EU|AU)\s*$/, "");
   return u.trim() || t;
@@ -692,7 +801,8 @@ async function main() {
       for (const s of sg) { const k = s.titel.replace(/^\d+\.\s+/, "").match(KODE)?.[1]; if (k) n[k] = (n[k] || 0) + 1; }
       KODER.set(sg[0].kommune, new Set(Object.keys(n).filter((k) => n[k] >= 3)));
     }
-    alle.push(...(f === "kk.json" ? sg : sg.map((s) => ({ ...s, titel: kommuneTitel(s.titel, nummereret, (s.afsnit || []).map((a) => a.tekst).join("\n")), afsnit: (s.afsnit || []).map((a) => ({ ...a, tekst: udenFordeling(a.tekst) })) }))));
+    const regler = titelRegler(sg.map((s) => s.titel));
+    alle.push(...(f === "kk.json" ? sg : sg.map((s) => ({ ...s, titel: kommuneTitel(s.titel, nummereret, (s.afsnit || []).map((a) => a.tekst).join("\n"), { ...regler, punkt: +(s.id.match(/-(\d+)$/)?.[1] || 0) }), afsnit: (s.afsnit || []).map((a) => ({ ...a, tekst: udenFordeling(a.tekst) })) }))));
   }
   const red = await laesRedaktion();
   const FORENKLET = await laesForenklet(); // "Forklar sagen enkelt" (avis/forenklet.mjs)
@@ -703,6 +813,7 @@ async function main() {
   // har kortere tekst end dagsordenen (så linket i en lektion eller en mail ikke giver fejl 404)
   const tidligere = await tidligereSider(join(ROD, "sag"));
   const alleSager = alle.filter((s) => publicerbar(s) || (tidligere.has(slug(s.id)) && udgivetFoer(s))).map(berig).map((s) => {
+    s = { ...s, titel: s.titel.replace(/^B-sag\b[.:]?\s*(?=\p{L})/u, "").replace(/\s*[-–]\s*EFTER HØRING\s*$/, "") }; // kommunens egne mærker siger ikke læseren noget
     const r = red.sager?.[s.id];
     return medResume(r?.overskrift ? { ...s, kommunensTitel: s.titel, titel: r.overskrift.trim(), dek: (r.underrubrik || s.dek).trim() } : s, RESUME);
   }).sort((a, b) => b.dato.localeCompare(a.dato) || a.nr - b.nr);
@@ -721,28 +832,40 @@ async function main() {
   // Natkortet bag referatet på sagssiden: kommunens eget (assets/natkort/<slug>.jpg); regionerne har intet og får den mørke flade
   const NATKORT = new Set((await readdir(join(ROD, "assets", "natkort"))).filter((f) => f.endsWith(".jpg")));
   const natkort = (s) => { const k = erKK(s) ? "koebenhavn" : KOMMUNE[s.kommune]?.slug; return k && NATKORT.has(`${k}.jpg`) ? `/assets/natkort/${k}.jpg` : ""; };
-  const H = { ROD, IDAG, SITE_URL, esc, side, sagsside, statusDel, natkort, kicker, emneLinks, hvorNavn, stor, kortDato, datoTekst, ugedag, slug, saetninger, erLokaludvalg, bydel, vagtBoks, notits, topHistorie, sagGitter, flereListe, EMNER, MDR, d };
+  const H = { ROD, IDAG, SITE_URL, esc, side, sagsside, statusDel, udfaldOrd: (s) => { const { tekst } = statusDel(s); return udfaldOrd(s, /\p{L}{3}/u.test(tekst) ? tekst : ""); }, natkort, kicker, emneLinks, hvorNavn, stor, kortDato, datoTekst, ugedag, slug, saetninger, erLokaludvalg, bydel, vagtBoks, notits, topHistorie, sagGitter, flereListe, EMNER, MDR, d };
   const { prSted, stederFor } = await findSteder(sager, ROD); // gader, pladser og parker (avis/steder.mjs)
   // Grafik: plankort (lokalplaner), stedkort (gader og steder), luftfoto (kun med nøgle), godkendte læserfotos.
-  // Øverst på sagen står plankortet, ellers stedkortet, ellers emnets illustration (assets/emner/).
+  // Hvad der står øverst på sagen, vælger avis/billedvalg.mjs.
   const plankort = await bygPlankort(alleSager, H, KOMMUNE);
   const stedKort = await bygStedkort(alleSager, H, KOMMUNE, (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []));
-  // Billedet til Min avis (b i sager.json): plankort, stedkort eller emnets tegning i sagens faste variant
-  H.billedeFil = (s) => plankort.get(s.id)?.fil || stedKort.get(s.id)?.fil || emneFil(s);
+  // Billedet øverst på sagen og i listerne (avis/billedvalg.mjs, Asger 21/12-2026): plankortet, ellers et af Asgers fotos,
+  // et tjekket frit billede (identitet/billeder-sager.json) eller kortet over stedet; de sidste kommer på billedlisten
+  const BV = lavBilledvalg({ ROD, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE });
+  await BV.forbered(alleSager);
+  const billedeSti = (s) => BV.valg(s).fil;
+  H.billedeFil = billedeSti; // b i sager.json (Min avis)
   const luftfotos = await bygLuftfotos(plankort, H), laeserfotos = await laesLaeserfotos(ROD);
-  const billedeSti = (s) => plankort.get(s.id)?.fil || stedKort.get(s.id)?.fil || emneFil(s);
   H.billedeSti = billedeSti;
-  H.stedkort = (s) => (plankort.get(s.id)?.fil ? null : stedKort.get(s.id)?.fil ? stedKort.get(s.id) : null); // forsidens kortlinje (avis/forside.mjs)
+  H.stedkort = (s) => (BV.valg(s).type === "kort" && stedKort.get(s.id)?.fil === BV.valg(s).fil ? stedKort.get(s.id) : null); // forsidens kortlinje (avis/forside.mjs)
   H.plankort = plankort; // kommunernes forsider (avis/kommuner.mjs → nyForside)
   // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)
-  const topBillede = (s, rod) => (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`);
+  // Slået fra (avis/samlet.json: sagsbilleder) står det samme billede som før det nye design, så sagssiderne ikke skal lægges op igen
+  const topFoer = (s, rod) => stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`;
+  const topBillede = (s, rod) => (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || (!SAGSBILLEDER ? topFoer(s, rod) : H.stedkort(s) ? stedkortFigur(s, stedKort, rod, esc) : BV.figur(s, rod, esc)));
   const flereBilleder = (s, rod) => luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) + laeserfotoFigur(s, laeserfotos, rod, esc);
   // Listernes miniaturer bruger små udgaver af billedet (avis/smaabilleder.mjs); width/height holder pladsen, til billedet er hentet
   const smaa = await bygSmaa(ROD, sager.map(billedeSti));
   const lilleBillede = (s, rod) => `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" ${smaaAttr(billedeSti(s), rod, smaa)} width="128" height="72" alt="" loading="lazy"></a>`;
   // Sider for sager, der ikke kommer igen, læses, før mappen tømmes, og skrives som "flyttet" efter sagssiderne
   const forsvundne = await gemForsvundne(join(ROD, "sag"), tidligere, new Set(alleSager.map((s) => slug(s.id))));
-  for (const dir of ["sag", "udvalg", "bydel", "emne"]) { await rm(join(ROD, dir), { recursive: true, force: true }); await mkdir(join(ROD, dir), { recursive: true }); }
+  // En lukket kommunes sager kan ingen åbne (.htaccess sender dem til undskyldningen), så de bliver stående, som de er. Ellers skal ~40.000 filer
+  // lægges op igen, hver gang designet ændres, og forsiden venter på dem. De bygges på ny, når kommunen åbner; LUKKEDE_SAGER=1 bygger dem alligevel
+  const [harSide, harDel] = await Promise.all(["sag", "assets/sager"].map(async (m) => new Set(await readdir(join(ROD, m)).catch(() => []))));
+  const laast = new Set(process.env.LUKKEDE_SAGER === "1" ? [] : alleSager.filter((s) => !sagErAaben(s)).map((s) => s.url.slice(4)).filter((f) => harSide.has(f) && harDel.has(f)));
+  const toem = async (m, filer) => { await mkdir(join(ROD, m), { recursive: true }); await Promise.all([...filer].filter((f) => !laast.has(f)).map((f) => rm(join(ROD, m, f), { recursive: true, force: true }))); };
+  if (laast.size) console.log(`${laast.size} sager i lukkede kommuner bliver stående`);
+  await toem("sag", harSide); await toem("assets/sager", harDel);
+  for (const dir of ["udvalg", "bydel", "emne"]) { await rm(join(ROD, dir), { recursive: true, force: true }); await mkdir(join(ROD, dir), { recursive: true }); }
 
   // Forside
   const afholdt = sager.filter((s) => s.status !== "kommer");
@@ -775,6 +898,12 @@ async function main() {
     beskrivelse: "Det, politikerne i Københavns Kommune har besluttet og skal tage stilling til. Fra Borgerrepræsentationen, udvalgene og lokaludvalgene, hentet fra de officielle referater.",
     sti: "index.html", rod: "", indhold: forside, aktiv: "forside", login: true,
   };
+  // Bjarvik: pengene bag byen (avis/selskaber.mjs, 24/12-2026): selskaberne i det seneste års sager. Forsiden, bjarvik.html og appen
+  // læser den samme liste, så et nyt selskab kommer med alle steder, næste gang siden bygges.
+  const selskaber = (VIS_SKAT ? medSkat : (l) => l)(findSelskaber(sager, JSON.parse(await readFile(join(ROD, "avis", "selskaber.json"), "utf8")), { siden: `${+IDAG.slice(0, 4) - 1}${IDAG.slice(4)}` })).map((x) => ({ ...x, tekst: hold(x.tekst) }));
+  await writeFile(join(ROD, "assets", "selskaber.json"), JSON.stringify({ opdateret: IDAG, selskaber }));
+  await writeFile(join(ROD, "bjarvik.html"), side({ titel: "Bjarvik: pengene bag byen – Sagsvagt", beskrivelse: "Selskaberne i Københavns Kommunes egne sager.", sti: "bjarvik.html", rod: "", indhold: selskabsside(selskaber, H.esc) }));
+
   // Avisforsiden i Apple-stil (avis/nyforside.mjs, 6/12-2026). Hovedet (titel, deling, login-laget, besøgstælleren) er det samme som på
   // de andre sider; kun avisens skrift og stilark skiftes ud med assets/avisforside.css. NYFORSIDE=0 giver den gamle forside.
   if (process.env.NYFORSIDE === "0") await writeFile(join(ROD, "index.html"), side(forsideArg));
@@ -783,7 +912,7 @@ async function main() {
     const hoved = gammel.slice(gammel.indexOf("<head>") + 6, gammel.indexOf("</head>")).replace(/<link rel="(preload|stylesheet)"[^>]*>\n?/g, "").trim();
     const jsonFilF = (sti) => readFile(join(ROD, sti), "utf8").then(JSON.parse).catch(() => ({}));
     await writeFile(join(ROD, "index.html"), await nyForside({
-      sager, nyheder, top, idag: IDAG, valg: await jsonFilF("avis/forside.json"), plankort, raab: (s) => red.sager?.[s.id]?.raab, H,
+      sager, nyheder, top, idag: IDAG, selskaber, valg: await jsonFilF("avis/forside.json"), plankort, raab: (s) => red.sager?.[s.id]?.raab, H,
       hoved, krop: loginLag("index.html"), efter: '<script src="assets/konto.js" defer></script>',
     }));
   }
@@ -791,29 +920,37 @@ async function main() {
   // Papirforsiden på sagsvagt.dk (vagt.html): Dagens sag, collagen og seks nye sager (avis/forside.mjs). Skrives i del/ af bygFaelles.
   const jsonFil = (sti) => readFile(join(ROD, sti), "utf8").then(JSON.parse).catch(() => ({}));
   forsidePapir = forsideDele({ sager, gitter, top, idag: IDAG, hoeringer: (await jsonFil("assets/naerhed.json")).hoeringer, valg: await jsonFil("avis/forside.json"), H, flere: unikTitel(nyheder.filter((s) => s !== top && tt(s) !== tt(top))) });
-  // "kommuner læst hver dag" tæller kun kommuner, robotten har hentet de seneste to dage (assets/aktive-kommuner.json bruges også af erhverv.html; kommune/ ryddes af kommuner.mjs)
+  // "kommuner læst hver dag" tæller kun kommuner, robotten har hentet de seneste to dage (kommune/ ryddes af kommuner.mjs)
   const aabneK = await jsonFil("kommune/aabne.json"), opdateret = {};
+  // erhverv.html skriver "N kommuner i arkivet" i kilden, så tallet også passer uden JavaScript (Asger 23/12-2026): hold det lig
+  // antallet af kommuner med sager. tests/unit/erhverv-finish.test.mjs tjekker, at de to er ens.
+  if (Array.isArray(aabneK) && aabneK.length) {
+    const eh = join(ROD, "avis", "erhverv-salg.html"), foer = await readFile(eh, "utf8").catch(() => ""), efter = foer.replace(/(<b class="n-aabne">)\d+(<\/b>)/, `$1${aabneK.length}$2`);
+    if (efter !== foer) await writeFile(eh, efter);
+  }
   for (const k of Array.isArray(aabneK) ? aabneK : []) opdateret[k.slug] = (await jsonFil(`data/${k.slug === "koebenhavn" ? "kk" : k.slug}.json`)).opdateret || "";
   const aktive = aktiveKommuner({ aabne: (Array.isArray(aabneK) ? aabneK : []).filter((k) => erAaben(k.slug)), opdateret, idag: IDAG });
+  H.opdateret = opdateret; // til "Senest hentet 14. december" på kommunernes sider (avis/friskhed.mjs)
   await writeFile(join(ROD, "assets", "aktive-kommuner.json"), JSON.stringify({ antal: aktive.length, dato: IDAG, kommuner: aktive.map((k) => k.slug) }));
   forsidePapir.tal = forsideTal({ sager: alleSager.filter((s) => sagErAaben(s)), kommuner: aktive.length, idag: IDAG });
 
   // Sagssider
   const prUdvalg = new Map();
   for (const s of sager) { if (!prUdvalg.has(s.udvalg)) prUdvalg.set(s.udvalg, []); prUdvalg.get(s.udvalg).push(s); }
-  const vej = sagensVej(sager);
+  const vej = sagensVej(alleSager, H);
   const delebilleder = await bygDelebilleder(sager, H, billedeSti);
-  await rm(join(ROD, "assets", "sager"), { recursive: true, force: true }); await mkdir(join(ROD, "assets", "sager"), { recursive: true });
   // "Mere fra …" under sagen: samme udvalg i samme kommune
   const prKommuneUdvalg = new Map();
   for (const s of alleSager) { const k = `${s.kommune}|${s.udvalg}`; if (!prKommuneUdvalg.has(k)) prKommuneUdvalg.set(k, []); prKommuneUdvalg.get(k).push(s); }
   const seo = sagTitler(alleSager, kommunensNavn); // titel og beskrivelse med kommune, dato og udvalg, så ingen to sagssider er ens (avis/seo.mjs)
   for (const s of alleSager) {
+    if (laast.has(s.url.slice(4))) continue;
     const krop = s.afsnit.filter((a) => a.titel !== "Resumé" && !/beslutning/i.test(a.titel));
     const relateret = prKommuneUdvalg.get(`${s.kommune}|${s.udvalg}`).filter((x) => x !== s).slice(0, 5);
     // Sagssiden som i Nordnet (avis/sagsside.mjs): faner, referatet, status, nøgletal, partierne og hele sagen
     const ss = sagsside(s, {
       esc, idag: IDAG, link: partiLink(s), natkort: natkort(s), forenklet: FORENKLET[s.id]?.type === s.type ? FORENKLET[s.id] : null,
+      vej: vej.get(s.id), udfaldOrd: H.udfaldOrd,
       status: statusDel(s), hvor: erKK(s) ? hvorNavn(s.udvalg) : s.udvalg, sted: kommunensNavn(s), kildeNavn: "kommunens", ugedag, datoTekst,
       overblik: hverdagBoks(s, PERSPEKTIV, esc) + hvadKanDuGoere(s) + vejBoks(s, vej, H) + medieBoks(s, MEDIER) + fejlLink(s),
       partier: forImodBoks(s, PERSPEKTIV, esc),
@@ -888,22 +1025,8 @@ async function main() {
   await writeFile(join(ROD, "udvalg", "index.html"), oversigt("Udvalg i Københavns Kommune", "Borgerrepræsentationen og de stående udvalg.", udvalg, "udvalg", "udvalg", false));
   await writeFile(join(ROD, "bydel", "index.html"), oversigt("Bydele i København", "Hver bydel har et lokaludvalg, som behandler sager om byrum, trafik, puljer og høringer i lokalområdet.", lokal, "bydel", "bydel"));
 
-  // Emnesider
+  // Emnerne (siderne bygges i avis/soegesider.mjs, når assets/sager.json er skrevet)
   const prEmne = Object.fromEntries(Object.keys(EMNER).map((id) => [id, sager.filter((s) => s.emner.includes(id) && !s.rutine)]));
-  const emneChips = (aktivt) => `<ul class="chips">${Object.entries(EMNER).map(([id, e]) => `<li><a href="${id}.html"${id === aktivt ? ' aria-current="page"' : ""}>${esc(e.navn)} <span style="opacity:.6">(${prEmne[id].length})</span></a></li>`).join("")}</ul><script>(function () { var a = document.querySelector(".chips [aria-current]"); if (a) { var r = a.closest(".chips"); r.scrollLeft = a.parentNode.offsetLeft - (r.clientWidth - a.offsetWidth) / 2; } })();</script>`;
-  for (const [id, e] of Object.entries(EMNER)) {
-    await writeFile(join(ROD, "emne", `${id}.html`), side({
-      titel: `${e.navn} – Sagsvagt`, beskrivelse: `Sager om ${e.navn.toLowerCase()} fra byråd, udvalg og lokaludvalg i København.`,
-      sti: `emne/${id}.html`, rod: "../", aktiv: "emne",
-      indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="./">Alle emner</a></p><h1>${esc(e.navn)}</h1><p class="abonner"><a href="../feed/emne-${id}.xml">RSS for ${esc(e.navn.toLowerCase())}</a> · <a href="../boks.html?vis=boks/emne/${id}.html">Sæt på din hjemmeside</a></p>${emneChips(id)}${flereListe(prEmne[id].map((s) => liste(s, true)))}</div></div>`,
-    }));
-  }
-  await writeFile(join(ROD, "emne", "index.html"), side({
-    titel: "Emner – Sagsvagt", beskrivelse: "Find sagerne fra Københavns byråd, udvalg og lokaludvalg efter emne.", sti: "emne/", rod: "../", aktiv: "emne",
-    // Som sektionerne i en avis: hvert emne med sine seneste sager
-    indhold: `<div class="wrap"><div class="emne-oversigt"><h1>Emner</h1>
-${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kortDato, hvor: (s) => erLokaludvalg(s.udvalg) ? bydel(s.udvalg) : s.udvalg })}</div></div></div>`,
-  }));
 
   // Møder: ét møde er et udvalg på en dato. Antallet af punkter tæller hele dagsordenen,
   // listen viser de sager, vi bringer. Dagsordenen hos kommunen er sagens adresse uden "/punkt-N".
@@ -940,12 +1063,18 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kor
   await writeFile(join(ROD, "soeg.html"), side({
     titel: "Søg i sagerne – Sagsvagt", beskrivelse: "Søg i alle sager fra Københavns byråd, udvalg og lokaludvalg.", sti: "soeg.html", rod: "", aktiv: "soeg",
     indhold: soegIndhold({ rod: "", data: "assets/sager.json", antal: sager.length, valg: soegValg, aktiv: "København", emner: EMNER, slug: "koebenhavn",
-      veje: [["emne/", "Emner"], ["kort.html", "Kort"], ["sted/", "Steder"], ["bydel/", "Bydele"], ["region/oestdanmark/", "Region Østdanmark"], ["folketinget/", "Folketinget"]] }),
+      veje: [["gade.html", "Din gade"], ["emne/", "Emner"], ["kort.html", "Kort"], ["sted/", "Steder"], ["bydel/", "Bydele"], ["region/oestdanmark/", "Region Østdanmark"], ["folketinget/", "Folketinget"]] }),
+  }));
+  // "Søg din gade": én side til alle gader i alle kommuner (avis/gader.mjs). Forslagene og sagerne bygges til sidst, når
+  // kommunernes sager.json er skrevet.
+  await writeFile(join(ROD, "gade.html"), side({
+    titel: "Søg din gade – Sagsvagt", beskrivelse: "Skriv din gade, og se de sager, politikerne har behandlet om den. Alle kommuner, vi læser, er med.", sti: "gade.html", rod: "", aktiv: "soeg",
+    indhold: gadeIndhold({ foelg: foelgKnap("gaden", "København") }),
   }));
 
   // Partier, høringer, kalendere og RSS (avis/ekstra.mjs)
   await bygPartier(sager, H);
-  await bygHoeringer(sager, H);
+  await bygHoeringer(sager, H, { hoeringer: (await jsonFil("assets/naerhed.json"))?.hoeringer || [] });
   await bygKalendere([...moeder.values()], H);
   await bygFeeds(sager, H);
 
@@ -954,7 +1083,7 @@ ${emneGitter({ emner: EMNER, prEmne, unik: unikTitel, rod: "../", esc, dato: kor
     titel: "Siden findes ikke – Sagsvagt", beskrivelse: "Siden findes ikke på Sagsvagt.", sti: "404.html", rod: "/", noindex: true,
     indhold: `<div class="wrap"><div class="listing prose" style="padding:48px 0 64px">
   <p class="kicker"><span class="status">Fejl 404</span></p>
-  <h1 style="font-family:var(--sans)">Siden findes ikke</h1>
+  <h1>Siden findes ikke</h1>
   <p class="intro">Adressen er forkert, eller sagen er flyttet. Kommunerne lægger nogle gange en sag om, så den får en ny adresse.</p>
   <ul class="chips" style="margin-top:20px">
     <li><a href="/index.html">Til forsiden</a></li>
@@ -1006,37 +1135,40 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
     titel: "Om Sagsvagt", beskrivelse: "Sagsvagt gør det let at følge med i, hvad politikerne i din kommune beslutter.", sti: "om.html", rod: "", aktiv: "om",
     // Til søgemaskiner og AI-tjenester: siden handler om Sagsvagt (organisationen er beskrevet på forsiden, vagt.html)
     jsonld: { "@context": "https://schema.org", "@type": "AboutPage", url: `${SITE_URL}om.html`, name: "Om Sagsvagt", inLanguage: "da", about: { "@type": "Organization", "@id": "https://sagsvagt.dk/#organisation", name: "Sagsvagt", url: SITE_URL } },
-    indhold: `<div class="wrap"><div class="listing prose"><h1 style="font-family:var(--sans)">Om Sagsvagt</h1>
+    indhold: `<div class="wrap"><div class="listing prose"><h1>Om Sagsvagt</h1>
 <p>Sagsvagt er en gratis lokalavis${alleAabne() ? " for hele Danmark" : ""}. Vi gør det let at følge med i, hvad politikerne i din kommune beslutter. Hver dag læser vi de dagsordener og referater, kommunen selv offentliggør, og samler sagerne ét sted, så du ikke skal lede i udvalgenes dokumenter.</p>
 <h2>Hvor kommer sagerne fra?</h2>
 <p>Alt på Sagsvagt kommer fra kommunernes offentligt tilgængelige dagsordener og referater. Vi er startet i Københavns Kommune med Borgerrepræsentationen, udvalgene og de 12 lokaludvalg${alleAabne() ? ` og har åbnet ${aabneTekst}. Flere kommuner følger efter, hvor flest skriver sig op.` : `. Lige nu er avisen kun åben i ${["København", ...udgaver.map((k) => k.navn)].join(", ").replace(/, ([^,]*)$/, " og $1")}, mens vi gør den færdig. Snart åbner den i kommunerne igen.`} Hver sag linker til den originale side hos kommunen.</p>
 <p class="om-kommuner"><a class="btn" href="kommune/">${ikon("sted")}Find din kommune</a></p>
 <h2>Hvordan bliver teksterne lavet?</h2>
-<p>Overskrifter, resuméer, indstillinger og beslutninger er kommunens egen tekst, som vi henter automatisk fra dagsordener og referater og sætter op, så de er lette at læse. "Kort fortalt" samler de samme oplysninger. Teksten under "Forklar sagen enkelt" er skrevet med hjælp fra AI og er mærket sådan. Læs altid den originale sag hos kommunen, før du handler på den.</p>
+<p>De fleste overskrifter, "Kort fortalt", "Hvad betyder det for dig?" og argumenterne for og imod er skrevet af en AI ud fra kommunens egen tekst. AI kan tage fejl, så teksterne er mærket på sagen. Indstillinger, beslutninger, stemmer og resten af sagen er kommunens egne ord, som vi henter automatisk fra dagsordener og referater. Læs altid den originale sag hos kommunen, før du handler på den.</p>
 <h2>Hvem står bag?</h2>
 <p>Sagsvagt drives af Asger Christian Mansa (CVR 46841514). Sagsvagt er partineutral: alle partier vises ens og efter de samme regler, sagerne udvælges efter emne og ikke efter parti, og vi skriver ikke holdninger ind i sagerne. Debatindlæg bringes under skribentens eget navn.</p>
 <h2>Hvad er "Besluttet" og "På dagsordenen"?</h2>
 <p>"Besluttet" betyder, at referatet fra mødet er offentliggjort, og at vi viser udvalgets beslutning. "På dagsordenen" betyder, at sagen skal behandles på et kommende møde.</p>
 <h2>Fejl og rettelser</h2>
-<p>Overskrifter og uddrag er taget fra kommunens egne dokumenter. Ser du en fejl, eller er en sag gengivet forkert, så skriv til os, så retter vi det hurtigst muligt. Læs altid den originale sag, før du handler på den.</p>
+<p>Ser du en fejl, eller er en sag gengivet forkert, så skriv til os, så retter vi det hurtigst muligt. Læs altid den originale sag, før du handler på den.</p>
 <h2>Kontakt</h2>
 <p><a href="mailto:mansa@sagsvagt.dk">mansa@sagsvagt.dk</a></p>
 </div></div>`,
   }));
 
   // Data til søgningen og Min avis (min/index.html, lukket indtil login): en kompakt udgave af alle publicerede sager.
-  // e er sagens emner, et emnerne i overskriften, x en kort tekst fra sagen til søgning.
+  // e er sagens emner, et emnerne i overskriften, x en kort tekst fra sagen til søgning, a aktualiteten 1–5 (avis/aktualitet.mjs).
   await writeFile(join(ROD, "assets", "sager.json"), JSON.stringify({
     opdateret: IDAG,
     emner: Object.fromEntries(Object.entries(EMNER).map(([id, e]) => [id, { navn: e.navn, f: e.f }])),
     moeder: [...kommendeMoeder, ...senesteMoeder].map((m) => ({ dato: m.dato, u: m.udvalg, url: m.url, n: m.antal, referat: m.referat })),
     sager: sager.map((s) => ({
-      id: s.id, t: s.titel, kt: s.kommunensTitel, d: s.dek, u: s.udvalg, dato: s.dato, st: s.status, ud: s.udfald, kb: s.kortBesl || undefined, sm: s.stemmer, tal: s.tal,
-      e: s.emner, et: s.emnerTitel, url: s.url, k: s.kilde, v: s.vaegt, r: s.rutine ? 1 : 0, b: H.billedeFil(s), x: saetninger(s.afsnit.map((a) => a.tekst).join(" "), 600),
-    })),
+      id: s.id, t: s.titel, kt: s.kommunensTitel, d: listeDek(s.dek), u: s.udvalg, dato: s.dato, st: s.status, ud: s.udfald, kb: s.kortBesl || undefined, sm: s.stemmer, tal: s.tal,
+      e: s.emner, et: s.emnerTitel, url: s.url, k: s.kilde, v: s.vaegt, r: s.rutine ? 1 : 0, b: H.billedeFil(s), bk: BV.kredit(s), x: saetninger(s.afsnit.map((a) => a.tekst).join(" "), 600),
+    })).map((k) => ({ ...k, a: aktualitet(k, IDAG) })),
   }));
 
   // Bokse til andres hjemmesider og siden boks.html, hvor man henter koden (avis/boks.mjs)
+  // Emnesiderne i appens design, også dem til det, folk søger på (avis/soegesider.mjs)
+  const soegesider = await bygEmnesider(IDAG);
+  console.log(`Emnesider: ${Object.keys(EMNER).length} faste og ${soegesider.length} til søgninger`);
   const antalBokse = await bygBokse({ sager, udvalg, lokal, prUdvalg, prEmne }, H);
   // En side for hver af de 98 kommuner (avis/kommuner.mjs)
   const { kommuner, kommuneSider } = await bygKommuner({ sager, andre, alle, soegValg, KSTED, TOPRAAD }, H);
@@ -1058,14 +1190,39 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   // Sitemap og robots
   const stedUrls = await bygSteder(prSted, H);
   console.log(`${stedUrls.length - 1} stedsider`);
-  const sideUrls = [...stedUrls, "", "index.html", "om.html", "boks.html", "kort.html", ...(ERHVERV_AABEN ? ["erhverv.html"] : []), "soeg.html", "moeder.html", "partier.html", "hoeringer.html", "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider, ...niveauUrls, ...politikerUrls];
+  // Når sagsvagt.dk/ er den nye forside, har tilmeldingen og København deres egne adresser
+  const sideUrls = [...stedUrls, "", ...(FORSIDE_LIVE ? ["vagt.html", "kommune/koebenhavn.html"] : ["index.html"]), "om.html", "boks.html", "kort.html", ...(ERHVERV_AABEN ? ["erhverv.html"] : []), "soeg.html", "gade.html", "moeder.html", "partier.html", "hoeringer.html", "kommunekassen.html", "oversigt.html", ...(VIS_PRESSE ? ["presse.html"] : []), "udvalg/", "bydel/", "emne/", ...Object.keys(EMNER).map((id) => `emne/${id}.html`), ...soegesider.map(([, sti]) => sti), ...[...udvalg].map((u) => `udvalg/${slug(u)}.html`), ...lokal.map((u) => `bydel/${slug(bydel(u))}.html`), "kommune/", ...kommuner.filter((k) => k.slug !== "koebenhavn").map((k) => `kommune/${k.slug}.html`), ...kommuneSider, ...niveauUrls, ...politikerUrls];
+  // Pressesiden og siden med links til alle de andre (avis/presse.mjs og avis/allesider.mjs), og hvor avisen er åben (avis/fakta.mjs)
+  const naer = (await jsonFil("assets/naerhed.json")) || {};
+  if (!VIS_PRESSE) await rm(join(ROD, "presse.html"), { force: true });
+  const pressetal = !VIS_PRESSE ? [] : await bygPresse({ sager, hoeringer: naer.hoeringer || [], hentet: naer.opdateret?.slice(0, 10), idag: IDAG, erLokaludvalg });
+  const antalSider = await bygAlleSider({
+    emner: [...soegesider, ...Object.entries(EMNER).map(([id, e]) => [e.navn, `emne/${id}.html`])],
+    udvalg: udvalg.map((u) => [u, `udvalg/${slug(u)}.html`]), bydele: lokal.map((u) => [bydel(u), `bydel/${slug(bydel(u))}.html`]),
+    steder: [...prSted].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "da")).map(([n]) => [n, `sted/${slug(n)}.html`]),
+  });
+  await skrivFakta(ROD);
+  console.log(`Pressesiden: ${pressetal.map((x) => x.tal).join(", ")}. Alle sider: ${antalSider} links`);
   // sitemap.xml er et indeks over flere filer, fordi der højst må stå 50.000 adresser i hver (avis/sitemap.mjs)
   const sitemaps = await skrivSitemap(ROD, SITE_URL, { sider: sideUrls, sager: alleSager.filter((s) => sagErAaben(s) && !skalNoindex(s)).map((s) => s.url) }, IDAG);
   console.log(`Sitemap: ${sitemaps.map(([n, l]) => `${n} (${l.length})`).join(", ")}`);
+  const gader = await bygGader(ROD, { idag: IDAG });
+  console.log(`Søg din gade: ${gader.gader} gader og steder i ${gader.kommuner} kommuner`);
   await bygFaelles();
   await skrivErhverv(ROD); // salgssiden, links og serverens kontakt til Erhverv (avis/erhverv-kontakt.mjs)
   await skrivHtaccess(ROD); // sender lukkede kommuners sager og undersider til deres undskyldning (avis/aabning.mjs)
   await writeFile(join(ROD, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /del/\nSitemap: ${SITE_URL}sitemap.xml\n`);
+  // Billedlisten til Asgers næste fototur og fordelingen af billeder (avis/billedvalg.mjs)
+  const billedliste = await BV.skrivListe(IDAG, (s) => s.url);
+  console.log(`Billeder: ${Object.entries(BV.fordeling(alleSager)).map(([k, n]) => `${k} ${n}`).join(", ")}; billedlisten har ${billedliste.length} steder`);
+  // Det nye design (avis/samlet.mjs) lægger sin forside og sine kommunesider oven på de gamle, når det er slået til i avis/samlet.json
+  if (LIVE) await import("./samlet.mjs");
+  // Landingssiden viser dagens sager i appens design (avis/landing.mjs)
+  await bygLanding(IDAG);
+  // Avisen som i appen (avis/avisen.mjs) afløser forsiden fra avis/samlet.mjs
+  if (APPAVIS) await bygAvisen(IDAG, { slug });
+  // Kommunekassen: hvor pengene kommer fra, hvad de går til, og hvad kommunen køber (avis/kommunekassen.mjs)
+  await bygKommunekassen(IDAG);
   console.log(`Byggede forside, ${sager.length} sager, ${udvalg.length} udvalg, ${lokal.length} bydele, ${Object.keys(EMNER).length} emner, ${antalBokse} bokse`);
 }
 

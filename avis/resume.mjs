@@ -2,6 +2,7 @@
 // Resuméerne ligger i avis/resume.json (skrevet med AI ud fra kommunens tekst) og bruges kun, når sagen stadig har
 // samme type (dagsorden/referat) som da resuméet blev skrevet, så det aldrig er forældet. Kommunens egen tekst står
 // stadig foldet sammen under "Læs hele sagen", og kommunens titel står i kildelinjen.
+import { retDobbelt } from "./tekst.mjs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { harBeslutning } from "./moedekilder.mjs";
@@ -29,7 +30,7 @@ export function resumeKandidater(kk, andre, resumeer, { fra, fraAlle, rutine }) 
 export function medResume(s, resumeer) {
   const r = resumeer[s.id];
   if (resumeForaeldet(r, s) || !Array.isArray(r.resume) || !r.resume.length) return s;
-  return { ...s, resume: r.resume, ...(r.status ? { resumeStatus: r.status } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.lavet ? { resumeLavet: String(r.lavet).slice(0, 10) } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: r.overskrift.trim() } : {}) };
+  return { ...s, resume: r.resume.map(retDobbelt), ...(r.status ? { resumeStatus: r.status } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.lavet ? { resumeLavet: String(r.lavet).slice(0, 10) } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: retDobbelt(r.overskrift.trim()) } : {}) };
 }
 
 export function resumeBoks(s, esc) {

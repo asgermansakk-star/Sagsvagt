@@ -75,7 +75,7 @@ ${bSti ? `<defs><clipPath id="panel"><rect x="${PX}" y="0" width="${B - PX}" hei
 <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.nat}"/><stop offset=".78" stop-color="${C.nat}"/><stop offset="1" stop-color="${C.nat}" stop-opacity="0"/></linearGradient>
 <rect x="${PX}" y="0" width="${B - PX}" height="175" fill="url(#top)"/>` : ""}
 <rect y="${H_ - 14}" width="${B}" height="14" fill="url(#stribe)"/>
-<g transform="translate(${M - 12} 48) scale(${(52 / 300).toFixed(4)})">${logo}</g>
+<g transform="translate(${M - 12} 48) scale(${(52 / 207).toFixed(4)})">${logo}</g>
 ${kicker}
 ${overskrift}
 ${bund}

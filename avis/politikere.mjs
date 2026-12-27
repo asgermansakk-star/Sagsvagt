@@ -208,7 +208,7 @@ function samleside(samlet, H) {
     titel: "Politikere – Sagsvagt", beskrivelse: "Følg politikerne i Folketinget, Københavns Borgerrepræsentation og regionsrådene på Sagsvagt.", sti: "politikere/", rod, aktiv: "politikere",
     indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl pl-oversigt"><h1>Politikere</h1>
 ${grupper.map(([g, l]) => `<section class="pl-gruppe">${l.length > 1 || g !== l[0].navn ? `<h2 class="rubrik">${H.esc(g)}</h2>` : ""}<ul class="pl-liste">${l.map((x) =>
-  `<li><a href="${rod}${x.sti}"><span class="pl-ln"><b>${H.esc(x.navn)}</b><small>${x.forsamling ? `${H.esc(x.forsamling)} · ` : ""}${x.antal} medlemmer</small></span></a></li>`).join("")}</ul></section>`).join("")}
+  `<li><a href="${rod}${x.sti}"><span class="pl-ln"><b>${H.esc(x.navn)}</b><small>${x.forsamling === "Borgerrepræsentationen" ? "Borgerrepræsentationen" /* listen har også stedfortrædere, så tallet passer ikke altid med de 55 pladser */ : `${x.forsamling ? `${H.esc(x.forsamling)} · ` : ""}${x.antal} medlemmer`}</small></span></a></li>`).join("")}</ul></section>`).join("")}
 </div></div>`,
   });
 }

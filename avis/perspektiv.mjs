@@ -20,6 +20,7 @@ import { readFile, writeFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { klient, opsaetningsfejl, pris } from "./claude.mjs";
 import { sagErAaben } from "./aabning.mjs";
+import { retDobbelt } from "./tekst.mjs";
 
 const DIR = import.meta.dirname, ROD = join(DIR, "..");
 const FIL = join(DIR, "perspektiv.json");
@@ -27,18 +28,18 @@ const MODEL = process.env.PERSPEKTIV_MODEL || "claude-sonnet-5-5";
 const MAKS = Number(process.env.MAKS || 10);
 
 export async function laesPerspektiv() {
-  try { return JSON.parse(await readFile(FIL, "utf8")).sager || {}; } catch { return {}; }
+  try { return JSON.parse((await readFile(FIL, "utf8")).replace(/(?<=")[^"\\]{3,}(?=")/g, retDobbelt)).sager || {}; } catch { return {}; }
 }
 
 // ---------- Visning (bruges af byg.mjs) ----------
-const GRUNDLAG = { sagen: "Fra sagen", partier: "Fra referatet", debatten: "Fra debatten" };
+const GRUNDLAG = { sagen: "Fra sagen", partier: "Fra referatet", debatten: "Almindeligt argument" }; // ikke "Fra debatten": det lød som noget, der blev sagt i salen
 // Sagssiden (avis/sagsside.mjs) sætter "Hvad betyder det for dig?" under Overblik og "For og imod" under Partier
 export const hverdagBoks = (s, P, esc) => perspektivBokse(s, P, esc, "hverdag");
 export const forImodBoks = (s, P, esc) => perspektivBokse(s, P, esc, "forImod");
 export function perspektivBokse(s, P, esc, kun = "") {
   const p = P[s.id];
   if (!p || p.type !== s.type) return "";
-  const arg = (a) => `<li><span class="fi-tekst">${esc(a.tekst)}</span>${a.daekning ? `<q class="fi-daekning">${esc(a.daekning)}</q>` : ""}${a.kilde || a.grundlag ? `<span class="fi-kilde${a.grundlag === "debatten" ? " debat" : ""}">${esc(a.kilde || GRUNDLAG[a.grundlag] || "")}</span>` : ""}</li>`;
+  const arg = (a) => `<li><span class="fi-tekst">${esc(a.tekst)}</span>${a.daekning ? `<q class="fi-daekning">${esc(a.daekning)}</q>` : ""}${a.kilde || a.grundlag ? `<span class="fi-kilde${a.grundlag === "debatten" ? " debat" : ""}">${esc(a.grundlag === "debatten" ? GRUNDLAG.debatten : a.kilde || GRUNDLAG[a.grundlag] || "")}</span>` : ""}</li>`;
   const liste = (l, tom) => (l?.length ? `<ul>${l.map(arg).join("")}</ul>` : `<p class="fi-tom">${tom}</p>`);
   const debat = [...(p.for || []), ...(p.imod || [])].some((a) => a.grundlag === "debatten");
   const hverdag = p.hverdag ? `<section class="kf hverdag" aria-labelledby="hverdag-h">
@@ -52,7 +53,7 @@ export function perspektivBokse(s, P, esc, kun = "") {
             <div class="fi-for"><h3>For</h3>${liste(p.for, "Sagen nævner ingen argumenter for.")}</div>
             <div class="fi-imod"><h3>Imod</h3>${liste(p.imod, "Sagen nævner ingen argumenter imod.")}</div>
           </div>
-          <p class="kf-mere">Argumenterne er samlet af Sagsvagt med hjælp fra AI ud fra kommunens egen tekst${debat ? '. Punkter mærket "Fra debatten" står ikke i sagen, men er almindelige argumenter for og imod den slags beslutninger' : ""}. De er ikke Sagsvagts holdning. Læs hele sagen herunder.</p>
+          <p class="kf-mere">Argumenterne er samlet af Sagsvagt med hjælp fra AI ud fra kommunens egen tekst${debat ? '. Punkter mærket "Almindeligt argument" står ikke i sagen, men er skrevet af Sagsvagt med AI' : ""}. De er ikke Sagsvagts holdning. Læs hele sagen herunder.</p>
         </section>` : "";
   return kun === "hverdag" ? hverdag : kun === "forImod" ? forImod : hverdag + forImod;
 }

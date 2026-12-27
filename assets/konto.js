@@ -26,6 +26,27 @@
     if (a.pathname === location.pathname && a.search === location.search && a.hash) return; // et anker på samme side
     const u = new URL(a.href); if (!u.searchParams.has("via") && u.searchParams.get("fra") !== via) { u.searchParams.set("via", via); a.href = u; }
   }, true);
+  // Tastefejl i e-mailens domæne ("@gmail.com.com", "@hotmial.com"): foreslå det rigtige, men lad læseren bestemme
+  // (byggelisten 12/12-2026: en tilmelding med .com.com stod som aktiv, og mailene kom aldrig frem)
+  const DOMAENER = ["gmail.com", "hotmail.com", "hotmail.dk", "outlook.com", "outlook.dk", "live.dk", "live.com", "icloud.com", "yahoo.com", "yahoo.dk", "me.com", "msn.com"];
+  const afstand = (a, b) => { const r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let f = r[0]; r[0] = i; for (let j = 1; j <= b.length; j++) { const g = r[j]; r[j] = Math.min(r[j] + 1, r[j - 1] + 1, f + (a[i - 1] === b[j - 1] ? 0 : 1)); f = g; } } return r[b.length]; };
+  const mailForslag = (mail) => {
+    const m = String(mail || "").trim().match(/^([^@\s]+)@([^@\s]+)$/); if (!m) return "";
+    let d = m[2].toLowerCase().replace(/\.{2,}/g, ".").replace(/[.,]+$/, "").replace(/\.(com|dk)\.(?:com|dk)$/, ".$1").replace(/\.(?:con|cmo|vom|comm|coom)$/, ".com").replace(/\.(?:dkk|dl|dk\.)$/, ".dk");
+    // En rigtig udenlandsk adresse (hotmail.se, yahoo.de) er ikke en tastefejl
+    if (!DOMAENER.includes(d) && !/^(?:hotmail|outlook|live|yahoo|icloud|msn)\.(?:se|no|de|fr|es|it|nl|be|fi|at|ch|pl|pt|ie|ca|eu|co\.uk|com\.\w\w)$/.test(d)) { const n = DOMAENER.map((x) => [x, afstand(d, x)]).sort((x, y) => x[1] - y[1])[0]; if (n[1] <= (d.length > 8 ? 2 : 1) && d[0] === n[0][0] && d !== "mail.com" && d !== "mail.dk") d = n[0]; }
+    return d === m[2].toLowerCase() ? "" : `${m[1]}@${d}`;
+  };
+  window.svMail = { forslag: mailForslag };
+  document.addEventListener("focusout", (e) => {
+    const f = e.target; if (!f.matches?.('input[type="email"]') || f.readOnly) return;
+    const boks = f.closest(".foelg-rad, .ll-rad, .felt") || f; boks.parentNode.querySelector(".mail-forslag")?.remove();
+    const nyt = mailForslag(f.value); if (!nyt) return;
+    const k = Object.assign(document.createElement("button"), { type: "button", className: "mail-forslag", textContent: `Mente du ${nyt}?` });
+    k.style.cssText = "display:block;min-height:44px;margin:4px 0 0;padding:0;border:0;background:none;color:inherit;font:600 .9375rem/1.4 inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere";
+    k.addEventListener("click", () => { f.value = nyt; f.dispatchEvent(new Event("input", { bubbles: true })); k.remove(); f.focus(); });
+    boks.after(k);
+  });
   // Smagsprøven (Asger 7/12-2026): krydset eller Escape lukker væggen. Kortet flyttes ned under avisens første del, der toner
   // ud, og det, der er skåret væk, kan ikke nås med tastaturet. Huskes i fanen, så næste side starter sådan.
   const visSmag = () => {

@@ -3,280 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sagsvagt Erhverv – se sagen, før den bliver et udbud</title>
+<title>Sagsvagt Erhverv – projekterne, før de kommer i udbud</title>
 <meta name="description" content="Sagsvagt Erhverv læser dagsordener og referater fra danske kommuner og sender dig de tidlige signaler om lokalplaner, grunde, byggeri, infrastruktur og energi. Hver uge, med link til kommunens eget dokument.">
 <link rel="canonical" href="https://sagsvagt.dk/erhverv.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sagsvagt">
+<meta property="og:locale" content="da_DK">
+<meta property="og:title" content="Sagsvagt Erhverv – projekterne, før de kommer i udbud">
+<meta property="og:description" content="Tidlige signaler fra kommunernes dagsordener og referater om lokalplaner, grunde, byggeri, infrastruktur og energi. Hver uge, med link til kommunens eget dokument.">
+<meta property="og:url" content="https://sagsvagt.dk/erhverv.html">
+<meta property="og:image" content="https://sagsvagt.dk/assets/erhverv/og-erhverv.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Natkort over København med projekter som prikker og teksten: Projekterne, før de kommer i udbud.">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Beskrivelse af Sagsvagt til søgemaskiner og AI-tjenester (schema.org). Hold den i trit med teksten på siden. -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","@id":"https://sagsvagt.dk/erhverv.html#tjeneste","name":"Sagsvagt Erhverv","url":"https://sagsvagt.dk/erhverv.html","serviceType":"Overvågning af kommunale dagsordener og referater","description":"Ugentlige tidlige signaler fra kommunernes dagsordener og referater om lokalplaner, grunde, byggeri, infrastruktur og energi, med link til kommunens eget dokument. Til virksomheder i bygge- og energibranchen.","provider":{"@type":"Organization","@id":"https://sagsvagt.dk/#organisation","name":"Sagsvagt","url":"https://sagsvagt.dk/"},"areaServed":{"@type":"Country","name":"Danmark"},"audience":{"@type":"BusinessAudience","name":"Virksomheder i bygge- og energibranchen"},"inLanguage":"da"}</script>
-<meta name="theme-color" content="#0E0F14">
+<meta name="theme-color" content="#F4F0E9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E0F14" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/fonts/montserrat.css">
-<!-- Toppens natkort er sidens største element (LCP). Det står som baggrund i assets/erhverv-apple.css, så browseren finder det først
-     sent; her hentes det med det samme: WebP-udsnittet på telefonen, det store billede på computeren (samme grænse som i CSS'en). -->
-<link rel="preload" href="assets/erhverv/vejle-1200.webp" as="image" type="image/webp" media="(max-width: 760px)" fetchpriority="high">
-<link rel="preload" href="assets/natkort/vejle.jpg" as="image" media="(min-width: 761px)" fetchpriority="high">
-<!-- Salgssiden for Sagsvagt Erhverv (HANDLEPLAN-SAGSVAGT.md: produktstigen og segmenterne). Samme stil som forsiden (vagt.html):
-     mørkt papir i toppen, avisens kickers og streger, knapper let afrundede. Rapporterne bygges af avis/signaler.mjs. -->
-<style>
-  :root {
-    --nat: #0E0F14; --grafit: #2A2B33; --kalk: #E6DFD3; --kalk-lys: #EEE8DE; --kalk-mork: #D9D1C3; --muted: #56535A; --rule: #CFC6B8;
-    --bordeaux: #3E0E14; --vin: #8A2430; --rubin: #B04A50; --rosen: #DCA9A5; --blaek: #0C1430; --indigo: #28377A; --skifer: #5D6BA8; --lyng: #B7BBD8;
-    --sans: "Montserrat", system-ui, sans-serif; --r-knap: 8px; --r-felt: 12px; --r-kort: 16px;
-    /* Statusfarver som på resten af Sagsvagt (assets/avis.css) */
-    --fejl: var(--vin); --fejl-flade: #F3DEDB; --ok: var(--indigo); --ok-flade: #DCDFEE; --felt-kant: #7E7A76;
-  }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
-  [hidden] { display: none !important; }
-  .spring { position: absolute; left: 16px; top: -64px; z-index: 60; padding: 10px 16px; border-radius: var(--r-knap); background: var(--kalk); color: var(--nat); font-weight: 600; }
-  .spring:focus { top: 12px; }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-  body { margin: 0; background: linear-gradient(rgba(230,223,211,.5), rgba(230,223,211,.5)), var(--kalk) url(assets/nyt/papir-m.webp) 0 0 / 640px repeat; color: var(--nat); font: 500 1.0625rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
-  h1, h2, h3, p { margin: 0; }
-  a { color: var(--indigo); text-underline-offset: 3px; }
-  :focus-visible { outline: 3px solid var(--skifer); outline-offset: 3px; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  .kicker { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--vin); margin-bottom: 10px; } /* Rubin er for svag som lille tekst på kalk */
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border-radius: var(--r-knap); border: 0; cursor: pointer; font: 700 1rem var(--sans); text-decoration: none; background: var(--nat); color: var(--kalk); }
-  .btn:hover { background: var(--grafit); }
-  .btn-lys { background: var(--kalk); color: var(--nat); }
-  .btn-lys:hover { background: var(--kalk-lys); }
-  .btn-stille { background: transparent; color: var(--kalk); box-shadow: inset 0 0 0 1.5px rgba(230,223,211,.45); }
-  .btn-stille:hover { background: rgba(230,223,211,.08); }
-
-  /* Toppen på mørkt papir med en revet kant ned til siden */
-  .top { color: var(--kalk); background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; }
-  .bar { display: flex; align-items: center; gap: 12px; min-height: 68px; border-bottom: 1px solid rgba(230,223,211,.14); }
-  .logo { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--kalk); text-decoration: none; }
-  .logo img { height: 30px; display: block; }
-  .logo span { font: 700 .75rem var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--rosen); padding-left: 10px; border-left: 1px solid rgba(230,223,211,.3); }
-  .bar a.link { color: rgba(230,223,211,.85); text-decoration: none; font: 600 .9375rem var(--sans); padding: 10px 12px; border-radius: 8px; }
-  .bar a.link:hover { color: var(--kalk); background: rgba(230,223,211,.08); }
-  .bar .btn { min-height: 40px; padding: 8px 16px; font-size: .9375rem; }
-  .helt { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; padding: 72px 0 80px; align-items: center; }
-  .helt .kicker { color: var(--rosen); }
-  .helt h1 { font: 800 clamp(2.25rem, 1.4rem + 3.2vw, 3.6rem)/1.04 var(--sans); letter-spacing: -.025em; max-width: 16ch; }
-  .helt .lead { margin: 20px 0 30px; font-size: 1.125rem; color: rgba(230,223,211,.86); max-width: 34em; }
-  .knapper { display: flex; flex-wrap: wrap; gap: 12px; }
-  .tal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(230,223,211,.22); margin-top: 36px; max-width: 520px; }
-  .tal div { padding-top: 14px; } .tal div + div { border-left: 1px solid rgba(230,223,211,.22); padding-left: 18px; }
-  .tal b { display: block; font: 800 2.25rem/1 var(--sans); letter-spacing: -.02em; }
-  .tal span { display: block; margin-top: 6px; font-size: .8125rem; color: rgba(230,223,211,.78); }
-  section.afsnit { padding: 88px 0; }
-  section.afsnit + section.afsnit { border-top: 1px solid rgba(14,15,20,.14); }
-  .afsnit h2 { font: 800 clamp(1.75rem, 1.2rem + 1.8vw, 2.625rem)/1.1 var(--sans); letter-spacing: -.02em; max-width: 22ch; }
-  .afsnit .intro { margin: 14px 0 36px; max-width: 40em; color: var(--muted); font-size: 1.125rem; }
-
-  /* Produkterne */
-  .produkter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .produkt { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 22px; padding: 24px; border-radius: var(--r-kort); background: var(--kalk-lys); border: 1px solid var(--rule); }
-  .produkt img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--kalk); }
-  .produkt h3 { font: 800 1.375rem/1.2 var(--sans); margin-bottom: 6px; }
-  .produkt .hvem { font-size: .875rem; color: var(--muted); margin-bottom: 12px; }
-  .produkt ul { margin: 0 0 14px; padding-left: 18px; font-size: .9375rem; }
-  .produkt li + li { margin-top: 4px; }
-  .pris { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding-top: 12px; border-top: 1px solid var(--rule); }
-  .pris b { font: 800 1.5rem var(--sans); letter-spacing: -.02em; white-space: nowrap; }
-  .pris span { font-size: .8125rem; color: var(--muted); }
-  .pro { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 20px 24px; border-radius: var(--r-kort); border: 1.5px dashed var(--rule); }
-  .pro p { color: var(--muted); font-size: .9375rem; max-width: 44em; }
-  .pro b { color: var(--nat); }
-
-  /* Papirdesignet (22/11-2026) */
-  .top, .pilot { position: relative; isolation: isolate; }
-  .top { margin-bottom: 40px; overflow-x: clip; }
-  .helt h1 { margin-bottom: 28px; }
-  .top::before { content: ""; position: absolute; z-index: -1; right: max(-140px, -10vw); top: 40px; width: min(520px, 80vw); aspect-ratio: 1; background: url(assets/nyt/skive-indigo.webp) center / contain no-repeat; pointer-events: none; }
-  .top::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(100% - 6px); height: 60px; background: url(assets/nyt/kant-nat.webp) center top / 1440px 120px repeat-x; transform: scaleY(-1); pointer-events: none; }
-  html { background: var(--nat); }
-  .produkt, .funk div { background: var(--kalk-lys) url(assets/nyt/papir.webp) 0 0 / 640px repeat; border: 0; border-radius: 22px 6px; box-shadow: 0 1px 2px rgba(14,15,20,.1), 0 18px 32px -22px rgba(14,15,20,.5); }
-  .produkt img { border-radius: 0; -webkit-mask: url(assets/nyt/riv-maske.webp) center / 111% 114% no-repeat; mask: url(assets/nyt/riv-maske.webp) center / 111% 114% no-repeat; }
-  .pilot { overflow: hidden; border-radius: 0; -webkit-mask: url(assets/nyt/riv-maske.webp) center / 105% 105% no-repeat; mask: url(assets/nyt/riv-maske.webp) center / 105% 105% no-repeat; }
-  .pilot::before { content: ""; position: absolute; z-index: -1; right: -80px; top: -110px; width: 320px; aspect-ratio: 1; background: url(assets/nyt/skive-indigo.webp) center / contain no-repeat; pointer-events: none; }
-  footer { position: relative; isolation: isolate; margin-top: 40px; }
-  footer::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -56px; height: 62px; background: url(assets/nyt/kant-nat.webp) center top / 1440px 120px repeat-x; pointer-events: none; }
-  /* Pilot */
-  .pilot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: center; padding: 60px 8%; color: var(--kalk);
-    background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; }
-  .pilot .kicker { color: var(--rosen); }
-  .pilot h2 { color: var(--kalk); max-width: 20ch; }
-  .pilot p { margin-top: 12px; color: rgba(230,223,211,.85); max-width: 38em; }
-  .pilot .pris-stor { text-align: right; }
-  .pilot .pris-stor b { display: block; font: 800 3.5rem/1 var(--sans); letter-spacing: -.03em; color: var(--rosen); }
-  .pilot .pris-stor span { font-size: .875rem; color: rgba(230,223,211,.8); }
-
-  /* Sådan virker det og løfter */
-  .trin { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; counter-reset: t; }
-  .trin li { counter-increment: t; border-top: 2px solid var(--nat); padding-top: 16px; }
-  .trin li::before { content: "0" counter(t); display: block; font: 800 3.25rem/1 var(--sans); color: var(--rubin); letter-spacing: -.03em; margin-bottom: 14px; }
-  .trin h3 { font: 800 1.25rem/1.25 var(--sans); margin-bottom: 6px; }
-  .trin p { color: var(--muted); font-size: .9375rem; }
-  .loefter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 56px; }
-  .loefter div { border-left: 2px solid var(--rubin); padding-left: 14px; font-size: .9375rem; color: var(--muted); }
-  .loefter b { display: block; color: var(--nat); font-size: 1rem; margin-bottom: 2px; }
-
-  /* Book */
-  .book { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; }
-  .book p.intro { margin-bottom: 0; }
-  form { display: grid; gap: 14px; }
-  .to { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  label { display: grid; gap: 6px; font-size: .875rem; font-weight: 700; }
-  input, select, textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1.5px solid var(--felt-kant); border-radius: var(--r-felt); background: var(--kalk-lys); font: 500 1rem var(--sans); color: var(--nat); }
-  textarea { min-height: 110px; }
-  input:focus, select:focus, textarea:focus { outline: 3px solid var(--skifer); outline-offset: 2px; border-color: var(--indigo); }
-  .fejl, .ok { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: var(--r-knap); font-weight: 700; font-size: .9375rem; }
-  .fejl { color: var(--fejl); background: var(--fejl-flade); }
-  .ok { color: var(--ok); background: var(--ok-flade); }
-  .fejl::before, .ok::before { flex: none; width: 1.2em; text-align: center; }
-  .fejl::before { content: "!"; }
-  .ok::before { content: "✓"; }
-  .fod { font-size: .8125rem; color: var(--muted); }
-
-  /* Samme luft under overskriften som afsnit med intro (36 px), samme gitter og indre luft som produkterne (24 px) */
-  .funk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
-  .funk div { padding: 22px 24px 24px; border-radius: var(--r-kort); background: var(--kalk-lys); border: 1px solid var(--rule); font-size: .9375rem; color: var(--muted); }
-  .funk b { display: block; color: var(--nat); font-size: 1.0625rem; margin-bottom: 6px; }
-  /* Kom i gang: de to valg, der åbner helskærmssiden */
-  .valg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
-  .valg-kort { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 26px 28px 28px; background: var(--kalk-lys) url(assets/nyt/papir.webp) 0 0 / 640px repeat; border-radius: 22px 6px; box-shadow: 0 1px 2px rgba(14,15,20,.1), 0 18px 32px -22px rgba(14,15,20,.5); scroll-margin-top: 100px; }
-  .valg-kort h3 { font: 800 1.375rem/1.2 var(--sans); }
-  .valg-kort p { color: var(--muted); font-size: .9375rem; flex: 1; margin-bottom: 8px; }
-  .btn-ramme { background: transparent; color: var(--nat); box-shadow: inset 0 0 0 1.5px var(--nat); }
-  .btn-ramme:hover { background: rgba(14,15,20,.06); }
-
-  /* Prøven og bookingen: én helskærmsside med ét felt ad gangen. Kopieret fra avisens opskrivning (vagt.html: .tilmeld-side og
-     form.trinvis; assets/forside.css: papirarket og felterne) og tilpasset. Uden JavaScript står alle felter som før. */
-  .tilmeld-side { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; isolation: isolate;
-    color: var(--kalk); background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; }
-  /* Kun indholdet toner frem, ikke selve laget: står en animation stille (set i Chromium, når dialogen åbnes med klik), dækker
-     den mørke flade stadig siden bagved */
-  .tilmeld-side > * { animation: tak-ind .3s ease both; }
-  .tilmeld-side[hidden] { display: none; }
-  .tilmeld-side.straks > * { animation: none; } /* åbnet fra et link: vis den med det samme */
-  @keyframes tak-ind { from { opacity: 0; } }
-  body.tak-aaben { overflow: hidden; }
-  .tilmeld-side .bar { border-bottom: 0; }
-  .tilmeld-side .luk { all: unset; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; font-size: 1.75rem; line-height: 1; color: var(--kalk); cursor: pointer; }
-  .tilmeld-side .luk:hover { background: rgba(230,223,211,.1); }
-  .tilmeld-side .luk:focus-visible { outline: 3px solid var(--lyng); outline-offset: 2px; }
-  .tilmeld-top { position: relative; width: min(100% - 32px, 34rem); margin: 0 auto; padding: 4px 0 62px; display: flex; flex-direction: column; gap: 6px; }
-  .tilmeld-top .del { position: absolute; right: calc(-1 * min(110px, (100vw - 100%) / 2)); top: -60px; width: 220px; height: auto; pointer-events: none; z-index: -1; }
-  .proeve-maerke { position: relative; display: block; width: 160px; margin-left: -8px; }
-  .proeve-maerke img { display: block; width: 100%; height: auto; }
-  .proeve-maerke b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .75rem; letter-spacing: .14em; color: var(--kalk-lys); }
-  .kaempe { font: 800 clamp(3.5rem, 16vw, 8rem)/.86 var(--sans); letter-spacing: -.06em; color: var(--rosen); margin-left: -4px; user-select: none; }
-  .tilmeld-top h2 { font: 800 clamp(1.625rem, 1.2rem + 1.6vw, 2.125rem)/1.14 var(--sans); letter-spacing: -.02em; margin-top: 8px; }
-  .tilmeld-ark { position: relative; flex: 1 0 auto; padding-bottom: 48px; background: var(--kalk-lys) url(assets/nyt/papir.webp) 0 0 / 640px repeat; color: var(--nat); }
-  .tilmeld-ark .kant { display: block; width: 100%; height: 64px; margin-top: -44px; object-fit: cover; object-position: top left; pointer-events: none; }
-  .tilmeld-kort { margin: 0 auto; width: min(100% - 32px, 34rem); padding: 20px 0 64px; }
-  .tilmeld-kort[hidden] { display: none; }
-  .tilmeld-kort form { display: grid; gap: 16px; align-content: start; }
-  .tilmeld-kort .felt label { display: block; font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; }
-  .tilmeld-kort .felt label small { font-size: .875rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
-  .tilmeld-kort .felt input, .tilmeld-kort .felt select, .tilmeld-kort .felt textarea { width: 100%; min-height: 52px; padding: 8px 0 10px; border: 0; border-radius: 0; background-color: transparent; font: 700 1.375rem/1.3 var(--sans); letter-spacing: -.01em; color: var(--nat); box-shadow: inset 0 -2.5px 0 var(--nat); appearance: none; }
-  .tilmeld-kort .felt textarea { min-height: 96px; resize: vertical; font-size: 1.125rem; }
-  .tilmeld-kort .felt select { padding-right: 32px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2356535A' stroke-width='2'/%3E%3C/svg%3E") right 4px center no-repeat; }
-  .tilmeld-kort .felt input::placeholder, .tilmeld-kort .felt textarea::placeholder { color: #6F6A66; font-weight: 600; }
-  .tilmeld-kort .felt input:focus, .tilmeld-kort .felt select:focus, .tilmeld-kort .felt textarea:focus { outline: 0; box-shadow: inset 0 -4px 0 var(--indigo); }
-  .tilmeld-kort .felt.bad input, .tilmeld-kort .felt.bad textarea { box-shadow: inset 0 -4px 0 var(--vin); }
-  .felt-note { margin: 10px 0 0; font-size: .875rem; line-height: 1.5; color: var(--muted); }
-  .felt-note a, .flueben a, .form-note a { color: var(--nat); }
-  .valgte { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
-  .valgte:empty { display: none; }
-  .valgte button { border: 0; border-radius: 8px; min-height: 44px; padding: 4px 14px; background: var(--nat); color: var(--kalk); font: 700 .875rem var(--sans); cursor: pointer; }
-  .valgte button:hover { background: var(--grafit); }
-  .flueben { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; padding: 10px 0; font-size: .9375rem; font-weight: 500; line-height: 1.45; cursor: pointer; }
-  .flueben input { flex: none; width: 24px; height: 24px; min-height: 0; margin: 0; padding: 0; accent-color: var(--indigo); cursor: pointer; }
-  .flueben.bad span { color: var(--vin); }
-  .tilmeld-kort .send { width: 100%; min-height: 58px; font-weight: 800; margin-top: 8px; }
-  .form-msg { min-height: 1.5em; font-weight: 700; font-size: .9375rem; color: var(--vin); }
-  .form-note { font-size: .875rem; color: var(--muted); }
-  /* Kvitteringen på samme side (.sendt, ikke .ok: .ok er statusbeskeden længere oppe) */
-  .tilmeld-kort .done { display: none; gap: 12px; }
-  .tilmeld-kort .done h3 { font: 800 clamp(2rem, 1.4rem + 2.4vw, 3rem)/1.1 var(--sans); letter-spacing: -.02em; outline-offset: 6px; }
-  .tilmeld-kort .done p { color: #3E3B40; }
-  .tilmeld-kort .done .tjek { font-size: .875rem; color: var(--muted); }
-  .tilmeld-kort.sendt form { display: none; } .tilmeld-kort.sendt .done { display: grid; }
-  .tilmeld-side:has(.tilmeld-kort.sendt:not([hidden])) .tilmeld-top h2, .tilmeld-side:has(.tilmeld-kort.sendt:not([hidden])) .proeve-maerke { display: none; }
-  .henvis { margin-top: 20px; padding-top: 24px; border-top: 1px solid #BDB3A4; }
-  .henvis-titel { font-weight: 700; color: var(--nat); }
-  .henvis-rad { display: flex; gap: 8px; margin-top: 12px; }
-  .henvis-rad input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; font: 500 .9375rem var(--sans); color: var(--nat); background: var(--kalk-lys); border: 0; border-radius: var(--r-felt); box-shadow: inset 0 0 0 1.5px #7E7A76; }
-  .henvis-svar { margin-top: 8px; font-size: .875rem; min-height: 1em; color: var(--indigo); font-weight: 600; }
-  /* Ét felt ad gangen (vagt.html 8/11): det udfyldte rykker op og bliver svagt (tryk på det for at gå tilbage), feltet før det
-     folder sig sammen, og det næste glider ind nedefra. Til sidst lyser knappen op. */
-  form.trinvis { display: flex; flex-direction: column; gap: 0; }
-  .trinvis .felt, .trinvis .flueben { max-height: 0; min-height: 0; opacity: 0; margin: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; transform: translateY(18px); pointer-events: none;
-    transition: max-height .3s ease, opacity .25s ease, transform .3s ease, margin .45s ease, padding .45s ease; }
-  .trinvis .aktiv, .trinvis .forrige { max-height: 360px; opacity: 1; margin-bottom: 16px; transform: none; pointer-events: auto; overflow: visible; }
-  .trinvis .flueben.aktiv, .trinvis .flueben.forrige { padding: 10px 0; min-height: 44px; }
-  .trinvis.start .felt, .trinvis.start .flueben { transition: none; }
-  .trinvis .forrige { opacity: .45; cursor: pointer; }
-  .trinvis .forrige:hover { opacity: .75; }
-  .trinvis .forrige .valgte, .trinvis .forrige .felt-note, .trinvis .forrige label small { display: none; }
-  .tilmeld-kort input::-webkit-calendar-picker-indicator { display: none !important; } /* datalistens pil */
-  .trinvis .forrige label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
-  .trinvis .forrige input, .trinvis .forrige select, .trinvis .forrige textarea { min-height: 44px; font-size: 1.0625rem; font-weight: 600; box-shadow: inset 0 -1px 0 #BDB3A4; }
-  .trinvis:not(.klar) .send { background: transparent; color: var(--nat); box-shadow: inset 0 0 0 1.5px var(--nat); }
-  .trinvis.klar .send { animation: send-lys 2.2s ease-in-out infinite; }
-  .trinvis .aktiv.bad { animation: trin-ryst .32s; }
-  @keyframes send-lys { 0%, 100% { box-shadow: 0 0 0 0 rgba(14,15,20,0), 0 0 0 0 rgba(176,74,80,0); }
-    50% { box-shadow: 0 0 0 6px rgba(14,15,20,.12), 0 0 30px 8px rgba(176,74,80,.45); } }
-  @keyframes trin-ryst { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  @media (prefers-reduced-motion: reduce) {
-    .tilmeld-side > * { animation: none; }
-    .trinvis .felt, .trinvis .flueben { transition: none; }
-    .trinvis.klar .send, .trinvis .aktiv.bad { animation: none; }
-  }
-  @media (max-height: 700px) { .tilmeld-top .kaempe { display: none; } .tilmeld-top { padding-bottom: 54px; } }
-  @media (max-width: 600px) {
-    .valg { grid-template-columns: 1fr; }
-    .tilmeld-kort .felt:not(.forrige) label { font-size: 1.3125rem; }
-    .tilmeld-kort .felt:not(.forrige) input, .tilmeld-kort .felt:not(.forrige) select { font-size: 1.1875rem; }
-  }
-  footer { background: var(--nat) url(assets/nyt/korn.webp) center top / 720px auto repeat; color: rgba(230,223,211,.72); font-size: .875rem; }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-top: 32px; padding-bottom: 36px; }
-  footer img { height: 28px; }
-  footer a { color: var(--kalk); }
-
-  @media (max-width: 960px) {
-    .helt, .book { grid-template-columns: 1fr; gap: 40px; }
-    .produkter { grid-template-columns: 1fr; }
-    .funk { grid-template-columns: 1fr 1fr; }
-    .trin { grid-template-columns: 1fr; gap: 28px; }
-    .loefter { grid-template-columns: 1fr 1fr; }
-    .pilot { grid-template-columns: 1fr; }
-    .pilot .pris-stor { text-align: left; }
-    .bar a.link { display: none; }
-    .bar a.link.ind { display: inline-block; white-space: nowrap; }
-  }
-  @media (max-width: 600px) {
-    .wrap { padding: 0 18px; }
-    .helt { padding: 44px 0 56px; }
-    .knapper .btn { width: 100%; }
-    .tal b { font-size: 1.375rem; } .tal span { font-size: .75rem; } .tal div + div { padding-left: 12px; }
-    .produkt { grid-template-columns: 1fr; padding: 20px; }
-    .produkt img { width: 100%; aspect-ratio: 16 / 9; }
-    .pilot { padding: 56px 30px 62px; }
-    .loefter { grid-template-columns: 1fr; }
-    .to { grid-template-columns: 1fr; }
-    .funk { grid-template-columns: 1fr; }
-    section.afsnit { padding: 64px 0; }
-    .logo span { display: none; }
-  }
-</style>
+<!-- Salgssiden for Sagsvagt Erhverv (HANDLEPLAN-SAGSVAGT.md: produktstigen og segmenterne), i appens design (24/12-2026).
+     Rapporterne bygges af avis/signaler.mjs. Projekterne, prikkerne og stadierne er appens egne (assets/erhverv/projekter.json) og
+     skrives ind mellem mærkerne af avis/erhverv-side.mjs, så siden også kan læses uden JavaScript. -->
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/lancering.css">
 <link rel="stylesheet" href="assets/erhverv-apple.css">
+<script src="assets/dele.js" defer></script>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
-<body>
-<a class="spring" href="#indhold">Spring til indholdet</a>
+<body class="a-side">
+<a class="a-spring" href="#indhold">Spring til indholdet</a>
 <!-- Prøven og bookingen: én helskærmsside som avisens opskrivning (vagt.html#tilmeld). Den åbnes af alle links til #proeve og
      #book, viser den formular, der hører til, og lukkes med krydset, Esc eller tilbage-knappen. -->
 <div class="tilmeld-side" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-h" hidden>
-  <header class="bar tak-bar"><div class="wrap" style="display:flex;align-items:center;gap:12px;width:100%"><a class="logo" href="erhverv.html"><img src="assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"><span>Erhverv</span></a><button class="luk" type="button" aria-label="Luk">×</button></div></header>
-  <div class="tilmeld-top"><img class="del" src="assets/nyt/skive-indigo.webp" alt="" width="520" height="520" loading="lazy"><span class="proeve-maerke"><img src="assets/nyt/label-vin.webp" alt="" width="460" height="154" loading="lazy"><b id="dialog-maerke">PRØV GRATIS</b></span><div class="kaempe" id="dialog-kaempe" aria-hidden="true">30 DAGE</div><h2 id="dialog-h">Få jeres egen rapport</h2></div>
-  <div class="tilmeld-ark"><img class="kant" src="assets/nyt/kant-kalk.webp" alt="" width="1440" height="120" loading="lazy">
+  <header class="a-w a-top"><a class="a-ord" href="erhverv.html" aria-label="Sagsvagt"><img class="l" src="assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""><img class="m" src="assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a><button class="luk" type="button" aria-label="Luk"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <div class="tilmeld-top"><p class="a-emne" id="dialog-maerke">Prøv gratis i 30 dage</p><h2 class="a-titel" id="dialog-h">Få jeres egen rapport</h2></div>
+  <div class="tilmeld-ark">
     <div class="tilmeld-kort" data-form="proeve">
       <form id="f-proeve" novalidate><div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Lad dette felt være tomt <input name="sv_felt" type="text" tabindex="-1" autocomplete="off" value=""></label></div>
         <div class="felt"><label for="p-firma">Virksomhed</label><input id="p-firma" autocomplete="organization" maxlength="120" placeholder="Fx Vejle Byg A/S"></div>
@@ -288,7 +50,7 @@
           <p class="felt-note" id="p-kommune-note">Skriv en kommune, og tryk Enter. Gentag for flere. Vil I følge en region eller hele landet, så <a href="#produkter">se produkterne</a>.</p></div>
         <div class="felt"><label for="p-ord">Egne søgeord <small>(valgfrit, kan springes over)</small></label><input id="p-ord" maxlength="600" placeholder="Fx en vej eller et projekt"></div>
         <label class="flueben"><input id="p-samtykke" type="checkbox"> <span>Ja tak, Sagsvagt må sende mig rapportlinket og mails om nye sager og udbud i prøveperioden. Prøven stopper af sig selv.</span></label>
-        <button class="btn send" type="submit"><span>Skriv mig op</span></button>
+        <button class="a-knap send" type="submit"><span>Skriv mig op</span></button>
         <p class="form-msg" role="alert" aria-live="polite"></p>
         <p class="form-note">Læs <a href="privatliv.html">hvordan vi behandler jeres oplysninger</a>.</p>
       </form>
@@ -298,7 +60,7 @@
         <p class="tjek">Kan du ikke finde mailen? Tjek også mappen med uønsket mail, og markér den som "Ikke uønsket".</p>
         <div class="henvis">
           <p class="henvis-titel">Kender du en kollega eller samarbejdspartner, der også bør se sagerne tidligt?</p>
-          <div class="henvis-rad"><input id="p-henvis" type="text" readonly value="https://sagsvagt.dk/erhverv.html" aria-label="Link til Sagsvagt Erhverv"><button type="button" class="btn" id="p-henvis-knap">Kopiér</button></div>
+          <div class="henvis-rad"><input id="p-henvis" type="text" readonly value="https://sagsvagt.dk/erhverv.html" aria-label="Link til Sagsvagt Erhverv"><button type="button" class="a-knap" id="p-henvis-knap">Kopiér</button></div>
           <p class="henvis-svar" role="status"></p>
         </div>
       </div>
@@ -311,7 +73,7 @@
         <div class="felt"><label for="b-produkt">Produkt</label><select id="b-produkt"><option>Tidlige signaler</option><option>Energiradar</option><option>Pro</option></select></div>
         <div class="felt"><label for="b-tlf">Telefon <small>(valgfrit, kan springes over)</small></label><input id="b-tlf" type="tel" autocomplete="tel" maxlength="30" placeholder="Fx 12 34 56 78"></div>
         <div class="felt"><label for="b-besked">Kommuner og det, I holder øje med</label><textarea id="b-besked" maxlength="1500" placeholder="Fx Vejle, Fredericia og Kolding. Erhvervsgrunde og lokalplaner for boliger."></textarea></div>
-        <button class="btn send" type="submit"><span>Send</span></button>
+        <button class="a-knap send" type="submit"><span>Send</span></button>
         <p class="form-msg" role="alert" aria-live="polite"></p>
         <p class="form-note">Vi bruger kun oplysningerne til at svare dig. Læs <a href="privatliv.html">hvordan vi behandler dine oplysninger</a>.</p>
       </form>
@@ -323,110 +85,80 @@
     </div>
   </div>
 </div>
-<header class="top">
-  <div class="wrap">
-    <nav class="bar" aria-label="Hovedmenu">
-      <a class="logo" href="./"><img src="assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"><span>Erhverv</span></a>
-      <a class="link" href="#produkter">Produkter</a>
-      <a class="link" href="#saadan">Sådan virker det</a>
-      <a class="link" href="erhverv/overblik.html">Eksempel</a>
-      <a class="link ind" href="min/?til=%2Ferhverv%2Foverblik.html">Log ind</a>
-      <a class="btn btn-lys" href="#proeve">Prøv gratis</a>
-    </nav>
-    <div class="helt">
-      <div>
-        <p class="kicker">Sagsvagt Erhverv</p>
-        <h1>Se sagen, før den bliver et udbud.</h1>
-        <div class="knapper"><a class="btn btn-lys" href="#proeve">Prøv gratis i 30 dage</a><a class="btn btn-stille" href="#book">Book en gennemgang</a></div>
-        <div class="tal"><div><b class="n-aabne">96</b><span>kommuner læst hver dag</span></div><!-- Kilde: avis/kvalitet.json 5/12-2026, 51.528 dagsordenspunkter i 95 kommuner (rundet ned, så tallet holder) --><div><b>50.000+</b><span>dagsordens&shy;punkter</span></div><div><b>Mandag</b><span>ny rapport hver uge</span></div></div>
-      </div>
-      <!-- Udsnittet er kundens overblik (erhverv/overblik.html) i lille format og et link til eksemplet. Tal, sager og nåle
-           kommer fra erhverv/overblik-eksempel.json (avis/signaler.mjs --eksempel), som overblikket selv bruger.
-           Linkets navn er den synlige tekst ("Ugen i jeres kommuner … Åbn eksemplet"), så stemmestyring kan ramme det (WCAG 2.5.3);
-           eksemplets tal og sager er pynt og skjult for skærmlæsere. -->
-      <a class="udsnit" id="udsnit" href="erhverv/overblik.html">
-        <div class="u-kort" aria-hidden="true"><div class="u-lag" id="u-lag"></div><span class="u-eks">Eksempel</span><span class="u-kom" id="u-kom"></span></div>
-        <div class="u-krop">
-          <p class="u-h">Ugen i jeres kommuner</p>
-          <div class="u-tal" aria-hidden="true"><div><span>Nye sager</span><b id="u-nye"></b><small>7 dage</small></div><div><span>På møder</span><b id="u-moeder"></b><small>14 dage</small></div></div>
-          <ul class="u-feed" id="u-feed" aria-hidden="true"></ul>
-          <span class="u-aabn">Åbn eksemplet<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
+<div class="nat top">
+  <div class="gader" aria-hidden="true"><div class="lag" id="lag"><img src="assets/erhverv/gader-nat.webp" width="1800" height="1240" fetchpriority="high" alt=""><!--prikker--><i data-n="0" style="left:40.89%;top:13.52%"></i><i data-n="1" style="left:67.37%;top:71.17%"></i><i data-n="2" style="left:22.69%;top:14.89%"></i><i data-n="3" style="left:65.35%;top:23.19%"></i><i data-n="4" class="svag" style="left:79.08%;top:57.35%"></i><i data-n="5" class="svag" style="left:18.12%;top:24.78%"></i><i data-n="6" style="left:48.42%;top:37.17%"></i><i data-n="7" style="left:61.71%;top:29.89%"></i><i data-n="8" style="left:65.35%;top:23.19%"></i><i data-n="10" class="svag" style="left:54.36%;top:23.22%"></i><i data-n="11" style="left:39.33%;top:81.63%"></i><i data-n="13" style="left:36.38%;top:29.39%"></i><i data-n="14" class="svag" style="left:40.51%;top:83.2%"></i><i data-n="15" style="left:60.44%;top:74.6%"></i><i data-n="16" class="svag" style="left:46.98%;top:47.16%"></i><i data-n="17" class="svag" style="left:23.35%;top:20.59%"></i><i data-n="19" style="left:56.7%;top:28.86%"></i><i data-n="20" class="svag" style="left:55.25%;top:56.61%"></i><i data-n="22" style="left:50.63%;top:37.78%"></i><i data-n="23" style="left:56.7%;top:28.86%"></i><i data-n="24" style="left:59.54%;top:16.12%"></i><i data-n="25" class="svag" style="left:21.83%;top:63.2%"></i><i data-n="26" class="svag" style="left:36.91%;top:17.28%"></i><i data-n="27" style="left:59.89%;top:28.97%"></i><i data-n="29" class="svag" style="left:51.69%;top:53.38%"></i><i data-n="30" class="svag" style="left:51.76%;top:53.49%"></i><i data-n="31" style="left:59.89%;top:28.97%"></i><i data-n="32" class="svag" style="left:47.31%;top:26.52%"></i><i data-n="33" class="svag" style="left:25.17%;top:85.39%"></i><i data-n="34" class="svag" style="left:51.93%;top:46.85%"></i><i data-n="35" class="svag" style="left:44.99%;top:81.06%"></i><i data-n="36" style="left:67.03%;top:75.89%"></i><i data-n="37" class="svag" style="left:59.19%;top:55.5%"></i><i data-n="38" class="svag" style="left:42.06%;top:24.58%"></i><i data-n="39" class="svag" style="left:68.24%;top:24.92%"></i><i data-n="40" class="svag" style="left:73.23%;top:46.72%"></i><i data-n="41" style="left:48.6%;top:53.54%"></i><i data-n="42" style="left:51.53%;top:18.16%"></i><i data-n="43" style="left:26.77%;top:37.61%"></i><i data-n="44" style="left:39.45%;top:29.74%"></i><i data-n="45" style="left:18.12%;top:24.78%"></i><i data-n="46" style="left:45.51%;top:40.54%"></i><i data-n="47" class="svag" style="left:79.08%;top:57.35%"></i><i data-n="48" class="svag" style="left:25.06%;top:30.23%"></i><i data-n="49" style="left:31.17%;top:80.3%"></i><i data-n="50" style="left:25.83%;top:29.39%"></i><i data-n="51" style="left:60.55%;top:60.78%"></i><i data-n="52" class="svag" style="left:56.11%;top:62.7%"></i><i data-n="54" class="svag" style="left:61.06%;top:50.52%"></i><i data-n="55" class="svag" style="left:29.28%;top:79.7%"></i><i data-n="56" class="svag" style="left:40.43%;top:36.65%"></i><i data-n="57" class="svag" style="left:60.78%;top:76.34%"></i><i data-n="58" class="svag" style="left:42.06%;top:24.58%"></i><i data-n="59" style="left:39.75%;top:33.67%"></i><i data-n="60" style="left:47.98%;top:18.67%"></i><i data-n="61" style="left:36.63%;top:85.95%"></i><i data-n="62" style="left:37.66%;top:33.19%"></i><i data-n="63" style="left:64.21%;top:64.61%"></i><i data-n="64" style="left:38.16%;top:82.87%"></i><i data-n="65" style="left:44.53%;top:96.37%"></i><i data-n="66" style="left:40.46%;top:89.23%"></i><i data-n="67" class="svag" style="left:44.38%;top:20.96%"></i><i data-n="68" class="svag" style="left:46.9%;top:62.27%"></i><i data-n="69" style="left:43.93%;top:74.82%"></i><i data-n="70" style="left:52.13%;top:54.31%"></i><i data-n="71" style="left:56.85%;top:50.4%"></i><i data-n="72" class="svag" style="left:55.22%;top:62.91%"></i><i data-n="73" style="left:53.2%;top:43.16%"></i><i data-n="74" class="svag" style="left:28.03%;top:81.4%"></i><i data-n="76" class="svag" style="left:39.92%;top:35.58%"></i><i data-n="77" class="svag" style="left:23.7%;top:16.34%"></i><i data-n="78" class="svag" style="left:45.17%;top:67.11%"></i><i data-n="79" style="left:27.42%;top:72.71%"></i><!--/prikker--></div></div>
+  <header class="a-w a-top"><a class="a-ord" href="./" aria-label="Sagsvagt"><img src="assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a><nav aria-label="Hovedmenu"><a href="#saadan">Sådan virker det</a><a href="#produkter">Priser</a><a class="vis" href="min/?til=%2Ferhverv%2Foverblik.html">Log ind</a><a href="#proeve">Prøv gratis</a></nav></header>
+  <div class="a-w helt">
+    <div class="venstre">
+      <h1 class="a-stor">Projekterne, før de kommer i udbud</h1>
+      <div class="knapper"><a class="a-knap" href="#proeve">Prøv gratis i 30 dage</a><a class="a-knap stille" href="#book">Book en gennemgang</a></div>
+      <!--hent--><div class="hent"><img src="assets/landing/ikon-erhverv.png" width="56" height="56" alt=""><span><b>Sagsvagt Erhverv</b><span>Snart i App Store</span></span></div><!--/hent-->
     </div>
+    <section class="lyskort til-jer" aria-labelledby="til-jer-h">
+      <h2 id="til-jer-h">Hvad laver I?</h2>
+      <div class="piller" role="group" aria-labelledby="til-jer-h" id="brancher"><!--brancher--><button type="button" class="a-pille" aria-pressed="true" data-b="arkitekt" data-flere="tegnestuer" data-vis="18,12,50">Tegnestue</button><button type="button" class="a-pille" aria-pressed="false" data-b="rådgiver" data-flere="rådgivende ingeniører" data-vis="72,19,10">Ingeniør</button><button type="button" class="a-pille" aria-pressed="false" data-b="entreprenør" data-flere="entreprenører" data-vis="34,16,38">Entreprenør</button><button type="button" class="a-pille" aria-pressed="false" data-b="håndværker" data-flere="håndværkere" data-vis="15,20,30">Håndværker</button><button type="button" class="a-pille" aria-pressed="false" data-b="developer" data-flere="developere" data-vis="27,69,8">Developer</button><!--/brancher--></div>
+      <p class="antal" role="status" id="antal"><!--antal-->44 projekter til tegnestuer i København lige nu<!--/antal--></p>
+      <div id="projekter"><!--projekter--><a class="projekt" href="sag/kk-2026-12-17-borgerrepraesentationen-38.html"><span class="a-emne">Nybyggeri</span><b>Op mod 15 nye almene boligprojekter i København i 2027</b><p>Almene boligorganisationer · 1,5 mia. kr.</p><span class="spor"><i class="ja"></i><i class="ja"></i><i class="ja"></i><i class="ja"></i><i class="ja"></i><i></i><span>Vedtaget</span></span><span class="se">Projekterne ventes at få tilsagn om støtte i løbet af 2027</span></a><a class="projekt" href="sag/kk-2026-12-17-borgerrepraesentationen-28.html"><span class="a-emne">Renovering</span><b>725 boliger i 24 ejendomme i København skal renoveres</b><p>Andelsforeninger m.fl. · 326 mio. kr.</p><span class="spor"><i class="ja"></i><i class="ja"></i><i class="ja"></i><i class="ja"></i><i class="ja"></i><i></i><span>Vedtaget</span></span><span class="se">Husene ventes færdige senest i 2030</span></a><a class="projekt" href="sag/kk-2026-11-05-borgerrepraesentationen-8.html"><span class="a-emne">Byrum</span><b>Ny park, stier og mødesteder i Husum Nord frem til 2031</b><p>Københavns Kommune · 54,4 mio. kr.</p><span class="spor"><i class="ja"></i><i class="ja"></i><i class="ja"></i><i class="ja"></i><i class="ja"></i><i></i><span>Vedtaget</span></span><span class="se">Projekterne sættes i gang løbende frem til 2031</span></a><!--/projekter--></div>
+    </section>
   </div>
-</header>
+</div>
 
 <main id="indhold">
+  <section class="afsnit" id="saadan">
+    <div class="a-w">
+      <!--stadier--><h2 class="a-titel">26 projekter er ikke besluttet endnu</h2><ul class="stadier"><li class="tidlig">Idé<span style="--n:20">7</span></li><li class="tidlig">Forslag<span style="--n:14">5</span></li><li class="tidlig">Høring<span style="--n:37">13</span></li><li class="tidlig">Til vedtagelse<span style="--n:3">1</span></li><li>Vedtaget<span style="--n:100">35</span></li><li>I gang<span style="--n:14">5</span></li><li class="udbud">Udbud<span>Her ser de andre det</span></li></ul><!--/stadier-->
+    </div>
+  </section>
+
   <section class="afsnit" id="produkter">
-    <div class="wrap">
-      <p class="kicker">Produkter</p>
-      <h2>Ét abonnement pr. branche</h2>
+    <div class="a-w">
+      <h2 class="a-titel">Ét abonnement pr. branche</h2>
       <p class="intro">Vælg de kommuner, du arbejder i. Alle priser er pr. måned ekskl. moms og kan opsiges fra måned til måned. Tre brugere er med, flere koster 250 kr. pr. bruger. Betaler I for et år ad gangen, får I to måneder gratis. Sagsvagt har CVR-nummer og sender faktura.</p>
-      <p class="intro" id="pause-note" hidden></p>
       <div class="produkter">
-        <article class="produkt">
-          <img src="assets/emner/byggeri.svg" alt="">
-          <div>
-            <h3>Tidlige signaler</h3>
-            <p class="hvem">Til developere, rådgivere, arkitekter og erhvervsmæglere</p>
-            <ul><li>Lokalplaner fra idé og indledende høring til endelig vedtagelse</li><li>Grundsalg, byggefelter og kommunale ejendomme</li><li>Byggeri, almene boliger, veje og anlægsbevillinger</li><li>Kommende møder, så du kan nå at reagere</li></ul>
-            <div class="pris"><b>1.995 kr.</b><span>op til 5 kommuner · 3.495 kr. for en region · 5.995 kr. for hele landet</span></div>
-          </div>
+        <article class="a-kort produkt">
+          <h3>Tidlige signaler</h3>
+          <p class="hvem">Til developere, rådgivere, arkitekter og erhvervsmæglere</p>
+          <ul><li>Lokalplaner fra idé og indledende høring til endelig vedtagelse</li><li>Grundsalg, byggefelter og kommunale ejendomme</li><li>Byggeri, almene boliger, veje og anlægsbevillinger</li><li>Kommende møder, så du kan nå at reagere</li></ul>
+          <div class="pris"><b>1.995 kr.</b><span>op til 5 kommuner · 3.495 kr. for en region · 5.995 kr. for hele landet</span></div>
         </article>
-        <article class="produkt">
-          <img src="assets/emner/klima.svg" alt="">
-          <div>
-            <h3>Energiradar</h3>
-            <p class="hvem">Til udviklere af sol, vind, biogas og varme</p>
-            <ul><li>Solparker, vindmøller, biogas og PtX på dagsordenen</li><li>Energiplaner, temaplaner og kommuneplantillæg</li><li>Fjernvarme og varmepumper</li><li>Hvor sagerne står, og hvornår de afgøres</li></ul>
-            <div class="pris"><b>1.995 kr.</b><span>op til 5 kommuner · 3.495 kr. for en region · 6.995 kr. for hele landet</span></div>
-          </div>
+        <article class="a-kort produkt">
+          <h3>Energiradar</h3>
+          <p class="hvem">Til udviklere af sol, vind, biogas og varme</p>
+          <ul><li>Solparker, vindmøller, biogas og PtX på dagsordenen</li><li>Energiplaner, temaplaner og kommuneplantillæg</li><li>Fjernvarme og varmepumper</li><li>Hvor sagerne står, og hvornår de afgøres</li></ul>
+          <div class="pris"><b>1.995 kr.</b><span>op til 5 kommuner · 3.495 kr. for en region · 6.995 kr. for hele landet</span></div>
         </article>
       </div>
-      <div class="pro"><p><b>Arbejder du alene?</b> Pro giver lokalpolitikere, journalister og foreningsfolk alle kommuner i en region i Min avis og mandagsmailen. <a href="priser.html">Se priserne</a></p><div class="pris" style="border:0;padding:0"><b>99 kr.</b><span>pr. måned</span></div></div>
+      <div class="pro"><p><b>Arbejder du alene?</b> Pro giver lokalpolitikere, journalister og foreningsfolk alle kommuner i en region i Min avis og mandagsmailen. <a href="priser.html">Se priserne</a></p><div class="pris"><b>99 kr.</b><span>pr. måned</span></div></div>
     </div>
   </section>
 
   <section class="afsnit">
-    <div class="wrap">
+    <div class="a-w">
       <div class="pilot">
         <div>
-          <p class="kicker">Introduktionspris</p>
-          <h2>40 % rabat til de første 10 kunder</h2>
+          <p class="a-emne">Introduktionspris</p>
+          <h2 class="a-titel">40 % rabat til de første 10 kunder</h2>
           <p>Bliver I kunde efter prøven, betaler I 40 % mindre, så længe I er kunde. Vi gennemgår rapporten med jer og retter den til jeres forretning undervejs. Det gælder alle produkter og alle niveauer.</p>
         </div>
-        <div class="pris-stor"><b>1.197 kr.</b><span>pr. måned for Tidlige signaler i 5 kommuner, ekskl. moms</span><br><a class="btn btn-lys" href="#proeve" style="margin-top:16px">Prøv gratis i 30 dage</a></div>
+        <div class="pris-stor"><b>1.197 kr.</b><span>pr. måned for Tidlige signaler i 5 kommuner, ekskl. moms</span><a class="a-knap" href="#proeve">Prøv gratis i 30 dage</a></div>
       </div>
     </div>
   </section>
 
   <section class="afsnit" id="funktioner">
-    <div class="wrap">
-      <p class="kicker">Det får I</p>
-      <h2>Mere end en liste over sager</h2>
+    <div class="a-w">
+      <h2 class="a-titel">Det er med</h2>
       <div class="funk">
-        <div><b>Projektkort på hvert signal</b>Hvad, hvor, hvor stort, hvornår og hvem: beløb, antal boliger, m², tidsplan, frister, aktører og næste skridt, læst ud af kommunens egen tekst.</div>
-        <div><b>Kommunernes udbud</b>Udbud på vej, åbne udbud med tilbudsfrist og hvem der vandt, fra EU's udbudsdatabase for jeres kommuner.</div>
-        <div><b>Pipeline</b>Sæt status på signaler og udbud (undersøger, i kontakt, byder, vundet), skriv noter og fordel ansvaret.</div>
-        <div><b>Følg sagen</b>Få en mail, så snart en sag, I følger, kommer på en ny dagsorden.</div>
-        <div><b>Overblik og kort</b>Hvor er pengene, hvem vinder udbuddene, og hvad kommer der af frister. Alle signaler med et sted på kortet.</div>
-        <div><b>Egne søgeord og eksport</b>Hold øje med en vej, et projekt eller et firmanavn, og hent det hele som regneark.</div>
+        <div><b>Projektkort</b>Hvad der skal bygges, hvor, beløb, bygherre, tidsplan og det næste skridt, læst ud af kommunens egen tekst.</div>
+        <div><b>Kommunernes udbud</b>Udbud på vej, åbne udbud med frist og hvem der vandt, fra EU's udbudsdatabase.</div>
+        <div><b>Jeres pipeline</b>Status, noter og ansvarlig på projekter og udbud.</div>
+        <div><b>Besked, når det rykker</b>En mail, så snart en sag, I følger, kommer på en ny dagsorden.</div>
+        <div><b>Kort</b>Alle projekter, der har et sted, på ét kort.</div>
+        <div><b>Egne søgeord og regneark</b>Hold øje med en vej, et projekt eller et firmanavn.</div>
       </div>
-    </div>
-  </section>
-
-  <section class="afsnit" id="saadan">
-    <div class="wrap">
-      <p class="kicker">Sådan virker det</p>
-      <h2>Fra 50.000 dagsordenspunkter til det, der angår dig</h2>
-      <ol class="trin" style="margin-top:36px">
-        <li><h3>Vælg kommuner og branche</h3><p>Fortæl os, hvor du arbejder, og hvad du holder øje med. Vi kan tilføje egne ord, fx en bestemt gade eller et projekt.</p></li>
-        <li><h3>Vi læser alt, hver dag</h3><p>Byråd, udvalg og lokaludvalg. Hvert punkt sorteres efter type og stadie: idé, forslag, høring, vedtaget eller i gang.</p></li>
-        <li><h3>Mail, så snart der er nyt</h3><p>Når en ny dagsorden eller et nyt referat kommer på kommunens hjemmeside, får I en mail samme dag med link til både Sagsvagt og kommunens eget dokument. Rapporten samler det hele.</p></li>
-      </ol>
+      <div class="tal"><div><b class="n-aabne">1</b><span>kommuner i arkivet</span></div><!-- Kilde: avis/kvalitet.json 5/12-2026, 51.528 dagsordenspunkter i 95 kommuner (rundet ned, så tallet holder) --><div><b>50.000+</b><span>dagsordens&shy;punkter</span></div><div><b>Hver dag</b><span>læser vi kommunens nye sager</span></div></div>
       <div class="loefter">
-        <div><b>Kun offentlige kilder</b>Kommunernes egne dagsordener og referater.</div>
+        <div><b>Kun offentlige kilder</b>Kommunernes egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI.</div>
         <div><b>Ingen bilag gengivet</b>Vi refererer kort og linker til kilden.</div>
         <div><b>Partineutralt</b>Vi viser udfaldet, ikke hvem der skal have ret.</div>
         <div><b>Opsig hver måned</b>Ingen binding, heller ikke med introduktionsprisen. Når I bliver kunde, har I 14 dages fortrydelsesret.</div>
@@ -437,65 +169,64 @@
   <!-- Kom i gang: prøven og bookingen åbner som helskærmsside (#dialog). #proeve og #book er stadig ankre, så gamle links
        åbner den rigtige formular. -->
   <section class="afsnit" id="kom-i-gang">
-    <div class="wrap">
-      <p class="kicker">Kom i gang</p>
-      <h2>Prøv selv, eller se det sammen med os</h2>
+    <div class="a-w">
+      <h2 class="a-titel">Prøv selv, eller se det sammen med os</h2>
       <div class="valg">
-        <div class="valg-kort" id="proeve"><h3>Prøv gratis i 30 dage</h3><p>Jeres egen rapport for op til fem kommuner, og en mail, så snart der er nyt. Prøven stopper af sig selv.</p><a class="btn" href="#proeve">Prøv gratis</a></div>
-        <div class="valg-kort" id="book"><h3>Book en gennemgang</h3><p>Vi viser rapporten for jeres egne kommuner på 20 minutter. Vi svarer inden for én hverdag med et tidspunkt.</p><a class="btn btn-ramme" href="#book">Book en gennemgang</a></div>
+        <div class="a-kort valg-kort" id="proeve"><h3>Prøv gratis i 30 dage</h3><p>Jeres egen rapport for op til fem kommuner, og en mail, så snart der er nyt. Prøven stopper af sig selv.</p><a class="a-knap" href="#proeve">Prøv gratis</a></div>
+        <div class="a-kort valg-kort" id="book"><h3>Book en gennemgang</h3><p>Vi viser rapporten for jeres egne kommuner på 20 minutter. Vi svarer inden for én hverdag med et tidspunkt.</p><a class="a-knap stille" href="#book">Book en gennemgang</a></div>
       </div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap"><img src="assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"><span>Sagsvagt Erhverv · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S · <a href="mailto:mansa@sagsvagt.dk">mansa@sagsvagt.dk</a></span></div></footer>
+<footer class="a-w a-fod"><img class="maerke" src="assets/landing/maerke.svg" width="36" height="44" alt="" loading="lazy"><p>Sagsvagt Erhverv. CVR 46841514. Ørestads Boulevard 59C, 2. 226, 2300 København S. <a href="mailto:mansa@sagsvagt.dk">mansa@sagsvagt.dk</a><br>Kort © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p></footer>
 
 <script>
-  // Udsnittet: samme tal, sager og nåle som i kundens overblik (erhverv/overblik.html), fra eksemplets data. Hentes efter
-  // load, så siden ikke venter på det; fejler det, står kortet og linket til eksemplet stadig.
-  addEventListener("load", () => fetch("erhverv/overblik-eksempel.json").then((r) => r.json()).then((d) => {
-    const MDR = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
-    const TIDLIG = { ide: 1, forslag: 1, hoering: 1, endelig: 1 }, el = (id) => document.getElementById(id);
-    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    const dt = (x) => new Date(x + "T12:00:00"), plus = (x, n) => { const t = dt(x); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
-    const dato = (x) => `${dt(x).getDate()}. ${MDR[dt(x).getMonth()]}`;
-    const S = d.signaler || [], idag = d.meta.genereret.slice(0, 10), stadier = {};
-    d.meta.stadier.forEach((x) => (stadier[x.id] = x.navn));
-    // Tallene regnes som i overblik.html: nye de sidste 7 dage og på møder de næste 14
-    el("u-nye").textContent = S.filter((s) => s.dato > plus(idag, -7) && s.dato <= idag).length;
-    el("u-moeder").textContent = S.filter((s) => s.dato > idag && s.dato <= plus(idag, 14)).length;
-    el("u-kom").textContent = d.kunde.kommuner.map((k) => k.navn).join(" · ");
-    const sen = S.filter((s) => s.dato <= idag).sort((a, b) => b.dato.localeCompare(a.dato) || (b.rv || 0) - (a.rv || 0)).slice(0, 2);
-    el("u-feed").innerHTML = sen.map((s) => `<li><i style="--c:var(--${TIDLIG[s.sd] ? "lyng" : "rosen"})">${esc(s.kn.slice(0, 2).toUpperCase())}</i><div><b>${esc(s.t)}</b><small>${esc(`${s.kn} · ${stadier[s.sd] || ""} · ${dato(s.dato)}`)}</small></div></li>`).join("");
-    // Nålene på natkortet: kortet zoomes, så alle sager med et sted kan ses (samme projektion som sted() i overblik.html)
-    const K = d.kort, lag = el("u-lag"), px = (lon, lat) => { const n = 256 * 2 ** K.z, r = lat * Math.PI / 180; return [(lon + 180) / 360 * n - K.ox, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n - K.oy]; };
-    const p = S.filter((s) => s.geo).map((s) => [...px(s.geo[1], s.geo[0]), TIDLIG[s.sd] ? "lyng" : "rosen"]);
-    if (!p.length) return;
-    lag.innerHTML = p.map(([x, y, c]) => `<i style="left:${(x / K.W * 100).toFixed(2)}%;top:${(y / K.H * 100).toFixed(2)}%;--c:var(--${c})"></i>`).join("");
-    const x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), y0 = Math.min(...p.map((q) => q[1])), y1 = Math.max(...p.map((q) => q[1]));
-    const tilpas = () => {
-      const cw = lag.parentNode.clientWidth, ch = lag.parentNode.clientHeight, luft = 28;
-      const sk = Math.max(Math.min((cw - 2 * luft) / (x1 - x0 || 1), (ch - 2 * luft) / (y1 - y0 || 1)), cw / K.W, ch / K.H);
-      const l = Math.min(0, Math.max(cw - K.W * sk, cw / 2 - (x0 + x1) / 2 * sk)), t = Math.min(0, Math.max(ch - K.H * sk, ch / 2 - (y0 + y1) / 2 * sk));
-      Object.assign(lag.style, { width: `${K.W * sk}px`, height: `${K.H * sk}px`, left: `${l}px`, top: `${t}px` });
-    };
-    tilpas(); addEventListener("resize", tilpas); el("udsnit").classList.add("klar");
-  }).catch(() => {}));
-  // Antallet af åbne kommuner kommer fra kommune/aabne.json, så tallet passer
-  fetch("assets/aktive-kommuner.json").then((r) => r.json()).then((a) => document.querySelectorAll(".n-aabne").forEach((el) => (el.textContent = a.antal))).catch(() => {});
+  // Hvad laver I? Valget viser branchens projekter og dæmper de andre prikker på kortet. Projekterne hentes først, når man vælger noget andet
+  (() => {
+    const el = (id) => document.getElementById(id), esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    let data; const hent = () => (data ??= fetch("assets/erhverv/projekter.json").then((r) => r.json()).catch((e) => { data = null; throw e; }));
+    const kort = (p) => `<a class="projekt" href="${esc(p.url)}"><span class="a-emne">${esc(p.o || "Projekt")}</span><b>${esc(p.t)}</b>${p.b || p.kr || p.m ? `<p>${[p.b, p.kr || p.m].filter(Boolean).map(esc).join(" · ")}</p>` : ""}${p.nr ? `<span class="spor">${[1, 2, 3, 4, 5, 6].map((n) => `<i${n <= p.nr ? ' class="ja"' : ""}></i>`).join("")}<span>${p.s}</span></span>` : ""}${p.se ? `<span class="se">${esc(p.se)}</span>` : ""}</a>`;
+    el("brancher").addEventListener("click", async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const { projekter } = await hent(), id = b.dataset.b;
+      const skift = () => {
+        el("brancher").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        el("antal").textContent = `${projekter.filter((p) => p.til.includes(id)).length} projekter til ${b.dataset.flere} i København lige nu`;
+        el("projekter").innerHTML = b.dataset.vis.split(",").map((n) => kort(projekter[n])).join("");
+        el("lag").querySelectorAll("i").forEach((i) => i.classList.toggle("svag", !projekter[i.dataset.n].til.includes(id)));
+      };
+      document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(skift) : skift();
+    });
+  })();
+  // "Kommuner i arkivet" er de kommuner, vi har sager fra (kommune/aabne.json, skrevet af avis/kommuner.mjs). Tallet står også
+  // i kilden, så det passer uden JavaScript; tests/unit/erhverv-finish.test.mjs holder de to ens.
+  fetch("kommune/aabne.json").then((r) => r.json()).then((a) => { if (Array.isArray(a) && a.length) document.querySelectorAll(".n-aabne").forEach((el) => (el.textContent = a.length)); }).catch(() => {});
   // Prøven: kommunerne vælges fra listen over åbne kommuner (kommune/aabne.json), højst fem
   const valgte = new Map(), $p = (id) => document.getElementById(id), $ = (s, el = document) => el.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let aabne = [];
-  fetch("kommune/aabne.json").then((r) => r.json()).then((l) => { aabne = l;
-    // Under en pause (avis/aabning.json) er kun få kommuner åbne. Så siger siden det, i stedet for at love en region eller hele landet
-    if (l.length < 20) { const n = $p("pause-note"); n.innerHTML = "<b>Lige nu er kun " + l.map((k) => k.navn).join(", ").replace(/, ([^,]*)$/, " og $1") + " åben.</b> Snart åbner de andre kommuner igen."; n.hidden = false; document.querySelectorAll(".n-aabne").forEach((el) => el.parentElement.remove()); }
-    $p("p-kommuner").innerHTML = l.map((k) => `<option value="${k.navn}">`).join(""); }).catch(() => {});
-  const visValgte = () => { $p("p-valgte").innerHTML = [...valgte].map(([slug, navn]) => `<button type="button" data-slug="${slug}" aria-label="Fjern ${navn}">${navn} ×</button>`).join(""); };
+  fetch("kommune/aabne.json").then((r) => r.json()).then((l) => { aabne = l; $p("p-kommuner").innerHTML = l.map((k) => `<option value="${k.navn}">`).join(""); }).catch(() => {});
+  const visValgte = () => { $p("p-valgte").innerHTML = [...valgte].map(([slug, navn]) => `<button type="button" data-slug="${slug}" aria-label="Fjern ${navn}">${navn} ×</button>`).join("") + (valgte.size ? `<span class="valgte-navne" aria-hidden="true">${[...valgte.values()].join(", ")}</span>` : ""); };
+  // "Lyngby", "Vejle Kommune" og "Vejle, Kolding" er også svar (som i vagt.html): hele navnet vinder, ellers skal kun én kommune
+  // begynde sådan. Før kom man ikke videre uden det præcise navn, og feltet rystede uden at sige hvorfor.
+  const noegle = (t) => t.trim().toLowerCase().replace(/[\s-]+(?:regions)?kommunes?$/, "").replace(/[\s-]+/g, "-");
+  const ALIAS = { kbh: "københavn", "københavns": "københavn", "århus": "aarhus", "ålborg": "aalborg", "åbenrå": "aabenraa", bornholms: "bornholm" };
+  const findKommune = (t) => {
+    const v = ALIAS[noegle(t)] || noegle(t), hel = aabne.find((k) => noegle(k.navn) === v);
+    if (hel || v.length < 3) return hel;
+    const hit = aabne.filter((k) => noegle(k.navn).startsWith(v) || noegle(k.navn).split("-").some((d) => d.startsWith(v)));
+    return hit.length === 1 ? hit[0] : undefined;
+  };
   const tilfoej = () => {
-    const v = $p("p-kommune").value.trim().toLowerCase(), k = aabne.find((x) => x.navn.toLowerCase() === v);
-    if (k && valgte.size < 5) { valgte.set(k.slug, k.navn); $p("p-kommune").value = ""; visValgte(); return true; }
-    return false;
+    const felt = $p("p-kommune"), rest = [];
+    let nye = 0;
+    for (const t of felt.value.split(/,|\/|\s+og\s+/i).map((x) => x.trim()).filter(Boolean)) {
+      const k = findKommune(t);
+      if (k && (valgte.has(k.slug) || valgte.size < 5)) { valgte.set(k.slug, k.navn); nye++; } else rest.push(t);
+    }
+    if (nye) { felt.value = rest.join(", "); visValgte(); }
+    return nye > 0 && !rest.length;
   };
   // Chrome sender "change" på Enter, før formularen sendes: så er kommunen lige lagt til, og trinnet skal blive stående
   let lagtTil = 0;
@@ -507,13 +238,13 @@
   // Resten af siden er inert, mens den er åben (fokus bliver i dialogen), og fokus går tilbage til knappen, der åbnede den.
   const side = $p("dialog");
   const FORM = { "#proeve": "proeve", "#book": "book" };
-  const TOP = { proeve: ["PRØV GRATIS", "30 DAGE", "Få jeres egen rapport"], book: ["BOOK EN TID", "20 MIN", "Se din egen rapport på 20 minutter"] };
+  const TOP = { proeve: ["Prøv gratis i 30 dage", "Få jeres egen rapport"], book: ["Book en gennemgang", "Se din egen rapport på 20 minutter"] };
   let aaben = "", skubbet = false, aabner = null;
   const kort = (navn) => $(`.tilmeld-kort[data-form="${navn}"]`, side);
   const aabn = (navn, fokus, straks = false) => {
     if (aaben === navn) return;
     aaben = navn;
-    [$p("dialog-maerke").textContent, $p("dialog-kaempe").textContent, $p("dialog-h").textContent] = TOP[navn];
+    [$p("dialog-maerke").textContent, $p("dialog-h").textContent] = TOP[navn];
     side.querySelectorAll(".tilmeld-kort").forEach((k) => (k.hidden = k.dataset.form !== navn));
     if (side.hidden) {
       aabner = document.activeElement;
@@ -559,12 +290,26 @@
   // Enter og knappen går et trin frem, indtil alt er udfyldt; først da sendes formularen. Valg i en liste og fluebenet går
   // selv videre. Tryk på det svage felt over det aktive for at rette det. Et ugyldigt felt ryster. Får formularen en fejl fra
   // serveren, vises alle felter som før.
-  const trinvis = (form, { gyldig, foer = () => true }) => {
+  // hvorfor(felt) siger med ord, hvad der mangler, og stregen øverst viser, hvor langt man er.
+  const trinvis = (form, { gyldig, hvorfor, foer = () => true }) => {
     const knap = $(".send", form), tekst = $("span", knap), slut = tekst.textContent, msg = $(".form-msg", form);
     const trin = () => [...form.querySelectorAll(".felt, .flueben")];
-    let aktiv = null;
+    const bar = document.createElement("div"); bar.className = "trin-bar"; bar.innerHTML = "<i></i>";
+    for (const [k, v] of Object.entries({ role: "progressbar", "aria-label": "Formularen", "aria-valuemin": 1, "aria-valuemax": trin().length })) bar.setAttribute(k, v);
+    trin()[0].before(bar); msg.id ||= `${form.id}-msg`;
+    let aktiv = null, trykket = false;
+    knap.addEventListener("click", (e) => { trykket = e.detail > 0; }); // et rigtigt tryk på knappen; Enter i et felt giver 0
+    // Feltet beholder fokus, til der er sluppet: ellers blev kommunen lagt til, når man trykkede ned, knappen rykkede, og trykket ramte ved siden af
+    knap.addEventListener("mousedown", (e) => { if (form.classList.contains("trinvis")) e.preventDefault(); });
+    const fejl = (tekst) => {
+      const i = $("input, select, textarea", aktiv); msg.className = tekst ? "form-msg trin-fejl" : "form-msg"; msg.textContent = tekst;
+      if (tekst) { i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", [i.dataset.note ??= i.getAttribute("aria-describedby") || "", msg.id].filter(Boolean).join(" ")); }
+      else if (i.hasAttribute("aria-invalid")) { i.removeAttribute("aria-invalid"); if (i.dataset.note) i.setAttribute("aria-describedby", i.dataset.note); else i.removeAttribute("aria-describedby"); }
+    };
     const vis = (el, fokus = true) => {
+      if (aktiv) fejl("");
       const l = trin(), i = l.indexOf(el);
+      bar.style.setProperty("--del", (i + 1) / l.length); bar.setAttribute("aria-valuenow", i + 1); bar.setAttribute("aria-valuetext", `Trin ${i + 1} af ${l.length}`);
       l.forEach((x) => x.classList.remove("aktiv", "forrige", "bad"));
       el.classList.add("aktiv");
       if (i > 0) l[i - 1].classList.add("forrige");
@@ -575,8 +320,9 @@
       if (fokus) setTimeout(() => $("input, select, textarea", el).focus({ preventScroll: true }), reduce ? 0 : 260);
     };
     const naeste = () => {
-      if (!foer(aktiv)) return;
-      if (!gyldig(aktiv)) { aktiv.classList.remove("bad"); void aktiv.offsetWidth; aktiv.classList.add("bad"); $("input, select, textarea", aktiv).focus(); return; }
+      const tryk = trykket; trykket = false;
+      if (!foer(aktiv, tryk)) return;
+      if (!gyldig(aktiv)) { aktiv.classList.remove("bad"); void aktiv.offsetWidth; aktiv.classList.add("bad"); fejl(hvorfor(aktiv)); $("input, select, textarea", aktiv).focus(); return; }
       const l = trin(), i = l.indexOf(aktiv);
       if (i < l.length - 1) vis(l[i + 1]);
       else { form.classList.add("klar"); tekst.textContent = slut; knap.focus({ preventScroll: true }); }
@@ -589,12 +335,16 @@
       if (!form.classList.contains("trinvis") || form.classList.contains("klar")) return;
       e.preventDefault(); e.stopImmediatePropagation(); naeste();
     }, true);
-    form.querySelectorAll(".felt select").forEach((s) => s.addEventListener("change", () => { if (s.closest(".aktiv")) setTimeout(naeste, 250); }));
-    form.querySelectorAll(".flueben input").forEach((c) => c.addEventListener("change", () => { if (c.checked && c.closest(".aktiv")) setTimeout(naeste, 250); }));
+    // Bladrer man i en liste med piletasterne, er hvert tryk et valg: så går det først videre med Enter eller Næste
+    const videre = () => { const her = aktiv; setTimeout(() => { if (aktiv === her) naeste(); }, 250); };
+    form.querySelectorAll(".felt select").forEach((s) => { let tast = 0; s.addEventListener("keydown", () => { tast = Date.now(); }); s.addEventListener("change", () => { if (s.closest(".aktiv") && Date.now() - tast > 400) videre(); }); });
+    form.querySelectorAll(".flueben input").forEach((c) => c.addEventListener("change", () => { if (c.checked && c.closest(".aktiv")) videre(); }));
+    // Tabulatoren når også de felter, der er foldet sammen: så folder feltet sig ud, i stedet for at man skriver i blinde
+    form.addEventListener("focusin", (e) => { const f = e.target.closest(".felt, .flueben"); if (f && f !== aktiv && form.classList.contains("trinvis")) vis(f, false); });
     form.addEventListener("click", (e) => { const f = e.target.closest(".forrige"); if (f && !e.target.closest("a")) vis(f); });
     form.addEventListener("input", (e) => {
       const f = e.target.closest(".aktiv");
-      if (f) { f.classList.remove("bad"); const l = trin(); const klar = l.indexOf(f) === l.length - 1 && gyldig(f); form.classList.toggle("klar", klar); tekst.textContent = klar ? slut : "Næste"; }
+      if (f) { f.classList.remove("bad"); if (form.classList.contains("trinvis")) fejl(""); const l = trin(); const klar = l.indexOf(f) === l.length - 1 && gyldig(f); form.classList.toggle("klar", klar); tekst.textContent = klar ? slut : "Næste"; }
     });
     new MutationObserver(() => {
       if (!msg.classList.contains("err") || !form.classList.contains("trinvis")) return;
@@ -603,9 +353,17 @@
     }).observe(msg, { attributes: true, attributeFilter: ["class"] });
   };
   const mailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim());
-  // Kommunetrinnet: Enter med et navn i feltet tilføjer kommunen og bliver stående (op til fem); Enter i det tomme felt går videre
+  // Kommunetrinnet: Enter med et navn i feltet tilføjer kommunen og bliver stående (op til fem); Enter i det tomme felt går videre,
+  // og et tryk på Næste tilføjer og går videre
   trinvis($p("f-proeve"), {
-    foer: (f) => { const i = $p("p-kommune"); if (!f.contains(i)) return true; if (Date.now() - lagtTil < 400) { lagtTil = 0; return valgte.size >= 5; } if (!i.value.trim()) return true; return tilfoej() ? valgte.size >= 5 : true; },
+    foer: (f, tryk) => { const i = $p("p-kommune"); if (!f.contains(i)) return true; if (Date.now() - lagtTil < 400) { lagtTil = 0; return tryk || valgte.size >= 5; } if (!i.value.trim()) return true; return tilfoej() ? tryk || valgte.size >= 5 : true; },
+    hvorfor: (f) => {
+      const i = $("input, select", f), v = i.value.trim();
+      if (i.id === "p-firma") return "Skriv navnet på virksomheden.";
+      if (i.id === "p-email") return "Skriv en gyldig e-mail, så vi kan sende linket.";
+      if (i.id === "p-samtykke") return "Sæt kryds, så vi må sende rapporten og mails om nye sager i prøveperioden.";
+      return !v || findKommune(v) ? "Vælg mindst én kommune (højst fem i prøven)." : `Vi kan ikke finde ${v} blandt de kommuner, vi læser. Vælg en fra listen.`;
+    },
     gyldig: (f) => {
       const i = $("input, select", f);
       if (i.id === "p-firma") return !!i.value.trim();
@@ -616,6 +374,7 @@
     },
   });
   trinvis($p("f-book"), {
+    hvorfor: (f) => ($("input, select, textarea", f).id === "b-firma" ? "Skriv navnet på virksomheden." : "Skriv en gyldig arbejdsmail, så vi kan svare dig."),
     gyldig: (f) => {
       const i = $("input, select, textarea", f);
       if (i.id === "b-firma") return !!i.value.trim();
@@ -628,11 +387,10 @@
 
   // Prøven: samme tjek som serveren (api/erhverv-proeve.php); et felt med fejl får .bad og aria-invalid
   const fProeve = $p("f-proeve"), pMsg = $(".form-msg", fProeve), pKnap = $(".send span", fProeve);
-  pMsg.id = "p-msg";
   fProeve.addEventListener("submit", (e) => {
     e.preventDefault();
     tilfoej();
-    const stop = (tekst, id) => { pMsg.className = "form-msg err"; pMsg.textContent = tekst; const f = $p(id).closest(".felt, .flueben"); f.classList.add("bad"); $p(id).setAttribute("aria-invalid", "true"); $p(id).setAttribute("aria-describedby", "p-msg"); $p(id).focus(); };
+    const stop = (tekst, id) => { pMsg.className = "form-msg err"; pMsg.textContent = tekst; const f = $p(id).closest(".felt, .flueben"); f.classList.add("bad"); $p(id).setAttribute("aria-invalid", "true"); $p(id).setAttribute("aria-describedby", pMsg.id); $p(id).focus(); };
     pMsg.className = "form-msg"; pMsg.textContent = "";
     fProeve.querySelectorAll(".bad").forEach((f) => { f.classList.remove("bad"); $("input, select", f).removeAttribute("aria-invalid"); });
     if (!$p("p-firma").value.trim()) return stop("Skriv navnet på virksomheden.", "p-firma");

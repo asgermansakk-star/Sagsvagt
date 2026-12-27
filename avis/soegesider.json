@@ -1,0 +1,321 @@
+{
+ "om": "Svarene er skrevet i hånden ud fra kommunens sager 26/12-2026. find: ordene, der samler sagerne; sag: kilden hos os; link: en offentlig kilde; til: sidste dag, svaret gælder. Læs dem igennem, når en stor sag om emnet er afgjort.",
+ "sider": [
+  {
+   "slug": "affaldssortering",
+   "h1": "Affaldssortering i København",
+   "titel": "Affaldssortering i København: regler og nyt – Sagsvagt",
+   "beskrivelse": "Hvor tit bliver skraldet hentet, bliver det lettere at sortere, og hvad koster det? Københavns politikeres beslutninger om affald, med kilder.",
+   "find": "affald|genbrugs(?:center|station)|nærgenbrug|tømning",
+   "ikke": "erhvervsaffald|genbrugsmateriale",
+   "svar": [
+    {
+     "q": "Hvor tit bliver skraldet hentet i villaer?",
+     "a": "Fra sommeren 2027 bliver mad- og restaffald hentet hver 14. dag hele året i alle villaer i København. Borgerrepræsentationen vedtog det 5. november 2026 med 38 stemmer mod 17.",
+     "sag": "kk-2026-11-05-borgerrepraesentationen-13"
+    },
+    {
+     "q": "Bliver det billigere?",
+     "a": "Ja, efter kommunens beregning sparer en villa ca. 218 kr. om året, fordi der bliver tømt færre gange. For hele kommunen er besparelsen ca. 8,5 mio. kr. om året.",
+     "sag": "kk-2026-11-05-borgerrepraesentationen-13"
+    },
+    {
+     "q": "Kan man få en ekstra tømning?",
+     "a": "Ikke efter en fast pris endnu. Politikerne har bedt forvaltningen om at komme med et forslag, så man kan bestille en ekstra tømning og betale, hvad den koster.",
+     "sag": "kk-2026-11-05-borgerrepraesentationen-13"
+    },
+    {
+     "q": "Bliver det lettere at sortere affald?",
+     "a": "Det er ikke besluttet. Venstre, Liberal Alliance og Dansk Folkeparti har foreslået at samle flere slags affald i samme beholder. Forvaltningen anbefalede at vente og regnede med, at det ville koste en gennemsnitlig husstand ca. 90 kr. mere om året. Sagen blev trukket fra udvalgets møde 9. november 2026.",
+     "sag": "kk-2026-11-09-klima-miljoe-og-teknikudvalget-8"
+    },
+    {
+     "q": "Hvor finder jeg kommunens sorteringsguide?",
+     "a": "På kommunens egen side om affald. Dér står, hvad der skal i hvilken beholder, og hvor du kan aflevere resten.",
+     "link": "https://www.kk.dk/affald",
+     "linknavn": "kk.dk/affald"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Affaldssortering"
+  },
+  {
+   "slug": "parkering",
+   "h1": "Parkering i København",
+   "titel": "Parkering i København: søndag, zoner og nye regler – Sagsvagt",
+   "beskrivelse": "Er det gratis at parkere om søndagen i København? Hvad gælder i zonerne, og hvad bliver lavet om? Politikernes beslutninger om parkering, med kilder.",
+   "find": "parkering|p-plads|p-zone|p-hus|gæstelicens",
+   "svar": [
+    {
+     "q": "Er det gratis at parkere i København om søndagen?",
+     "a": "Nej. Man skal betale alle ugens dage i byens fire betalingszoner. Den første time er dog gratis fra lørdag kl. 17 til mandag kl. 8 og på helligdage.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-25"
+    },
+    {
+     "q": "Kommer den gratis søndagsparkering tilbage?",
+     "a": "Nej. Ældrerådet foreslog det, men Borgerrepræsentationen sagde nej 17. december 2026 med 43 stemmer mod 11.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-25"
+    },
+    {
+     "q": "Hvad er de tidsbegrænsede zoner?",
+     "a": "København har 17 zoner, hvor man højst må parkere i tre timer uden licens. Kommunen er ved at vurdere, om reglerne for gæstelicenser skal laves om. Høringen sluttede 4. december 2026.",
+     "sag": "kk-2026-11-26-kongens-enghave-lokaludvalg-6"
+    },
+    {
+     "q": "Hvad sker der med parkeringsautomaterne?",
+     "a": "De bliver taget ned i løbet af 2027. I stedet kommer der informationstavler, i alt ca. 1.750.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-25"
+    },
+    {
+     "q": "Bliver der færre eller flere parkeringspladser?",
+     "a": "Det er ikke besluttet. 17. december 2026 bad et flertal på 34 mod 19 om at få undersøgt, hvordan parkering kan reguleres efter, hvor god den øvrige transport er i et område.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-65"
+    },
+    {
+     "q": "Hvor finder jeg priser og beboerlicens?",
+     "a": "På kommunens egen side om parkering.",
+     "link": "https://www.kk.dk/parkering",
+     "linknavn": "kk.dk/parkering"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Parkering"
+  },
+  {
+   "slug": "metro-m4",
+   "h1": "Metro M4: forlængelsen til Nordhavn",
+   "titel": "Metro M4: nye stationer, åbning og høring – Sagsvagt",
+   "beskrivelse": "Metro M4 får to nye stationer i Ydre Nordhavn. Hvornår åbner de, hvor skal de ligge, og hvordan svarer du i høringen? Svar med kilder.",
+   "find": "metro ?m4|\\bM4\\b|levantkaj",
+   "hoering": "\\bM4\\b|levantkaj",
+   "svar": [
+    {
+     "q": "Hvilke nye stationer får M4?",
+     "a": "To: Levantkaj og Nordsø Plads i Ydre Nordhavn.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-11"
+    },
+    {
+     "q": "Hvornår åbner forlængelsen?",
+     "a": "Den er planlagt til at åbne i 2032.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-11"
+    },
+    {
+     "q": "Er det besluttet?",
+     "a": "Næsten. Pengene faldt på plads med en aftale mellem kommunen og regeringen i marts 2025. 17. december 2026 sendte Borgerrepræsentationen miljørapporten i høring med 53 stemmer mod 2. Efter høringen skal kommunen tage stilling til den endelige tilladelse.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-11"
+    },
+    {
+     "q": "Hvordan svarer jeg i høringen?",
+     "a": "På kommunens høringsportal, Bliv hørt. Alle kan svare, og fristen er 1. marts 2027.",
+     "link": "https://blivhoert.kk.dk/hearing/356",
+     "linknavn": "Høringen på Bliv hørt",
+     "til": "2027-03-01"
+    },
+    {
+     "q": "Hvad skal der bygges ved Levantkaj?",
+     "a": "Et nyt kvarter på i alt 415.000 m² med boliger, erhverv og kommunale funktioner. Forslaget til lokalplan er også i høring.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-22"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Metro M4"
+  },
+  {
+   "slug": "metro-m5",
+   "h1": "Metro M5: linjen over Amager",
+   "titel": "Metro M5: stationer, åbning og tidsplan – Sagsvagt",
+   "beskrivelse": "Hvornår åbner metro M5, hvor kommer stationerne, og får Rigshospitalet en? Svar ud fra Københavns Kommunes egne sager, med kilder.",
+   "find": "metro ?m5|\\bM5\\b",
+   "svar": [
+    {
+     "q": "Hvornår åbner M5?",
+     "a": "Første etape er planlagt til at åbne i 2036 og anden etape i 2045.",
+     "link": "https://www.kk.dk/dagsordener-og-referater/Borgerrepr%C3%A6sentationen/m%C3%B8de-13112025/referat/punkt-9",
+     "linknavn": "Kommunens referat fra 13. november 2025"
+    },
+    {
+     "q": "Hvor kommer stationerne til at ligge?",
+     "a": "Første etape har seks: København H, Bryggebroen, DR Byen, Amagerbrogade Syd, Lergravsparken og Prags Boulevard Øst. Anden etape har tre: Refshaleøen og to på Lynetteholm. Navnene er foreløbige.",
+     "link": "https://www.kk.dk/dagsordener-og-referater/Borgerrepr%C3%A6sentationen/m%C3%B8de-13112025/referat/punkt-9",
+     "linknavn": "Kommunens referat fra 13. november 2025"
+    },
+    {
+     "q": "Får Rigshospitalet en metrostation?",
+     "a": "Det er ikke besluttet. Kommunen er ved at undersøge, om M5 kan blive en ring eller føres mod Brønshøj og Tingbjerg, både med og uden en station ved Rigshospitalet. Undersøgelsen skulle være færdig i slutningen af 2026.",
+     "sag": "kk-2026-06-25-borgerrepraesentationen-6"
+    },
+    {
+     "q": "Hvorfor handler sagerne om en tudse?",
+     "a": "Den grønbrogede tudse er beskyttet og kan findes, hvor der skal bygges. 17. december 2026 godkendte Borgerrepræsentationen regler for, hvordan den skal håndteres, med 53 stemmer mod 2.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-12"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Metro M5"
+  },
+  {
+   "slug": "lokalplaner",
+   "h1": "Lokalplaner i København",
+   "titel": "Lokalplaner i København: i høring og vedtaget – Sagsvagt",
+   "beskrivelse": "Hvad er en lokalplan, hvilke er i høring i København lige nu, og hvad er lige blevet vedtaget? Alle sagerne samlet, med kilder.",
+   "find": "lokalplan|kommuneplantillæg",
+   "hoering": "^lokalplan",
+   "svar": [
+    {
+     "q": "Hvad er en lokalplan?",
+     "a": "Kommunens plan for, hvad der må bygges i et område, og hvad området må bruges til. Den kan fx bestemme, hvor højt et hus må være, og hvor mange af boligerne der skal være almene.",
+     "sag": "kk-2026-11-05-borgerrepraesentationen-6"
+    },
+    {
+     "q": "Hvem bestemmer?",
+     "a": "I København vedtager Borgerrepræsentationen de store lokalplaner. Først sendes et forslag i høring, så alle kan svare, og bagefter stemmer politikerne om den endelige plan.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-21"
+    },
+    {
+     "q": "Hvad er lige vedtaget på Marmormolen og Langelinie?",
+     "a": "17. december 2026 sagde Borgerrepræsentationen ja til et kontorhus og en park på Marmormolen og ca. 230 familieboliger på Langelinie. En fjerdedel af boligerne skal være almene. 51 stemte for og 2 imod.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-21"
+    },
+    {
+     "q": "Hvad sker der i Ørestad Syd?",
+     "a": "Der må komme mere erhverv, der er åbent for publikum, og nogle grunde må bruges til noget andet end planlagt. Planen blev vedtaget 17. december 2026 med 44 stemmer mod 10.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-23"
+    },
+    {
+     "q": "Hvad er planen for Jernbanebyen?",
+     "a": "Et nyt kvarter på Vesterbro med ca. 520.000 etagemeter, blandt andet boliger. Borgerrepræsentationen sendte et nyt forslag i høring 8. oktober 2026, fordi det første blev stoppet af Banedanmark på grund af støj.",
+     "sag": "kk-2026-10-08-borgerrepraesentationen-5"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Lokalplaner"
+  },
+  {
+   "slug": "almene-boliger",
+   "h1": "Almene boliger i København",
+   "titel": "Almene boliger i København: hvad er på vej? – Sagsvagt",
+   "beskrivelse": "Hvor mange almene boliger skal bygges i København, hvem betaler, og hvad er besluttet? Politikernes beslutninger, med kilder.",
+   "find": "almene? (?:bolig|familie|ungdoms|pleje|nybyg)|plejebolig|ungdomsbolig|boligforening|boligselskab",
+   "svar": [
+    {
+     "q": "Bliver der bygget flere almene boliger?",
+     "a": "Kommunen regner med det. Borgerrepræsentationen har sat 1,5 mia. kr. af til garantier for lån til nye almene boliger i 2027. Det er 0,5 mia. kr. mere end tidligere år.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-38"
+    },
+    {
+     "q": "Hvorfor regner kommunen med flere?",
+     "a": "Fordi grænsen for, hvad almene boliger må koste at bygge, er hævet med 20 procent i løbet af 2026.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-38"
+    },
+    {
+     "q": "Hvad betyder det, at kommunen garanterer?",
+     "a": "Kommunen hæfter for den del af lånet, der ligger over 60 procent af ejendommens værdi. Pengene bliver altså kun brugt, hvis lånet ikke bliver betalt.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-38"
+    },
+    {
+     "q": "Skal politikerne godkende hvert byggeri?",
+     "a": "Nej, ikke almene familie- og ungdomsboliger. Dem godkender forvaltningen inden for rammen. Ældre- og plejeboliger skal stadig godkendes politisk.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-38"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Almene boliger"
+  },
+  {
+   "slug": "budget-2027",
+   "h1": "Københavns budget for 2027",
+   "titel": "Københavns Kommunes budget 2027: hvad er aftalt? – Sagsvagt",
+   "beskrivelse": "Hvor stort er Københavns budget for 2027, hvem står bag aftalen, og hvad bliver pengene brugt til? Svar med kilder i kommunens egne sager.",
+   "find": "budget ?(?:for |forslag )?2027|budgetaftale|budgetforslag|budgettet for 2027|budgettet$",
+   "svar": [
+    {
+     "q": "Hvor stort er budgettet?",
+     "a": "Forslaget til budgettet for 2027 har udgifter for i alt 51,2 mia. kr.",
+     "sag": "kk-2026-10-01-borgerrepraesentationen-6"
+    },
+    {
+     "q": "Hvem står bag aftalen?",
+     "a": "Enhedslisten, SF, Socialdemokratiet, Radikale Venstre, Venstre, Liberal Alliance, Alternativet og Dansk Folkeparti.",
+     "sag": "kk-2026-10-22-kultur-fritids-og-borgerserviceudvalget-3"
+    },
+    {
+     "q": "Hvornår blev det vedtaget?",
+     "a": "Aftalen blev offentliggjort 3. september 2026, og Borgerrepræsentationen godkendte budgettet 1. oktober 2026.",
+     "sag": "kk-2026-12-10-indre-by-lokaludvalg-12"
+    },
+    {
+     "q": "Hvad gik ind i forslaget?",
+     "a": "Blandt andet 575 mio. kr. til at købe grunde, 100 mio. kr. til udgifter til fordrevne ukrainere og effektiviseringer for 179,3 mio. kr.",
+     "sag": "kk-2026-08-27-borgerrepraesentationen-3"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Budget 2027"
+  },
+  {
+   "slug": "borgerrepraesentationen",
+   "h1": "Borgerrepræsentationen",
+   "titel": "Borgerrepræsentationen: dagsorden, møder og referat – Sagsvagt",
+   "beskrivelse": "Hvad er Borgerrepræsentationen, hvad har den lige besluttet, og hvor finder du dagsorden og referat? Københavns byråd forklaret kort.",
+   "udvalg": "Borgerrepræsentationen",
+   "find": ".",
+   "svar": [
+    {
+     "q": "Hvad er Borgerrepræsentationen?",
+     "a": "Københavns byråd. Det har 55 medlemmer, som bliver valgt ved kommunalvalget, og det har det sidste ord i kommunens største sager, fx budget og lokalplaner.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-11"
+    },
+    {
+     "q": "Hvad blev besluttet på det seneste møde?",
+     "a": "17. december 2026 sagde Borgerrepræsentationen blandt andet ja til at sende metro M4 til Nordhavn i høring, ja til planen for Marmormolen og Langelinie og nej til gratis parkering om søndagen.",
+     "sag": "kk-2026-12-17-borgerrepraesentationen-11",
+     "til": "2027-01-20"
+    },
+    {
+     "q": "Hvor finder jeg dagsorden og referat?",
+     "a": "Kommunen lægger dem på kk.dk. Her på siden er sagerne fra dem samlet, med overskrifter, man kan forstå, og med stemmerne.",
+     "link": "https://www.kk.dk/dagsordener-og-referater/Borgerrepr%C3%A6sentationen",
+     "linknavn": "Dagsordener og referater på kk.dk"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Borgerrepræsentationen"
+  },
+  {
+   "slug": "faelledby",
+   "h1": "Fælledby: boligerne, der rives ned",
+   "titel": "Fælledby: hvorfor bliver boligerne revet ned? – Sagsvagt",
+   "beskrivelse": "172 nye boliger i Fælledby på Amager skal rives ned. Hvad er der galt, hvad får køberne, og hvad ejer kommunen? Svar med kilder.",
+   "find": "fælledby|amager fælled(?!vej)",
+   "svar": [
+    {
+     "q": "Hvorfor bliver boligerne revet ned?",
+     "a": "En teknisk undersøgelse har fundet alvorlige og omfattende byggefejl. Selskabet bag, Fælledby P/S, har derfor besluttet at rive bygningerne ned.",
+     "sag": "kk-2026-12-15-oekonomiudvalget-15"
+    },
+    {
+     "q": "Hvor mange boliger drejer det sig om?",
+     "a": "172 boliger i to bygninger, C4 og C6. Selskabet meldte det ud 9. september 2026.",
+     "sag": "kk-2026-10-08-borgerrepraesentationen-14"
+    },
+    {
+     "q": "Hvad sker der med dem, der har købt?",
+     "a": "Selskabet mener, at købsaftalerne er ophævet, og har tilbudt køberne kompensation.",
+     "sag": "kk-2026-10-08-borgerrepraesentationen-14"
+    },
+    {
+     "q": "Hvem ejer Fælledby?",
+     "a": "By & Havn og PensionDanmark ejer halvdelen hver. Københavns Kommune ejer 95 procent af By & Havn.",
+     "sag": "kk-2026-10-08-borgerrepraesentationen-14"
+    },
+    {
+     "q": "Bliver resten bygget?",
+     "a": "Selskabet regner stadig med knap 2.000 boliger over en årrække.",
+     "sag": "kk-2026-12-15-oekonomiudvalget-15"
+    }
+   ],
+   "skrevet": "2026-12-26",
+   "kort": "Fælledby"
+  }
+ ]
+}

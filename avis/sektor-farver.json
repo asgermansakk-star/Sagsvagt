@@ -1,0 +1,173 @@
+{
+ "_om": "Sektorkortenes farver (Asger 21/12-2026: \"Lav farve overgange til hver sektor med farver der passer\"). top, midte og bund i en gradient på 165 grader over et gråt foto; glod er en varm glød i hjørnet forneden. Mørknet, så teksten har mindst 4,5:1 også over fotoets lyseste del (se tests).",
+ "daekning": [
+  0.84,
+  0.9,
+  0.97
+ ],
+ "foto_lys": 1.35,
+ "sektorer": {
+  "software-og-internet": {
+   "top": "#4F44A0",
+   "midte": "#2B2468",
+   "bund": "#100D28",
+   "forloeb": {
+    "dyb": "#0F0D24",
+    "maettet": "#3F2FB5"
+   }
+  },
+  "tech-hardware": {
+   "top": "#6A3E9A",
+   "midte": "#3A225A",
+   "bund": "#140B22",
+   "forloeb": {
+    "dyb": "#160C23",
+    "maettet": "#692AAE"
+   }
+  },
+  "halvledere": {
+   "top": "#3D48B0",
+   "midte": "#222A70",
+   "bund": "#0B0E2C",
+   "forloeb": {
+    "dyb": "#0B0D27",
+    "maettet": "#2434C9"
+   }
+  },
+  "halvlederudstyr": {
+   "top": "#7A3590",
+   "midte": "#441E58",
+   "bund": "#180A20",
+   "forloeb": {
+    "dyb": "#1A0A21",
+    "maettet": "#8421A4"
+   }
+  },
+  "medicin": {
+   "top": "#1B5E4E",
+   "midte": "#103B37",
+   "bund": "#071E1C",
+   "forloeb": {
+    "dyb": "#071614",
+    "maettet": "#0D604C"
+   }
+  },
+  "sundhed": {
+   "top": "#185D6D",
+   "midte": "#0E3A49",
+   "bund": "#061E28",
+   "forloeb": {
+    "dyb": "#07151A",
+    "maettet": "#0F5D6F"
+   }
+  },
+  "finans": {
+   "top": "#1E5A40",
+   "midte": "#143529",
+   "bund": "#0A1A14",
+   "glod": "#D9A93A",
+   "forloeb": {
+    "dyb": "#081611",
+    "maettet": "#10613E"
+   }
+  },
+  "forsyning": {
+   "top": "#165E5E",
+   "midte": "#0F3F47",
+   "bund": "#062226",
+   "forloeb": {
+    "dyb": "#071617",
+    "maettet": "#0D5E5E"
+   }
+  },
+  "elnet": {
+   "top": "#2353A0",
+   "midte": "#14326B",
+   "bund": "#081630",
+   "forloeb": {
+    "dyb": "#081222",
+    "maettet": "#1550AE"
+   }
+  },
+  "olie-og-gas": {
+   "top": "#1B5866",
+   "midte": "#123A44",
+   "bund": "#071C22",
+   "glod": "#E0782A",
+   "forloeb": {
+    "dyb": "#071419",
+    "maettet": "#0E5D70"
+   }
+  },
+  "transport": {
+   "top": "#2C5786",
+   "midte": "#1A3553",
+   "bund": "#0A1522",
+   "forloeb": {
+    "dyb": "#09131F",
+    "maettet": "#195699"
+   }
+  },
+  "maskiner": {
+   "top": "#4A5461",
+   "midte": "#282F39",
+   "bund": "#111418",
+   "forloeb": {
+    "dyb": "#101217",
+    "maettet": "#435368"
+   }
+  },
+  "byggeri": {
+   "top": "#445085",
+   "midte": "#262D55",
+   "bund": "#0E1124",
+   "glod": "#E09A2A",
+   "forloeb": {
+    "dyb": "#0D101E",
+    "maettet": "#354694"
+   }
+  },
+  "raavarer": {
+   "top": "#45565E",
+   "midte": "#263238",
+   "bund": "#12181C",
+   "forloeb": {
+    "dyb": "#0F1317",
+    "maettet": "#3B5663"
+   }
+  },
+  "biler": {
+   "top": "#3A4458",
+   "midte": "#22283A",
+   "bund": "#0E1018",
+   "glod": "#E07A3A",
+   "forloeb": {
+    "dyb": "#0D0F16",
+    "maettet": "#324160"
+   }
+  },
+  "forsvar-og-rumfart": {
+   "top": "#4E5830",
+   "midte": "#252F3C",
+   "bund": "#0C1018",
+   "forloeb": {
+    "dyb": "#12150D",
+    "maettet": "#4D5923"
+   }
+  },
+  "foedevarer-og-forbrug": {
+   "top": "#8E3468",
+   "midte": "#521E40",
+   "bund": "#1E0A18",
+   "forloeb": {
+    "dyb": "#1F0A18",
+    "maettet": "#A2206B"
+   }
+  }
+ },
+ "_om_forloeb": "Sektorkortene (Asger 22/12-2026: \"Kombiner A3 og C3\"): kortet har sektorens farve (forloeb.maettet), og det grå foto er ganget ind i farven, så kortet kun har én farve (foto_lys er fotoets lysstyrke før det ganges ind). Et slør i assets/samlet.css gør toppen lidt mørkere og lader kortet løbe ned i sort (forloeb_bund; Asger 22/12-2026: \"sektorerne altid løber ned i sort\"). Ringen om Bjarviks snit er sektorens farve blandet med hvid (ring_hvid). Fladen bag kortene på forsiden er scene_bund med en smule af farven fra det kort, der er i fokus (scene_andel). forloeb.dyb bruges ikke længere. Se tests/unit/sektor-farver.test.mjs.",
+ "forloeb_bund": "#0B0C10",
+ "ring_hvid": 0.6,
+ "scene_bund": "#050608",
+ "scene_andel": 0.16
+}

@@ -19,3 +19,5 @@ avis/erhverv-fakta-koe.json
 /.lighthouseci/
 # Tipsene til tipalarmen (avis/tipliste.mjs --indeks; bygges af robotten og uploades, er kun til redaktionerne)
 api/_tips.json
+# Aktievurderinger og selskabernes skat venter på juristen og må ikke ligge i det offentlige repo
+/avis/venter/

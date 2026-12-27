@@ -11,6 +11,8 @@
 import { PARTIER } from "./beriget.mjs";
 import { partiUdtalelser } from "./partiudtalelser.mjs";
 import { vælg } from "./stemmegrafik.mjs";
+import { udfaldEtiket, passerTal, erByraad } from "./udfald.mjs";
+import { erOeverst, forum, NYLIG } from "./ekstra.mjs";
 
 // Lucide-ikoner (lucide-static, ISC). De står én gang pr. side som symboler og bruges med <use>.
 const IKON = {
@@ -38,23 +40,18 @@ const saetn = (t = "") => (t.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+/g) || [])
 const TALORD = { en: 1, et: 1, to: 2, tre: 3, fire: 4, fem: 5, seks: 6, syv: 7, otte: 8, ni: 9, ti: 10, tolv: 12 };
 const KV = { første: 1, andet: 2, tredje: 3, fjerde: 4 };
 const KVMDR = { 1: "januar–marts", 2: "april–juni", 3: "juli–september", 4: "oktober–december" };
-const BYRAAD = /^(Borgerrepræsentationen|Kommunalbestyrelsen|Byrådet|Regionsrådet)$|Byråd$/i;
-const STEMME = { for: "For", imod: "Imod", undlod: "Undlod" };
+const STEMME = { for: "For", imod: "Imod", undlod: "Undlod", delt: "Både for og imod" };
 
-// Udfaldet i et ord, som man siger det. tekst er sagens statuslinje (AI-resuméets status, udfaldet eller beslutningen forkortet).
-export function udfaldOrd(s, tekst = "", hoved = null) {
+// Udfaldet i et ord, som man siger det, læst af kommunens egen beslutning (avis/udfald.mjs). tekst er sagens statuslinje
+// (AI-resuméets status, udfaldet eller beslutningen forkortet).
+export function udfaldOrd(s, tekst = "") {
   if (s.status === "kommer") return "På dagsordenen";
   if (s.status !== "besluttet") return "Behandlet";
-  const t = tekst.toLowerCase();
-  if (hoved && !hoved.aendring && hoved.vandt === "imod") return "Stemt ned";
-  if (/ikke anbefal/.test(t)) return "Udvalget sagde nej";
-  if (/forkast|ikke godkend|afvist|afviste|faldt|stemt ned/.test(t)) return "Stemt ned";
-  if (/anbefal/.test(t) && !BYRAAD.test(s.udvalg)) return "Udvalget sagde ja";
-  if (/udsat|udsætte|udsættes|udskudt/.test(t)) return "Udsat";
-  if (/efterretning|orientering/.test(t)) return "Taget til efterretning";
-  if (/godkend|vedta|tiltr|bevilg|besluttede at|sagde ja/.test(t)) return "Vedtaget";
-  return "Besluttet";
+  return udfaldEtiket({ beslutning: s.beslutning || "", tekst, titel: s.titel, udvalg: s.udvalg, byraad: erByraad(s.udvalg), dato: s.dato, laest: s.laest, hoved: s.hovedstemme });
 }
+
+// "Vedtaget i Byrådet", "Økonomiudvalget sagde ja", "Sendt tilbage af Byrådet"
+export const udfaldHos = (ord, hvor) => (/^Udvalget sagde/.test(ord) ? ord.replace("Udvalget", hvor) : `${ord} ${/^Sendt/.test(ord) ? "af" : "i"} ${hvor}`);
 
 // o: { esc, rod, idag, link(b) → partiets side om sagen eller "", natkort (url eller ""), forenklet ({kort, afsnit} eller null),
 //      status ({ tekst, link }: statuslinjen og evt. "Læs hele beslutningen"), hvor (udvalgets navn), sted ("Københavns Kommune"),
@@ -68,6 +65,9 @@ export function sagsside(s, o) {
   const afsnit = (re) => (s.afsnit || []).find((a) => re.test(a.titel))?.tekst.replace(/\s*\n\s*/g, " ").trim() || "";
   const kilde = s.kilde && /^https?:\/\//.test(s.kilde) ? s.kilde : "";
   const vaert = kilde ? new URL(kilde).hostname.replace(/^www\./, "") : "";
+  const kildeHos = o.kildeNavn === "regionens" ? "regionen" : "kommunen";
+  // Mødet er holdt, men vi har ingen beslutning. Vi ved ikke, om referatet er lagt ud, kun at vi ikke har det
+  const udenSvar = s.type === "referat" ? "Vi kunne ikke læse beslutningen i referatet." : "Vi har ikke fået referatet endnu.";
   const linkUd = (t) => (kilde ? `<a href="${esc(kilde)}" rel="nofollow">${t}${ikon("ud")}</a>` : "");
   const citat = (t) => (t ? `<blockquote>${esc(t)}</blockquote><cite>Fra ${o.kildeNavn || "kommunens"} ${s.type === "referat" ? "referat" : "dagsorden"}</cite>` : "");
 
@@ -75,26 +75,42 @@ export function sagsside(s, o) {
   // Hovedafstemningen og ændringsforslagene som på stemmegrafikken (avis/stemmegrafik.mjs). Er der kun stemt om
   // ændringsforslag, kendes sagens egen afstemning ikke.
   const v = vælg(s);
-  const hoved = v && !v.hoved.aendring ? v.hoved : null;
-  const aendring = v ? [v.hoved, ...v.andre].filter((a) => a !== hoved && a.aendring) : [];
+  const statusTekst = /\p{L}{3}/u.test(o.status?.tekst || "") ? o.status.tekst : ""; // nogle referater har kun overskriften ("Folkeoplysningsudvalgets beslutning på mødet den 1. december 2026:")
+  const udfald = udfaldOrd(s, statusTekst);
   const total = (t) => t.for + t.imod + (t.undlod || 0);
+  // Tallene og partierne vises kun, når de hører til det udfald, der står: "Vedtaget" med flest imod er en anden afstemning
+  // Er der stemt om sagen punkt for punkt med forskellige tal, er ingen af dem sagens tal; de står samlet under Nøgletal
+  const punktvis = v ? [...v.andre, v.hoved].filter((a) => a && !a.aendring && !a.partier && total(a.tal) > 0) : [];
+  const delt = new Set(punktvis.map((a) => `${a.tal.for}-${a.tal.imod}`)).size > 1;
+  // Blev et andet forslag vedtaget i stedet for indstillingen, eller blev sagen sendt i udvalg eller tilbage, er det afstemningen
+  // om det, der hører til udfaldet
+  const andet = /^(?:Andet forslag vedtaget|Sendt )/.test(udfald);
+  const kandidat = andet ? [v?.hoved, ...(v?.andre || []).filter((a) => a.aendring)].filter((a) => a?.vandt === "for").at(-1) || null : !delt && v?.hoved && !v.hoved.aendring ? v.hoved : null;
+  const hoved = kandidat && (!total(kandidat.tal) || kandidat.partier || passerTal(udfald, kandidat.tal)) ? kandidat : null;
+  const aendring = v ? [v.hoved, ...v.andre].filter((a) => a && a !== hoved && a.aendring) : [];
   const tal = hoved && !hoved.partier && total(hoved.tal) > 0 ? hoved.tal : null;
-  const navnAf = (x) => PARTIER[x.b] || x.navn || x.b;
+  const navnAf = (x) => x.navn || PARTIER[x.b] || x.b;
   // Partierne i hovedafstemningen; et parti kan stå i to grupper, når medlemmerne stemte forskelligt
   const partier = [];
   if (hoved) for (const k of ["for", "imod", "undlod"]) for (const x of hoved.lister[k]) if (x.b) partier.push({ b: x.b, navn: navnAf(x), medlemmer: x.medlemmer, stemme: k });
+  // Punkt for punkt: et parti, der stemte ens hver gang, står med sin stemme; de andre står for sig
+  const punktStemmer = new Map();
+  if (delt && !hoved) for (const a of punktvis) for (const k of ["for", "imod", "undlod"]) for (const x of a.lister[k]) if (x.b) {
+    const p = punktStemmer.get(x.b) || punktStemmer.set(x.b, { b: x.b, navn: navnAf(x), medlemmer: x.medlemmer, alle: new Set() }).get(x.b); p.alle.add(k);
+  }
+  for (const { alle, ...p } of punktStemmer.values()) partier.push({ ...p, stemme: alle.size === 1 ? [...alle][0] : "delt" });
   const udt = s.status === "besluttet" ? partiUdtalelser(s) : [];
   // Partier, der har ord i referatet uden at stå i afstemningen
   const kunOrd = [...new Set(udt.flatMap((u) => u.partier))].filter((b) => !partier.some((p) => p.b === b)).map((b) => ({ b, navn: PARTIER[b] || b, stemme: "" }));
   const fra = (a) => (a.om.match(/af (.+?) (?:fremsatte|stillede)/i) || [])[1] || "";
+  // "Forslag om udvalgshenvisning" er et forslag om at sende sagen i udvalg og ikke en ændring af den
+  const iUdvalg = (a) => /udvalgshenvisning/i.test(a.om);
+  const navnA = (a) => (iUdvalg(a) ? "Forslag om at sende sagen i udvalg" : fra(a) ? `Ændring fra ${fra(a)}` : a.nr ? `Ændringsforslag ${a.nr}` : "Forslag om ændring");
   const udfaldA = (a) => (a.vandt === "imod" ? "Stemt ned" : a.vandt === "for" ? "Vedtaget" : "Stemt om");
   const stemmeListe = (a) => `<dl class="m-stemmer">${["for", "imod", "undlod"].filter((k) => a.lister[k].length).map((k) => `<div><dt>${STEMME[k]}</dt><dd>${esc(liste(a.lister[k].map(navnAf)))}</dd></div>`).join("")}</dl>`;
   const tilPartier = `<a href="#partier">Se, hvad partierne sagde</a>`;
 
   // ---------- Status og næste skridt ----------
-  // Nogle referater har kun overskriften ("Folkeoplysningsudvalgets beslutning på mødet den 1. december 2026:")
-  const statusTekst = /\p{L}{3}/u.test(o.status?.tekst || "") ? o.status.tekst : "";
-  const udfald = udfaldOrd(s, statusTekst, hoved);
   const videre = afsnit(/^Videre proces/i), oekonomi = afsnit(/^Økonomi/i);
   const offentlig = /offentlig\s+høring/i.test(tekstAlt);
   const hoeringUger = tekstAlt.match(/høring i (\d+|en|to|tre|fire|fem|seks|syv|otte|ni|ti|tolv) uger/i);
@@ -102,15 +118,25 @@ export function sagsside(s, o) {
   const kvartal = videre.match(/(første|andet|tredje|fjerde|[1-4]\.) kvartal (\d{4})/i);
   const endelig = kvartal ? `${KVMDR[KV[kvartal[1].toLowerCase()] || kvartal[1].replace(".", "")]} ${kvartal[2]}` : "";
   const naar = `${o.ugedag(s.dato)} ${o.datoTekst(s.dato)}`;
+  // Har økonomiudvalget eller byrådet haft sagen siden, er det deres beslutning, læseren vil kende (Sagens vej, avis/ekstra.mjs).
+  // Før stod der "Venter på Borgerrepræsentationen" på en sag fra maj, der var vedtaget i juni
+  const senere = (o.vej || []).filter((x) => x.dato > s.dato && erOeverst(x.udvalg)).at(-1), hos = senere ? forum(senere.udvalg) : "";
+  const slut = !senere ? null : senere.status === "besluttet" ? udfaldHos(o.udfaldOrd(senere), hos) : senere.status === "kommer" ? `På dagsordenen i ${hos}` : `Behandlet i ${hos}`;
+  const senereNaar = senere ? `${o.ugedag(senere.dato)} ${o.datoTekst(senere.dato)}` : "", seDen = (t) => `<a href="${o.rod || "../"}${senere.url}">${t}</a>`;
+  // Er mødet længe siden, og ved vi ikke mere, siger vi ikke, at sagen venter
+  const venter = (Date.parse(idag) - Date.parse(s.dato)) / 864e5 <= NYLIG;
+  const udenOptalt = tal ? statusTekst.replace(/(?<=.) \d+ stemte for, \d+ imod(?: og \d+ undlod at stemme)?\.$/, "") : statusTekst; // tallene står i forvejen ved siden af
   const raekker = [];
   if (s.status === "kommer") raekker.push({ ikon: "kalender", vaerdi: "På dagsordenen", etiket: `${esc(o.hvor)} tager stilling til sagen ${esc(naar)}.` });
-  else if (s.status !== "besluttet") raekker.push({ ikon: "kalender", vaerdi: "Behandlet", etiket: `${esc(o.hvor)} har haft sagen på mødet ${esc(naar)}, men ${o.kildeNavn || "kommunens"} referat er ikke ude endnu.` });
-  else raekker.push({ ikon: "stemme", vaerdi: udfald, etiket: statusTekst ? `${esc(statusTekst)}${o.status?.link || ""}` : `${o.kildeNavn === "regionens" ? "Regionens" : "Kommunens"} referat har ingen tekst om beslutningen.`, hoejre: tal ? `${tal.for} for, ${tal.imod} imod` : "", hoejreEt: tal?.undlod ? `${tal.undlod} undlod` : "" });
+  else if (s.status !== "besluttet") raekker.push({ ikon: "kalender", vaerdi: "Behandlet", etiket: `${esc(o.hvor)} havde sagen på mødet ${esc(naar)}. ${udenSvar}${kilde ? ` ${linkUd(s.type === "referat" ? `Se den hos ${kildeHos}` : `Se efter det hos ${kildeHos}`)}` : ""}` });
+  else raekker.push({ ikon: "stemme", vaerdi: udfald, etiket: statusTekst ? `${esc(udenOptalt)}${o.status?.link || ""}` : `${o.kildeNavn === "regionens" ? "Regionens" : "Kommunens"} referat har ingen tekst om beslutningen.`, hoejre: tal ? `${tal.for} for, ${tal.imod} imod` : "", hoejreEt: tal?.undlod ? `${tal.undlod} undlod` : "" });
   const frist = s.frist && s.frist >= idag ? s.frist : "";
-  const naeste = udfald === "Udvalget sagde ja" && s.videre ? { vaerdi: `Næste: ${s.videre}`, etiket: esc(s.naeste || "") }
+  const naeste = senere ? (senere.status === "besluttet" ? { ikon: "stemme", vaerdi: slut, etiket: `${senereNaar.replace(/^./, (c) => c.toUpperCase())}. ${seDen("Læs beslutningen")}` }
+      : { vaerdi: `Næste: ${hos}`, etiket: senere.status === "kommer" ? `Sagen er på dagsordenen ${senereNaar}. ${seDen("Se den")}` : `Sagen var på mødet ${senereNaar}. Vi har ikke fået referatet endnu. ${seDen("Se den")}` })
+    : udfald === "Udvalget sagde ja" && s.videre ? { vaerdi: `${venter ? "Næste:" : "Skulle videre til"} ${s.videre}`, etiket: esc(s.naeste || "") }
     : frist ? { ikon: "hoering", vaerdi: `Høringsfrist ${o.ugedag(frist)} ${o.datoTekst(frist)}`, etiket: offentlig ? "Alle kan sende et høringssvar til kommunen inden fristen." : "Læs i sagen, hvem høringen er for." }
     : s.naeste ? { vaerdi: "Næste skridt", etiket: esc(s.naeste) } : null;
-  if (naeste) raekker.push({ ikon: "kalender", ...naeste, hoejre: endelig, hoejreEt: endelig ? "Endelig beslutning" : "" });
+  if (naeste) raekker.push({ ikon: "kalender", ...naeste, ...(senere ? {} : { hoejre: endelig, hoejreEt: endelig ? "Endelig beslutning" : "" }) });
 
   // ---------- Nøgletal ----------
   // Kun tal, sagen selv giver. Hvert kort kan trykkes på og folder mere ud (Asger 14/12-2026).
@@ -119,11 +145,15 @@ export function sagsside(s, o) {
   if (tal) kort.push({ etiket: "Politikere for", tal: `${tal.for} af ${total(tal)}`, graf: bjaelke(tal.for, tal.imod), sr: `${tal.for} for, ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}`,
     mere: `<p>${total(tal)} politikere stemte: ${tal.for} for og ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}.</p>${stemmeListe(hoved)}${partier.length ? tilPartier : ""}` });
   const unikke = [...new Map(partier.map((p) => [p.b, p])).values()];
-  if (unikke.length > 1) {
+  // Kun når referatet nævner partierne på begge sider: "22 for, 7 imod (SF, Enhedslisten …)" er ikke "0 af 3 partier for"
+  const beggeSider = ["for", "imod"].every((k) => !hoved?.tal[k] || partier.some((p) => p.stemme === k));
+  if (unikke.length > 1 && beggeSider && hoved) {
     const f = unikke.filter((p) => p.stemme === "for").length;
     kort.push({ etiket: "Partier for", tal: `${f} af ${unikke.length}`, graf: `<span class="g-prikker" aria-hidden="true">${unikke.map((p) => `<i class="${p.stemme}"></i>`).join("")}</span>`,
-      mere: `<p>${f} af ${unikke.length} partier stemte for. Hver prik er et parti: blå stemte for, rød imod${unikke.some((p) => p.stemme === "undlod") ? ", grå undlod" : ""}.</p>${stemmeListe(hoved)}${tilPartier}` });
+      mere: `<p>${f} af ${unikke.length} partier stemte for. Hver prik er et parti: fyldt stemte for, åben imod${unikke.some((p) => p.stemme === "undlod") ? ", grå undlod" : ""}.</p>${stemmeListe(hoved)}${tilPartier}` });
   }
+  if (delt) kort.push({ etiket: "Afstemninger", tal: String(punktvis.length), ikon: "stemme",
+    mere: punktvis.map((a) => `<p>${esc(a.om)}${/\d+\s+(?:stemmer?|for|i?mod)\b/i.test(a.om) ? "" : ` ${a.tal.for} stemte for, ${a.tal.imod} imod.`}</p>${stemmeListe(a)}`).join("<hr>") });
   kort.push({ etiket: "Mødedato", tal: kortDato(s.dato), ikon: "kalender",
     mere: `<p>${esc(o.hvor)} ${s.status === "kommer" ? "holder møde" : "holdt møde"} ${esc(naar)}. Sagen ${s.status === "kommer" ? "er" : "var"} punkt ${esc(String(s.nr))} på dagsordenen.</p>${linkUd("Se sagen hos " + (o.kildeNavn === "regionens" ? "regionen" : "kommunen"))}` });
   if (s.frist) kort.push({ etiket: "Høringsfrist", tal: kortDato(s.frist), ikon: "hoering",
@@ -134,12 +164,12 @@ export function sagsside(s, o) {
     mere: `<p>Kommunen regner med at træffe den endelige beslutning ${esc(endelig)}.</p>${citat(saetn(videre).find((x) => /kvartal/i.test(x)) || "")}` });
   const beloeb = oekonomi.match(/(\d[\d.,]*)\s*mio\.\s*kr/i);
   const ingenUdgift = /(ikke|ingen) (?:i sig selv )?(?:har )?(?:direkte )?økonomiske konsekvenser/i.test(oekonomi);
-  if (beloeb || ingenUdgift) kort.push({ etiket: "Økonomi", tal: beloeb ? `${beloeb[1]} mio. kr.` : "Ingen udgift", ikon: "penge",
-    mere: citat((beloeb ? saetn(oekonomi).find((x) => x.includes(beloeb[0])) : saetn(oekonomi)[0]) || "") || `<p>${linkUd("Se økonomien i sagen")}</p>` });
-  const aendringMere = (a) => `${fra(a) ? `<p>${esc(fra(a))} foreslog at ændre indstillingen.</p>` : ""}<p>${udfaldA(a)}${a.partier || !total(a.tal) ? "" : ` med ${a.tal.for} for og ${a.tal.imod} imod`}.</p>${stemmeListe(a)}`;
+  if (beloeb || ingenUdgift) kort.push({ etiket: "Økonomi", tal: beloeb ? `${beloeb[1]} mio. kr.` : "Ingen udgift nu", ikon: "penge",
+    mere: citat((beloeb ? saetn(oekonomi).find((x) => x.includes(beloeb[0])) : saetn(oekonomi)[0]) || "") + (beloeb ? "" : "<p>Beslutningen koster ikke noget i sig selv. Projektet kan godt koste penge senere.</p>") || `<p>${linkUd("Se økonomien i sagen")}</p>` });
+  const aendringMere = (a) => `${fra(a) ? `<p>${esc(fra(a))} foreslog at ${iUdvalg(a) ? "sende sagen i udvalg" : "ændre indstillingen"}.</p>` : ""}<p>${udfaldA(a)}${a.partier || !total(a.tal) ? "" : ` med ${a.tal.for} for og ${a.tal.imod} imod`}.</p>${stemmeListe(a)}`;
   if (aendring.length === 1) {
     const a = aendring[0];
-    kort.push({ etiket: fra(a) ? `Ændring fra ${fra(a)}` : a.nr ? `Ændringsforslag ${a.nr}` : "Forslag om ændring", tal: udfaldA(a), ikon: "aendring", mere: aendringMere(a) });
+    kort.push({ etiket: navnA(a), tal: udfaldA(a), ikon: "aendring", mere: aendringMere(a) });
   } else if (aendring.length > 1) {
     const ned = aendring.filter((a) => a.vandt === "imod").length;
     kort.push({ etiket: "Forslag om ændringer", tal: ned === aendring.length ? `Alle ${ned} stemt ned` : `${ned} af ${aendring.length} stemt ned`, ikon: "aendring", mere: aendring.map(aendringMere).join("<hr>") });
@@ -157,24 +187,24 @@ export function sagsside(s, o) {
   const typeTekst = (u) => [u.type === "Ændringsforslag" && u.nr ? `Ændringsforslag ${u.nr}` : u.type, u.udfald].filter(Boolean).join(", ");
   const partiRaekke = (p) => {
     const egne = udt.filter((u) => u.partier.includes(p.b));
-    const ae = aendring.map((a) => { const k = ["for", "imod", "undlod"].find((x) => a.lister[x].some((d) => d.b === p.b)); return k ? `<li>${esc(fra(a) ? `Ændringen fra ${fra(a)}` : a.nr ? `Ændringsforslag ${a.nr}` : "Forslaget om ændring")} (${udfaldA(a).toLowerCase()}): stemte ${k === "undlod" ? "hverken for eller imod" : k}</li>` : ""; }).join("");
+    const ae = aendring.map((a) => { const k = ["for", "imod", "undlod"].find((x) => a.lister[x].some((d) => d.b === p.b)); return k ? `<li>${esc(iUdvalg(a) ? "Forslaget om at sende sagen i udvalg" : fra(a) ? `Ændringen fra ${fra(a)}` : a.nr ? `Ændringsforslag ${a.nr}` : "Forslaget om ændring")} (${udfaldA(a).toLowerCase()}): stemte ${k === "undlod" ? "hverken for eller imod" : k}</li>` : ""; }).join("");
     const ord = egne.length ? egne.map((u) => {
       const andre = u.partier.filter((x) => x !== p.b).map((b) => PARTIER[b] || b);
       return `<figure class="p-citat"><blockquote>${u.tekst.split(/\n{2,}/).map((t) => `<p>${esc(t)}</p>`).join("")}</blockquote><figcaption>${esc(typeTekst(u))}${andre.length ? ` sammen med ${esc(liste(andre))}` : ""}</figcaption></figure>`;
     }).join("") : `<p class="p-tom">${ikon("citat")}Partiet har ingen bemærkning i referatet. Sagsvagt skriver ikke argumenter, som partiet ikke selv har givet.</p>`;
     const href = link(p.b);
     const smaa = [p.medlemmer?.length ? `${p.medlemmer.length} ${p.medlemmer.length === 1 ? "medlem" : "medlemmer"}` : "", egne.length ? (egne.length === 1 ? "1 bemærkning" : `${egne.length} bemærkninger`) : ""].filter(Boolean).join(" · ");
-    return `<li><details class="ss-parti"><summary><span class="p-bogstav" aria-hidden="true">${esc(p.b)}</span><span class="p-navn">${esc(p.navn)}${smaa ? `<small>${smaa}</small>` : ""}</span>${p.stemme ? `<span class="p-stemme ${p.stemme}">${p.stemme === "undlod" ? "" : ikon(p.stemme === "for" ? "ja" : "nej")}${STEMME[p.stemme]}</span>` : "<span></span>"}${ikon("pil", "p-pil")}</summary>
+    return `<li><details class="ss-parti"><summary><span class="p-bogstav" aria-hidden="true">${esc(p.b)}</span><span class="p-navn">${esc(p.navn)}${smaa ? `<small>${smaa}</small>` : ""}</span>${p.stemme ? `<span class="p-stemme ${p.stemme === "delt" ? "undlod" : p.stemme}">${p.stemme === "undlod" || p.stemme === "delt" ? "" : ikon(p.stemme === "for" ? "ja" : "nej")}${STEMME[p.stemme]}</span>` : "<span></span>"}${ikon("pil", "p-pil")}</summary>
 <div class="p-ind">${ord}${p.medlemmer?.length ? `<p class="p-folk">${esc(liste(p.medlemmer))}</p>` : ""}${ae ? `<ul class="p-aendring">${ae}</ul>` : ""}${href ? `<a class="p-side" href="${href}">Partiets side om sagen og dets medlemmer${ikon("hoejre")}</a>` : ""}</div></details></li>`;
   };
   const gruppe = (l, titel) => (l.length ? `<h3 class="ss-gruppe">${titel} <span>${l.length}</span></h3><ul class="ss-partier">${l.map(partiRaekke).join("")}</ul>` : "");
   const tomParti = s.status === "kommer" ? "Sagen er ikke behandlet endnu. Partiernes stemmer står her, når referatet er ude."
-    : s.status !== "besluttet" ? "Referatet er ikke ude endnu. Partiernes stemmer står her, når det er."
+    : s.status !== "besluttet" ? (s.type === "referat" ? "Vi kunne ikke læse i referatet, hvordan partierne stemte." : "Vi har ikke fået referatet endnu. Partiernes stemmer står her, når vi har det.")
     : tal ? `Referatet viser ikke, hvordan de enkelte partier stemte, kun at ${tal.for} stemte for og ${tal.imod} imod.`
     : "Referatet viser ikke, hvordan partierne stemte. Mange sager vedtages uden afstemning.";
   const partiHtml = partier.length || kunOrd.length
-    ? gruppe(partier.filter((p) => p.stemme === "for"), "Stemte for") + gruppe(partier.filter((p) => p.stemme === "imod"), "Stemte imod")
-      + gruppe(partier.filter((p) => p.stemme === "undlod"), "Undlod at stemme") + gruppe(kunOrd, partier.length ? "Har ord i referatet" : "Partiernes ord i referatet")
+    ? gruppe(partier.filter((p) => p.stemme === "for"), punktStemmer.size ? "Stemte for alle punkter" : "Stemte for") + gruppe(partier.filter((p) => p.stemme === "imod"), punktStemmer.size ? "Stemte imod alle punkter" : "Stemte imod")
+      + gruppe(partier.filter((p) => p.stemme === "undlod"), "Undlod at stemme") + gruppe(partier.filter((p) => p.stemme === "delt"), "Stemte forskelligt fra punkt til punkt") + gruppe(kunOrd, partier.length ? "Har ord i referatet" : "Partiernes ord i referatet")
     : `<p class="p-tom ss-kort ss-tomkort">${ikon("citat")}${esc(tomParti)}</p>`;
 
   // ---------- Referatet ----------
@@ -185,10 +215,10 @@ export function sagsside(s, o) {
   const foerste = ai ? afsnitAI[0] : s.dek || s.punkter?.[0] || "";
   const resten = ai ? afsnitAI.slice(1).map((t) => `<p>${esc(t)}</p>`).join("")
     : s.punkter?.length > (s.dek ? 0 : 1) ? `<ul>${s.punkter.slice(s.dek ? 0 : 1).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "";
-  const referat = foerste ? `<div class="ss-hoved"><h2 id="ai-h">${ai ? "Referat" : "Kort fortalt"}</h2>${s.resumeLavet ? `<time datetime="${esc(s.resumeLavet)}" data-siden>${esc(kortDato(s.resumeLavet))}</time>` : ""}</div>
+  const referat = foerste ? `<div class="ss-hoved"><h2 id="ai-h">Kort fortalt</h2>${s.resumeLavet ? `<time datetime="${esc(s.resumeLavet)}">Skrevet ${esc(kortDato(s.resumeLavet))}</time>` : ""}</div>
 <div class="ss-ai${o.natkort ? "" : " uden-kort"}"${o.natkort ? ` style="--ss-nk:url(${esc(o.natkort)})"` : ""}>
-${ai ? `<button class="ai-maerke" type="button" aria-expanded="false" aria-controls="ai-forkl" aria-describedby="ai-forkl" aria-label="Hvordan er referatet lavet?">${ikon("ai")}</button><div class="ai-forkl" id="ai-forkl" hidden><p><strong>Skrevet med AI.</strong> En AI har læst ${o.kildeNavn || "kommunens"} ${s.type === "referat" ? "referat" : "dagsorden"} og skrevet det kort og i hverdagssprog. Den kan tage fejl, så tjek altid ${kilde ? `<a href="${esc(kilde)}" rel="nofollow">sagen på ${esc(vaert)}${ikon("ud")}</a>` : "sagen hos kommunen"}.</p></div>` : ""}<p>${esc(foerste)}</p>
-${resten ? `<details><summary>${ai ? "Læs hele referatet" : s.dek ? "Se forslaget" : "Se hele forslaget"}${ikon("pil")}</summary>${resten}</details>` : ""}
+${ai ? `<button class="ai-maerke" type="button" aria-expanded="false" aria-controls="ai-forkl" aria-describedby="ai-forkl" aria-label="Skrevet med AI. Sådan er teksten lavet">${ikon("ai")}<span>AI</span></button><div class="ai-forkl" id="ai-forkl" hidden><p><strong>Skrevet med AI.</strong> En AI har læst ${o.kildeNavn || "kommunens"} ${s.type === "referat" ? "referat" : "dagsorden"} og skrevet det kort og i hverdagssprog. Den kan tage fejl, så tjek altid ${kilde ? `<a href="${esc(kilde)}" rel="nofollow">sagen på ${esc(vaert)}${ikon("ud")}</a>` : "sagen hos kommunen"}.</p></div>` : ""}<p>${esc(foerste)}</p>
+${resten ? `<details><summary>${ai ? "Læs mere" : s.dek ? "Se forslaget" : "Se hele forslaget"}${ikon("pil")}</summary>${resten}</details>` : ""}
 ${ai ? "" : `<p class="ss-ai-kilde">Fra ${o.kildeNavn || "kommunens"} egen tekst.</p>`}
 </div>` : "";
 
@@ -198,7 +228,7 @@ ${ai ? "" : `<p class="ss-ai-kilde">Fra ${o.kildeNavn || "kommunens"} egen tekst
     ["Udvalg", esc(o.hvor)],
     ["Mødedato", esc(`${o.ugedag(s.dato).replace(/^./, (c) => c.toUpperCase())} ${o.datoTekst(s.dato)}`)],
     ["Punkt", esc(String(s.nr))],
-    ["Status", esc(udfald === "Udvalget sagde ja" && s.videre ? `Venter på ${s.videre}` : udfald)],
+    ["Status", esc(slut ? `${slut} ${kortDato(senere.dato)}` : udfald === "Udvalget sagde ja" && s.videre && venter ? `Venter på ${s.videre}` : udfald)],
     kilde ? ["Kilde", `<a href="${esc(kilde)}" rel="nofollow">${s.type === "referat" ? "Referatet" : "Dagsordenen"} på ${esc(vaert)}${ikon("ud")}</a>`] : null,
   ].filter(Boolean);
 

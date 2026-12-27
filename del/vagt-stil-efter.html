@@ -97,7 +97,7 @@ footer{border-top:1px solid rgba(230,223,211,.1)}
 .tilmeld-ark{flex:1 0 auto;padding-bottom:48px}.tilmeld-ark .kant{height:64px;margin-top:-44px;object-position:top left}
 .tilmeld-side .tilmeld-kort{display:block;margin:0 auto;width:min(100% - 32px,34rem);padding:20px 0 64px;color:var(--nat);background:none;border-radius:0}
 .tilmeld-side:has(.tilmeld-kort.ok) .tilmeld-top h2,.tilmeld-side:has(.tilmeld-kort.ok) .tilmeld-top .maerke{display:none}
-.tilmeld-kort .felt label{font-size:1.5rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.tilmeld-kort .felt label{font-size:1.5rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:0}
 .tilmeld-kort .felt label small{font-size:.875rem;font-weight:600;letter-spacing:0;opacity:1;color:var(--muted)}
 .tilmeld-kort .felt input,.tilmeld-kort .felt select{min-height:52px;padding:8px 0 10px;border-radius:0;background-color:transparent;font:700 1.375rem/1.3 var(--sans);letter-spacing:-.01em;box-shadow:inset 0 -2.5px 0 var(--nat)}
 .tilmeld-kort .felt select{padding-right:32px;background-position:right 4px center}
@@ -108,9 +108,9 @@ footer{border-top:1px solid rgba(230,223,211,.1)}
 .trinvis .forrige{opacity:1}.trinvis .forrige:hover{opacity:1}
 .tilmeld-kort .trinvis .forrige label{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
 .tilmeld-kort .trinvis .forrige input,.tilmeld-kort .trinvis .forrige select{min-height:44px;font-size:1.0625rem;font-weight:600;box-shadow:inset 0 -1px 0 #BDB3A4}
-.felt-note,.form-msg.err{color:var(--vin)}.form-msg.ok{color:var(--indigo)}.felt-note a,.flueben a,.form-note a,.form-msg a{color:var(--nat)}
+.felt-note,.form-msg.err,.form-msg.trin-fejl{color:var(--vin)}.form-msg.trin-fejl{margin:12px 0;line-height:1.4}.form-msg.ok{color:var(--indigo)}.felt-note a,.flueben a,.form-note a,.form-msg a{color:var(--nat)}
 .form-note{color:var(--muted)}.konto-note{font-size:.9375rem;opacity:1;color:#3E3B40}.flueben input{accent-color:var(--indigo)}
-.tilmeld-kort .send{width:100%;min-height:58px;font-weight:800;margin-top:8px;background:var(--nat);color:var(--kalk)}
+.tilmeld-kort .send{width:100%;min-height:58px;font-weight:800;margin-top:4px;background:var(--nat);color:var(--kalk)}
 .trinvis:not(.klar) .send{background:transparent;color:var(--nat);box-shadow:inset 0 0 0 1.5px var(--nat)}
 .send .spin{border-color:rgba(230,223,211,.3);border-top-color:var(--kalk)}
 .done{text-align:left}.done .mark{width:56px;margin:0 0 8px}.done h3{font-size:clamp(2rem,1.4rem + 2.4vw,3rem);line-height:1.1;outline-offset:6px}.done p{color:#3E3B40}.done .tjek{color:var(--muted)}
@@ -307,4 +307,52 @@ html.inde .top .hand { margin-left: auto; gap: 18px; }
 }
 /* Én menu (Asger 7/12-2026): på telefonen står fanerne i glasbjælken nederst (del/menu.html), så rækken øverst skjules */
 @media (max-width: 999px) { #bar nav[aria-label="Hovedmenu"] { display: none; } }
+
+/* Forslagene under "Søg din gade" (assets/gadesoeg.js). Egne farver, så listen kan stå både på forsidens mørke kort, på de lyse
+   sider og i det nye design. Navnet til venstre, antallet af sager til højre. */
+form[data-gadesoeg] { position: relative; }
+.gs-liste { --gs-flade: #FCFBF8; --gs-tekst: #0E0F14; --gs-graa: #5B5860; --gs-kant: rgba(14,15,20,.1); --gs-valgt: #EFEAE1;
+  position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; list-style: none; max-height: min(420px, 60vh); overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 20px; background: var(--gs-flade); color: var(--gs-tekst); box-shadow: 0 0 0 1px var(--gs-kant), 0 24px 60px -20px rgba(14,15,20,.55); text-align: left; -webkit-tap-highlight-color: transparent; }
+.gs-liste[hidden] { display: none; }
+.gs-liste li { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 8px 12px; border-radius: 12px; cursor: pointer; }
+.gs-liste li[aria-selected="true"], .gs-liste li:hover { background: var(--gs-valgt); }
+/* Emnet står til sidst med en streg over: det er en søgning og ikke et sted */
+.gs-liste .gs-emne:first-child:not(:last-child) { margin-bottom: 4px; border-bottom: 1px solid var(--gs-kant); border-radius: 12px 12px 0 0; }
+.gs-liste .gs-emne:not(:first-child) { margin-top: 4px; border-top: 1px solid var(--gs-kant); border-radius: 0 0 12px 12px; }
+.gs-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gs-n { font-size: 1rem; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.gs-n b { font-weight: 700; }
+.gs-t small { font-size: .8125rem; line-height: 1.3; color: var(--gs-graa); }
+.gs-a { flex: none; font-size: .8125rem; font-weight: 600; color: var(--gs-graa); font-variant-numeric: tabular-nums; }
+.gs-svar { margin: 8px 0 0; font-size: .9375rem; line-height: 1.4; }
+.gs-svar:empty { display: none; }
+.gs-svar a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+/* Nattilstand, undtagen på sider, der altid er lyse (data-lys: forsiden vagt.html) */
+html[data-tema="nat"] form:not([data-lys]) .gs-liste { --gs-flade: #1A1C25; --gs-tekst: #F2EEE7; --gs-graa: #B4B0AA; --gs-kant: rgba(255,255,255,.12); --gs-valgt: #272A36; }
+@media (prefers-color-scheme: dark) { html:not([data-tema="dag"]) form:not([data-lys]) .gs-liste { --gs-flade: #1A1C25; --gs-tekst: #F2EEE7; --gs-graa: #B4B0AA; --gs-kant: rgba(255,255,255,.12); --gs-valgt: #272A36; } }
+@media (forced-colors: active) { .gs-liste { border: 1px solid; } .gs-liste li[aria-selected="true"] { outline: 2px solid; } }
+/* Listen må gerne stå ud over det kort, feltet ligger i, og skal ligge over næste afsnit */
+section:has(.gs-liste:not([hidden])), .hero:has(.gs-liste:not([hidden])) { position: relative; z-index: 6; }
+
+/* Gadesiden (gade.html): feltet, antallet og Følg, sagerne, og andre gader i kommunen */
+.gade-side { min-height: 100vh; } /* sidefoden står under skærmen, mens sagerne hentes */
+.gade-felt { margin: 0 0 24px; }
+.gade-rad { display: flex; gap: 8px; width: 100%; }
+.soeg-felt .gade-rad input { flex: 1; min-width: 0; margin: 0; }
+.gade-rad button { flex: none; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--nat); color: var(--kalk); font: 700 1rem/1 var(--rund); cursor: pointer; }
+.gade-rad button:focus-visible { outline: 3px solid var(--vin); outline-offset: 2px; }
+.gade-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; min-height: 48px; margin: 0 0 16px; }
+.gade-top:not(:has(.gade-antal:not(:empty))):has(.gade-foelg[hidden]) { display: none; }
+.gade-antal { margin: 0; font: 600 1.0625rem/1.4 var(--rund); color: var(--nat); }
+.gade-foelg .foelg { margin: 0; }
+.gade-foelg:has(.foelg.aaben) { flex: 1 1 100%; max-width: 460px; }
+.foelg-knap[aria-pressed="true"] { background: transparent; color: var(--nat); box-shadow: inset 0 0 0 1.5px currentColor; }
+.gade-ogsaa { margin: 6px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
+.gade-ogsaa a { color: inherit; text-underline-offset: 3px; }
+.gade-flere { margin: 32px 0 0; }
+.gade-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.gade-chips a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); color: var(--nat); font: 600 .9375rem/1.2 var(--rund); text-decoration: none; }
+.gade-chips a:hover { box-shadow: inset 0 0 0 1.5px var(--nat); }
+.gade-chips .antal { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
 </style>

@@ -1,0 +1,39 @@
+/* Landingssiden og Erhvervs side (25/12-2026: "hjemmesiden skal passe til disse apps"). Farver, knapper og sager kommer fra app.css.
+   .skaerm er en side fra appen med dagens rigtige sager i, uden en telefon omkring. .nat er natkortet med Københavns gader */
+.a-knap .a-ikon{width:20px;height:20px;margin-right:8px}
+.hent{display:flex;align-items:center;gap:14px}.hent img{width:56px;height:56px;border-radius:13px;box-shadow:0 0 0 .5px #0003,0 6px 18px #0002}.hent b{display:block;font:600 17px/1.25 var(--a-serif)}.hent span span{display:block;font-size:15px;color:var(--daempet)}
+
+.skaerm{position:relative;display:flex;flex-direction:column;width:100%;max-width:390px;background:var(--bund);color:var(--blaek);border-radius:44px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--blaek) 13%,transparent),0 2px 6px #0000000d,0 34px 70px -18px #0e0f1440;isolation:isolate}
+.skaerm>.ind{padding:30px 20px 0}
+.skaerm h2{font:700 32px/1.12 var(--a-serif);letter-spacing:-.02em}.skaerm .dato{margin-top:3px!important;font-size:15px;color:var(--daempet)}
+.skaerm .piller{display:flex;gap:8px;margin:14px -20px 14px 0;overflow:hidden}.a-side .skaerm .a-pille{min-height:36px;padding:0 14px;font-size:14px;cursor:default}
+.skaerm .a-top-sag{padding-bottom:12px}.skaerm .a-forside{font-size:24px}.skaerm .a-sager{border-top:1px solid var(--streg)}
+.skaerm.moerk{--bund:#0E0F14;--flade:#1C1D25;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}
+.faner{position:absolute;inset:auto 12px 12px;z-index:2;display:flex;justify-content:space-between;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--bund) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 0 0 1px color-mix(in srgb,var(--blaek) 12%,transparent),0 8px 26px #0e0f1424;font-size:11px;font-weight:600}
+.faner span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:99px}.faner .a-ikon{width:22px;height:22px}.faner .her{background:color-mix(in srgb,var(--blaek) 9%,transparent)}
+
+/* Kommunekassen: et felt er så stort som pengene i det */
+.kasse{display:flex;flex-direction:column;gap:3px;border-radius:26px 26px 26px 5px;overflow:hidden}.kasse>div{display:flex;gap:3px;min-height:0}
+.kasse span{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:11px 12px;background:var(--flade);font-size:14px;font-weight:600;line-height:1.25;overflow:hidden}.kasse b{font:600 20px/1.1 var(--a-serif);white-space:nowrap}
+.kasse>div:has(.lille){min-height:58px}.kasse .lille{min-width:58px;padding:9px 7px;font-size:12px}.kasse .lille b{font-size:12.5px;letter-spacing:-.01em}.kasse .farvet{background:var(--glidende);color:#fff}
+
+/* Stemmerne: fyldt er for, åben er imod */
+.stemmer{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 clamp(28px,5vw,64px)}.stemmer b{font:700 clamp(56px,7vw,92px)/1 var(--a-serif);letter-spacing:-.03em}.stemmer b small{margin-left:.25em;font:600 17px/1 var(--a-sans);letter-spacing:0}
+.stemmer i{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;margin-top:20px}.stemmer i i{width:14px;height:14px;margin:0;border-radius:50%;background:var(--blaek);box-shadow:inset 0 0 0 1.7px var(--blaek)}.stemmer .imod i{background:none}
+.stemmer .for>i{width:194px}.stemmer .imod>i{width:94px}
+
+/* Natkortet */
+.nat{position:relative;isolation:isolate;background:#0B0C12;color:#F4F0E9;--bund:#0E0F14;--flade:#1C1D25;--blaek:#EEE8DE;--daempet:#C9C3BA;--streg:#ffffff2e}
+.gader{position:absolute;inset:0;z-index:-1;overflow:hidden}.gader img{position:absolute;max-width:none!important}
+.a-side .nat .a-knap{background:#F4F0E9;color:#0E0F14}.a-side .nat .a-knap.stille{background:#0e0f1466;color:#F4F0E9;box-shadow:inset 0 0 0 1px #ffffff5c}
+.lyskort{--bund:#FCFAF5;--flade:#F1ECE2;--blaek:#0E0F14;--daempet:#5A565B;--streg:#DDD6C9;background:var(--bund);color:var(--blaek);border-radius:28px 28px 28px 6px;box-shadow:0 30px 70px -20px #0009}
+@media(prefers-color-scheme:dark){.lyskort{--bund:#1A1B23;--flade:#262731;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}}
+.projekt{display:block;padding:17px 0}.projekt+.projekt,li+li>.projekt{border-top:1px solid var(--streg)}
+.projekt b{display:block;margin-top:4px;font:600 19px/1.28 var(--a-serif);letter-spacing:-.005em;text-wrap:pretty}.projekt p{margin-top:4px;font-size:15px;color:var(--daempet)}
+.projekt .spor{display:flex;align-items:center;gap:3px;margin-top:9px;font-size:13px;color:var(--daempet)}.projekt .spor i{width:11px;height:3px;border-radius:9px;background:var(--streg)}.projekt .spor i.ja{background:var(--blaek)}.projekt .spor span{margin-left:6px}
+.projekt .se{display:flex;gap:9px;margin-top:9px;font-size:15px;font-weight:600;line-height:1.35;color:var(--blaek)}.projekt .se::before{content:"";flex:none;width:9px;height:9px;margin:2px 0 0 2px;border:solid var(--daempet);border-width:0 0 1.6px 1.6px;border-radius:0 0 0 4px}
+@media(hover:hover){a.projekt:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}}
+
+/* Ind på siden, når man ruller: kun hvor browseren kan det selv, og aldrig når man har bedt om ro */
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){.ind-paa{animation:ind-paa linear both;animation-timeline:view();animation-range:entry 0% entry 55%}@keyframes ind-paa{from{opacity:.25;transform:translateY(34px)}}}}
+@media(max-width:359px){.stemmer{gap:0 18px}.stemmer .for>i{width:114px}.stemmer .imod>i{width:74px}.stemmer b{font-size:46px}.stemmer b small{font-size:14px}}

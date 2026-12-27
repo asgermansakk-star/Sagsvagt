@@ -4,6 +4,7 @@
 // Vin = på dagsordenen, Indigo = besluttet. Udseendet står i assets/avisforside.css, emne-ikonerne i assets/emne-ikoner.svg (Lucide).
 // Alt på siden kommer fra sagerne; råbet over rubrikken kan redaktionen sætte i avis/redaktion.json (sager.<id>.raab),
 // ellers er det udfaldet ("Godkendt") eller emnet.
+import { IKONER } from "./ikoner.mjs";
 import { naarAaben } from "./erhverv-kontakt.mjs";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -11,6 +12,7 @@ import { join } from "node:path";
 import { EMNER } from "./beriget.mjs";
 import { emneId } from "./emnebilleder.mjs";
 import { dagensSag, hverDag, statusOrd } from "./forside.mjs";
+import { minikasse, VIRKSOMHEDERNE } from "./kommunekassen.mjs";
 import { natPlankort } from "./plankort.mjs";
 
 const ORDEN = ["trafik", "klima", "bolig", "byggeri", "skole", "unge", "aeldre", "social", "budget", "kultur", "erhverv", "affald"];
@@ -20,7 +22,7 @@ const MDR = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "augu
 const DAGE = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
 const d = (iso) => new Date(`${iso}T12:00:00Z`);
 const stort = (t) => t.replace(/^./, (c) => c.toUpperCase());
-const kort = (iso) => `${d(iso).getUTCDate()}. ${MD[d(iso).getUTCMonth()]}`;
+const kort = (iso) => `${d(iso).getUTCDate()}.\u00a0${MD[d(iso).getUTCMonth()]}`; // hårdt mellemrum, så "17." og "dec." ikke deles
 const lang = (iso) => `${d(iso).getUTCDate()}. ${MDR[d(iso).getUTCMonth()]}`;
 const ugedag = (iso) => DAGE[d(iso).getUTCDay()];
 const plus = (iso, n) => new Date(d(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
@@ -53,50 +55,53 @@ export const IKON = {
   ned: '<path d="m6 9 6 6 6-6"/>',
   menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
 };
+// Appens egne ikoner til fanerne (avis/ikoner.mjs): a-avis, a-naer, a-foelger, a-profil og a-soeg
+for (const n of ["avis", "naer", "foelger", "profil", "soeg", "kalender", "tale"]) IKON[`a-${n}`] = `<path d="${IKONER[n]}"/>`;
 export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
-// Én menu overalt (Asger 7/12-2026: "Den skal være dumhedstæt og nem at finde rundt i ... der er for mange veje der fører til
-// rom"). Fire faner, ens logget ind og ud: I dag (kommunens avis), Møder (alt med en dato), Find (søg, emner, kort og steder)
-// og Mig, der åbner et ark med det, der er ens eget. På computeren står fanerne i glaspanelet til venstre, på telefonen i
-// den svævende glasbjælke nederst. Undersiderne tænder den fane, de hører til (ids nedenfor), og logoet fører altid til I dag.
+// Én menu overalt, og fra 27/12-2026 den samme som i appen (Asger: "Avisen skal lige ændres til avisen som i appen"): Avisen, Nær dig, Følger,
+// Profil og Søg, med appens egne ikoner (avis/ikoner.mjs). Profil åbner et ark med det, der er ens eget, og med Møder og Høringer. På
+// computeren står fanerne i glaspanelet til venstre, på telefonen i den svævende glasbjælke nederst. Undersiderne tænder den fane, de hører
+// til (ids nedenfor). Logoet fører til sagsvagt.dk's forside for dem, der ikke er logget ind, og ellers til avisen.
 // rod: sti til roden. aktiv: sidens id. k: kommunen (null = København). did(ids) giver data-id i de fælles filer, hvor siden
-// selv tænder sin fane (se side() i avis/byg.mjs). Logget ud fører I dag og logoet til sagsvagt.dk's forside, indtil det er
-// besluttet, om kommunens avis skal kunne læses uden login.
+// selv tænder sin fane (se side() i avis/byg.mjs).
 export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc = (x) => x, nat = true }) {
   const r = k ? `${rod}kommune/${k.slug}` : "";
-  const faner = k
-    ? [[`${r}.html`, "I dag", "avis", "k-forside"], [`${r}/moeder.html`, "Møder", "moeder", "k-moeder k-udvalg k-top k-partier k-hoeringer"],
-       [`${r}/soeg.html`, "Find", "soeg", "k-soeg k-emne k-sted k-bydel"]]
-    : [[`${rod}index.html`, "I dag", "avis", "forside avis ugen"], [`${rod}moeder.html`, "Møder", "moeder", "moeder udvalg br partier hoeringer"],
-       [`${rod}soeg.html`, "Find", "soeg", "soeg emne kort sted bydel"]];
+  const faner = [[k ? `${r}.html` : `${rod}index.html`, "Avisen", "a-avis", k ? "k-forside k-moeder k-udvalg k-top k-partier k-hoeringer" : "forside avis ugen moeder udvalg br partier hoeringer"],
+    [`${rod}gade.html`, "Nær dig", "a-naer", "gade kort sted bydel k-sted k-bydel"], [`${rod}min/#sager`, "Følger", "a-foelger", "foelger"],
+    [k ? `${r}/soeg.html` : `${rod}soeg.html`, "Søg", "a-soeg", k ? "k-soeg k-emne" : "soeg emne"]];
   const tændt = (ids) => ids.split(" ").includes(aktiv) ? ' aria-current="page"' : "";
-  const idag = ' data-idag'; // logget ud sendes I dag og logoet til forsiden (scriptet nederst)
-  const p = ([href, navn, ik, ids], i) => `<a class="gm-p" href="${href}"${i === 0 ? idag : ""}${did(ids)}${tændt(ids)}>${ikon(ik)}${navn}</a>`;
-  const fane = ([href, navn, ik, ids], i) => `<a href="${href}"${i === 0 ? idag : ""}${did(ids)}${tændt(ids)}>${ikon(ik)}<span>${navn}</span></a>`;
+  const p = ([href, navn, ik, ids]) => `<a class="gm-p" href="${href}"${did(ids)}${tændt(ids)}>${ikon(ik)}${navn}</a>`;
+  const fane = ([href, navn, ik, ids]) => `<a href="${href}"${did(ids)}${tændt(ids)}>${ikon(ik)}<span>${navn}</span></a>`;
   const migKnap = (klasse, indre) => `<button class="${klasse}" type="button" data-mig aria-controls="mig" aria-expanded="false"${aktiv === "min" ? ' aria-current="page"' : ""}>${indre}</button>`;
   const m = (href, navn, ik, ekstra = "", klasse = "") => `<a class="gm-p${klasse}" href="${rod}${href}">${ikon(ik)}${navn}${ekstra ? `<small>${ekstra}</small>` : ""}</a>`;
   // Det sammenfoldede panel (sv-panel = "smal") sættes på html, før panelet tegnes, så siden ikke hopper (Asger 8/12-2026)
   return `<script>try{localStorage.getItem("sv-panel")==="smal"&&document.documentElement.classList.add("gm-smal")}catch(e){}</script>
 <aside class="gm" id="gm" aria-label="Menu">
-  <a class="gm-logo" href="${faner[0][0]}" data-idag aria-label="Sagsvagt, I dag"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"><img class="gm-sym logo-nat" src="${rod}assets/sagsvagt-symbol-roedblaa-lys.svg" width="245" height="300" alt="Sagsvagt"><img class="gm-sym logo-kalk" src="${rod}assets/sagsvagt-symbol-kalk.svg" width="245" height="300" alt="Sagsvagt"></a>
-  ${faner.map(p).join("\n  ")}
-  ${migKnap("gm-p", `${ikon("konto")}Mig`)}
+  <a class="gm-logo" href="${faner[0][0]}" data-idag aria-label="Sagsvagt"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"><img class="gm-sym logo-nat" src="${rod}assets/sagsvagt-symbol-roedblaa-lys.svg" width="245" height="300" alt="Sagsvagt"><img class="gm-sym logo-kalk" src="${rod}assets/sagsvagt-symbol-kalk.svg" width="245" height="300" alt="Sagsvagt"></a>
+  ${faner.slice(0, 3).map(p).join("\n  ")}
+  ${migKnap("gm-p", `${ikon("a-profil")}Profil`)}
+  ${p(faner[3])}
+  <div class="gm-streg"></div>
+  ${m(k ? `kommune/${k.slug}/moeder.html` : "moeder.html", "Møder", "a-kalender")}
+  ${m(k ? `kommune/${k.slug}/hoeringer.html` : "hoeringer.html", "Høringer", "a-tale")}
   <div class="gm-streg"></div>
   <button class="gm-p gm-fold" type="button" data-fold aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path class="f-ind" d="m16 15-3-3 3-3"/><path class="f-ud" d="m14 9 3 3-3 3"/></svg>Fold sammen</button>
 </aside>
 <script>/* Fold panelet sammen og ud. Sammenfoldet får hver knap sit navn som værktøjstip. */
 (function(){var r=document.documentElement,b=document.querySelector("[data-fold]");if(!b)return;
-function v(sm){r.classList.toggle("gm-smal",sm);b.setAttribute("aria-pressed",sm);b.setAttribute("aria-label",sm?"Fold menuen ud":"Fold menuen sammen");
+function v(sm){r.classList.toggle("gm-smal",sm);b.setAttribute("aria-pressed",sm);b.setAttribute("aria-label",sm?"Fold ud":"Fold sammen");
 document.querySelectorAll(".gm .gm-p").forEach(function(x){if(sm)x.title=x.textContent.trim();else x.removeAttribute("title")});b.title=sm?"Fold ud":""}
 v(r.classList.contains("gm-smal"));
 b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm-anim");v(sm);try{sm?localStorage.setItem("sv-panel","smal"):localStorage.removeItem("sv-panel")}catch(e){}}})();</script>
 <link rel="stylesheet" href="${rod}assets/glasbund.css">
 <div class="gm-bund">
   <nav class="gm-faner" aria-label="Faner">
-    ${faner.map(fane).join("\n    ")}
-    ${migKnap("gm-menu", `${ikon("konto")}<span>Mig</span>`)}
+    ${faner.slice(0, 3).map(fane).join("\n    ")}
+    ${migKnap("gm-menu", `${ikon("a-profil")}<span>Profil</span>`)}
+    ${fane(faner[3])}
   </nav>
 </div>
-<aside class="gm-mig" id="mig" aria-label="Mig" hidden>
+<aside class="gm-mig" id="mig" aria-label="Profil" hidden>
   <!-- Kommune: ens logget ind og ud. Alle kan læse alle kommuners avis; oversigten (kommune/) viser dine kommuner øverst.
        At følge flere kommuner sker stadig i Min avis (Plus og Pro) (Asger 14/12-2026: lettere at vælge kommune) -->
   ${m("min/#forside", "Min avis", "konto", "", " mig-ind")}
@@ -107,6 +112,8 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
   ${m("min/", "Log ind", "konto", "", " mig-ud")}
   ${m("vagt.html?fra=menu#tilmeld", "Skriv dig op", "mail", "", " mig-ud")}
   <div class="gm-streg"></div>
+  ${m(k ? `kommune/${k.slug}/moeder.html` : "moeder.html", "Møder", "moeder")}
+  ${m(k ? `kommune/${k.slug}/hoeringer.html` : "hoeringer.html", "Høringer", "hoeringer")}
   ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`)}
   ${m("politikere/", "Politikere", "udvalg")}${nat ? `
   <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
@@ -114,11 +121,11 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
   <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}privatliv.html">Privatliv</a></p>
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
-<script>/* Mig: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
-   Nattilstand følger systemet, indtil man selv vælger, og huskes i sv-tema. Logget ud fører I dag og logoet til forsiden. */
+<script>/* Profil: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
+   Nattilstand følger systemet, indtil man selv vælger, og huskes i sv-tema. Logget ud fører logoet til forsiden. */
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
-if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="${rod || "/"}";if((location.pathname==="/"||location.pathname==="/vagt.html")&&x.parentNode.classList.contains("gm-faner"))x.setAttribute("aria-current","page")});
+if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="${rod || "/"}"});
 function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=[].find.call(a.querySelectorAll("a,button"),function(x){return x.getClientRects().length});l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
@@ -129,7 +136,7 @@ n.setAttribute("aria-pressed",m());n.onclick=function(){r.dataset.tema=m()?"dag"
 }
 // k: kommunen ({ slug, navn }) for de andre kommuners forside (kommune/<slug>.html, avis/kommuner.mjs); null = København (index.html).
 // rod: vejen fra siden til roden ("../" fra kommune/). Kommunens egne sektioner ligger i kommune/<slug>/.
-export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort = new Map(), raab = () => "", H, hoved, krop, efter, k = null, rod = "", note = "" }) {
+export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort = new Map(), raab = () => "", H, hoved, krop, efter, k = null, rod = "", note = "", selskaber = [] }) {
   const { esc, hvorNavn, ROD } = H;
   const sek = k ? `${k.slug}/` : "";
   const url = (s) => `${rod}${s.url}`, billedeSti = (s) => `${rod}${H.billedeSti(s)}`;
@@ -188,10 +195,14 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
 
   // Emner: sager på dagsordenen de næste syv dage
   const tal = Object.fromEntries(ORDEN.map((id) => [id, kommer.filter((s) => s.dato < slut && (s.emner || []).includes(id)).length]));
+  // I ferier og stille uger er der næsten intet på dagsordenen. Så står der, hvor mange sager emnet har haft den sidste måned, i
+  // stedet for tolv gange "Ingen lige nu" (22/12-2026)
+  const stille = ORDEN.filter((id) => tal[id]).length < 4, maaned = plus(idag, -30);
+  const tal30 = Object.fromEntries(ORDEN.map((id) => [id, sager.filter((s) => s.dato >= maaned && s.dato <= idag && !s.rutine && (s.emner || []).includes(id)).length]));
 
   // ---------- Dele ----------
   const dato = `${stort(ugedag(idag))} ${lang(idag)}`;
-  const oe = naeste ? `<header class="top"><a class="oe" href="${esc(url(naeste))}"><i aria-hidden="true"></i>${esc(naeste.dato === idag ? "I dag" : stort(ugedag(naeste.dato)))} <span>${esc(hvorNavn(naeste.udvalg))}</span></a></header>` : "";
+  const oe = naeste ? `<header class="top"><a class="oe" href="${esc(url(naeste))}"><i aria-hidden="true"></i>${esc(naeste.dato === idag ? "I dag" : dageTil(idag, naeste.dato) < 7 ? stort(ugedag(naeste.dato)) : kort(naeste.dato))} <span>${esc(hvorNavn(naeste.udvalg))}</span></a></header>` : "";
 
   let dagensBillede = "";
   if (dagens) {
@@ -200,7 +211,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
       ? `<div class="billede kortbillede"><img src="${rod}${nat}" width="1600" height="900" alt="Natkort over ${esc(k.plannavn)} med ${k.status === "F" ? "lokalplanforslagets" : "lokalplanens"} grænse tegnet op" fetchpriority="high"><p class="plan-maerke"><small>${k.status === "F" ? "Lokalplanforslag" : "Lokalplan"}</small><b>${esc(k.plannavn)}</b></p><p class="kilde-kort">Kort: © OpenStreetMap · Grænse: Plandata.dk</p></div>`
       : `<div class="foto"><img src="${esc(billedeSti(dagens))}" width="1200" height="674" alt="" fetchpriority="high"></div>`;
   }
-  const naar = (s) => (s.status === "kommer" ? `${stort(ugedag(s.dato))} ${kort(s.dato)}` : kort(s.dato));
+  const naar = (s) => (s.status === "kommer" ? `${ugedag(s.dato)} ${kort(s.dato)}` : kort(s.dato));
   const dagensHtml = dagens ? `<a class="kort dagens avis" href="${esc(url(dagens))}">
         ${dagensBillede}
         <div class="pad">
@@ -236,8 +247,8 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
         <a class="alle" href="#kortnyt">Flere sager</a>
       </div>` : "";
 
-  const ikoner = `<div class="ikoner">${ORDEN.map((id) => { const e = EMNER[id], n = tal[id];
-    return `<a class="app ${farve(e)}" href="${sek}emne/${id}.html" aria-label="${esc(e.navn)}: ${n ? `${n} ${n === 1 ? "sag" : "sager"} på dagsordenen` : "ingen på dagsordenen lige nu"}"><span class="ik" aria-hidden="true"><svg class="i"><use href="#e-${id}"/></svg></span><b aria-hidden="true">${KORTNAVN[id]}</b><small aria-hidden="true">${n ? `${n} ${n === 1 ? "sag" : "sager"}` : "Ingen lige nu"}</small></a>`; }).join("")}</div>`;
+  const ikoner = `<div class="ikoner">${ORDEN.map((id) => { const e = EMNER[id], n = stille ? tal30[id] : tal[id], t = `${n} ${n === 1 ? "sag" : "sager"}`;
+    return `<a class="app ${farve(e)}" href="${sek}emne/${id}.html" aria-label="${esc(KORTNAVN[id])}, ${n ? t : "ingen lige nu"}${KORTNAVN[id] === e.navn ? "" : ` (${esc(e.navn)})`}${stille ? ", den sidste måned" : " på dagsordenen"}"><span class="ik" aria-hidden="true"><svg class="i"><use href="#e-${id}"/></svg></span><b aria-hidden="true">${KORTNAVN[id]}</b><small aria-hidden="true">${n ? t : "Ingen lige nu"}</small></a>`; }).join("")}</div>`;
   const tekstHtml = tekstNyhed ? `<a class="kort avis" href="${esc(url(tekstNyhed))}">
         <div class="pad">
           <p class="kick indigo">${esc(raabFor(tekstNyhed))}</p>
@@ -249,6 +260,10 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
   const nyt = (s, f, meta = emne(s)?.navn) => `<a class="nyt" href="${esc(url(s))}"><p class="kick ${f}">${esc(raabFor(s))}</p><b>${esc(s.titel)}</b>${meta ? `<p class="meta">${mini(emne(s))}${esc(meta)}</p>` : ""}</a>`;
   const ugeHtml = dage.length ? `<section class="ny-sek" id="ugen" aria-labelledby="ugen-h"><div class="sek-h"><h2 id="ugen-h">De næste dage på dagsordenen</h2><a href="${sek}moeder.html">Alle møder</a></div><div class="dage">${dage.map((x) => `<div class="dag"><p class="dag-h"><span class="dag-tal num" aria-hidden="true">${d(x.dato).getUTCDate()}</span><span class="dag-tekst"><b>${esc(stort(ugedag(x.dato)))} ${esc(kort(x.dato))}</b><span>${esc(x.udvalg[0])}${x.udvalg.length > 1 ? ` og ${x.udvalg.length - 1} udvalg til` : ""}</span></span></p>${x.sager.map((s) => nyt(s, "vin")).join("")}</div>`).join("")}</div></section>` : "";
   const kortNytHtml = kortNyt.length ? `<section class="ny-sek" id="kortnyt" aria-labelledby="kortnyt-h"><div class="sek-h"><h2 id="kortnyt-h">Kort nyt</h2><a href="${sek}soeg.html">Søg i alle sager</a></div><div class="kortnyt">${kortNyt.map((s, i) => nyt(s, "indigo", `${hvorNavn(s.udvalg)} · ${kort(s.dato)}`).replace('<a class="nyt"', `<a class="nyt"${i >= 6 ? " hidden" : ""}`)).join("")}</div>${kortNyt.length > 6 ? '<button class="vis-flere" type="button" data-vis="9">Vis flere</button>' : ""}</section>` : "";
+
+  // Bjarvik: selskaberne i kommunens egne sager (avis/selskaber.mjs). Kun København. De tre nyeste; resten på bjarvik.html.
+  // Under dem kommunekassen med virksomhedernes del (avis/kommunekassen.mjs)
+  const bjarvikHtml = selskaber.length ? `<section class="ny-sek" id="bjarvik" aria-labelledby="bjarvik-h"><div class="sek-h"><h2 id="bjarvik-h">Bjarvik: pengene bag byen</h2><a href="${rod}bjarvik.html">Se alle</a></div><div class="kortnyt">${selskaber.slice(0, 3).map((x) => `<a class="selskab" href="${esc(rod + x.url)}"><b>${esc(x.navn)}</b><p>${esc(x.tekst)}</p></a>`).join("")}</div><a class="kassen" href="${rod}kommunekassen.html">${minikasse()}<div><b>Kommunekassen</b><p>Virksomhederne lagde ${VIRKSOMHEDERNE.tal} i kassen i ${VIRKSOMHEDERNE.aar}.</p></div></a></section>` : "";
 
   const logoer = (cls) => `<a class="${cls}" href="${rod || "./"}" aria-label="Sagsvagt, forsiden"><img class="logo-nat" src="${rod}assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"><img class="logo-kalk" src="${rod}assets/sagsvagt-vandret-kalk.svg" width="300" height="80" alt="Sagsvagt"></a>`;
   // Kommunens eget natkort øverst (assets/natkort/<slug>.jpg, mobil: assets/mail/natkort/); mangler det, står toppen mørk uden billede
@@ -304,6 +319,7 @@ ${oe}
     </section>
   </div>
   ${ugeHtml}
+  ${bjarvikHtml}
   ${kortNytHtml}
 </main>
 

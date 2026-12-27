@@ -2,6 +2,7 @@
 // Gemmer Min avis-profilen (navn, emner, egne ord, bydel, adresse, gemte sager, politikere man følger og ikon) på serveren.
 declare(strict_types=1);
 require __DIR__ . '/_bootstrap.php';
+require __DIR__ . '/_dele.php';
 
 $d = kraev_post();
 $b = bruger();
@@ -27,6 +28,8 @@ $profil = [
         return ['tekst' => $tekst, 'lat' => round($lat, 5), 'lon' => round($lon, 5), 'bydel' => mb_substr(trim((string)($a['bydel'] ?? '')), 0, 60) ?: null,
             'radius' => in_array((int)($a['radius'] ?? 1000), [100, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 1750, 2000], true) ? (int)$a['radius'] : 1000];
     })($d['adresse'] ?? null),
+    // Dele af Sagsvagt (api/_dele.php) ændres kun af api/dele.php, så en ældre kopi af profilen i browseren ikke sletter en ny del
+    'dele' => dele_af($b),
 ];
 db()->prepare('UPDATE abonnenter SET profil = ? WHERE id = ?')->execute([json_encode($profil, JSON_UNESCAPED_UNICODE), $b['id']]);
 svar(200, ['ok' => true]);

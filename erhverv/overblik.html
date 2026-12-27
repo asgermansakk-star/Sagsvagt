@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Overblik – Sagsvagt Erhverv</title>
+<meta name="description" content="Ugen i jeres kommuner på ét kort: nye sager, møder, beløb og de sager, der er fanget før vedtagelsen.">
+<link rel="canonical" href="https://sagsvagt.dk/erhverv/overblik.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sagsvagt">
+<meta property="og:title" content="Overblik – Sagsvagt Erhverv">
+<meta property="og:description" content="Ugen i jeres kommuner på ét kort: nye sager, møder, beløb og de sager, der er fanget før vedtagelsen.">
+<meta property="og:url" content="https://sagsvagt.dk/erhverv/overblik.html">
+<meta property="og:image" content="https://sagsvagt.dk/assets/erhverv/og-erhverv.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E0F14">
 <link rel="stylesheet" href="../assets/fonts/montserrat.css">
 <style>
 /* Kundens overblik: natkortet over kundens kommuner er scenen; sagerne står som nåle på kortet, og tallene ligger som papirkort ovenpå.
@@ -29,17 +41,19 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .kortflade .leaflet-tile-pane{filter:invert(1) hue-rotate(195deg) saturate(.5) brightness(.8) contrast(1.12)}
 .scene::after{content:"";position:absolute;inset:0;z-index:-1;background:url(../assets/nyt/korn.webp) center top/720px auto repeat;opacity:.55;mix-blend-mode:soft-light;pointer-events:none}
 .bar{position:relative;z-index:3;display:flex;align-items:center;gap:16px;padding:18px 24px}
-.bar img{height:22px;display:block}
-.bar .prod{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--rosen)}
+.bar>a{display:flex;align-items:center;min-height:44px;margin:-11px 0;border-radius:8px}
+.bar>a:focus-visible,.eks a:focus-visible{outline:3px solid var(--rosen);outline-offset:2px}
+.bar img{width:auto;height:22px;display:block;margin-left:-4px} /* logofilen har 4 px luft om mærket */
+.bar .prod{font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--rosen)}
 .bar .hoejre{margin-left:auto;display:flex;align-items:center;gap:12px}
 .glas{background:rgba(14,15,20,.58);border:1px solid rgba(230,223,211,.14);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 .mrk{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px 7px 8px;font:600 12.5px var(--sans)}
 .mrk i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lyng);color:var(--nat);font:800 12px var(--sans);font-style:normal}
-.mrk small{display:block;font:500 11px var(--sans);color:rgba(230,223,211,.7)}
-.eks{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px 4px 4px;font:600 11.5px var(--sans);color:rgba(230,223,211,.85)}
+.mrk small{display:block;font:500 12px var(--sans);color:rgba(230,223,211,.7)}
+.eks{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px 4px 4px;font:600 12px var(--sans);color:rgba(230,223,211,.85)}
 /* Eksemplet (erhverv.html → Eksempel): mærket står i toppen i alle bredder, også på mobil */
 .eks[hidden]{display:none}
-.eks a{color:var(--kalk);text-decoration:underline;text-underline-offset:3px;padding:4px 6px;white-space:nowrap}
+.eks a{display:inline-flex;align-items:center;min-height:32px;color:var(--kalk);text-decoration:underline;text-underline-offset:3px;padding:0 6px;border-radius:8px;white-space:nowrap}
 .eks b{border-radius:999px;padding:4px 10px;background:var(--rosen);color:var(--nat);font:700 12px var(--sans);letter-spacing:.01em}
 
 /* Lagene på kortet */
@@ -57,7 +71,7 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .nal::before{content:"";width:var(--s,12px);height:var(--s,12px);border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(14,15,20,.55),0 0 22px 4px color-mix(in srgb,var(--c) 55%,transparent);transition:transform .2s}
 .nal:hover::before,.nal.lys::before,.nal[aria-expanded=true]::before{transform:scale(1.35)}
 .nal.tidlig{--c:var(--lyng)}.nal.sen{--c:var(--rosen)}
-.nal.skjult,.nal.samlet{display:none}
+.nal.skjult,.nal.samlet,.nal.daekket{display:none}
 /* Flere sager tæt på hinanden: ét tal; ringen viser andelen af tidlige (lyng) og sene (rosen) */
 .klynge{position:absolute;transform:translate(-50%,-50%);width:var(--d,36px);height:var(--d,36px);border:0;padding:3px;border-radius:50%;cursor:pointer;background:conic-gradient(var(--lyng) 0 var(--a,50%),var(--rosen) 0);box-shadow:0 0 0 3px rgba(14,15,20,.55),0 10px 24px -8px rgba(14,15,20,.9);color:var(--kalk);font:800 13px/1 var(--sans)}
 .klynge span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--nat);transition:background .2s}
@@ -88,7 +102,7 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .korthint:empty{display:none}
 .forklaring{position:absolute;z-index:2;left:24px;bottom:96px;display:flex;gap:16px;font:600 12px var(--sans);color:rgba(230,223,211,.8);border-radius:999px;padding:8px 14px}
 .forklaring span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c);vertical-align:0}
-.kilde{position:absolute;z-index:2;left:24px;bottom:72px;font-size:11px;color:rgba(230,223,211,.82);text-shadow:0 1px 2px var(--nat),0 0 8px var(--nat)}
+.kilde{position:absolute;z-index:2;left:24px;bottom:70px;font-size:12px;color:rgba(230,223,211,.82);text-shadow:0 1px 2px var(--nat),0 0 8px var(--nat)}
 .kilde a{color:inherit}
 @media (min-width:901px) and (max-width:1180px){.kortstyr{bottom:140px}}
 
@@ -96,9 +110,9 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .pop{position:absolute;z-index:4;width:300px;border-radius:var(--r);background:var(--kalk-lys);color:var(--nat);box-shadow:var(--skygge);padding:16px 18px 16px;transform-origin:left top;animation:ind .22s ease-out}
 @keyframes ind{from{opacity:0;transform:translateY(6px) scale(.97)}}
 .pop .luk{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:20px;line-height:1;color:var(--muted)}
-.kick{font:700 11px/1.4 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kick{font:700 12px/1.4 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .kick .st{color:var(--indigo)}.kick .st.sen{color:var(--vin)}
-.pop h3{font:800 16px/1.3 var(--sans);margin:6px 26px 8px 0}
+.pop h2{font:800 16px/1.3 var(--sans);margin:6px 26px 8px 0}
 .pop p{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{border-radius:999px;background:var(--kalk-mork);padding:4px 10px;font:700 12px var(--sans)}
@@ -128,7 +142,7 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
 .tal b{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font:800 28px/1.1 var(--sans);letter-spacing:-.02em;margin:6px 0 2px}
 .tal b small{flex:1}
 .tal b small{font:700 13px var(--sans);margin-left:3px;color:var(--muted)}
-.maerke{border-radius:999px;background:var(--kalk-mork);padding:3px 8px;font:700 11px var(--sans);color:var(--nat);white-space:nowrap}
+.maerke{border-radius:999px;background:var(--kalk-mork);padding:3px 8px;font:700 12px var(--sans);color:var(--nat);white-space:nowrap}
 .maerke.blaa{background:var(--indigo);color:var(--kalk)}
 .tal svg{display:block;width:100%;height:46px;margin-top:auto}
 
@@ -140,7 +154,7 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
 .trin span.nu::after{content:"";position:absolute;inset:0;border-radius:9px;box-shadow:0 0 0 0 rgba(40,55,122,.5);animation:puls 2.4s infinite}
 @keyframes puls{70%{box-shadow:0 0 0 8px rgba(40,55,122,0)}100%{box-shadow:0 0 0 0 rgba(40,55,122,0)}}
 .trin-tekst{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;font:600 12px var(--sans);color:var(--muted);margin-top:8px}
-.moede h3{font:800 16px/1.3 var(--sans);margin-top:4px}
+.moede h2{font:800 16px/1.3 var(--sans);margin-top:4px}
 .moede .hvem{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 13px/1.3 var(--sans)}
 .moede .hvem i{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--indigo);color:var(--kalk);font:800 12px var(--sans);font-style:normal}
 .moede .hvem small{display:block;color:var(--muted);font-weight:500;font-size:12px}
@@ -148,22 +162,21 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
 /* ---------- Under kortet ---------- */
 .under{position:relative;z-index:4;max-width:1400px;margin:-64px auto 0;padding:0 24px 64px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
 .under .kort h2{font:800 17px/1.2 var(--sans)}
-.under .kort-h p{font-size:12.5px;color:var(--muted);margin-top:2px}
 /* Sager pr. uge: søjlerne er knapper; boblen ligger i et bånd over hele diagrammet, så den aldrig dækker en søjle */
 .soejler{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;height:252px;padding-top:56px}
-.akse{display:flex;flex-direction:column;justify-content:space-between;font:600 10.5px/1 var(--sans);color:var(--muted);text-align:right;padding-bottom:22px}
+.akse{display:flex;flex-direction:column;justify-content:space-between;font:600 12px/1 var(--sans);color:var(--muted);text-align:right;padding-bottom:22px}
 .ugerne{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:100%}
 .uge{appearance:none;-webkit-appearance:none;border:0;margin:0;padding:0;background:none;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0;border-radius:8px;-webkit-tap-highlight-color:transparent}
 .uge .spor{width:100%;max-width:26px;flex:1;border-radius:8px 8px 3px 3px;background:rgba(217,209,195,.6);position:relative;overflow:hidden;transition:background .18s}
 .uge .fyld{position:absolute;left:0;right:0;bottom:0;min-height:10px;border-radius:6px 6px 2px 2px;background:linear-gradient(#9DA0BA,#7C7F99);transition:filter .18s}
 .uge.nul .fyld{min-height:0;height:3px!important;border-radius:2px;background:var(--muted);opacity:.6}
-.uge.nul .spor::after{content:"0";position:absolute;left:0;right:0;bottom:7px;text-align:center;font:700 10.5px/1 var(--sans);color:var(--muted)}
+.uge.nul .spor::after{content:"0";position:absolute;left:0;right:0;bottom:7px;text-align:center;font:700 12px/1 var(--sans);color:var(--muted)}
 .uge:hover .spor{background:var(--kalk-mork)}.uge:hover .fyld{filter:brightness(.9)}
 .uge[aria-pressed=true] .spor{background:rgba(183,187,216,.45)}
 .uge[aria-pressed=true] .spor::before{content:"";position:absolute;left:50%;top:0;bottom:var(--hp);border-left:1.5px dashed rgba(40,55,122,.55)}
 .uge.nul[aria-pressed=true] .spor::before{bottom:22px}
 .uge[aria-pressed=true] .fyld{background:linear-gradient(var(--indigo-lys),var(--indigo))}
-.uge small{display:block;font:600 10.5px/16px var(--sans);color:var(--muted)}
+.uge small{display:block;font:600 12px/16px var(--sans);color:var(--muted)}
 .uge[aria-pressed=true] small{color:var(--nat);font-weight:800}
 .boble{position:absolute;top:0;left:0;z-index:1;display:flex;align-items:center;gap:10px;max-width:100%;border-radius:10px;background:var(--indigo);color:var(--kalk);padding:5px 5px 5px 12px;font:600 12px/1.2 var(--sans);white-space:nowrap;box-shadow:0 8px 18px -8px rgba(40,55,122,.8);transition:left .2s ease-out}
 .boble b{font-weight:800}
@@ -177,12 +190,18 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
 .videre:hover span:first-child{text-decoration:underline;text-decoration-thickness:2px}
 .videre:hover .pil,.videre:focus-visible .pil{background:var(--indigo);color:var(--kalk);box-shadow:none}
 .ring{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
-.ring svg{width:120px;height:120px}
-.ring ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0}
+.ring-flade{position:relative;width:120px;height:120px}
+.ring svg{display:block;width:100%;height:100%}
+.ring-midt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;font:700 12px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ring-midt b{font:800 22px/1 var(--sans);letter-spacing:-.01em;color:var(--nat)}
+.maaler-t{display:block;margin-top:2px;text-align:center;font:600 12px/1.3 var(--sans);color:var(--muted)}
+.ring ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;min-width:0}
 .emne{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;width:calc(100% + 16px);min-height:34px;margin:0 -8px;padding:5px 8px;border:0;border-radius:8px;background:none;color:var(--nat);cursor:pointer;text-align:left;font:600 12.5px/1.25 var(--sans);transition:background .18s}
 .emne i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .emne b{font-weight:800}
-.emne:hover{background:var(--kalk)}
+/* Emnerne er knapper, der filtrerer kortet: en svag flade viser det, i stedet for en tekst, der forklarer det */
+.emne{background:rgba(217,209,195,.32)}
+.emne:hover{background:rgba(217,209,195,.7)}
 .emne[aria-pressed=true]{background:var(--lyng);box-shadow:0 6px 16px -8px rgba(40,55,122,.6)}
 .emne[aria-pressed=true] i{box-shadow:0 0 0 2px var(--kalk-lys)}
 #donut .seg{transition:opacity .2s}#donut.valgt .seg:not(.paa){opacity:.22}
@@ -191,14 +210,14 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
 .feed li:first-child{border-top:0}
 .feed li:hover{background:var(--kalk)}
 .feed li:hover .pil{background:var(--indigo);color:var(--kalk);box-shadow:none}
-.feed i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:800 11.5px var(--sans);font-style:normal;background:var(--c);color:var(--nat)}
+.feed i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:800 12px var(--sans);font-style:normal;background:var(--c);color:var(--nat)}
 .feed .sag{color:var(--nat);text-decoration:none;font:700 13.5px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .feed .sag::after{content:"";position:absolute;inset:0;border-radius:10px}
 .feed li:hover .sag{text-decoration:underline}
 .feed .under-link{position:relative;z-index:1;color:var(--indigo);font-weight:700;text-decoration:underline;text-decoration-thickness:1px}
-.feed small{display:block;margin-top:2px;font:600 11.5px var(--sans);color:var(--muted)}
+.feed small{display:block;margin-top:2px;font:600 12px/1.4 var(--sans);color:var(--muted)}
 /* Næste møde: mødets punkter */
-.moede h3 a{color:inherit;text-decoration:none}.moede h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.moede h2 a{color:inherit;text-decoration:none}.moede h2 a:hover{text-decoration:underline;text-decoration-thickness:2px}
 .maerke-link{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:30px;padding:0 4px 0 10px;border-radius:8px;background:var(--kalk-mork);color:var(--nat);font:700 12px var(--sans);text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}
 .maerke-link .pil{width:22px;height:22px;background:transparent;box-shadow:none;color:inherit}
 .maerke-link:hover,.maerke-link:focus-visible{background:var(--indigo);color:var(--kalk)}
@@ -211,9 +230,9 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
 .under .feed .sag:focus-visible{outline:0}
 .feed li:has(.sag:focus-visible){outline:3px solid var(--indigo);outline-offset:1px}
 @media (max-width:560px){
-  .soejler{grid-template-columns:20px minmax(0,1fr);gap:4px}
-  .ugerne{gap:4px}
-  .ring{grid-template-columns:104px minmax(0,1fr);gap:12px}.ring svg{width:104px;height:104px}
+  .soejler{grid-template-columns:18px minmax(0,1fr);gap:4px}
+  .ugerne{gap:0}.uge{padding:0 2px}
+  .ring{grid-template-columns:104px minmax(0,1fr);gap:12px}.ring-flade{width:104px;height:104px}
 }
 .alle{display:flex;justify-content:center;padding:0 24px 72px}
 /* Prøvekunder: "Vi vil gerne fortsætte" og formularen med faktureringsoplysninger (før i rapport.html) */
@@ -222,15 +241,16 @@ a.tal:hover .pil svg,a.tal:focus-visible .pil svg{transform:translate(1px,-1px)}
 .proeve .tak{color:var(--nat)}
 dialog.bestil{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;border-radius:var(--r);padding:0;background:var(--kalk-lys);color:var(--nat);box-shadow:0 24px 60px rgba(14,15,20,.35)}
 dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
-.bestil form{display:grid;gap:14px;padding:24px}
-.bestil h2{font:800 22px/1.15 var(--sans);letter-spacing:-.01em}
-.bestil label{display:grid;gap:6px;font:700 14px var(--sans)}
+.bestil form{display:grid;gap:20px;padding:32px 40px}
+@media (max-width:600px){.bestil form{padding:24px 16px}}
+.bestil h2{font:800 22px/1.15 var(--sans);letter-spacing:-.01em;margin-bottom:4px}
+.bestil label{display:grid;gap:8px;font:700 14px var(--sans)}
 .bestil input[type=text],.bestil input[type=email],.bestil textarea{width:100%;min-height:44px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px rgba(14,15,20,.16);padding:8px 12px;font:500 16px var(--sans);color:var(--nat)}
 .bestil textarea{min-height:80px;resize:vertical}
-.bestil fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}.bestil legend{font:700 14px var(--sans);margin-bottom:6px}
+.bestil fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}.bestil legend{font:700 14px var(--sans);margin-bottom:8px;padding:0}
 .bestil .valg{display:flex;gap:8px;flex-wrap:wrap}.bestil .valg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(14,15,20,.16);font-weight:600;cursor:pointer}
 .bestil .valg label:has(input:checked){box-shadow:inset 0 0 0 2px var(--nat)}
-.bestil .knapper{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.bestil .knapper{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:0}
 .bestil .btn{min-height:44px;padding:0 20px;font-size:14px}.bestil .btn[disabled]{opacity:.6;cursor:wait}
 .bestil .fejl{color:var(--vin);font-weight:700}
 .bestil input:focus-visible,.bestil textarea:focus-visible,.bestil .btn:focus-visible,.proeve .btn:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
@@ -243,29 +263,31 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
 }
 @media (max-width:900px){
   .scene{min-height:0;overflow:visible;background:var(--kalk)}.scene::after{display:none}
-  .kortflade-ramme{position:relative;height:420px;overflow:hidden;background:var(--nat);isolation:isolate}
+  .kort{padding:16px}
+  .kortflade-ramme{position:relative;height:440px;overflow:hidden;background:var(--nat);isolation:isolate}
   .bar .prod{display:none}
   .lag{max-width:none;top:64px;left:16px;right:0;flex-wrap:nowrap;overflow-x:auto;padding-right:16px;scrollbar-width:none}
   .lag::-webkit-scrollbar{display:none}.lag button{flex:none}
   .bar{padding:14px 16px}.bar .eks{padding:4px}.bar .eks span,.bar .eks:not([hidden])~.mrk{display:none}.mrk small{display:none}
-  .forklaring{left:16px;bottom:34px}.kilde{left:16px;bottom:12px}
+  .forklaring{left:16px;bottom:58px}.kilde{left:16px;bottom:34px}
   .side{position:relative;right:auto;top:auto;width:auto;margin:-28px 16px 0;z-index:4}
   .pop{left:16px!important;right:16px;width:auto;top:auto!important;bottom:16px}
   .under{margin:14px auto 0;padding:0 16px 48px;grid-template-columns:1fr}
-  .etiket{font-size:11.5px}
-  .kortstyr{right:16px;bottom:72px}
+  .kortstyr{right:16px;bottom:98px}
   .kilde{right:16px}.kilde-note{display:none}
   .alle{padding:0 16px 56px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
 </style>
+<style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head>
 <body>
+<main id="indhold">
 <div class="scene">
   <div class="kortflade-ramme">
     <div class="kortflade" id="kortflade" role="img" aria-label="Kort over jeres kommuner"></div>
     <div class="bar">
-      <a href="../erhverv.html"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt"></a>
+      <a href="../erhverv.html"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt" width="71" height="22"></a>
       <span class="prod" id="prod"></span>
       <div class="hoejre">
         <span class="eks glas" id="eks" hidden></span>
@@ -292,7 +314,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
         <a class="tal" id="til-nye" href="sager.html"><span class="t">Nye sager <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><b><span id="nye"></span><span class="maerke blaa" id="nye-m"></span></b><svg id="spark" viewBox="0 0 160 46" preserveAspectRatio="none" aria-hidden="true"></svg></a>
         <a class="tal" id="til-moeder" href="sager.html"><span class="t">På møder <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><b><span id="moeder"></span><span class="maerke" id="moeder-m"></span></b><svg id="pinde" viewBox="0 0 160 46" preserveAspectRatio="none" aria-hidden="true"></svg></a>
         <a class="tal" id="til-beloeb" href="sager.html"><span class="t">Beløb nævnt <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><b id="beloeb"></b><svg id="prik" viewBox="0 0 160 46" preserveAspectRatio="none" aria-hidden="true"></svg></a>
-        <a class="tal" id="til-tidlig" href="sager.html"><span class="t">Fanget tidligt <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><svg id="maaler" viewBox="0 0 160 92" style="height:auto" aria-hidden="true"></svg></a>
+        <a class="tal" id="til-tidlig" href="sager.html"><span class="t">Fanget tidligt <span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></span><svg id="maaler" viewBox="0 0 160 86" style="height:auto" aria-hidden="true"></svg><span class="maaler-t" aria-hidden="true">før vedtagelse</span></a>
       </div>
     </section>
     <section class="kort moede" id="moede" aria-labelledby="moede-h"></section>
@@ -301,12 +323,12 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
 
 <div class="under">
   <section class="kort soejle-kort" aria-labelledby="uger-h">
-    <div class="kort-h"><div><h2 id="uger-h">Sager pr. uge</h2><p>Behandlinger i jeres kommuner de sidste 12 uger. Tryk på en uge.</p></div></div>
+    <div class="kort-h"><h2 id="uger-h">Sager pr. uge</h2></div>
     <div class="soejler" id="soejler"><div class="boble" id="boble" aria-live="polite"></div><div class="akse" id="akse" aria-hidden="true"></div><div class="ugerne" id="ugerne" role="group" aria-labelledby="uger-h"></div></div>
   </section>
   <section class="kort" aria-labelledby="typer-h">
-    <div class="kort-h"><div><h2 id="typer-h">Hvad sagerne handler om</h2><p>Tryk på et emne for at vise det på kortet.</p></div></div>
-    <div class="ring"><svg id="donut" viewBox="0 0 120 120" role="img"></svg><ul id="typer"></ul></div>
+    <div class="kort-h"><h2 id="typer-h">Hvad sagerne handler om</h2></div>
+    <div class="ring"><div class="ring-flade"><svg id="donut" viewBox="0 0 120 120" role="img"></svg><p class="ring-midt" aria-hidden="true"><b id="donut-n"></b><span>sager</span></p></div><ul id="typer"></ul></div>
     <a class="videre" id="typer-alle" href="sager.html"><span>Se dem alle</span><span class="pil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
   </section>
   <section class="kort" aria-labelledby="feed-h">
@@ -315,6 +337,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
   </section>
 </div>
 <div class="alle"><a class="btn" id="alle-link" href="sager.html">Se alle signaler, pipeline og udbud</a></div>
+</main>
 <dialog class="bestil" id="bestil" aria-labelledby="bestil-h">
   <form method="dialog" id="bestil-form" novalidate>
     <h2 id="bestil-h">Fortsæt med Sagsvagt Erhverv</h2>
@@ -448,7 +471,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
     // Alt til kortet ligger i sin egen funktion, så navnene ikke støder ind i widgets. Udadtil: window.svKort.
     (function () {
     var K = d.kort, flade = $("#kortflade"), naale = $("#naale"), styr = $("#kortstyr"), ramme = $(".kortflade-ramme"), hintEl = $("#korthint");
-    var lk = null, graense = null, aktiv = false, engageret = false, aaben = null, los = null, klynger = [], animZ = null, trukket = 0;
+    var lk = null, graense = null, aktiv = false, engageret = false, aaben = null, los = null, klynger = [], animZ = null, trukket = 0, sidstZ = 0, opgivet = {}, igenNu = false;
     var KMAX = 15, RAD = 28; // under zoom 15 samles nåle tættere end 28 px i et tal
     var roligt = matchMedia("(prefers-reduced-motion: reduce)").matches, grov = matchMedia("(pointer: coarse)").matches;
     var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -526,7 +549,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
       klynger.forEach(function (c) { c.p = P(c.ll); saet(c.el, c.p, w, h); });
       var o = fri(), R;
       if (aaben) { placerPop(o); R = ramme.getBoundingClientRect(); var pr = aaben.el.getBoundingClientRect(); o.hind.push([pr.left - R.left - 6, pr.top - R.top - 6, pr.width + 12, pr.height + 12]); }
-      placerEtiketter(o, w);
+      if (placerEtiketter(o, w) && !igenNu) { igenNu = true; grupper(sidstZ, true); placer(maal); igenNu = false; }
     }
     function inde(p, x, y, w, h, m) { return p && p[0] > x - m && p[0] < x + w + m && p[1] > y - m && p[1] < y + h + m; }
     // Etiketten står ved siden af sin nål (højre, venstre, over, under), inden for kortet og helst uden at dække andre nåle
@@ -539,45 +562,73 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
           l.classList.remove("skjult");
           if (!s._ew) { s._ew = l.offsetWidth; s._eh = l.offsetHeight; }
           var w = s._ew, h = s._eh, G = 21, bedst = null, score = 1e9;
-          [[p[0] + G, p[1] - h / 2], [p[0] - G - w, p[1] - h / 2], [p[0] - w / 2, p[1] - G - h], [p[0] - w / 2, p[1] + G]].forEach(function (c, i) {
+          [[p[0] + G, p[1] - h / 2], [p[0] - G - w, p[1] - h / 2], [p[0] - w / 2, p[1] - G - h], [p[0] - w / 2, p[1] + G],
+            [p[0] + G - 6, p[1] - G - h + 6], [p[0] + G - 6, p[1] + G - 6], [p[0] - G - w + 6, p[1] - G - h + 6], [p[0] - G - w + 6, p[1] + G - 6]].forEach(function (c, i) {
             if (c[0] < o.l || c[1] < o.t || c[0] + w > o.r || c[1] + h > o.b) return;
             var sc = i;
             lagt.concat(o.hind).forEach(function (r) { if (c[0] < r[0] + r[2] && c[0] + w > r[0] && c[1] < r[1] + r[3] && c[1] + h > r[1]) sc += 100; });
-            medSted.forEach(function (q) { if (q !== s && !q._k && !q._nal.classList.contains("skjult") && inde(q._p, c[0], c[1], w, h, 6)) sc += 15; });
-            klynger.forEach(function (k) { if (inde(k.p, c[0], c[1], w, h, 18)) sc += 100; }); // et tal må aldrig dækkes
+            medSted.forEach(function (q) { if (q !== s && !q._k && !q._nal.classList.contains("skjult") && inde(q._p, c[0], c[1], w, h, 7)) sc += 100; }); // 24 px af nålens trykflade skal være fri
+            klynger.forEach(function (k) { if (inde(k.p, c[0], c[1], w, h, k.d / 2 + 4)) sc += 100; }); // et tal må aldrig dækkes
             if (sc < score) { score = sc; bedst = c; }
           });
           if (bedst && score < 100) { l.style.left = bedst[0].toFixed(1) + "px"; l.style.top = bedst[1].toFixed(1) + "px"; lagt.push([bedst[0], bedst[1], w, h]); } else ok = false;
         }
         if (!ok) l.classList.add("skjult");
       });
+      // En nål med etiket holdes ude af tallene. Dækker et tal den alligevel, åbner etiketten sagen, og nålen skjules, så den ikke
+      // ligger halvt under tallet. Kan etiketten ikke stå der, går nålen med i tallet (der grupperes én gang til).
+      var om = false;
+      etiketter.forEach(function (s) {
+        var fri2 = s === los || (aaben && aaben.s === s), d2 = !s._k && !fri2 && klynger.some(function (c) { return Math.hypot(c.p[0] - s._p[0], c.p[1] - s._p[1]) < c.d / 2 + 16; });
+        var vist = !s._et.classList.contains("skjult");
+        s._nal.classList.toggle("daekket", d2 && vist);
+        if (d2 && !vist && !skjulte[s.id] && !opgivet[s.id] && sidstZ >= 8.5) { opgivet[s.id] = 1; om = true; }
+      });
+      return om;
     }
 
     // Klynger: nåle tættere end RAD px samles i ét tal. Helt inde (zoom 15+) lægges nåle på samme sted i en lille ring.
-    function grupper(z) {
+    function grupper(z, behold) {
       klynger.forEach(function (c) { c.el.remove(); }); klynger = [];
+      sidstZ = z; if (!behold) opgivet = {};
       // Nåle med en synlig etiket holdes ude af tallene, til man zoomer langt ud (under 8,5); så samles de og etiketten skjules
-      var etFri = z >= 8.5 ? etiketter.filter(function (s) { return !skjulte[s.id] && !s._nal.classList.contains("skjult"); }) : [];
+      var etFri = z >= 8.5 ? etiketter.filter(function (s) { return !skjulte[s.id] && !opgivet[s.id] && !s._nal.classList.contains("skjult"); }) : [];
       var alene = function (s) { return s === los || (aaben && aaben.s === s) || etFri.indexOf(s) >= 0; }, grp = [];
       medSted.filter(function (s) { s._k = null; s._off = null; return !s._nal.classList.contains("skjult"); }).sort(vigtig).forEach(function (s) {
         var p = px(s.geo[1], s.geo[0], z), g = null, r = z < KMAX ? RAD : 20;
         if (!alene(s)) for (var i = 0; i < grp.length && !g; i++) { var q = grp[i]; if (!q.fast && Math.hypot(q.p[0] - p[0], q.p[1] - p[1]) < r) g = q; }
         if (g) g.m.push(s); else grp.push({ p: p, m: [s], fast: alene(s) });
       });
+      // Et tal må ikke dække et andet tal eller en nål (trykfladen skal være fri, WCAG 2.5.8): står to grupper tættere end deres
+      // flader, samles de, og der regnes igen, til ingen overlapper. En åben sag og nåle med etiket står stadig for sig selv.
+      if (z < KMAX) {
+        var flade2 = function (g) { return g.m.length > 1 ? Math.min(50, 34 + 2 * g.m.length) / 2 + 3 : 13; };
+        var midt = function (g) { var x = 0, y = 0; g.m.forEach(function (s) { var q = px(s.geo[1], s.geo[0], z); x += q[0]; y += q[1]; }); g.c = [x / g.m.length, y / g.m.length]; };
+        grp.forEach(midt);
+        for (var igen = true; igen;) {
+          igen = false;
+          for (var ia = 0; ia < grp.length && !igen; ia++) for (var ib = ia + 1; ib < grp.length && !igen; ib++) {
+            var A = grp[ia], B = grp[ib];
+            if (A.fast || B.fast || Math.hypot(A.c[0] - B.c[0], A.c[1] - B.c[1]) >= flade2(A) + flade2(B) + 2) continue;
+            A.m = A.m.concat(B.m); grp.splice(ib, 1); midt(A); igen = true;
+          }
+        }
+      }
       grp.forEach(function (g) {
         var n = g.m.length; if (n < 2) return;
-        if (z >= KMAX) { var r = 16 + 3 * n; g.m.forEach(function (s, i) { var a = i / n * 2 * Math.PI - Math.PI / 2; s._off = [r * Math.cos(a), r * Math.sin(a)]; }); return; }
+        if (z >= KMAX) { var r = Math.max(16 + 3 * n, Math.ceil(17 / Math.sin(Math.PI / n))); g.m.forEach(function (s, i) { var a = i / n * 2 * Math.PI - Math.PI / 2; s._off = [r * Math.cos(a), r * Math.sin(a)]; }); return; }
         var la = 0, lo = 0, tid = 0, kn = [], b = document.createElement("button"), c = { m: g.m, el: b };
         g.m.forEach(function (s) { la += s.geo[0]; lo += s.geo[1]; if (TIDLIG[s.sd]) tid++; if (kn.indexOf(s.kn) < 0) kn.push(s.kn); s._k = c; });
         c.ll = [la / n, lo / n];
         b.type = "button"; b.className = "klynge";
-        b.style.setProperty("--d", Math.min(50, 34 + 2 * n) + "px"); b.style.setProperty("--a", Math.round(tid / n * 100) + "%");
+        c.d = Math.min(50, 34 + 2 * n); b.style.setProperty("--d", c.d + "px"); b.style.setProperty("--a", Math.round(tid / n * 100) + "%");
         b.innerHTML = '<span aria-hidden="true">' + n + "</span>";
         b.setAttribute("aria-label", n + " sager samlet i " + kn.join(" og ") + ". Zoom ind for at se dem");
         b.addEventListener("click", function (e) { e.stopPropagation(); zoomTil(c); });
         klynger.push(c); naale.appendChild(b);
       });
       medSted.forEach(function (s) { s._nal.classList.toggle("samlet", !!s._k); });
+      medSted.forEach(function (s) { s._nal.classList.remove("daekket"); });
     }
     // Ved zoom: grupper til den nye zoom, og lad nålene glide ud af (eller ind i) deres tal sammen med kortet
     function omgrupper(e) {
@@ -606,7 +657,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
       el.className = "pop"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", s.t);
       el.innerHTML = '<button class="luk" type="button" aria-label="Luk">×</button>'
         + '<p class="kick">' + esc(s.kn) + ' · <span class="st' + (TIDLIG[s.sd] ? "" : " sen") + '">' + esc(stadier[s.sd] || "") + "</span> · " + esc(dato(s.dato)) + "</p>"
-        + "<h3>" + esc(s.t) + "</h3>" + (f.hvad || s.d ? "<p>" + esc(f.hvad || s.d) + "</p>" : "")
+        + "<h2>" + esc(s.t) + "</h2>" + (f.hvad || s.d ? "<p>" + esc(f.hvad || s.d) + "</p>" : "")
         + '<div class="chips">' + (f.beloeb_kr ? '<span class="chip">' + kr(f.beloeb_kr).join(" ") + "</span>" : "") + (f.boliger ? '<span class="chip">' + Math.round(f.boliger) + " boliger</span>" : "") + (s.ty && s.ty.signaler ? '<span class="chip">' + esc(typer[s.ty.signaler] || "") + "</span>" : "") + "</div>"
         + '<div class="knapper"><a class="btn" href="../' + esc(s.url) + '">Læs sagen</a><button class="btn lys" type="button" data-foelg>Følg sagen</button></div>';
       el.querySelector(".luk").addEventListener("click", luk);
@@ -755,7 +806,9 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
       var bb = L.latLngBounds(lk.unproject([K.ox, K.oy], K.z), lk.unproject([K.ox + K.W, K.oy + K.H], K.z));
       graense = bb.pad(.6); lk.setMaxBounds(graense);
       lk.createPane("billede").style.zIndex = 150;
-      if (K.fil) L.imageOverlay(K.fil, bb, { pane: "billede" }).on("load", function () { flade.classList.add("klar"); flade.style.backgroundImage = "none"; }).addTo(lk);
+      // Billedet får sine mål som attributter, når Leaflet har lagt det på kortet (størrelsen styrer Leaflet selv med style)
+      if (K.fil) L.imageOverlay(K.fil, bb, { pane: "billede" }).on("load", function () { flade.classList.add("klar"); flade.style.backgroundImage = "none"; })
+        .on("add", function (e) { var bil = e.target.getElement(); if (bil) { bil.setAttribute("width", Math.round(K.W)); bil.setAttribute("height", Math.round(K.H)); } }).addTo(lk);
       else L.tileLayer(K.fliser, { minZoom: 7, maxZoom: 18, bounds: graense, className: "fliser", updateWhenZooming: false, keepBuffer: 1 }).once("load", function () { flade.classList.add("klar"); }).addTo(lk);
       daek();
       lk.on("zoomanim", function (e) { animZ = e.zoom; omgrupper(e); });
@@ -823,8 +876,10 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
     var pr = uger.map(function (m) { var slut = plus(m, 7); return S.filter(function (s) { return s.dato >= m && s.dato < slut && s.dato <= idag; }).length; });
     var nye = S.filter(function (s) { return s.dato > plus(idag, -7) && s.dato <= idag; }).length;
     $("#nye").textContent = nye; $("#nye-m").textContent = "7 dage";
-    var tilTal = function (id, vis, tekst) { var a = $(id); a.href = sagerLink({ fane: "signaler", vis: vis }); a.setAttribute("aria-label", tekst); };
-    tilTal("#til-nye", "nye", "Nye sager: " + nye + " de sidste 7 dage. Se dem");
+    // Kortets navn er det, man kan se på det, og for en skærmlæser også, hvor det fører hen. Med aria-label stod der noget andet
+    // end på skærmen, så stemmestyring ("tryk Nye sager") ikke ramte
+    var tilTal = function (id, vis, tekst) { var a = $(id), t = $(".sr", a) || a.appendChild(document.createElement("span")); a.href = sagerLink({ fane: "signaler", vis: vis }); t.className = "sr"; t.textContent = " " + tekst; };
+    tilTal("#til-nye", "nye", "Se sagerne fra de sidste 7 dage");
     var sp = pr.slice(-8), mx = Math.max.apply(null, sp) || 1;
     var pts = sp.map(function (v, i) { return [i * (160 / 7), 42 - v / mx * 34]; });
     var linje = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
@@ -832,7 +887,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
 
     var kom = S.filter(function (s) { return s.dato > idag && s.dato <= plus(idag, 14); });
     $("#moeder").textContent = kom.length; $("#moeder-m").textContent = "14 dage";
-    tilTal("#til-moeder", "kommende", "På møder: " + kom.length + " sager de næste 14 dage. Se dem");
+    tilTal("#til-moeder", "kommende", "Se sagerne de næste 14 dage");
     var dage = []; for (var i = 1; i <= 14; i++) { var dd = plus(idag, i); dage.push(kom.filter(function (s) { return s.dato === dd; }).length); }
     var dm = Math.max.apply(null, dage) || 1, naeste = dage.findIndex(function (v) { return v > 0; });
     $("#pinde").innerHTML = '<line x1="0" x2="160" y1="10" y2="10" stroke="#56535A" stroke-dasharray="2 3" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".5"/>' + dage.map(function (v, i) {
@@ -846,15 +901,15 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
     var bsort = bel.map(function (s) { return s.f.beloeb_kr; }).sort(function (a, b) { return a - b; }), bm = bsort[bsort.length - 1] || 1;
     var bl = bsort.map(function (v, i) { return (i ? "L" : "M") + (4 + i * (152 / Math.max(1, bsort.length - 1))).toFixed(1) + " " + (40 - Math.sqrt(v / bm) * 32).toFixed(1); }).join(" ");
     $("#prik").innerHTML = prik + '<path d="' + bl + '" fill="none" stroke="#28377A" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
-    tilTal("#til-beloeb", "beloeb", "Beløb nævnt: " + kk.join(" ") + " i " + bel.length + " sager. Se dem");
+    tilTal("#til-beloeb", "beloeb", "Se de " + bel.length + " sager med et beløb");
 
     var tid = S.filter(function (s) { return TIDLIG[s.sd]; }).length, pct = Math.round(tid / (S.length || 1) * 100);
     var bue = function (fra, til, rr) { var a = Math.PI * (1 + fra), b2 = Math.PI * (1 + til); return "M" + (80 + rr * Math.cos(a)).toFixed(1) + " " + (80 + rr * Math.sin(a)).toFixed(1) + " A" + rr + " " + rr + " 0 0 1 " + (80 + rr * Math.cos(b2)).toFixed(1) + " " + (80 + rr * Math.sin(b2)).toFixed(1); };
     var streger = ""; for (var t2 = 0; t2 <= 30; t2++) { var a2 = Math.PI * (1 + t2 / 30); streger += '<line x1="' + (80 + 66 * Math.cos(a2)).toFixed(1) + '" y1="' + (80 + 66 * Math.sin(a2)).toFixed(1) + '" x2="' + (80 + 71 * Math.cos(a2)).toFixed(1) + '" y2="' + (80 + 71 * Math.sin(a2)).toFixed(1) + '" stroke="#56535A" stroke-width="1.2" opacity="' + (t2 / 30 <= pct / 100 ? ".7" : ".25") + '"/>'; }
     $("#maaler").innerHTML = '<defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#B7BBD8"/><stop offset="1" stop-color="#28377A"/></linearGradient></defs>' + streger
       + '<path d="' + bue(0, 1, 56) + '" fill="none" stroke="#D9D1C3" stroke-width="11" stroke-linecap="round"/><path d="' + bue(0, pct / 100, 56) + '" fill="none" stroke="url(#g2)" stroke-width="11" stroke-linecap="round"/>'
-      + '<text x="80" y="74" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="25" fill="#0E0F14">' + pct + '%</text><text x="80" y="90" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="8.5" letter-spacing=".8" fill="#56535A">FØR VEDTAGELSE</text>';
-    tilTal("#til-tidlig", "tidlig", "Fanget tidligt: " + pct + " procent af sagerne er fanget før vedtagelse. Se dem");
+      + '<text x="80" y="74" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="25" fill="#0E0F14">' + pct + "%</text>";
+    tilTal("#til-tidlig", "tidlig", pct + " procent af sagerne er fanget før vedtagelse. Se dem");
 
     // ---- Næste møde: den vigtigste sag på det første kommende møde, med sagens vej som trin ----
     var naestDag = kom.length ? kom.map(function (s) { return s.dato; }).sort()[0] : null;
@@ -866,12 +921,12 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
       var paa = punkter.length, andre = punkter.filter(function (s) { return s !== nm; }).slice(0, 2);
       var mLink = sagerLink({ fane: "signaler", vis: "kommende", kommune: nm.k, q: nm.u });
       $("#moede").innerHTML = '<div class="kort-h" style="margin-bottom:6px"><p class="kick">Næste møde · ' + esc(DAGE[dt(nm.dato).getDay()]) + " " + esc(dato(nm.dato)) + '</p><a class="maerke-link" href="' + esc(mLink) + '" aria-label="' + (paa > 1 ? "Se alle " + paa + " sager på mødet" : "Se mødet") + '">' + paa + (paa === 1 ? " sag" : " sager") + PIL + "</a></div>"
-        + '<h3 id="moede-h"><a href="' + esc(sagerLink({ id: nm.id })) + '">' + esc(nm.t) + "</a></h3>"
+        + '<h2 id="moede-h"><a href="' + esc(sagerLink({ id: nm.id })) + '">' + esc(nm.t) + "</a></h2>"
         + '<div class="hvem"><i>' + esc(nm.kn.slice(0, 2).toUpperCase()) + "</i><span>" + esc(nm.u) + "<small>" + esc(nm.kn) + " Kommune</small></span></div>"
         + '<div class="trin" style="--n:' + vej.length + '">' + vej.map(function (v) { return '<span class="' + (v[1] > idag ? "nu" : "gjort") + '" title="' + esc(v[0] + ", " + dato(v[1])) + '"></span>'; }).join("") + "</div>"
         + '<div class="trin-tekst"><span>Behandling ' + vej.length + " af " + vej.length + "</span><span>" + esc(vej.map(function (v) { return v[0].replace(/udvalget$/i, "udv.").replace(/^Økonomi- og Erhvervsudv\./, "ØU"); }).join(" → ")) + "</span></div>"
         + (andre.length ? '<ul class="punkter" aria-label="Flere af jeres sager på mødet">' + andre.map(function (s) { return '<li><a href="' + esc(sagerLink({ id: s.id })) + '"><span>' + esc(s.t) + "</span>" + PIL + "</a></li>"; }).join("") + "</ul>" : "");
-    } else $("#moede").innerHTML = '<p class="kick">Næste møde</p><h3 id="moede-h">Ingen af jeres sager er på et møde de næste 14 dage.</h3>';
+    } else $("#moede").innerHTML = '<p class="kick">Næste møde</p><h2 id="moede-h">Ingen af jeres sager er på et møde de næste 14 dage.</h2>';
 
     // ---- Sager pr. uge ----
     var pm = Math.max.apply(null, pr) || 1, loft = Math.ceil(pm / 3) * 3;
@@ -911,7 +966,8 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
     var liste = Object.keys(tt).sort(function (a, b) { return tt[b] - tt[a]; }), om = 2 * Math.PI * 46, acc = 0;
     $("#donut").innerHTML = '<circle cx="60" cy="60" r="46" fill="none" stroke="#D9D1C3" stroke-width="14"/>' + liste.map(function (t, i) {
       var l = tt[t] / S.length * om, s2 = '<circle class="seg" data-t="' + esc(t) + '" cx="60" cy="60" r="46" fill="none" stroke="' + FARVER[i % 6] + '" stroke-width="14" stroke-dasharray="' + Math.max(0, l - 2).toFixed(1) + " " + om.toFixed(1) + '" stroke-dashoffset="' + (-acc).toFixed(1) + '" transform="rotate(-90 60 60)"/>'; acc += l; return s2;
-    }).join("") + '<text id="donut-n" x="60" y="62" text-anchor="middle" font-family="Montserrat" font-weight="800" font-size="22" fill="#0E0F14">' + S.length + '</text><text x="60" y="76" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="8" letter-spacing=".6" fill="#56535A">SAGER</text>';
+    }).join("");
+    $("#donut-n").textContent = S.length;
     $("#donut").setAttribute("aria-label", liste.map(function (t) { return (typer[t] || t) + " " + tt[t]; }).join(", "));
     $("#typer").innerHTML = liste.map(function (t, i) { return '<li><button type="button" class="emne" data-t="' + esc(t) + '" aria-pressed="false" style="--c:' + FARVER[i % 6] + '"><i></i><span>' + esc(typer[t] || t) + "</span><b>" + Math.round(tt[t] / S.length * 100) + "%</b></button></li>"; }).join("");
     // Et tryk på et emne filtrerer kortet; et nyt tryk nulstiller. Linket under følger med.

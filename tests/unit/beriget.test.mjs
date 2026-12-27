@@ -13,6 +13,17 @@ test("emnerFor tæller ikke udvalgets navn med", () => {
   assert.deepEqual(emnerFor("Klima-, Miljø- og Teknikudvalget godkender referatet"), []);
 });
 
+test("en sag, der er udsat, handler ikke om udsatte borgere", () => {
+  assert.deepEqual(emnerFor("Fjernvarme i Næsbjerg, det udsatte punkt"), []);
+  assert.deepEqual(emnerFor("Sagen blev udsat til næste møde"), []);
+  assert.deepEqual(emnerFor("Hjælp til udsatte familier"), ["social"]);
+});
+
+test("stemmetal læser både \"stemmer mod\" og \"stemmer imod\"", () => {
+  assert.deepEqual(stemmetal("Indstillingen blev godkendt med 38 stemmer imod 17. Ingen medlemmer undlod at stemme."), { for: 38, imod: 17, undlod: 0 });
+  assert.deepEqual(stemmetal("Forslaget blev forkastet med 43 stemmer mod 12."), { for: 12, imod: 43, undlod: null });
+});
+
 test("korte ord matches kun som hele ord", () => {
   assert.ok(emnerFor("Ny bus til Valby").includes("trafik"));
   assert.ok(!emnerFor("Busker i bylivet").includes("trafik"));

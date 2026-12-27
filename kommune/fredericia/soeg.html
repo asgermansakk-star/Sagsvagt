@@ -35,7 +35,7 @@
 <div class="wrap"><div class="listing soeg-side">
   <h1>Find</h1>
   <form class="soeg-felt" role="search" onsubmit="return false"><input type="search" id="q" placeholder="fx cykelsti, skole eller budget" aria-label="Søg i sagerne" autocomplete="off"></form>
-  <nav class="mo-vaelg find-veje" aria-label="Find"><a href="emne/">Emner</a><a href="sted/">Steder</a><a href="bydel/">Bydele</a><a href="../../region/syddanmark/">Region Syddanmark</a><a href="../../folketinget/">Folketinget</a></nav>
+  <nav class="mo-vaelg find-veje" aria-label="Find"><a href="emne/">Emner</a><a href="sted/">Steder</a><a href="bydel/">Bydele</a><a href="../../gade.html?k=fredericia">Gader</a><a href="../../region/syddanmark/">Region Syddanmark</a><a href="../../folketinget/">Folketinget</a></nav>
   <ul class="chips" id="emnefilter" aria-label="Vis kun ét emne"><li><button type="button" data-emne="" aria-pressed="true">Alle emner</button></li><li><button type="button" data-emne="trafik" aria-pressed="false">Trafik og cykler</button></li><li><button type="button" data-emne="klima" aria-pressed="false">Klima og grønt</button></li><li><button type="button" data-emne="affald" aria-pressed="false">Affald</button></li><li><button type="button" data-emne="bolig" aria-pressed="false">Boliger</button></li><li><button type="button" data-emne="byggeri" aria-pressed="false">Byggeri og lokalplaner</button></li><li><button type="button" data-emne="skole" aria-pressed="false">Skoler og børn</button></li><li><button type="button" data-emne="unge" aria-pressed="false">Unge og uddannelse</button></li><li><button type="button" data-emne="aeldre" aria-pressed="false">Ældre og sundhed</button></li><li><button type="button" data-emne="social" aria-pressed="false">Det sociale</button></li><li><button type="button" data-emne="budget" aria-pressed="false">Budget og økonomi</button></li><li><button type="button" data-emne="kultur" aria-pressed="false">Kultur og fritid</button></li><li><button type="button" data-emne="erhverv" aria-pressed="false">Erhverv og job</button></li></ul>
   <p class="intro" id="antal" aria-live="polite"></p>
   <div id="resultater"></div>
@@ -46,11 +46,12 @@
   .soeg-kommune { display: flex; align-items: center; gap: 10px; font-size: var(--sekundaer); font-weight: 600; margin-bottom: 16px; }
   /* Samme udseende som søgefeltet */
   .soeg-kommune select { min-height: 52px; padding: 0 40px 0 16px; border: 0; box-shadow: inset 0 0 0 1.5px var(--felt-kant); border-radius: var(--r-felt); background: var(--kalk-lys) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230E0F14' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 16px center; appearance: none; font: 500 var(--broed) var(--sans); color: var(--nat); cursor: pointer; }
+  [data-tema="nat"] .soeg-kommune select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23A8A4A0' stroke-width='1.6'/%3E%3C/svg%3E"); } /* før en mørk pil på mørk bund */
   .soeg-kommune select:focus { outline: 3px solid var(--skifer); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--indigo); }
 </style>
 <script>
 (function () {
-  var ROD = "../../", SLUG = "fredericia";
+  var ROD = "../../", SLUG = "fredericia", NAVN = "Fredericia";
   var q = document.getElementById("q"), ud = document.getElementById("resultater"), antal = document.getElementById("antal"), emne = "", data = null;
   // Fund i hele sagsteksten (api/soeg.php): pladserne i data.sager for søgningen fuld.q. Overskrift og resumé søges her i siden.
   var fuld = { q: "", i: null }, henter = null;
@@ -66,12 +67,15 @@
     var iTekst = fuld.q === q.value.trim() && fuld.i ? fuld.i : {};
     var hits = data.sager.filter(function (s, i) {
       if (emne && s.e.indexOf(emne) < 0) return false;
-      var t = (s.t + " " + s.d + " " + s.x + " " + s.u).toLowerCase();
+      // Sager, der handler om ordet (det står i overskriften), kommer før dem, der nævner det. Før stod de kun efter dato, så
+      // "cykelsti" begyndte med lokaludvalgets budgetønsker
+      var har = function (t) { t = t.toLowerCase(); return ord.every(function (o) { return t.indexOf(o) >= 0; }); };
       s.iTekst = false;
-      if (ord.every(function (o) { return t.indexOf(o) >= 0; })) return true;
-      return (s.iTekst = !!iTekst[i]);
-    });
-    antal.textContent = hits.length ? hits.length.toLocaleString("da-DK") + (hits.length === 1 ? " sag" : " sager") + (hits.length > 60 ? ". Viser de 60 nyeste." : "") : "Ingen sager matcher søgningen.";
+      s.rang = !ord.length || har(s.t) ? 0 : har(s.t + " " + s.d) ? 1 : 2;
+      if (s.rang < 2 || har(s.t + " " + s.d + " " + s.x + " " + s.u)) return true;
+      s.rang = 3; return (s.iTekst = !!iTekst[i]);
+    }).sort(function (a, b) { return a.rang - b.rang; });
+    antal.textContent = hits.length ? hits.length.toLocaleString("da-DK") + (hits.length === 1 ? " sag" : " sager") + (hits.length > 60 ? (ord.length ? ". Viser de 60 første." : ". Viser de 60 nyeste.") : "") : ord.length && NAVN ? "Ingen sager om " + q.value.trim() + " i " + NAVN + (document.getElementById("kommune-valg") ? ". Prøv en anden kommune." : ".") : "Ingen sager matcher søgningen.";
     // Samlede celler (Asger 6/12-2026: mere overskueligt). Emnet, man har valgt, står ikke igen under hver sag.
     ud.innerHTML = '<div class="celler">' + hits.slice(0, 60).map(function (s) {
       var em = s.e.filter(function (id) { return id !== emne; });

@@ -1,0 +1,26 @@
+{
+  "om": "Selskaberne bag byens sager (Bjarvik: pengene bag byen). Asger 24/12-2026: listen skal finde nye selskaber selv, også på hjemmesiden. Teksten er kommunens egen sætning, ingen AI. 'kendte' er selskaber, vi leder efter ved navn: 'find' er de stavemåder, der tæller (ellers navnet), og 'ikke' er ord lige efter navnet, der betyder noget andet (en fond, en bydel, en hal). Alle andre selskaber findes på 'A/S' og 'P/S' efter navnet. 'offentlige' er kommunens og statens egne selskaber; de er med i så mange sager, at de ville fylde det hele. 'tekster' er sætninger, vi selv har skrevet kortere ud fra sagen; nøglen er selskab og sag.",
+  "kendte": [
+    { "navn": "Københavns Lufthavne", "find": ["Københavns Lufthavne", "Københavns Lufthavn"] },
+    { "navn": "Tivoli", "ikke": ["Friheden", "Hotel", "Congress", "Kongres"] },
+    { "navn": "F.C. København", "find": ["F.C. København", "FC København", "Parken Sport & Entertainment"] },
+    { "navn": "Skanska" }, { "navn": "Harbour", "find": ["Harbour P/S"] }, { "navn": "Fælledby", "find": ["Fælledby P/S"] }, { "navn": "Jeudan" }, { "navn": "GreenMobility", "find": ["GreenMobility", "Green Mobility"] },
+    { "navn": "Carlsberg", "ikke": ["Byen", "By", "Station", "Fond", "Vej", "I", "II", "III"] }, { "navn": "Ørsted" }, { "navn": "Nordea", "ikke": ["Fond"] },
+    { "navn": "Novo Nordisk", "ikke": ["Fond", "fond"] }, { "navn": "Jyske Bank" }, { "navn": "Danske Bank" }, { "navn": "Sydbank" }, { "navn": "Per Aarsleff", "find": ["Per Aarsleff", "Aarsleff Rail"] },
+    { "navn": "Mærsk", "find": ["A.P. Møller - Mærsk", "A.P. Møller-Mærsk", "Maersk"], "ikke": ["Fond", "Mc-Kinney"] }, { "navn": "Royal Unibrew" }, { "navn": "Rockwool", "find": ["Rockwool", "ROCKWOOL"], "ikke": ["Fond"] },
+    { "navn": "Vestas" }, { "navn": "DSV" }, { "navn": "ISS", "find": ["ISS Facility", "ISS Danmark"] }, { "navn": "Pandora", "find": ["Pandora A/S"] }, { "navn": "Matas" }, { "navn": "NKT" }, { "navn": "FLSmidth" },
+    { "navn": "MT Højgaard", "find": ["MT Højgaard"] }, { "navn": "NCC", "find": ["NCC Danmark", "NCC Property"] }, { "navn": "Veidekke" }, { "navn": "Peab" }, { "navn": "Lundbeck", "ikke": ["Fond", "fond"] }, { "navn": "Genmab" },
+    { "navn": "Balder", "find": ["Fastighets AB Balder", "Balder Danmark"] }, { "navn": "Heimstaden" }, { "navn": "Kjøbmandsgaarden" }, { "navn": "NREP" }, { "navn": "PensionDanmark" }, { "navn": "ATP Ejendomme" }, { "navn": "PFA Ejendomme", "find": ["PFA Ejendomme", "PFA Pension"] }, { "navn": "Danica", "find": ["Danica Ejendomme", "Danica Pension"] }, { "navn": "TDC", "find": ["TDC NET", "TDC Net"] }, { "navn": "Tesla" }, { "navn": "Microsoft" }
+  ],
+  "offentlige": ["HOFOR", "ARC", "CARC", "BIOFOS", "Varmelast", "VF Affaldsenergi", "By & Havn", "Metroselskabet", "Arena CPHX", "CPHX", "Wonderful Copenhagen", "Lynetteholm", "Indregnes", "Freja Ejendomme", "DSB", "Radius Elnet", "KommuneKredit", "Movia", "Copenhagen Malmø Port", "HDK"],
+  "tekster": {
+    "Københavns Lufthavne|kk-2026-12-17-borgerrepraesentationen-70": "København vil med, når der bliver planlagt for lufthavnen. Tårnby og Dragør er med i forvejen.",
+    "Tivoli|kk-2026-12-16-oesterbro-lokaludvalg-7": "Var med til at grundlægge lysfestivalen, der søger om støtte til 2027.",
+    "F.C. København|kk-2026-12-10-kultur-fritids-og-borgerserviceudvalget-6": "Bakker op om hybridgræs på stadion. To atletikklubber gør ikke.",
+    "Skanska|kk-2026-09-22-oekonomiudvalget-8": "Er en af grundejerne i Kløverparken, hvor der skal bygges 870.000 etagemeter.",
+    "Jeudan|kk-2026-08-20-borgerrepraesentationen-5": "Vil bygge flere boliger på Kommunehospitalet, når universitetet flytter.",
+    "GreenMobility|kk-2026-06-15-klima-miljoe-og-teknikudvalget-8": "Var den eneste delebilsklub, der bad om at bruge kommunens pladser til elbiler.",
+    "Harbour|kk-2026-12-17-borgerrepraesentationen-21": "Vil bygge erhverv på spidsen af Marmormolen og boliger på Langelinie, op til 120 meter højt.",
+    "Fælledby|kk-2026-12-15-oekonomiudvalget-15": "Har besluttet at rive to boligbyggerier ned på grund af alvorlige byggefejl."
+  }
+}

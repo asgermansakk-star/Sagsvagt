@@ -1,6 +1,6 @@
-# Forsiden på sagsvagt.dk er tilmeldingssiden (vagt.html). Avisens forside ligger på /index.html.
-# Undermapper (udvalg/, bydel/, min/) har ingen vagt.html og viser derfor deres index.html som før.
-DirectoryIndex vagt.html index.html
+# Forsiden på sagsvagt.dk er landingssiden (start.html, avis/landing.mjs). Avisens forside ligger på /index.html og tilmeldingen på /vagt.html.
+# Er start.html ikke lagt op endnu, vises tilmeldingen som før. Undermapper (udvalg/, bydel/, min/) har ingen af dem og viser deres index.html.
+DirectoryIndex start.html vagt.html index.html
 # Fælles avishoved og sidefod (del/, bygges af avis/byg.mjs): serveren sætter dem ind i siderne (server-side include),
 # så en ændring i menuen kun kræver de små filer i del/ uploadet. Siderne bruger kun <!--#include virtual="/del/…" -->,
 # så IncludesNOEXEC er nok: #exec (kør et program på serveren) er slået fra, også hvis serverens standard tillader det
@@ -73,7 +73,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{ENV:REDIRECT_STATUS} ^$
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteCond %{THE_REQUEST} "^(?:GET|HEAD) /([^?\s%]*?)\.html(?:[?\s])"
-  RewriteCond %1 !^(?:index|vagt|offline|404|kommune/koebenhavn)$
+  RewriteCond %1 !^(?:index|start|vagt|offline|404|kommune/koebenhavn)$
   RewriteCond %1 !^(?:api|adresseprove)/
   RewriteRule ^ /%1 [R=301,L,NE]
   # 2. Skråstreg til sidst på noget, der ikke er en mappe (priser/): 301 til priser. Uden den gav det fejl 500 i prøven.

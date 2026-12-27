@@ -24,7 +24,7 @@
   /* Statusfarver: de samme til fejl og ok på hele sitet (og på Sæt Dagsordenen).
      Begge har også en lys flade og et ikon, så farven ikke er eneste tegn. */
   --fejl: var(--vin); --fejl-flade: #F3DEDB;
-  --ok: var(--indigo); --ok-flade: #DCDFEE;
+  --ok: #28377A; --ok-flade: #DCDFEE;
   --moedet:
     radial-gradient(80% 160% at 0% 0%, var(--skifer) 0%, #28377A 22%, var(--blaek) 48%, transparent 72%),
     radial-gradient(70% 160% at 100% 100%, var(--rubin) 0%, var(--vin) 22%, var(--bordeaux) 50%, transparent 75%),
@@ -54,7 +54,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; background: var
 body { margin: 0; background: linear-gradient(rgba(230,223,211,.5), rgba(230,223,211,.5)), var(--kalk) url(nyt/papir-m.webp) 0 0 / 640px repeat; color: var(--nat); font: 400 var(--broed)/1.55 var(--sans); -webkit-font-smoothing: antialiased;
   min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 body > main { flex: 1 0 auto; }
-a { color: inherit; text-decoration-color: rgba(14,15,20,.3); text-underline-offset: 3px; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 3px solid var(--skifer); outline-offset: 2px; border-radius: 6px; }
 [hidden] { display: none !important; }
@@ -98,7 +98,7 @@ p { margin: 0; }
 .masthead .wrap { display: flex; align-items: center; gap: 8px 20px; min-height: 64px; }
 .mh-row { display: contents; }
 .mh-logo { display: flex; align-items: center; min-height: 44px; order: 0; border-radius: 6px; }
-.mh-logo svg { height: 40px; width: auto; display: block; margin-left: -8px; }
+.mh-logo svg { height: 40px; width: auto; display: block; margin-left: -6px; }
 .mh-edition { order: 2; flex: none; font-size: var(--fodnote); color: rgba(230,223,211,.78); text-align: right; line-height: 1.4; white-space: nowrap; } /* altid to korte linjer */
 .mh-edition b { color: var(--kalk); font-weight: 600; }
 .mh-nav { order: 1; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; font-size: var(--sekundaer); font-weight: 500; margin-left: 8px; }
@@ -149,8 +149,7 @@ p { margin: 0; }
 .fane[aria-selected="true"] { background: var(--nat); box-shadow: none; color: var(--kalk); }
 .emner { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
 .emne-tag { display: inline-flex; align-items: center; min-height: 32px; font: 600 var(--fodnote)/1 var(--sans); padding: 6px 10px; border-radius: 6px; text-decoration: none; }
-.emne-tag.r { background: var(--rosen); color: var(--bordeaux); }
-.emne-tag.b { background: var(--lyng); color: var(--blaek); }
+.emne-tag.r, .emne-tag.b { background: var(--a-flade); color: var(--nat); } /* emnet er altid blæk, aldrig rødt eller blåt */
 .emne-tag:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
 .article header .emner { margin-top: 16px; }
 
@@ -301,7 +300,7 @@ dfn.ord:focus { outline: 2px solid var(--skifer); outline-offset: 2px; }
 .listing article { padding: 20px 0; border-bottom: 1px solid var(--rule); }
 .listing .hl { font-size: var(--t2); }
 .prose { font-size: var(--broed); line-height: 1.65; }
-.prose h2 { font-size: var(--t3); margin: 30px 0 8px; }
+.prose h2 { font-size: var(--t2); margin: 40px 0 8px; }
 .prose p { margin: 0 0 14px; }
 .abonner { margin: -8px 0 24px; font-size: var(--sekundaer); }
 .abonner a { color: var(--indigo); display: inline-block; padding-block: 6px; }
@@ -344,10 +343,21 @@ dfn.ord:focus { outline: 2px solid var(--skifer); outline-offset: 2px; }
 .parti-tabel th:first-child { text-align: left; }
 .parti-tabel thead th { font-size: var(--fodnote); color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--nat); }
 .parti-tabel tbody th { font-weight: 600; }
+.pt3 th:nth-child(2), .pt3 td:nth-child(2) { width: 50%; text-align: left; }
+.pt3 td:last-child { font-weight: 700; white-space: nowrap; }
+.pt-b { display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden; }
+.pt-b i { flex: 0 1 0; min-width: 2px; }
+.pt-b .for { background: var(--indigo); }
+.pt-b .imod { background: var(--vin); }
+.pt-b .undl { background: var(--muted); opacity: .45; }
+.pt-n { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 6px; font-size: .8125rem; font-weight: 500; color: var(--muted); }
+.pt-n em { font-style: normal; }
+@media (max-width: 640px) { .pt-n { justify-content: space-between; gap: 0 6px; font-weight: 600; } .pt-n em { display: none; } }
 .pct { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; min-width: 9rem; }
 .pct-bar { flex: 1; height: 8px; background: var(--kalk-lys); border-radius: 99px; overflow: hidden; max-width: 90px; }
 .pct-bar span { display: block; height: 100%; background: var(--nat); }
 .matrix-wrap { overflow-x: auto; }
+.matrix-wrap:focus-visible { outline: 3px solid var(--vin); outline-offset: 4px; border-radius: 8px; }
 .matrix { border-collapse: separate; border-spacing: 3px; font-size: var(--fodnote); font-variant-numeric: tabular-nums; }
 .matrix caption { caption-side: bottom; text-align: left; color: var(--muted); padding-top: 8px; font-size: var(--fodnote); }
 .matrix th { font-weight: 600; padding: 4px 6px; }
@@ -371,8 +381,12 @@ dfn.ord:focus { outline: 2px solid var(--skifer); outline-offset: 2px; }
 
 /* ---------- Fod ---------- */
 footer.foot { background: var(--nat); color: rgba(230,223,211,.75); font-size: var(--sekundaer); }
-footer.foot .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px 32px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 36px; line-height: 1.6; }
-footer.foot svg { height: 34px; width: auto; margin-left: -8px; }
+/* Logo, sætningen, links og adressen under hinanden; linkene står på én række, der brydes hele (22/12-2026) */
+footer.foot .wrap { display: grid; justify-items: start; gap: 8px; padding-top: 32px; padding-bottom: 40px; line-height: 1.5; }
+footer.foot p { margin: 0; max-width: 60ch; }
+footer.foot nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+footer.foot nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; font-weight: 600; }
+footer.foot svg { height: 34px; width: auto; margin-left: -6px; }
 footer.foot a { color: var(--kalk); text-decoration: none; display: inline-block; padding: 8px 0; }
 footer.foot a:hover { text-decoration: underline; }
 
@@ -799,15 +813,17 @@ main > .wrap > .article > .side > .paa-mail { grid-column: 1 / -1; order: 9; mar
 :root {
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
   --serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  --rund: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
-  --a-bund: #F2EEE7; --a-flade: #FCFBF8; --a-flade-2: #F6F3EE; --a-kant: rgba(14,15,20,.08);
-  --a-gloed: radial-gradient(60% 34% at 18% -6%, rgba(93,107,168,.20), transparent 70%), radial-gradient(55% 30% at 88% -4%, rgba(176,74,80,.16), transparent 70%);
+  --rund: var(--sans);
+  /* Appens farver (24/12-2026, Design/Farver.swift): kalk og blæk. --vin og --indigo er blæk på siderne, for farve siger aldrig
+     noget om en sag; fejl beholder den røde. --glidende er mærkets farver: det valgte og højst ét kort pr. skærm */
+  --a-bund: #F4F0E9; --a-flade: #E9E2D6; --a-flade-2: #DFD7C9; --a-kant: #CFC7B9; --muted: #5A565B;
+  --glidende: linear-gradient(30deg, #8F2733, #4A2B5E 52%, #25347A);
+  --kalk: #F4F0E9; --vin: #0E0F14; --indigo: #0E0F14; --fejl: #8A2430;
   --r-knap: 999px; --r-felt: 14px; --r-kort: 22px; --r-blad: 22px; --r-blad-lille: 14px;
-  --rule: rgba(14,15,20,.12);
+  --rule: #CFC7B9;
 }
 html { background: var(--a-bund); }
-/* Lyset øverst har en fast højde: målt i procent af siden flyttede det sig, når siden blev længere (fx når Søg viser resultater) */
-body { background: var(--a-gloed) center top / 100% 900px no-repeat, var(--a-bund) !important; letter-spacing: -.011em; }
+body { background: var(--a-bund) !important; letter-spacing: -.011em; }
 .riv { display: none !important; } /* loadingskærmen med det revne papir */
 
 /* Overskrifter i rubrikskrift, små ord og knapper i den runde */
@@ -832,7 +848,7 @@ main > .wrap > .article > .side::before, main > .wrap > .article > .side::after 
   padding: 0 !important; background: none !important; transform: none !important; border-radius: 18px !important; box-shadow: inset 0 0 0 1px var(--a-kant); }
 
 /* Sidehovedet: lyst glas, der bliver hængende øverst */
-.masthead { position: sticky !important; top: 0; z-index: 40 !important; background: none !important; color: var(--nat); box-shadow: inset 0 -1px 0 var(--a-kant); }
+.masthead { position: sticky !important; top: 0; z-index: 40 !important; background: none !important; color: var(--nat); box-shadow: none; }
 /* Glasset ligger på et pseudo-element: backdrop-filter på selve hovedet ville låse bundmenuen (position: fixed) fast inde i hovedet */
 html body .masthead::before { content: "" !important; display: block !important; position: absolute !important; inset: 0 !important; z-index: -1 !important; pointer-events: none;
   background: color-mix(in srgb, var(--a-bund) 80%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
@@ -852,8 +868,8 @@ html body .masthead::before { content: "" !important; display: block !important;
 .mere > div a:hover, .mh-kommune > div a[aria-current], .tab-mere > div a[aria-current] { background: color-mix(in srgb, var(--nat) 6%, transparent); }
 
 /* Flader: hvide kort med runde hjørner og en stille kant */
-.moede, .prisk, .foto-form, .kf, .leder, main > .wrap > .article .kf { background-color: var(--a-flade) !important; border-radius: var(--r-kort) !important; box-shadow: inset 0 0 0 1px var(--a-kant), 0 1px 2px rgba(14,15,20,.04) !important; }
-.paa-mail, .prisk.fremhaev, body .kommune-tilmeld { background: var(--moedet) !important; border-radius: var(--r-kort) !important; }
+.moede, .prisk, .foto-form, .kf, .leder, main > .wrap > .article .kf { background-color: var(--a-flade) !important; border-radius: var(--r-kort) !important; box-shadow: none !important; }
+.paa-mail, .prisk.fremhaev, body .kommune-tilmeld { background: var(--glidende) !important; border-radius: var(--r-kort) var(--r-kort) var(--r-kort) 5px !important; }
 .btn, .knap { border-radius: 999px !important; }
 
 /* Telefonens fanebjælke: svævende glas som på forsiden */
@@ -880,20 +896,17 @@ footer.foot a { color: var(--nat); }
 /* Sagens top: mørk tekst på den lyse bund, status som en lille pille i stedet for mærkatet */
 main > .wrap > .article > article > header { color: var(--nat) !important; padding-top: 28px !important; padding-bottom: 8px !important; }
 main > .wrap > .article > article > header > .kicker > a { color: var(--indigo) !important; font-family: var(--rund); }
-main > .wrap > .article > article > header > .kicker > .status { grid-column: 1 !important; grid-row: 1 !important; justify-self: end !important; align-self: start !important; width: auto !important; aspect-ratio: auto !important;
-  margin: 0 0 12px !important; padding: 5px 12px !important; transform: none !important; background: color-mix(in srgb, var(--indigo) 12%, var(--a-flade)) !important; color: var(--indigo) !important;
-  border-radius: 999px; font: 700 12.5px/1.3 var(--rund) !important; letter-spacing: .06em !important; text-transform: uppercase; }
-main > .wrap > .article > article > header > .kicker > .status.besluttet { background: color-mix(in srgb, var(--vin) 12%, var(--a-flade)) !important; color: var(--vin) !important; }
+main > .wrap > .article > article > header > .kicker > .status { grid-column: 1 !important; grid-row: 1 !important; justify-self: start !important; align-self: start !important; width: auto !important; aspect-ratio: auto !important;
+  margin: 0 0 12px !important; padding: 0 !important; transform: none !important; background: none !important; box-shadow: none !important; border: 0 !important; color: var(--nat) !important;
+  font: 600 1rem/1.3 var(--rund) !important; letter-spacing: 0 !important; text-transform: none; }
 main > .wrap > .article > article > header > h1.hl { font-weight: 700; letter-spacing: -.02em; }
 main > .wrap > .article > article > header figcaption { color: var(--muted); }
 
-/* Sidernes store overskrift (Møder, Søg, Emner, Høringer …): det mørke natkort fra forsiden og mandagsmailen */
+/* Sidernes store overskrift (Møder, Søg, Emner, Høringer …): New York direkte på siden, som appens Overskrift (24/12-2026) */
 main > .wrap > :is(.listing, .emne-oversigt, .foto-side) > h1, main > .wrap > h1.kort-h {
-  margin: 20px 0 40px !important; padding: 46px 40px 50px !important; border-radius: 28px; overflow: hidden; color: #EEE8DE !important;
-  background: #0E0F14 url(mail/natkort/koebenhavn.jpg) 30% 40% / cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 18px 40px -24px rgba(14,15,20,.6);
-  font-family: var(--serif); font-weight: 700 !important; font-size: clamp(2rem, 1.4rem + 2.4vw, 3.125rem) !important; letter-spacing: -.02em !important; }
-@media (min-width: 1000px) { main > .wrap > :is(.listing, .emne-oversigt, .foto-side) > h1, main > .wrap > h1.kort-h { background-image: url(natkort/koebenhavn.jpg); } }
-@media (max-width: 640px) { main > .wrap > :is(.listing, .emne-oversigt, .foto-side) > h1, main > .wrap > h1.kort-h { padding: 26px 20px 28px !important; border-radius: 24px; } }
+  margin: 40px 0 28px -.03em !important; padding: 0 !important; color: var(--nat) !important; background: none; text-wrap: balance;
+  font: 700 clamp(2.125rem, 4.2vw, 3rem)/1.08 var(--serif) !important; letter-spacing: -.015em !important; }
+@media (max-width: 640px) { main > .wrap > :is(.listing, .emne-oversigt, .foto-side) > h1, main > .wrap > h1.kort-h { margin: 20px 0 20px -.03em !important; } }
 
 /* Menuknappen nederst: glas i stedet for den sorte firkant */
 .bundmenu summary { border-radius: 999px !important; background: color-mix(in srgb, var(--a-flade) 84%, transparent) !important; color: var(--nat) !important; border: 0 !important;
@@ -962,11 +975,8 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 @media (min-width: 1000px) {
   html body { padding-left: var(--gm-x, 284px); } /* --gm-x: panelets plads, bred eller sammenfoldet (assets/glasbund.css) */
   html .masthead:not(.min-hoved) { display: none !important; }
-  html body::before { content: ""; position: fixed; z-index: -1; left: -140px; top: 14vh; width: 540px; height: 72vh; pointer-events: none; filter: blur(70px); opacity: .5;
-    background: radial-gradient(40% 32% at 40% 30%, rgba(40,55,122,.4), transparent 70%), radial-gradient(40% 30% at 60% 74%, rgba(138,36,48,.34), transparent 70%); }
   html .gm { display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: none; position: fixed; z-index: 45; left: 20px; top: 50%; transform: translateY(-50%); width: 244px; padding: 18px 10px 12px; border-radius: 30px;
-    background: color-mix(in srgb, var(--a-flade) 60%, transparent); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
-    box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 1px 0 rgba(255,255,255,.35), 0 24px 60px rgba(14,15,20,.14); }
+    background: var(--a-flade); }
 }
 .gm-logo { display: block; padding: 0 10px 14px; }
 .gm-logo img { height: 34px; width: auto; margin-left: -8px; }
@@ -978,14 +988,14 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 }
 .gm-p { display: flex; flex: none; align-items: center; gap: 12px; height: 38px; padding: 0 12px; border-radius: 14px; color: var(--muted); font: 600 15px var(--rund); text-decoration: none; transition: background .2s, color .2s; }
 .gm-p:hover { background: rgba(14,15,20,.05); color: var(--nat); }
-.gm-p[aria-current] { background: rgba(14,15,20,.08); color: var(--nat); box-shadow: inset 0 0 0 1px var(--a-kant); }
+.gm-p[aria-current] { background: var(--a-flade-2); color: var(--nat); }
 .gm-p[aria-current] .ikon { color: var(--vin); }
 .gm-p .ikon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .gm-p small { margin-left: auto; font: 600 12px var(--rund); color: #8D8A86; }
 .gm-streg { height: 1px; margin: 8px 12px; background: var(--a-kant); }
 
 /* Møder som en rolig kalenderliste (avis/moedeliste.mjs, Asger 6/12-2026: "Møder siden skal laves om").
-   Uge for uge; hver dag ét hvidt kort med datoen i samme brik som forsidens "De næste dage"; punkterne som en kort liste. */
+   Uge for uge; dagene er rækker direkte på bunden med en tynd streg imellem, som i appen (24/12-2026). */
 .moeder .mo-vaelg, .find-veje { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 6px; }
 .mo-vaelg a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 15px var(--rund); color: var(--nat); text-decoration: none;
   background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); transition: background .2s, transform .2s; }
@@ -994,13 +1004,12 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 .mo-vaelg .mo-kal { margin-left: auto; color: var(--vin); }
 .mo-vaelg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .moeder .mo-gh { margin: 44px 0 4px; font: 700 clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.02em; color: var(--nat); border: 0; padding: 0; scroll-margin-top: 24px; }
-.moeder .mo-uge { margin: 26px 0 12px; font: 600 13px var(--rund); letter-spacing: .08em; text-transform: uppercase; color: var(--vin); }
+.moeder .mo-uge { margin: 26px 0 12px; font: 600 15px var(--rund); color: var(--nat); }
 .moeder .mo-uge span { color: var(--muted); letter-spacing: .02em; text-transform: none; font-weight: 500; }
-.mo-dag { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 0 28px; margin: 0 0 14px; padding: 22px 26px; border-radius: 22px; background: var(--a-flade);
-  box-shadow: inset 0 0 0 1px var(--a-kant), 0 10px 30px rgba(14,15,20,.06); }
+.mo-dag { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 0 28px; margin: 0; padding: 24px 0; border-top: 1px solid var(--a-kant); }
 .mo-d { position: sticky; top: 24px; align-self: start; display: flex; align-items: center; gap: 12px; margin: 0; }
-.mo-d-tal { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 700 22px/1 var(--rund); color: var(--vin); }
-.mo-dag.i-dag .mo-d-tal { background: var(--vin); color: var(--a-flade); box-shadow: none; }
+.mo-d-tal { flex: none; display: grid; place-items: center start; min-width: 34px; height: 46px; font: 700 30px/1 var(--serif); color: var(--nat); }
+.mo-dag.i-dag .mo-d-tal { place-items: center; width: 46px; border-radius: 50%; background: var(--glidende); color: #fff; font-size: 22px; }
 .mo-d-tekst { display: flex; flex-direction: column; line-height: 1.25; }
 .mo-d-tekst b { font: 700 16px var(--rund); color: var(--nat); }
 .mo-d-tekst span { font: 500 13px var(--rund); color: var(--muted); }
@@ -1011,22 +1020,24 @@ main > .wrap > .article > .side > .paa-mail .rubrik, .paa-mail .rubrik { font-fa
 .mo-m :is(h3, h4) a { color: var(--nat); text-decoration: none; }
 .mo-m :is(h3, h4) a:hover { color: var(--vin); }
 .mo-meta { margin: 4px 0 0; font: 500 13.5px var(--rund); color: var(--muted); }
+.hentet { margin: 0 0 24px; font: 500 var(--sekundaer)/1.5 var(--rund); color: var(--muted); }
+.hentet a { color: var(--indigo); }
 .mo-meta a { color: var(--indigo); padding-block: 5px; } /* tryk-fladen bliver 24 px høj uden at flytte linjen */
 .mo-pl { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; }
 .mo-p { display: flex; align-items: center; gap: 14px; padding: 8px; margin: 0 -8px; border-radius: 16px; color: var(--nat); text-decoration: none; transition: background .2s; }
 .mo-p:hover { background: var(--a-flade-2); }
-.mo-p img { flex: none; width: 96px; height: 64px; object-fit: cover; border-radius: 12px; background: var(--a-flade-2); }
+.mo-p img { flex: none; width: 96px; height: 64px; object-fit: cover; border-radius: 12px 12px 12px 4px; background: var(--a-flade-2); }
 .mo-p-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
-.mo-p-t b { font: 600 15px/1.3 var(--sans); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mo-p-t b { font: 700 16px/1.3 var(--serif); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .mo-p-t small { font: 500 13px/1.35 var(--rund); color: var(--muted); }
-.mo-p .emne-tag { min-height: 0; padding: 3px 10px; font-size: 13px; line-height: 1.2; border-radius: 999px; }
+.mo-p .emne-tag { min-height: 0; padding: 0; background: none; color: var(--muted); font-size: 13px; line-height: 1.2; }
 .mo-mere { margin: 12px 0 0; font: 500 13.5px var(--rund); color: var(--muted); }
 .mo-mere a { color: var(--indigo); padding-block: 5px; }
 @media (prefers-reduced-motion: reduce) { .mo-vaelg a, .mo-p { transition: none; } .mo-vaelg a:hover { transform: none; } }
 @media (max-width: 900px) { .mo-pl { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   .mo-vaelg .mo-kal { margin-left: 0; }
-  .mo-dag { grid-template-columns: 1fr; gap: 14px; padding: 18px 16px; border-radius: 20px; }
+  .mo-dag { grid-template-columns: 1fr; gap: 14px; padding: 20px 0; }
   .mo-d { position: static; }
   .mo-m :is(h3, h4) { padding-top: 0; }
   .mo-p img { width: 76px; height: 52px; }
@@ -1044,12 +1055,10 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
 @media (prefers-reduced-motion: reduce) { .vippe, .vippe::after { transition: none; } }
 :root[data-tema="nat"] {
   color-scheme: dark;
-  --nat: #EEE8DE; --kalk: #0E0F14; --grafit: #FFFFFF; --muted: #A8A4A0; --sten: #6E6B68; --rule: rgba(238,232,222,.14); --felt-kant: #77736F;
-  --a-bund: #0B0C10; --a-flade: #16171D; --a-flade-2: #1C1D24; --a-kant: rgba(238,232,222,.08);
-  --a-gloed: radial-gradient(60% 34% at 18% -6%, rgba(40,55,122,.55), transparent 70%), radial-gradient(55% 30% at 88% -4%, rgba(138,36,48,.42), transparent 70%);
-  --vin: #DCA9A5; --indigo: #B7BBD8; --fejl-flade: #3A1E22; --ok-flade: #1E2238;
+  --nat: #EEE8DE; --kalk: #0E0F14; --grafit: #FFFFFF; --muted: #B3ADA4; --sten: #6E6B68; --rule: #34353F; --felt-kant: #77736F;
+  --a-bund: #0E0F14; --a-flade: #1C1D25; --a-flade-2: #282932; --a-kant: #34353F;
+  --vin: #EEE8DE; --indigo: #EEE8DE; --fejl: #DCA9A5; --ok: #B7BBD8; --fejl-flade: #3A1E22; --ok-flade: #1E2238;
 }
-[data-tema="nat"] .gm { background: color-mix(in srgb, var(--a-flade) 70%, transparent); box-shadow: inset 0 0 0 1px var(--a-kant), inset 0 1px 0 rgba(255,255,255,.06), 0 24px 60px rgba(0,0,0,.5); }
 [data-tema="nat"] .gm .logo-nat { display: none; }
 [data-tema="nat"] .gm .logo-kalk { display: block; }
 [data-tema="nat"] .gm-p:hover { background: rgba(238,232,222,.06); }
@@ -1125,7 +1134,7 @@ body form.boks-valg textarea { min-height: 128px; }
 /* Om-siden: ét link til kommunelisten i stedet for alle kommunernes navne */
 .om-kommuner { margin: 18px 0 6px; }
 .prose .om-kommuner a.btn { color: var(--kalk); text-decoration: none; font-family: var(--rund); }
-.prose .om-kommuner a.btn:hover { background: var(--vin); color: var(--a-flade); }
+.prose .om-kommuner a.btn:hover { opacity: .86; }
 /* fix/sag: sagens overrubrik (6/12-2026).
    Status-pillen og udvalget lå begge i gitterets første celle (pillen til højre, udvalget til venstre), så lange udvalgsnavne
    løb ind under pillen. Nu er overrubrikken én række, der brydes: pillen først, udvalget efter, og på telefonen på hver sin linje. */
@@ -1133,11 +1142,8 @@ main > .wrap > .article > article > header > .kicker { display: flex !important;
 main > .wrap > .article > article > header > .kicker > .status { margin: 0 !important; flex: none; }
 main > .wrap > .article > article > header > .kicker > a { margin: 0 !important; min-width: 0; font-size: var(--sekundaer); line-height: 1.35; text-wrap: balance; }
 main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0; font: 600 .75rem/1.6 var(--rund); }
-/* Priser og Privatliv bruger nu avisens fælles sidehoved (og dermed nattilstanden). Plus-kortet er et natkort og beholder
-   sine faste farver om natten: --moedet regnes ud fra --nat på :root, som er lys i nattilstand. */
-[data-tema="nat"] .prisk.fremhaev { --nat: #0E0F14; --kalk: #E6DFD3; color: #E6DFD3;
-  background: radial-gradient(80% 160% at 0% 0%, var(--skifer) 0%, #28377A 22%, var(--blaek) 48%, transparent 72%),
-    radial-gradient(70% 160% at 100% 100%, var(--rubin) 0%, #8A2430 22%, var(--bordeaux) 50%, transparent 75%), #0E0F14 !important; }
+/* De glidende kort har samme faste farver dag og nat */
+.prisk.fremhaev, body .paa-mail, body .kommune-tilmeld { color: #fff !important; }
 /* Mødet-fladen i nattilstand (Asger 6/12-2026, "Fungerer kun i lys tilstand"): --moedet blev regnet ud med den lyse --nat
    om natten, så midten af fladen blev lys og teksten mørk. Fladen får sin egen mørke bund, og de mørke kort (mandagsmail-boksen,
    den fremhævede pris og kommunens tilmelding) beholder dagens kalk og nat, så tekst og knap står som om dagen. */
@@ -1147,15 +1153,13 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
     radial-gradient(70% 160% at 100% 100%, var(--rubin) 0%, #8A2430 22%, var(--bordeaux) 50%, transparent 75%),
     #0E0F14;
 }
-[data-tema="nat"] :is(.paa-mail, .prisk.fremhaev, .kommune-tilmeld) { --kalk: #E6DFD3; --nat: #0E0F14; --grafit: #2A2B33; }
-[data-tema="nat"] .paa-mail { box-shadow: inset 0 0 0 1px rgba(238,232,222,.08); }
+[data-tema="nat"] :is(.paa-mail, .prisk.fremhaev, .kommune-tilmeld) { --kalk: #F4F0E9; --nat: #0E0F14; --grafit: #2A2B33; }
 /* Overblik (Asger 6/12-2026: "Skal være mere overskuelig at se på", om Emner, Politikerne, Søg og Høringer).
    Emnerne er kort med de tre nyeste sager (avis/emnekort.mjs). Lister med sager står som samlede celler i ét hvidt kort
    (Søg, Høringer, partiernes uenige afstemninger), emnemærkerne er små piller, og resuméet er højst to linjer.
    Afstemningerne står samlet pr. sag med partierne som brikker: lyng for, rosen imod. Emnefiltret fylder mindre. */
 .ek-gitter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.ek { display: flex; flex-direction: column; min-width: 0; padding: 14px 22px 18px; border-radius: 22px; background: var(--a-flade);
-  box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.45); }
+.ek { display: flex; flex-direction: column; min-width: 0; padding: 12px 0 24px; border-top: 1px solid var(--nat); }
 .ek-h { margin: 0; font: 700 1.25rem/1.2 var(--serif); letter-spacing: -.015em; }
 .ek-h a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--nat); text-decoration: none; }
 .ek-h svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
@@ -1171,22 +1175,36 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
   background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 .8125rem/1 var(--rund); color: var(--nat); text-decoration: none; }
 .ek-alle:hover { box-shadow: inset 0 0 0 1px var(--nat); }
 @media (max-width: 1100px) { .ek-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .ek-gitter { grid-template-columns: 1fr; gap: 12px; } .ek { padding: 10px 18px 16px; } .ek-alle { min-height: 44px; } }
+@media (max-width: 640px) { .ek-gitter { grid-template-columns: 1fr; gap: 12px; } .ek-alle { min-height: 44px; } }
 
-.celler { margin: 0 0 8px; padding: 2px 24px; border-radius: 22px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 18px 40px -30px rgba(14,15,20,.45); }
+.celler { margin: 0 0 8px; border-top: 1px solid var(--a-kant); }
 .listing .celler > article { margin: 0; padding: 18px 0; border: 0; border-bottom: 1px solid var(--a-kant); background: none; box-shadow: none; }
 .listing .celler > article:last-child { border-bottom: 0; }
 .celler .kicker { margin: 0 0 4px; }
 .listing .celler .hl { margin: 0; font-size: 1.1875rem; line-height: 1.3; }
 .celler .dek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 6px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
 .celler .emner { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
-.celler .emne-tag { min-height: 28px; padding: 3px 10px; border-radius: 999px; font-size: .8125rem; }
+.celler .emne-tag { min-height: 28px; padding: 3px 0; margin-right: 10px; background: none; color: var(--muted); font-size: .875rem; }
 .celler .frist { margin: 8px 0 0; }
+/* Høringer: datobrik, titel og Svar på samme række; på telefonen står Svar under teksten */
+.hoeringer .celle-h { margin: 40px 0 12px; }
+.hoeringer h1 + .celle-h { margin-top: 0; }
+.listing .celler > .hr { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 0 20px; align-items: start; padding: 20px 0; }
+.hr-dato { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0; border-radius: 16px; background: var(--flade-2, rgba(14,15,20,.05)); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 .8125rem/1.2 var(--rund); color: var(--muted); }
+.hr-dato b { font: 700 1.375rem/1.1 var(--rund); color: var(--vin); font-variant-numeric: tabular-nums; }
+.hr-m { margin: 6px 0 0; font: 500 .875rem/1.4 var(--rund); color: var(--muted); }
+.hr-m b { font-weight: 700; color: var(--indigo); }
+.hr-m b.snart { color: var(--vin); }
+.hr-s { margin: 6px 0 0; font-size: .875rem; line-height: 1.45; color: var(--muted); }
+.hr-s a { color: inherit; text-underline-offset: 3px; }
+.hr-svar { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: var(--a-flade); color: var(--nat); font: 700 .9375rem/1 var(--rund); text-decoration: none; }
+.hr-svar:hover { background: var(--a-flade-2); }
+@media (max-width: 640px) { .listing .celler > .hr { grid-template-columns: 56px minmax(0, 1fr); gap: 0 14px; } .hr-dato { width: 56px; height: 56px; border-radius: 14px; } .hr-svar { grid-column: 2; justify-self: start; margin-top: 12px; } }
 .sec-h.celle-h { display: flex; align-items: baseline; justify-content: flex-start; gap: 10px; margin-bottom: 12px; padding: 0; border: 0;
   font: 700 1.25rem/1.2 var(--serif); letter-spacing: -.015em; color: var(--nat); }
 .celle-n { font: 600 .8125rem/1 var(--rund); color: var(--muted); }
 .celle-tom { margin: 0 0 8px; padding: 16px 24px; border-radius: 22px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant); color: var(--muted); font-size: var(--sekundaer); }
-@media (max-width: 640px) { .celler { padding: 2px 18px; border-radius: 18px; } .listing .celler .hl { font-size: 1.0625rem; } .celle-tom { padding: 14px 18px; border-radius: 18px; } }
+@media (max-width: 640px) { .listing .celler .hl { font-size: 1.0625rem; } .celle-tom { padding: 14px 18px; border-radius: 18px; } }
 
 .delte .delt .hl { margin-bottom: 2px; }
 .dv { padding-top: 12px; }
@@ -1196,8 +1214,8 @@ main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0
 .dv-g { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .dv-l { margin-right: 4px; font: 600 .75rem/1 var(--rund); color: var(--muted); }
 .pb { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; font: 700 .8125rem/1 var(--rund); text-decoration: none; cursor: help; }
-.pb.for { background: var(--lyng); color: var(--blaek); }
-.pb.imod { background: var(--rosen); color: var(--bordeaux); }
+.pb.for { background: var(--nat); color: var(--kalk); }
+.pb.imod { box-shadow: inset 0 0 0 1.5px var(--nat); color: var(--nat); }
 .pb.undl { box-shadow: inset 0 0 0 1px var(--rule); color: var(--muted); }
 .pb-navn { font-size: .75rem; font-weight: 600; cursor: auto; }
 .dv-tal { margin-left: auto; font: 700 .9375rem/1 var(--rund); color: var(--nat); }
@@ -1247,7 +1265,8 @@ html:not(.ude) .foelg { display: none; }
 .foelg-svar:empty { display: none; }
 .foelg-svar.fejl { color: var(--vin); }
 .foelg :focus-visible { outline: 3px solid var(--vin); outline-offset: 2px; }
-@media (max-width: 760px) {
+/* Samme bredde som reglen, der lægger billedet under overskriften (980 px): ellers dækkede billedet Følg-knappen på en tablet (22/12-2026) */
+@media (max-width: 980px) {
   main > .wrap > .article > article > header > .foelg { grid-row: 4; margin-top: 20px; }
   main > .wrap > .article > article > header > figure { grid-row: 5; }
   main > .wrap > .article > article > header:has(> .luftfoto) > figure:not(.luftfoto) { grid-row: 6; }
@@ -1284,3 +1303,41 @@ main > .wrap > .article .kf > h2 { display: flex; align-items: center; justify-c
 #resultater > * { scroll-margin-bottom: 96px; }
 /* Link til politikerne (avis/politikere.mjs) over udvalgene og sagerne: én mørk pille */
 .chips.pl-link a { background: var(--nat); color: var(--kalk); box-shadow: none; white-space: normal; max-width: 100%; }
+
+header.masthead.to { position: sticky; }
+
+/* ---------- Avissiderne som i appen (24/12-2026) ---------- */
+/* Status med appens tegn: tom ring = på vej, halv = behandlet, fuld = besluttet. Aldrig en farve. */
+.status { color: var(--nat); }
+.status::before { content: ""; display: inline-block; box-sizing: border-box; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.status.besluttet::before { background: currentColor; }
+.status.kommer::before { background: none; }
+/* Sagens hoved: emnet som stille tekst, tegnet og dagen, titlen i New York, billedet som blad */
+main > .wrap > .article > article > header > .kicker > a { font-weight: 500; font-size: 1rem; color: var(--muted) !important; }
+main > .wrap > .article > article > header .emne-tag { min-height: 36px; padding: 0 14px; border-radius: 999px; }
+main > .wrap > .article > article > header :is(figure, .stedkort) img { border-radius: 22px 22px 22px 5px; }
+main > .wrap > .article .kf.goer { border-radius: 22px 22px 22px 5px !important; }
+main > .wrap > .article .kf.goer h2 { font: 700 1.375rem/1.2 var(--serif); }
+main > .wrap > .article .vej-trin, main > .wrap > .article .vej-trin.her { margin: 0; padding: 14px 0; border: 0; border-top: 1px solid var(--a-kant); border-radius: 0; background: none; box-shadow: none; }
+main > .wrap > .article > article > header figcaption { margin-top: 8px; }
+@media (max-width: 760px) { main > .wrap > .article > article > header :is(figure, .stedkort) { margin-inline: 0 !important; padding-inline: 0; width: 100%; } }
+/* Læs også: rækker på bunden, ingen kasser */
+main > .wrap > .article > .side > .rubrik::before { display: none; }
+main > .wrap > .article > .side > .mini, main > .wrap > .article > .side > .mini:hover { gap: 6px; padding: 16px 0; border: 0; border-top: 1px solid var(--a-kant); border-radius: 0; background: none; box-shadow: none; transform: none; }
+
+/* Ingen ord alene på sidste linje */
+:is(h1, h2, h3, h4, .hl, .mo-p-t b, .ek-l b), main > .wrap > .article > .side > .mini .hl { text-wrap: balance !important; }
+/* Tal i kolonner og tal, der skifter, har samme bredde */
+:is(.mo-d-tal, .mo-tal, .hr-dato, .hr-m, .vej-dato, .chips span, .celle-n, .ek-alle, .dv-tal, .status, .mini-tal, .kicker, .tal, table) { font-variant-numeric: tabular-nums lining-nums; }
+
+/* Knapper svarer på tryk. En transition, så den kan afbrydes midt i */
+@media (prefers-reduced-motion:no-preference){
+  :is(.btn, .foelg-knap, .hr-svar, .ek-alle, .mo-vaelg a, .chips a, .chips button, .paa-mail a, .foelg-rad button, .del a, .del button){transition:background-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .16s cubic-bezier(.2,.8,.2,1)}
+  :is(.btn, .foelg-knap, .hr-svar, .ek-alle, .mo-vaelg a, .chips a, .chips button, .paa-mail a, .foelg-rad button, .del a, .del button):active{transform:scale(.97)}
+}
+
+/* Fra side til side uden blink: den gamle side toner over i den nye. Står kun her: en linje i <head> ændrer alle ~50.000 sider */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+}

@@ -26,8 +26,10 @@ const RE = Object.fromEntries(Object.entries(EMNER).map(([id, e]) => [id, new Re
 // Udvalgs-, forvaltnings- og borgmestertitler fjernes først, ellers handler alt fra "Klima-, Miljø- og Teknikudvalget"
 // og "klima-, miljø- og teknikborgmesteren" om klima
 const ORG = /(?:[\wæøå]+-,?\s+)*(?:og\s+)?[\wæøå]*(?:udvalg|forvaltning|borgmester)[\wæøå]*/gi;
+// En sag, der er udsat, handler ikke om udsatte borgere: "det udsatte punkt", "blev udsat til næste møde"
+const UDSAT_SAG = /udsatte?\s+(?:punkt|sag|behandling|beslutning)[a-zæøå]*|(?:blev|bliver|blive|er|var)\s+udsat(?![a-zæøå])|udsat\s+(?:til|fra|på|med)(?![a-zæøå])/gi;
 export const emnerFor = (tekst) => {
-  const t = tekst.replace(ORG, " ");
+  const t = tekst.replace(ORG, " ").replace(UDSAT_SAG, " ");
   return Object.keys(EMNER).filter((id) => RE[id].test(t));
 };
 
@@ -46,7 +48,7 @@ export const deltagere = (tekst = "") => tekst.replace(/\.\s*$/, "").split(/[,;]
 // udvalgene ofte "forkastet med 2 stemmer mod 9" (for først). Derfor afgør udfaldet det: et forkastet forslag har
 // flest imod, et vedtaget flest for. Står stemmerne lige, beholdes rækkefølgen.
 export function stemmetal(beslutning = "") {
-  const m = beslutning.match(/med (\d+) stemmer? mod (\d+)/i);
+  const m = beslutning.match(/med (\d+) stemmer? i?mod (\d+)/i); // Borgerrepræsentationen skrev "stemmer imod" fra august til november 2026
   if (!m) return null;
   const foer = beslutning.slice(0, m.index), saetning = foer.slice(Math.max(foer.lastIndexOf(". "), foer.lastIndexOf("\n")) + 1);
   const a = +m[1], b = +m[2], hoej = Math.max(a, b), lav = Math.min(a, b);
@@ -60,7 +62,7 @@ export function stemmetal(beslutning = "") {
 //   "Indstillingen blev godkendt med 50 stemmer mod 3. …"     efterfulgt af  "For: Ø, F" / "Imod: Å og Q"
 // Giver [{ om, vandt: "for" | "imod" | null, for: [...], imod: [...], undlod: [...] }] med deltagere() som elementer.
 // vandt er null, når referatet ikke har en sætning om udfaldet lige før listerne.
-const UDFALD_LINJE = /\b(godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|faldt|bortfaldt|oversendt|tilbagesendt|stemmer mod|stemme mod)\b/i;
+const UDFALD_LINJE = /\b(godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|faldt|bortfaldt|oversendt|tilbagesendt|stemmer? i?mod)\b/i;
 const TABT = /\b(forkastet|nedstemt|faldt|bortfaldt|ikke (?:godkendt|vedtaget|anbefalet|tiltrådt))\b/i;
 export function afstemninger(beslutning = "") {
   const ud = []; let blok = null;
@@ -69,7 +71,7 @@ export function afstemninger(beslutning = "") {
     if (m) {
       if (!blok) { blok = { om: "", vandt: null, for: [], imod: [], undlod: [] }; ud.push(blok); }
       const k = /^for/i.test(m[1]) ? "for" : /^imod/i.test(m[1]) ? "imod" : "undlod";
-      blok[k] = /^ingen\.?$/i.test(m[2].trim()) ? [] : deltagere(m[2]);
+      blok[k] = /^(?:ingen|0)\.?$/i.test(m[2].trim()) ? [] /* "Imod stemte: 0" er ingen; et 0 mellem bogstaver er partiet O, se deltagere() */ : deltagere(m[2]);
     } else if (UDFALD_LINJE.test(l)) {
       blok = { om: l, vandt: TABT.test(l) ? "imod" : "for", for: [], imod: [], undlod: [] }; ud.push(blok);
     }

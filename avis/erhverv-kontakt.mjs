@@ -45,7 +45,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-co
 <main><h1>Erhverv er lukket for nu</h1><a class="knap" href="mailto:mansa@sagsvagt.dk">Skriv til mansa@sagsvagt.dk</a></main></body></html>
 `;
 
-const HAANDSKREVNE = ["vagt.html", "min/index.html", "priser.html"];
+const HAANDSKREVNE = ["vagt.html", "min/index.html", "priser.html", "salgsbetingelser.html", "privatliv.html"];
 export async function skrivErhverv(rod, aaben = ERHVERV_AABEN) {
   const ret = async (f, lav) => { const foer = await readFile(join(rod, f), "utf8"), efter = lav(foer); if (efter !== foer) await writeFile(join(rod, f), efter); };
   await writeFile(join(rod, "erhverv.html"), aaben ? await readFile(join(rod, "avis", "erhverv-salg.html"), "utf8") : LUKKET_SIDE);

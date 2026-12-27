@@ -27,15 +27,16 @@ const AABNE_SENESTE = 3;
  * @param {Function} o.navn   møde → udvalgets navn som html (gerne et link)
  * @param {Function} o.mere   møde → "Se alle sager fra …"-link eller ""
  * @param {string} [o.kalender] link til kalenderfilen med alle møder
+ * @param {string} [o.hentet] linjen om, hvornår der sidst er hentet (hentetLinje i avis/friskhed.mjs), når det er længe siden
  */
 // veje: [[href, navn]] til resten af Møder-fanen (udvalg, politikerne, høringer), som piller øverst (Asger 7/12-2026, én menu)
-export function moedeListe({ kommende, seneste, idag, esc, href, billede, billedeAttr, tag, navn, mere, kalender, veje = [] }) {
+export function moedeListe({ kommende, seneste, idag, esc, href, billede, billedeAttr, tag, navn, mere, kalender, veje = [], hentet = "" }) {
   const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img ${billedeAttr ? billedeAttr(s) : `src="${billede(s)}"`} alt="" loading="lazy" width="96" height="54"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
   const moede = (m, h = 4, fold = "") => {
     const vis = m.sager.filter((s) => !s.rutine).slice(0, PUNKTER), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
     const nBesl = m.sager.filter((s) => s.status === "besluttet").length;
     const meta = m.dato >= idag ? `${m.antal} ${m.antal === 1 ? "punkt" : "punkter"} på dagsordenen`
-      : m.referat ? `Referat${nBesl ? ` · ${nBesl} ${nBesl === 1 ? "beslutning" : "beslutninger"}` : ""}` : "Referatet er ikke offentliggjort endnu";
+      : m.referat ? `Referat${nBesl ? ` · ${nBesl} ${nBesl === 1 ? "beslutning" : "beslutninger"}` : ""}` : "Vi har ikke fået referatet endnu";
     const rest = [flere && `${flere} ${flere === 1 ? "sag" : "sager"} mere`, rutine && `${rutine} ${rutine === 1 ? "rutinesag" : "rutinesager"}`].filter(Boolean).join(" og ");
     if (fold) return `<details class="mo-m mo-fold"${fold === "aaben" ? " open" : ""}>
       <summary><h${h}>${navn(m).replace(/<[^>]+>/g, "")}</h${h}><span class="mo-antal">${m.antal} ${m.antal === 1 ? "punkt" : "punkter"}</span></summary>
@@ -69,8 +70,8 @@ export function moedeListe({ kommende, seneste, idag, esc, href, billede, billed
     <a href="#kommende">Kommende ${n(kommende.length)}</a><a href="#seneste">Seneste ${n(seneste.length)}</a>${veje.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join("")}
     ${kalender ? `<a class="mo-kal" href="${kalender}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Føj alle møder til din kalender</a>` : ""}
   </nav>
-  <h2 class="mo-gh" id="kommende">Kommende møder</h2>
-  ${kommende.length ? [...uger].map(([man, ms]) => `<h3 class="mo-uge">${ugeNavn(man)}</h3>\n${dage(ms)}`).join("\n") : `<p class="intro">Der er ingen offentliggjorte dagsordener til kommende møder lige nu.</p>`}
+  ${hentet}<h2 class="mo-gh" id="kommende">Kommende møder</h2>
+  ${kommende.length ? [...uger].map(([man, ms]) => `<h3 class="mo-uge">${ugeNavn(man)}</h3>\n${dage(ms)}`).join("\n") : `<p class="intro">${hentet ? "Vi har ingen dagsordener til kommende møder." : "Der er ingen offentliggjorte dagsordener til kommende møder lige nu."}</p>`}
   <h2 class="mo-gh" id="seneste">Seneste møder</h2>
   ${seneste.length ? dage(seneste, 3, true) : `<p class="intro">Ingen møder de seneste tre uger.</p>`}`;
 }

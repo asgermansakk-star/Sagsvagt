@@ -1,0 +1,645 @@
+/* Det samlede Sagsvagt (avis/samlet.mjs): forside-samlet.html og shop/. Asgers skitser 21/12-2026 i Apple-designet:
+   lys bund med Mødets lys øverst, glas i sidehovedet, pille-knapper, kort med radius 22, serif-overskrifter og ét stort
+   natkort (den store nyhed). Blåt på skitserne er animation (aktiebåndet, lyset i den store nyhed), gult er handling. */
+:root{
+  /* Appens farver (24/12-2026, Design/Farver.swift): kalk og blæk. --vin og --indigo er blæk: farve siger aldrig noget om en sag */
+  --bund:#F4F0E9; --flade:#E9E2D6; --flade-2:#DFD7C9; --kant:#CFC7B9; --tekst:#0E0F14; --graa:#5A565B; --svag:#8D8A86;
+  --glidende:linear-gradient(30deg,#8F2733,#4A2B5E 52%,#25347A);
+  --vin:#0E0F14; --indigo:#0E0F14; --paa-vin:#F4F0E9; --skygge:14,15,20; --op:#28603F; --ned:#8A2430;
+  --rund:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;
+  --brod:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --r-kort:22px; --r-billede:14px; --ease:cubic-bezier(.2,.8,.2,1); --bredde:1120px;
+  /* Afstande følger 8-punkts gitteret med 4 som halvt trin: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 (Asger 22/12-2026: "Benyt dig
+     af en kendt spacing metode"). --luft er afstanden mellem delene øverst på en side, --afsnit er afstanden mellem afsnit. */
+  --luft:clamp(16px,2.4vw,24px); --afsnit:clamp(48px,6vw,64px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]){
+  color-scheme:dark; --bund:#0E0F14; --flade:#1C1D25; --flade-2:#282932; --kant:#34353F; --tekst:#EEE8DE; --graa:#B3ADA4; --svag:#6E6B68;
+  --vin:#EEE8DE; --indigo:#EEE8DE; --paa-vin:#0E0F14; --skygge:0,0,0; --op:#8FD0A6; --ned:#E6A3A0;
+}}
+:root[data-tema="nat"]{
+  color-scheme:dark; --bund:#0E0F14; --flade:#1C1D25; --flade-2:#282932; --kant:#34353F; --tekst:#EEE8DE; --graa:#B3ADA4; --svag:#6E6B68;
+  --vin:#EEE8DE; --indigo:#EEE8DE; --paa-vin:#0E0F14; --skygge:0,0,0; --op:#8FD0A6; --ned:#E6A3A0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bund)}
+body{min-height:100vh;background:var(--bund);color:var(--tekst);font:16px/1.5 var(--brod);letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+/* Knapper og felter arver farve og skrift. Uden dette får en knap uden egen farve Safaris blå standardfarve på iPhone
+   (Asger 22/12-2026: "Den blå skridtfarve ser ud til at være out of place"), fx "Vis kurser fra TradingView" uden for sektorbåndet. */
+button,input,select,textarea{color:inherit;font:inherit;letter-spacing:inherit}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+.skjult{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.spring{position:absolute;left:12px;top:-60px;z-index:60;padding:12px 16px;border-radius:999px;background:var(--tekst);color:var(--bund);font-weight:600}
+.spring:focus{top:12px}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:12px}
+
+/* Logoet: lys og mørk udgave */
+.logo-moerk{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]) .logo-lys{display:none}:root:not([data-tema="dag"]) .logo-moerk{display:block}}
+:root[data-tema="nat"] .logo-lys{display:none}:root[data-tema="nat"] .logo-moerk{display:block}
+
+/* Sidehovedet som i appen: ordmærket alene til venstre på sidens kant, handlingerne til højre (24/12-2026) */
+.sh{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding:0 max(16px,calc(50vw - var(--bredde)/2));
+  background:color-mix(in srgb,var(--bund) 86%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.sh-logo{display:flex;align-items:center;min-height:44px}
+.sh-logo img{height:30px;width:auto;margin-left:-5px}
+.sh-hoejre{display:flex;gap:8px}
+.sh-rund{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--flade);color:var(--tekst);cursor:pointer;text-decoration:none;
+  transition:transform .15s var(--ease),background .15s}
+.sh-rund svg{width:20px;height:20px}
+.sh-rund:hover{background:var(--flade-2)}.sh-rund:active{transform:scale(.94)}
+.sh-rund.bogstav{font:700 1rem var(--rund);background:var(--glidende);color:#fff}
+@media (max-width:640px){.sh{min-height:64px}}
+
+.menu{position:fixed;z-index:50;top:68px;right:max(16px,env(safe-area-inset-right));width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 88px);overflow:auto;padding:8px;
+  border-radius:var(--r-kort);background:color-mix(in srgb,var(--flade) 88%,transparent);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  box-shadow:inset 0 0 0 1px var(--kant),0 24px 60px -24px rgba(var(--skygge),.45);transform-origin:top right;animation:ind .18s var(--ease)}
+@keyframes ind{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.menu{animation:none}}
+.menu a,.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:inherit;font:500 1rem var(--brod);text-align:left;text-decoration:none;cursor:pointer}
+.menu a:hover,.menu button:hover{background:var(--flade-2)}
+.menu svg{width:20px;height:20px;color:var(--graa)}
+.menu hr{border:0;height:1px;background:var(--kant);margin:8px 12px}
+.menu:not(:has([data-del]:not([hidden]))) hr + [data-del] ~ hr{display:none} /* ingen dobbelt streg, når Sæt Dagsordenen, Erhverv og shoppen er slået fra */
+.menu .lille{display:inline-flex;width:auto;min-height:40px;font-size:.875rem;color:var(--graa)}
+.menu [aria-pressed="true"]::after{content:"Til";margin-left:auto;font-size:.8125rem;color:var(--graa)}
+
+main{width:min(var(--bredde),100% - 32px);margin:0 auto;padding-bottom:72px}
+
+/* Fanerne Kommunal, Regional og Stat */
+.faner{display:flex;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:var(--luft) auto 0;padding:4px;border-radius:999px;background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant)}
+.faner button{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:none;color:var(--graa);font:600 .9375rem var(--rund);cursor:pointer;transition:background .2s var(--ease),color .2s}
+.faner button[aria-selected="true"]{background:var(--tekst);color:var(--bund)}
+.faner button:hover:not([aria-selected="true"]){color:var(--tekst)}
+
+/* Aktiebåndet: kører af sig selv, står stille ved mus eller fokus og ved reduceret bevægelse */
+.baand{display:flex;align-items:center;gap:16px;margin:var(--luft) calc(50% - 50vw) 0;padding:0 max(16px,calc(50vw - var(--bredde)/2));border-block:1px solid var(--kant);background:color-mix(in srgb,var(--flade) 60%,transparent)}
+.baand-rul{display:flex;align-items:center;min-height:44px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.baand ul{display:flex;align-items:center;flex:none;list-style:none;animation:baand 60s linear infinite}
+.baand li{display:flex;gap:8px;align-items:baseline;line-height:1.3;padding:0 24px 0 0;margin-right:24px;white-space:nowrap;font-size:.875rem;color:var(--graa);border-right:1px solid var(--kant)}
+.baand li b{font-weight:600;color:var(--tekst)}
+.baand:hover ul,.baand:focus-within ul{animation-play-state:paused}
+.op{color:var(--op)}.ned{color:var(--ned)}
+.baand .op,.baand .ned{font-weight:600;font-variant-numeric:tabular-nums}
+@keyframes baand{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.baand ul{animation:none}.baand ul[aria-hidden]{display:none}.baand-rul{overflow-x:auto;scrollbar-width:none}}
+
+/* Feltet til kommune og region */
+.felt{display:flex;align-items:center;gap:12px;width:min(720px,100%);margin:var(--luft) auto 0;padding:8px 8px 8px 24px;border-radius:999px;background:var(--flade)}
+.felt label{flex:none;font:600 .9375rem var(--rund);color:var(--graa)}
+.felt input,.felt select{flex:1;min-width:0;height:44px;border:0;background:none;color:inherit;font:500 1.0625rem var(--brod)}
+.felt input:focus,.felt select:focus{outline:none}
+.felt:focus-within{box-shadow:inset 0 0 0 2px var(--indigo)}
+.felt button{height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--vin);color:var(--paa-vin);font:600 .9375rem var(--rund);cursor:pointer}
+.felt.fast{padding:16px 24px;font:600 1.0625rem var(--brod)}
+
+/* Siden dit sidste besøg og Du følger: blokken fra Min avis lige under aktiebåndet, kun logget ind (Asger 21/12-2026) */
+.blok{width:min(960px,100%);margin:var(--luft) auto 0}
+.blok-h{display:flex;align-items:center;gap:16px;font:700 1.125rem/1.25 var(--rund);color:var(--vin)}
+.blok-prik{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:var(--vin);box-shadow:0 0 0 5px color-mix(in srgb,var(--vin) 16%,transparent)}
+.blok-prik::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--vin);animation:blok-puls 2.4s ease-out infinite}
+@keyframes blok-puls{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.blok-prik::after{animation:none;opacity:0}}
+.blok-sum{margin-top:8px;font-size:.9375rem;color:var(--graa)}
+.blok-liste{display:flex;margin-top:16px;padding-bottom:20px;border-bottom:1px solid var(--kant);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.blok-liste::-webkit-scrollbar,.blok-rul::-webkit-scrollbar{display:none}
+.blok-kort{flex:0 0 min(46%,440px);scroll-snap-align:start;padding:2px 32px;border-left:1px solid var(--kant);text-decoration:none}
+.blok-kort:first-child{padding-left:0;border-left:0}
+.blok-tid{display:block;font-size:.875rem;color:var(--graa)}
+.blok-mrk{font-weight:700;color:var(--vin)}
+.blok-kort b{display:-webkit-box;margin-top:8px;font:700 1.125rem/1.3 var(--brod);letter-spacing:-.014em;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.blok-kort:hover b{text-decoration:underline;text-underline-offset:3px}
+.blok-foelg{display:flex;align-items:center;gap:16px;margin-top:16px}
+.blok-siden[hidden]+.blok-foelg{margin-top:0}
+.blok-lbl{flex:none;font:700 .9375rem var(--rund)}
+.blok-rul{display:flex;gap:8px;min-width:0;margin:-4px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.blok-emne{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid color-mix(in srgb,var(--tekst) 16%,transparent);border-radius:14px;background:var(--flade);color:var(--tekst);font:600 .9375rem var(--rund);cursor:pointer;transition:background .2s var(--ease),color .2s}
+.blok-emne .n{color:var(--graa);font-variant-numeric:tabular-nums}
+.blok-emne:hover:not(:disabled):not([aria-pressed="true"]){background:var(--flade-2)}
+.blok-emne[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--bund)}
+.blok-emne[aria-pressed="true"] .n{color:color-mix(in srgb,var(--bund) 72%,var(--indigo))}
+.blok-emne:disabled{color:var(--graa);cursor:default}
+@media (max-width:520px){.blok-kort{flex-basis:82%;padding:2px 20px}.blok-kort b{font-size:1.0625rem}.blok-foelg{margin-right:-16px}.blok-rul{margin:-4px 0 -4px -4px;padding-right:16px}}
+
+/* Politikere du følger: under de seks nyheder, over sektorerne, kun logget ind og kun med mindst én fulgt politiker */
+.pol{margin-top:var(--afsnit)}
+.pol h2{font:700 1.375rem/1.2 var(--rund);letter-spacing:-.01em}
+.pol-rul{display:flex;gap:16px;margin:16px calc(-1 * max(16px,calc(50vw - var(--bredde)/2))) 0;padding:4px max(16px,calc(50vw - var(--bredde)/2)) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:max(16px,calc(50vw - var(--bredde)/2))}
+.pol-rul::-webkit-scrollbar{display:none}
+.pol-kort{flex:0 0 min(78vw,300px);scroll-snap-align:start;display:flex;gap:16px;align-items:flex-start;padding:16px;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);text-decoration:none;color:var(--tekst);transition:transform .2s var(--ease)}
+.pol-kort:hover{transform:translateY(-2px)}
+.pol-b{flex:none;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--p);box-shadow:0 0 0 2px var(--flade),0 0 0 4px var(--p);color:#F6F1E8;font:700 1.25rem var(--rund)}
+.pol-b img{width:100%;height:100%;object-fit:cover}
+.pol-t{display:flex;flex-direction:column;min-width:0}
+.pol-t b{font:700 1rem/1.25 var(--rund)}
+.pol-p{font-size:.8125rem;color:var(--graa)}
+.pol-s{margin-top:8px;font-size:.9375rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pol-m{margin-top:4px;font-size:.8125rem;color:var(--graa)}
+.pol-kort:hover .pol-s{text-decoration:underline;text-underline-offset:3px}
+.pol-kredit{margin-top:8px;font-size:.75rem;color:var(--graa)}
+.pol-kredit:empty{display:none}
+
+
+/* Venstrekanter (Asger 22/12-2026, reel fra designmotionhq): én hovedkant pr. side og højst tre i alt. Siden har sidens kant,
+   kortenes indre kant (16 inde) og de store korts indre kant (24 inde). Intet står 1-4 px fra en af dem: tekst under et
+   billede flugter med billedet, og mærker på et billede står på en af de tre kanter. */
+/* Din avis under fanens nyheder (kun logget ind): Fra din bydel, Det blev besluttet, Afstemninger og ét bånd pr. emne, som
+   appens forside (Asger 22/12-2026: "Alt"). Kort i samme flade som Politikere du følger; status som prik og versaler. */
+/* section, ikke html.inde (logget ind), som ellers fik 48 px luft over sidehovedet */
+section.inde{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;margin-top:var(--afsnit)}
+.inde-afsnit{min-width:0}
+.inde-baand{display:grid;grid-template-columns:minmax(0,1fr);gap:48px}
+.inde-baand:empty{display:none}
+.inde-h{display:flex;align-items:baseline;gap:12px;font:700 1.375rem/1.2 var(--rund);letter-spacing:-.01em}
+.inde-h [data-inde-bydel-navn]{font-size:1rem;font-weight:600;letter-spacing:0;color:var(--graa);text-decoration:none}
+.inde-h a[href]:hover{text-decoration:underline;text-underline-offset:3px}
+.inde-h.emnebaand a{display:flex;align-items:center;gap:16px;width:100%;min-height:44px;text-decoration:none}
+.inde-h.emnebaand img{flex:none;width:40px;height:40px;border-radius:12px;object-fit:cover}
+.inde-h.emnebaand small{margin-left:auto;font:600 .9375rem var(--rund);letter-spacing:0;color:var(--graa);font-variant-numeric:tabular-nums}
+.inde-h.emnebaand svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--graa);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inde-rul{display:flex;gap:16px;margin:16px calc(-1 * max(16px,calc(50vw - var(--bredde)/2))) 0;padding:4px max(16px,calc(50vw - var(--bredde)/2)) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:max(16px,calc(50vw - var(--bredde)/2))}
+.inde-rul::-webkit-scrollbar{display:none}
+.inde-kort{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);text-decoration:none;color:var(--tekst);transition:transform .2s var(--ease)}
+.inde-kort:hover{transform:translateY(-2px)}
+.inde-kort b{display:-webkit-box;font:600 1.0625rem/1.25 var(--serif);letter-spacing:-.012em;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4;text-wrap:pretty}
+.inde-kort:hover b{text-decoration:underline;text-underline-offset:3px}
+.inde-kort .meta{margin-top:auto;font-size:.8125rem;color:var(--graa)}
+.inde-rul .inde-kort{flex:0 0 240px;scroll-snap-align:start}
+.inde-kort.smalt{gap:0;padding:0;overflow:hidden}
+.inde-kort.smalt img{display:block;width:100%;height:120px;object-fit:cover;background:var(--flade-2)}
+.inde-kort.smalt b{-webkit-line-clamp:3}
+.inde-krop{display:flex;flex:1;flex-direction:column;gap:12px;min-height:144px;padding:16px}
+.inde-rul .inde-kort.tekst{min-height:168px}
+.inde-rul .inde-kort.stemme{flex-basis:264px;min-height:176px}
+.inde-kort.stemme b{-webkit-line-clamp:3}
+.inde-kort.stemme .meta{margin-top:0}
+.inde-kort .meta.to{display:flex;gap:4px;white-space:nowrap}
+.inde-kort .meta.to span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.inde-kort .meta.to span:last-child{flex:none}
+.inde-kort .meta.to span:last-child::before{content:"· "}
+.inde-st{display:inline-flex;align-items:center;gap:8px;font:600 .8125rem/1 var(--rund);color:var(--graa)}
+.inde-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.inde-st.s1::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+.inde-st.s2::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px currentColor}
+.inde-citater{display:grid;gap:16px;margin-top:16px}
+.inde-kort.citat{gap:8px;padding:20px 16px}
+.inde-kort.citat q{text-indent:-.47em;margin-bottom:8px;font:400 1.1875rem/1.4 var(--serif);letter-spacing:-.008em;quotes:"“" "”";text-wrap:pretty}
+.inde-kort.citat b{font:600 .875rem/1.3 var(--brod);letter-spacing:0;-webkit-line-clamp:2;color:color-mix(in srgb,var(--tekst) 82%,transparent)}
+.inde-kort.citat:hover b{text-decoration:none}
+.inde-kort.citat:hover q{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.stemmer{display:grid;gap:8px;margin-top:auto}
+.bjaelke{display:flex;gap:4px;height:6px}
+.bjaelke i{flex:1 1 0;min-width:6px;border-radius:999px;background:var(--tekst)}
+.bjaelke .imod{background:none;box-shadow:inset 0 0 0 1.5px var(--tekst)}
+.bjaelke .undlod{background:color-mix(in srgb,var(--graa) 36%,transparent)}
+.stemmer .tal{display:flex;gap:16px;font:600 .8125rem var(--rund);font-variant-numeric:tabular-nums}
+.stemmer .tal .for{color:var(--indigo)}
+.stemmer .tal .imod{color:var(--vin)}
+.stemmer .tal .undlod{color:var(--graa)}
+@media (min-width:820px){.inde-citater{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.inde-kort{transition:none}.inde-kort:hover{transform:none}}
+/* Den store nyhed: natkort med Mødets lys, der bevæger sig langsomt (den blå oval på skitsen) */
+.panel{margin-top:var(--luft)}
+.stor{width:min(960px,100%);margin:0 auto}
+/* Den, der kommer første gang, skal kunne se, hvad siden er (23/12-2026: før begyndte den med en aktie og et tomt søgefelt).
+   Er man logget ind eller har man valgt sin kommune, kender man siden, og overskriften læses kun op. */
+.f-h1{margin:var(--luft) auto 0;text-align:center;font:600 clamp(1.5rem,3vw,2.25rem)/1.14 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.f-h1+form{margin-top:20px}
+.inde .f-h1,.kendt .f-h1{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Den store nyhed som i appen (24/12-2026): billedet i sine egne farver, teksten på fladen ved siden af (på telefonen under),
+   aldrig oven på billedet */
+.stor-kort{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:1fr auto auto 1fr;min-height:400px;padding-left:clamp(24px,4vw,48px);overflow:hidden;
+  background:var(--flade);color:var(--tekst);text-decoration:none}
+/* iOS Safari klipper ikke altid børn med transform, filter eller mix-blend-mode af en forælders border-radius + overflow
+   (Asger 21/12-2026: kun hjørnet øverst til venstre var rundt). Billedet og lyset ligger derfor i deres eget lag med clip-path,
+   og kortet selv beholder skyggen. Samme clip-path på de andre kort med billede. */
+.stor-kort{--r:28px;border-radius:var(--r) var(--r) var(--r) 5px}
+/* Overskriften på den store nyhed skal kunne læses på den første skærm. Telefonens menu dækker de nederste 72 px, og på 62vh
+   lå overskriften præcis bag den. */
+@media (max-width:760px){.stor-kort{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-height:0;padding:0 24px 24px}}
+.stor-lag{grid-column:2;grid-row:1/-1;position:relative;overflow:hidden;background:var(--flade-2);-webkit-clip-path:inset(0 round 0 var(--r) var(--r) 0);clip-path:inset(0 round 0 var(--r) var(--r) 0)}
+@media (max-width:760px){.stor-lag{grid-column:1;grid-row:auto;aspect-ratio:9/4;margin:0 -24px;-webkit-clip-path:inset(0 round var(--r) var(--r) 0 0);clip-path:inset(0 round var(--r) var(--r) 0 0)}}
+.stor-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stor-lys{display:none}
+.stor-top{grid-column:1;align-self:end;padding:32px 24px 0 0}
+.stor-top .emne{display:block;padding:0;background:none;color:var(--graa);font-size:.9375rem}
+@media (max-width:760px){.stor-top{padding:16px 0 0}}
+.stor h2{grid-column:1;max-width:20ch;margin-top:8px;padding-right:24px;font:700 clamp(1.75rem,3vw,2.375rem)/1.12 var(--serif);letter-spacing:-.018em;text-wrap:pretty}
+@media (max-width:760px){.stor h2{margin-top:4px;padding-right:0;font-size:1.5rem}}
+.stor-meta{grid-column:1;margin-top:12px;padding:0 24px 32px 0;font-size:.9375rem;color:var(--graa)}
+@media (max-width:760px){.stor-meta{padding:0}}
+.stor-kort:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.stor-tekst{max-width:62ch;margin:16px 0 0;color:var(--graa);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ned-pil{display:grid;place-items:center;width:44px;height:44px;margin:16px auto 0;border-radius:50%;color:var(--graa);text-decoration:none}
+.ned-pil svg{width:22px;height:22px;animation:hop 2.4s var(--ease) infinite}
+@keyframes hop{40%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.ned-pil svg{animation:none}}
+
+/* Emnet er altid blæk: en farve må ikke sige noget om sagen */
+.emne{display:inline-block;padding:4px 12px;border-radius:999px;font:600 .75rem/1.2 var(--rund);letter-spacing:.01em;background:#F4F0E9;color:#0E0F14}
+
+/* 2 og 3 kort side om side, med emnet øverst til venstre i billedet */
+.gitter{display:grid;gap:clamp(16px,2vw,24px);margin-top:clamp(16px,2vw,24px);scroll-margin-top:96px}
+.gitter.to{grid-template-columns:repeat(2,1fr)}
+.gitter.tre{grid-template-columns:repeat(3,1fr)}
+.kort{display:flex;flex-direction:column;gap:8px;min-width:0;text-decoration:none}
+.kort-b{--r:var(--r-kort) var(--r-kort) var(--r-kort) 5px;position:relative;display:block;aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;-webkit-clip-path:inset(0 round var(--r));clip-path:inset(0 round var(--r));background:var(--flade-2)}
+.kort-b img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.kort:hover .kort-b img{transform:scale(1.03)}
+.kort-b .emne{position:absolute;top:16px;left:16px}
+.kort b{margin:4px 0 0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:10 4 4;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:4;font:600 1.1875rem/1.22 var(--serif);letter-spacing:-.012em;text-wrap:balance}
+.gitter.to .kort b{font-size:1.4375rem}
+.kort:hover b{text-decoration:underline;text-underline-offset:3px}
+.kort .meta{margin:0;font-size:.8125rem;color:var(--graa)}
+.tom{padding:48px 0;text-align:center;color:var(--graa)}
+@media (max-width:820px){.gitter.tre{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.gitter.to,.gitter.tre{grid-template-columns:1fr 1fr}.kort b,.gitter.to .kort b{font-size:1rem}.kort .meta{font-size:.75rem}.kort .meta-u{display:none}.kort-b{--r:16px 16px 16px 5px}.kort-b .emne{top:12px;left:16px;font-size:.75rem}}
+
+/* Vejene ind: Sæt Dagsordenen, Erhverv og shoppen */
+.veje{margin-top:var(--afsnit)}
+.veje h2,.ak-hoved h2{font:600 clamp(1.5rem,3vw,2rem)/1.1 var(--serif);letter-spacing:-.02em}
+.veje-r{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.vej{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;row-gap:4px;align-content:start;padding:0 0 16px;overflow:hidden;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);text-decoration:none;transition:transform .2s var(--ease),box-shadow .2s}
+.vej:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--kant),0 18px 40px -26px rgba(var(--skygge),.5)}
+.vej svg{grid-row:1/3;width:44px;height:44px;padding:12px;border-radius:14px;background:var(--flade-2);color:var(--indigo)}
+.vej.sd svg{color:var(--vin)}
+.vej b{padding:12px 16px 0;font:600 1.0625rem var(--rund)}
+.vej-b{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--flade-2)}
+.vej-foto{margin-top:8px;font-size:.75rem;color:var(--graa)}
+@media (max-width:820px){.veje-r{grid-template-columns:1fr}.vej{grid-template-columns:112px 1fr;grid-template-rows:auto;column-gap:16px;align-items:center;padding:0;align-content:center}.vej-b{grid-row:1;height:100%;min-height:80px;aspect-ratio:auto}.vej b{padding:0 16px 0 0;align-self:center}}
+
+/* Sektorerne (Asger 22/12-2026: "Kombiner A3 og C3"): fladen er næsten sort med et skær af farven fra det kort, der er i
+   fokus, og skifter, når man bladrer (--scene sættes af forsidens script). Store overskrift, runde pile, høje kort */
+.analyser{margin:var(--afsnit) calc(50% - 50vw) 0;padding:48px max(16px,calc(50vw - var(--bredde)/2));background:var(--scene,#0B0C10);color:#EEE8DE;transition:background-color .5s var(--ease)}
+.analyser .ak-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;color:rgba(238,232,222,.85)}
+.analyser .ak-note .pille{margin-left:0}
+.ak-hoved{display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px 16px}
+.pille{grid-column:1;justify-self:start;display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:rgba(238,232,222,.12);font:600 .875rem var(--rund);text-decoration:none}
+.pille:hover{background:rgba(238,232,222,.2)}
+.ak-hoved h2{grid-column:1;font-size:clamp(1.875rem,4vw,2.75rem)}
+.ak-pile{grid-column:2;grid-row:2;display:flex;gap:12px}
+.ak-pile button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(238,232,222,.12);color:inherit;cursor:pointer}
+.ak-pile button:hover:not(:disabled){background:rgba(238,232,222,.22)}
+.ak-pile button:disabled{opacity:.35;cursor:default}
+.ak-pile svg{width:20px;height:20px}
+.ak-rul{display:flex;align-items:center;gap:16px;margin:32px calc(-1 * max(16px,calc(50vw - var(--bredde)/2))) 0;padding:16px max(16px,calc(50vw - var(--bredde)/2)) 24px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding-inline:max(16px,calc(50vw - var(--bredde)/2))}
+.ak-rul::-webkit-scrollbar{display:none}
+.ak{flex:none;width:min(300px,78vw);scroll-snap-align:start}
+.ak a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;height:420px;padding:16px 16px 20px;border-radius:18px;overflow:hidden;-webkit-clip-path:inset(0 round 18px);clip-path:inset(0 round 18px);text-align:center;text-decoration:none;color:#F6F1E8;
+  box-shadow:inset 0 0 0 1px rgba(238,232,222,.1);transition:transform .25s var(--ease)}
+/* Sløret over kortet: lidt mørkere øverst, og kortet løber altid ned i sort, i lys og mørk tilstand (Asger 22/12-2026:
+   "sektorerne altid løber ned i sort") */
+.ak a::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,12,16,.3) 0%,rgba(11,12,16,0) 34%,rgba(11,12,16,.2) 62%,#0B0C10 100%)}
+.ak a:hover{transform:translateY(-4px)}
+.ak-top{align-self:stretch;display:flex;align-items:center;gap:8px;font:700 .75rem var(--rund);letter-spacing:.16em;text-transform:uppercase;color:rgba(246,241,232,.9)}
+.ak-top svg{width:14px;height:14px}
+/* Sektorkort: kortet har sektorens farve, og det grå foto er ganget ind i farven, så kortet kun har én farve. Derpå
+   perioden, det store tal, sektorens navn og pilleknappen */
+.ak-foto{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1) brightness(1.35);mix-blend-mode:multiply}
+.ak a{background-color:var(--ak-f,#28377A)}
+.ak-maerke{margin-top:auto;font:700 .75rem var(--rund);letter-spacing:.14em;text-transform:uppercase;color:rgba(246,241,232,.9)}
+.ak-tal{display:block;margin-top:8px}
+/* Tallene i en rund, lettere skrift (Asger 22/12-2026: "Tallene skal have en anden fond der er lettere at læse") */
+.ak-tal b{display:inline-flex;align-items:center;gap:8px;font:700 2.625rem/1 var(--rund);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
+.ak-pil{width:.42em;height:.42em;fill:currentColor}
+/* Bjarviks snit står i en ring, der er fyldt så langt som tallet ud af 100 (--v) */
+.ak-tal.snit{position:relative;display:grid;place-items:center;width:128px;height:128px;margin-top:12px;border-radius:50%;background:rgba(11,12,16,.4)}
+.ak-tal.snit::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--ak-ring,#EEE8DE) calc(var(--v,0)*1%),rgba(246,241,232,.16) 0);-webkit-mask:radial-gradient(circle,transparent 52px,#000 53px);mask:radial-gradient(circle,transparent 52px,#000 53px)}
+.ak-tal.snit b{font-size:2.5rem}
+/* Prikkerne under kortene viser, hvor langt man er bladret */
+.ak-prik{display:flex;align-items:center;gap:8px;margin-top:8px}
+.ak-prik i{flex:none;width:6px;height:6px;border-radius:999px;background:rgba(238,232,222,.28);transition:width .25s var(--ease),background-color .25s}
+.ak-prik i.on{width:24px;background:#EEE8DE}
+@media (prefers-reduced-motion:reduce){.analyser,.ak-prik i{transition:none}}
+.ak-titel{margin-top:12px;font:700 1.375rem/1.15 var(--rund);letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ak-knap{margin-top:auto;flex-shrink:0;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:#EEE8DE;color:#0E0F14;font:600 .9375rem var(--rund)}
+.ak-note{margin-top:4px;font-size:.8125rem;color:rgba(238,232,222,.7)}
+
+.vis-flere,.alle-sager{display:flex;align-items:center;justify-content:center;min-height:48px;margin:40px auto 0;padding:0 32px;border:0;border-radius:999px;background:var(--flade);color:var(--tekst);font:600 1rem var(--rund);cursor:pointer;transition:transform .15s var(--ease)}
+.vis-flere:active,.alle-sager:active{transform:scale(.97)}
+.alle-sager{width:max-content;text-decoration:none} /* vejen videre, når der ikke er flere kort at vise */
+.flere{margin-top:40px}
+
+/* Shoppen */
+/* Shoppen (Asger 21/12-2026: "Shoppen skal have det nye Sagsvagt design"): altid mørk og derfor med mørk bund på kortet, kommuneplakaten i et kort med
+   farveforløb som sektorkortene og plakaten indrammet, valgene i et glaspanel og den lyse pilleknap */
+:root.nat-side{color-scheme:dark;--bund:#0E0F14;--flade:#1C1D25;--flade-2:#282932;--kant:#34353F;--tekst:#EEE8DE;--graa:#B3ADA4;--svag:#6E6B68;
+  --vin:#EEE8DE;--indigo:#EEE8DE;--paa-vin:#0E0F14;--skygge:0,0,0}
+:root.nat-side .logo-lys{display:none}:root.nat-side .logo-moerk{display:block}
+.nat-side [data-nat]{display:none}
+.nat-side :focus-visible{outline-color:#EEE8DE}
+.shop h1{margin:32px 0 0;font:700 clamp(2.125rem,4.2vw,3rem)/1.08 var(--serif);letter-spacing:-.015em}
+.vare{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:32px}
+.vare-kort{display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 24px 40px;border-radius:var(--r-kort) var(--r-kort) var(--r-kort) 5px;overflow:hidden;
+  background:linear-gradient(#1C1D25,#1C1D25)}
+.vare-kort .ak-top{font:600 .9375rem/1.4 var(--brod);letter-spacing:0;text-transform:none;color:var(--graa)}.vare-kort .ak-top svg{display:none}
+.vare-ramme{display:block;width:min(100%,440px);border-radius:6px;overflow:hidden;box-shadow:0 24px 48px -24px rgba(0,0,0,.6)}
+.vare-ramme img{width:100%;height:auto;aspect-ratio:5/7}
+/* Kommuner uden færdigt billede: en tom plakat med kommunens eget navn, aldrig en anden kommunes navne */
+.vare-ramme img[hidden]{display:none}
+.vare-tom{display:grid;place-items:center;aspect-ratio:5/7;padding:32px 24px 56px;position:relative;background:#F2EEE7;color:#0E0F14;text-align:center}
+.vare-tom[hidden]{display:none}
+.vare-ramme[data-udgave="moerk"] .vare-tom{background:#0B0C10;color:#EEE8DE}
+.vare-tom b{font:600 clamp(1.75rem,7vw,2.75rem)/1.05 var(--serif);letter-spacing:-.025em;text-wrap:balance;overflow-wrap:anywhere}
+.vare-tom small{position:absolute;left:0;right:0;bottom:24px;font:700 .75rem var(--rund);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+/* Formularens afstande (Asger 22/12-2026, reel fra zanderwhitehurst): 8 px fra label til felt, 20 mellem felterne, 24 mellem
+   grupperne (overskrift, felter, pris og knap, kredit) og 48/40 i polstring. Afstandene står som margin, ikke som ét fælles gap. */
+.vare-valg{display:flex;flex-direction:column;padding:48px 40px;border-radius:var(--r-kort);background:var(--flade)}
+.vare-navn{font:700 clamp(1.625rem,3vw,2rem)/1.15 var(--serif);letter-spacing:-.01em}
+.vare-valg p,.vare-kredit{color:var(--graa)}
+.vare-felt{display:flex;flex-direction:column;gap:8px;margin-top:20px;border:0}
+.vare-navn+.vare-felt{margin-top:24px}
+.vare-felt>span:first-child,.vare-felt legend{font:600 .9375rem/1.4 var(--brod);color:var(--graa)}
+.vare-felt legend{margin-bottom:8px}
+.vare-vaelg{position:relative;display:block}
+.vare-vaelg select{width:100%;min-height:48px;padding:0 48px 0 16px;border:0;border-radius:999px;background:rgba(238,232,222,.1);color:var(--tekst);font:600 1rem var(--rund);
+  -webkit-appearance:none;appearance:none;box-shadow:inset 0 0 0 1px rgba(238,232,222,.16);cursor:pointer}
+.vare-vaelg svg{position:absolute;right:16px;top:50%;width:18px;height:18px;margin-top:-9px;pointer-events:none;color:var(--graa)}
+.vare-udgave{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(238,232,222,.1);align-self:flex-start}
+.vare-udgave label{position:relative}
+.vare-udgave input{position:absolute;opacity:0;width:1px;height:1px}
+.vare-udgave span{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;border-radius:999px;font:600 .9375rem var(--rund);cursor:pointer}
+.vare-udgave input:checked+span{background:var(--glidende);color:#fff}
+.vare-udgave input:focus-visible+span{outline:3px solid #EEE8DE;outline-offset:2px}
+.vare-status{margin-top:24px}
+.vare-status:empty{display:none}
+.vare-valg .vare-pris{margin-top:24px;color:var(--tekst);font-size:1.0625rem}
+.vare-valg .vare-status:not(:empty)+.vare-pris{margin-top:8px}
+.vare-valg .knap-lys{margin-top:20px}
+.vare-pris b{font:700 1.75rem/1 var(--rund);letter-spacing:-.01em;margin-right:8px;font-variant-numeric:lining-nums}
+.vare-kredit{margin-top:auto;padding-top:24px;font-size:.8125rem}
+.knap-lys{align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;margin-top:4px;padding:0 32px;border:0;border-radius:999px;background:#EEE8DE;color:#0E0F14;font:600 1rem var(--rund);cursor:pointer}
+.knap-lys[aria-disabled="true"]{cursor:not-allowed}
+@media (max-width:820px){.vare{grid-template-columns:1fr}.vare-kort{padding:16px 16px 32px;gap:16px}.vare-valg{padding:24px 16px}.vare-ramme{width:min(100%,360px)}}
+
+/* TradingView (kun efter tryk): båndet skifter fra Bjarviks point til deres Ticker Tape, kortene får en graf */
+.ak-tv,.ak-idx,.ak-dag,.s-dag,.baand-tv,.tv-kilde,.s-tv-graf{display:none}
+/* Widgetten viser dagens ændring over månedens graf: "I dag" står over tallet og "En måned" under grafen */
+.tv .ak-dag{display:block;align-self:stretch;margin-top:16px;padding-left:8px;text-align:left;font:700 .75rem var(--rund);letter-spacing:.14em;text-transform:uppercase;color:rgba(246,241,232,.9)}
+.tv .ak-tv{display:block;width:100%;height:144px;pointer-events:none}
+.tv .ak-idx{display:block;align-self:stretch;min-height:2.7em;padding-left:8px;text-align:left;font-size:.75rem;line-height:1.35;color:rgba(246,241,232,.9)}
+.tv .ak-idx b{font:700 .75rem var(--rund);letter-spacing:.14em;text-transform:uppercase}
+.tv .ak a{height:600px}
+.tv .s-dag{display:block;margin-bottom:4px;font:700 .75rem var(--rund);letter-spacing:.14em;text-transform:uppercase;color:var(--graa)}
+.s-maaned{font:700 .75rem var(--rund);letter-spacing:.14em;text-transform:uppercase}
+.tv [data-tv]{display:none}
+.tv .baand-rul{display:none}.tv .baand-tv{display:block;flex:1;min-width:0;height:46px;overflow:hidden}
+.tv .tv-kilde{display:inline}
+.baand-knap{flex:none;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:var(--flade-2);color:var(--tekst);font:600 .8125rem var(--rund);cursor:pointer;white-space:nowrap}
+.baand-knap:hover{background:var(--kant)}
+.baand-kilde{flex:none;font-size:.75rem;color:var(--graa);white-space:nowrap}
+.tv-kilde a{color:inherit}
+.tv-fra{border:0;background:none;padding:0 0 0 4px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.pille.lille{min-height:36px;margin-left:8px;font-size:.8125rem;vertical-align:middle}
+.s-tv{margin-top:16px}.tv .s-tv-graf{display:block;height:180px;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);overflow:hidden;margin-bottom:8px}
+.s-tv .tv-kilde{font-size:.8125rem;color:var(--graa)}
+@media (max-width:640px){.baand-kilde{display:none}.tv .baand-kilde{display:none}.baand-knap{font-size:.75rem;padding:0 12px}}
+
+/* Sektorsiderne */
+.sektor{max-width:860px}
+.sektor h1{margin:8px 0 0;font:600 clamp(2rem,5vw,3rem)/1.05 var(--serif);letter-spacing:-.025em}
+.tilbage{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font:600 .9375rem var(--rund);color:var(--graa);text-decoration:none}
+.tilbage::before{content:"‹";margin-right:8px;font-size:1.4em;line-height:0}
+.s-tal{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px;color:var(--graa)}
+.s-tal b{color:var(--tekst);font:700 1.25rem var(--rund);font-variant-numeric:tabular-nums lining-nums}
+.aktier,.sektorliste{list-style:none;margin-top:24px;border-radius:var(--r-kort);background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);overflow:hidden}
+.ar{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px 16px;border-top:1px solid var(--kant);text-decoration:none}
+.aktier li:first-child .ar{border-top:0}
+a.ar:hover,summary.ar:hover{background:var(--flade-2)}
+.ar-pil{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--svag);transition:transform .2s}
+/* Aktiens tekst foldes ud under rækken i samme gitter som rækken (44 px til pointene), så den står på navnets kant */
+summary.ar{list-style:none;cursor:pointer}
+summary.ar::-webkit-details-marker{display:none}
+summary.ar:focus-visible{outline:2px solid var(--indigo);outline-offset:-2px}
+details[open]>summary .ar-pil{transform:rotate(180deg)}
+details[open]>summary .ar-tekst span{display:block}
+.ar-mere{display:grid;grid-template-columns:44px 1fr;gap:16px;margin:0;padding:0 48px 16px 16px;font-size:.875rem;line-height:1.5;color:var(--graa)}
+.ar-mere::before{content:""}
+@media (prefers-reduced-motion:reduce){.ar-pil{transition:none}}
+.ar-point{display:grid;place-items:center;min-width:44px;height:32px;padding:0 8px;border-radius:999px;font:700 .9375rem var(--rund);font-variant-numeric:tabular-nums}
+.ar-point.hoej{background:color-mix(in srgb,var(--op) 16%,transparent);color:var(--op)}
+.ar-point.mid{background:var(--flade-2);color:var(--tekst)}
+.ar-point.lav{background:color-mix(in srgb,var(--ned) 14%,transparent);color:var(--ned)}
+.ar-tekst{min-width:0}
+.ar-tekst b{font:600 1.0625rem var(--rund)}
+.ar-tekst small{display:block;margin-top:1px;font-size:.8125rem;color:var(--graa)}
+.ar-tekst span{display:-webkit-box;margin-top:2px;font-size:.875rem;line-height:1.4;color:var(--graa);-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ar-knap{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px currentColor;font:600 .875rem var(--rund);text-decoration:none;white-space:nowrap}
+.ar-knap:hover{background:var(--vin);color:var(--paa-vin);box-shadow:none}
+@media (max-width:560px){.ar{padding:16px;gap:12px}.ar-mere{gap:12px;padding:0 16px 16px}}
+.sektorliste a{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;min-height:56px;padding:12px 16px;border-top:1px solid var(--kant);text-decoration:none}
+.sektorliste li:first-child a{border-top:0}
+.sektorliste a:hover{background:var(--flade-2)}
+.sektorliste b{font:600 1.0625rem var(--rund)}
+.sektorliste span:not(.ar-point){font-size:.875rem;color:var(--graa)}
+.sektor .ak-note{margin-top:16px;color:var(--graa)}
+
+/* Plan- og stedkort har deres egen titel øverst til venstre; emnemærket flyttes ned i hjørnet nederst til venstre */
+.kort-b.kortbillede .emne{top:auto;bottom:12px}
+/* Mobil: de 3 mindre nyheder som rækker med et lille billede til venstre, så de står under de 2 mellemstore (Asger 21/12-2026:
+   "1 stor nyhed, 2 mellem nyheder, 3 mindre nyheder") */
+@media (max-width:520px){.gitter.tre:not(.flere){grid-template-columns:1fr;gap:16px}
+.gitter.tre:not(.flere) .kort{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:4px 16px}
+.gitter.tre:not(.flere) .kort-b{grid-row:1/3;--r:12px;aspect-ratio:4/3}.gitter.tre:not(.flere) .kort-b .emne{display:none}
+.gitter.tre:not(.flere) .kort b{align-self:end;margin:0;font-size:1rem}.gitter.tre:not(.flere) .kort .meta{align-self:start}}
+@media (max-width:520px){.kort-b.kortbillede .emne{bottom:8px}}
+/* Båndet: Bjarviks point i stedet for kurser */
+.baand .point{font-weight:600;font-variant-numeric:tabular-nums;color:var(--tekst)}
+/* Et gennemsigtigt iframe tegnes kun gennemsigtigt, når farveskemaet passer med dokumentet indeni */
+.tradingview-widget-container,.tradingview-widget-container iframe{color-scheme:normal}
+
+/* Gennemgang 21/12 */
+@media (max-width:640px){.kun-stor{display:none}}
+.ak-pile{align-items:center}
+.analyser .pille.lille{background:rgba(238,232,222,.14);color:#F6F1E8;box-shadow:inset 0 0 0 1px rgba(238,232,222,.3)}
+.analyser .pille.lille:hover{background:rgba(238,232,222,.24)}
+.analyser :focus-visible,[data-tema="nat"] :focus-visible{outline-color:#EEE8DE}
+@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]) :focus-visible{outline-color:#EEE8DE}}
+.vis-alle{margin-top:20px}
+[data-tema="nat"] .felt:focus-within{box-shadow:inset 0 0 0 2px #EEE8DE}
+@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]) .felt:focus-within{box-shadow:inset 0 0 0 2px #EEE8DE}}
+.ak-pile{grid-row:1;align-self:center}
+/* Sektoroversigten (sektor/): kortene i et gitter */
+.ak-net{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:24px}
+.ak-net .ak{width:auto}
+.ak a>*{flex-shrink:0}
+.s-foto{position:relative;isolation:isolate;margin-top:8px;border-radius:var(--r-kort);overflow:hidden;-webkit-clip-path:inset(0 round var(--r-kort));clip-path:inset(0 round var(--r-kort));aspect-ratio:16/6;background:var(--ak-bund,#0E1016)}
+.s-foto img{position:static;z-index:auto;display:block;width:100%;height:100%;object-fit:cover}
+.s-foto img{filter:grayscale(1) brightness(.85);mix-blend-mode:normal}
+.s-foto::after{content:"";position:absolute;inset:0;background:var(--ak-glod,linear-gradient(transparent,transparent)),var(--ak)}
+@media (max-width:640px){.s-foto{aspect-ratio:16/8}}
+
+/* Kort fortalt: tre punkter under den store nyhed (første sætning i hvert afsnit af resuméet). Tynde
+   streger som i appens rækker. Under dem: de sektorer hos Bjarvik, sagen rører. */
+.stor-kf{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;margin:20px 0 0}
+.stor-kf li{padding-top:12px;border-top:1px solid var(--kant);font-size:.9375rem;line-height:1.45;text-wrap:pretty}
+.stor-kf:has(li:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
+.stor-sek{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0}
+.stor-sek span{margin-right:4px;font:500 .875rem var(--rund);color:var(--graa)}
+.stor-sek a{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);font:600 .875rem var(--rund);text-decoration:none}
+.stor-sek a:hover{background:var(--flade-2)}
+@media (pointer:coarse){.stor-sek a{min-height:44px}}
+@media (max-width:700px){.stor-kf{grid-template-columns:1fr;gap:12px}}
+
+/* Fem ting i dag (kun logget ind): to fra kommunen, én fra regionen og to fra Folketinget */
+/* Hilsenen til loggede ind: ét kort i blæk, mørkt i begge temaer */
+.hilsen{margin-bottom:32px;padding:24px clamp(24px,4vw,48px) 32px;border-radius:28px 28px 28px 5px;background:#0E0F14;color:#EEE8DE;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.hilsen-top{display:flex;flex-wrap:wrap;gap:4px 12px;font:500 .9375rem/1.4 var(--rund);color:#B3ADA4}
+.hilsen-top a{color:#EEE8DE;text-decoration:none;border-bottom:1px solid #5A565B}
+.hilsen-top a:hover{border-bottom-color:currentColor}
+.hilsen-h{margin-top:12px;font:600 clamp(1.875rem,5.4vw,2.5rem)/1.08 var(--serif);letter-spacing:-.025em;overflow-wrap:anywhere}
+.hilsen-tal{list-style:none;display:flex;flex-wrap:wrap;gap:16px 40px;margin-top:24px}
+.hilsen-tal[hidden],.hilsen-tal li[hidden]{display:none}
+.hilsen-tal li,.hilsen-tal a{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.hilsen-tal b{font:700 2rem/1 var(--rund);letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums}
+.hilsen-tal span{font:600 .875rem/1.25 var(--rund)}
+.hilsen-tal small{display:block;font:500 .8125rem/1.25 var(--rund);color:#B3ADA4}
+.hilsen a:focus-visible{outline-color:#EEE8DE}
+.hilsen-tal a:hover span{text-decoration:underline;text-underline-offset:3px}
+@media (min-width:821px){.hilsen{display:grid;grid-template-columns:1fr auto;align-items:end;gap:0 40px;padding:32px clamp(24px,4vw,48px)}.hilsen-top,.hilsen-h{grid-column:1}.hilsen-tal{grid-column:2;grid-row:1/3;margin-top:0}}
+.blok-fem{padding-bottom:20px;border-bottom:1px solid var(--kant)}
+.blok-fem:not([hidden])~.blok-siden:not([hidden]),.blok-fem:not([hidden])~.blok-foelg:not([hidden]){margin-top:20px}
+.fem{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);margin-top:16px;counter-reset:fem}
+.fem li{counter-increment:fem;min-width:0;padding:0 20px;border-left:1px solid var(--kant)}
+.fem li:first-child{padding-left:0;border-left:0}
+.fem li:last-child{padding-right:0}
+.fem a{display:block;text-decoration:none}
+.fem a::before{content:counter(fem);display:block;font:600 1.75rem/1 var(--serif);font-variant-numeric:lining-nums;color:var(--vin)}
+.fem b{display:-webkit-box;margin-top:8px;font:700 .9375rem/1.3 var(--brod);letter-spacing:-.01em;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.fem a:hover b{text-decoration:underline;text-underline-offset:3px}
+.fem .meta{display:block;margin-top:4px;font-size:.8125rem;color:var(--graa);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:820px){.fem{grid-template-columns:1fr}
+  .fem li,.fem li:first-child,.fem li:last-child{padding:12px 0;border-left:0;border-top:1px solid var(--kant)}
+  .fem li:first-child{padding-top:0;border-top:0}.fem li:last-child{padding-bottom:0}
+  .fem a{display:grid;grid-template-columns:24px 1fr;align-items:start}
+  .fem a::before{grid-row:1/3;font-size:1.5rem;line-height:1.1}
+  .fem b{margin-top:0;-webkit-line-clamp:2}}
+
+/* Næste møde: én stille linje under kommunefeltet */
+.felt-moede{width:min(720px,100%);margin:0 auto;padding:0 24px;font-size:.8125rem;color:var(--graa);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.felt-moede:empty{display:none}
+.felt-moede a{display:inline-block;padding:12px 0;font-weight:600;color:inherit;text-decoration:none}
+.felt-hentet{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:4px;white-space:normal}
+.felt-hentet:not(:empty) a{padding:12px 0;text-decoration:underline;text-underline-offset:3px}
+.felt-moede a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Sektorerne som ét billede: feltets størrelse følger antallet af aktier, farven er sektorens, tallet er Bjarviks snit */
+.trae{position:relative;margin-top:24px;border-radius:var(--r-kort);overflow:hidden;background:#0B0C10}
+.trae.hoej{display:none}
+.trae a{position:absolute;container-type:size;background:var(--f);box-shadow:inset 0 0 0 1px #0B0C10;color:#F6F1E8;text-decoration:none;transition:filter .2s var(--ease)}
+.trae a:hover,.trae a:focus-visible{filter:brightness(1.2)}
+.trae a:focus-visible{z-index:1;outline:2px solid #F6F1E8;outline-offset:-4px}
+.trae span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px;overflow:hidden}
+.trae b{font:600 clamp(.75rem,10cqw,1.125rem)/1.15 var(--rund);overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.trae i{font:700 clamp(1rem,24cqmin,2.5rem)/1 var(--rund);font-style:normal;font-variant-numeric:tabular-nums lining-nums}
+@container (max-width:120px){.trae span{padding:8px}}
+@container (max-height:72px){.trae span{padding:8px}}
+@container (max-width:64px){.trae b{display:none}.trae span{justify-content:flex-end}}
+@container (max-height:52px){.trae b{display:none}.trae span{justify-content:flex-end}}
+@media (max-width:700px){.trae.bred{display:none}.trae.hoej{display:block}}
+@media (prefers-reduced-motion:reduce){.trae a{transition:none}}
+
+/* Sager, der rører sektoren */
+.s-sager{margin-top:32px}
+.s-sager h2{font:700 1.125rem/1.25 var(--rund)}
+.s-sager ul{list-style:none;margin-top:8px}
+.s-sager a{display:block;padding:12px 0;border-top:1px solid var(--kant);text-decoration:none}
+.s-sager li:first-child a{border-top:0}
+.s-sager b{display:block;font:600 1.0625rem/1.3 var(--serif);letter-spacing:-.01em;text-wrap:pretty}
+.s-sager .meta{display:block;margin-top:4px;font-size:.8125rem;color:var(--graa)}
+.s-sager a:hover b{text-decoration:underline;text-underline-offset:3px}
+
+/* Kommunesiden i det nye design: kommunens navn, feltet til at skifte kommune og sagerne som på forsiden */
+.kommune-s h1{margin:24px 0 0;font:600 clamp(2rem,5vw,3rem)/1.05 var(--serif);letter-spacing:-.025em;text-align:center;text-wrap:balance}
+
+/* ---------- 22/12-2026: ét søgefelt, samme menu og sidefod som resten af siden, og forsiden for læserens egen kommune ---------- */
+.inde .kun-ude,.ude .kun-inde{display:none!important}
+/* Fanen Kommunal er usynlig, til læserens egen kommune er hentet (html.skifter sættes i hovedet), så København ikke blinker forbi */
+.skifter :is(#p-kommunal,.flere[data-for="p-kommunal"],[data-moede],[data-hilsen-tal]){visibility:hidden}
+
+.sh-op{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--tekst);color:var(--bund);font:600 .9375rem/1 var(--rund);text-decoration:none;white-space:nowrap}
+.sh-op:hover{opacity:.88}
+@media (max-width:640px){.sh-op{padding:0 16px;font-size:.875rem}}
+@media (max-width:374px){.ude .sh [data-profil]{display:none}}
+
+/* Søg din gade eller kommune */
+.felt-form{position:relative;z-index:6;width:min(720px,100%);margin:var(--luft) auto 0}
+.felt-form .felt{width:100%;margin:0;padding-left:24px}
+.felt>svg{flex:none;width:20px;height:20px;margin-left:-2px;color:var(--graa)} /* luppens streg, ikke dens kasse, flugter med teksten under */
+.felt-form .felt button{background:var(--flade-2);color:var(--tekst)} /* Skriv dig op er skærmens ene primære knap */
+.felt-form input::placeholder{color:var(--graa);opacity:1}
+.felt-form .gs-svar{padding:0 24px;color:var(--graa)}
+.felt-kommune{font-weight:600}
+
+/* Vejene ind i kommunens egne sider */
+.k-veje{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.k-veje a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--flade);box-shadow:inset 0 0 0 1px var(--kant);font:600 .9375rem/1 var(--rund);text-decoration:none}
+.k-veje a:hover{box-shadow:inset 0 0 0 1.5px var(--tekst)}
+@media (max-width:640px){.k-veje{flex-wrap:nowrap;justify-content:flex-start;margin-inline:-16px;padding-inline:16px;overflow-x:auto;scrollbar-width:none}.k-veje::-webkit-scrollbar{display:none}.k-veje a{flex:none}}
+
+/* Skriv dig op-båndet for den, der ikke er logget ind: forsidens ene glidende kort. Én sætning og én knap */
+.op-baand{display:flex;align-items:center;justify-content:space-between;gap:24px 40px;margin-top:var(--afsnit);padding:clamp(32px,5vw,48px);border-radius:28px 28px 28px 5px;background:var(--glidende);color:#fff}
+.op-baand h2{max-width:18ch;font:600 clamp(1.625rem,3.6vw,2.375rem)/1.1 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.op-baand a{flex:none;display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;background:#EEE8DE;color:#0E0F14;font:700 1rem/1 var(--rund);text-decoration:none}
+.op-baand a:hover{background:#FCFBF8}
+.op-baand a:focus-visible{outline-color:#EEE8DE}
+@media (max-width:640px){.op-baand{flex-direction:column;align-items:flex-start;padding:32px 24px}}
+
+/* Kort med stedets navn tegnet ind nederst (stedkort): i kortene 16:9, så teksten ikke klippes; som baggrund og miniature skubbes
+   bunden ud af billedet, for dér står navnet allerede som tekst */
+.gitter.to .kort-b,.gitter.tre .kort-b{aspect-ratio:16/9}
+.stor-bg.sted{height:142%;object-position:50% 0}
+@media (max-width:640px){.gitter.tre:not(.flere) .kort-b.sted img,.gitter.to .kort-b.sted img{height:150%;object-position:62% 0}}
+
+/* Sidefoden på de nye sider */
+.fod{display:grid;gap:8px;margin-top:var(--afsnit);padding:32px max(20px,calc(50vw - var(--bredde)/2)) calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--kant);font:500 .875rem/1.5 var(--rund);color:var(--graa)}
+.fod p{max-width:60ch}
+.fod nav{display:flex;flex-wrap:wrap;gap:0 24px}
+.fod nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--tekst);text-decoration:none}
+.fod nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.gm{display:none!important} /* glaspanelet hører til de andre sider; her er ≡ i sidehovedet */
+@media (max-width:999px){.fod{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+@media (max-width:640px){.fod{padding-inline:16px}}
+
+/* Note under sektorerne: linkene er en del af sætningen */
+.ak-note a,.vej-foto a{display:inline;text-underline-offset:3px}
+.sektor h1{margin-top:24px}
+
+/* Pladsen til linjen med næste møde er der fra start, så intet rykker, når den bliver skrevet */
+.felt-form:has(+[data-moede]:empty)::after{content:"";display:block;height:44px} /* linjens egen højde */
+/* Den valgte fane glider hen til den nye. Uden anchor-positionering skifter den bare farve som før */
+@supports (anchor-name:--fane) and (left:anchor(left)){
+  .faner{position:relative;isolation:isolate}
+  .faner button[aria-selected="true"]{anchor-name:--fane;background:none}
+  .faner::before{content:"";position:absolute;z-index:-1;position-anchor:--fane;left:anchor(left);top:anchor(top);width:anchor-size(width);height:anchor-size(height);border-radius:999px;background:var(--tekst)}
+  @media (prefers-reduced-motion:no-preference){.faner::before{transition:left .28s var(--ease),width .28s var(--ease)}}
+}
+:is(.f-h1,.stor h2,.kort b,.veje h2,.ak-hoved h2,.inde-kort b,.op-baand h2,.shop h1,.shop h2){text-wrap:balance}
+
+/* Knapper svarer på tryk. En transition, så den kan afbrydes midt i */
+@media (prefers-reduced-motion:no-preference){
+  :is(.sh-op,.felt button,.pille,.op-baand a,.k-veje a,.stor-sek a,.blok-emne,.vare-knap,.baand-knap){transition:background-color .2s,color .2s,box-shadow .2s,opacity .2s,transform .16s cubic-bezier(.2,.8,.2,1)}
+  :is(.sh-op,.felt button,.pille,.op-baand a,.k-veje a,.stor-sek a,.blok-emne,.vare-knap,.baand-knap):active{transform:scale(.97)}
+}
+
+/* Fra side til side uden blink: den gamle side toner over i den nye. Reglen @view-transition står i sidens <head>, for i en stilfil læses den for sent */
+@media (prefers-reduced-motion:no-preference){
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+}
+/* Synligt fokus på det rullende bånd; indad, for båndet klipper alt uden for sig selv */
+.baand-rul:focus-visible{outline:2px solid var(--tekst);outline-offset:-2px;border-radius:8px}
+
+/* Bjarvik på forsiden uden aktier: virksomhederne i kommunens egne sager og Kommunekassen (som i avisforside.css) */
+.bjarvik{margin-top:var(--afsnit)}
+.bjarvik-h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.bjarvik-h h2{font:600 clamp(1.5rem,3vw,2rem)/1.1 var(--serif);letter-spacing:-.02em;text-wrap:balance}.bjarvik-h .pille{flex:none}
+.selskab,.kassen{text-decoration:none;border-top:1px solid var(--kant)}
+.selskab{display:block;padding:16px 0}.kassen{display:flex;gap:20px;align-items:center;padding:20px 0}.kassen svg{flex:none;width:76px;height:auto}
+:is(.selskab,.kassen) b{display:block;font:700 1.25rem/1.2 var(--serif);letter-spacing:-.01em}
+:is(.selskab,.kassen) p{margin-top:8px;font:500 .9375rem/1.4 var(--rund);color:var(--graa);text-wrap:pretty}
+@media (min-width:760px){.bjarvik-r{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px}}
+@media (hover:hover){:is(.selskab,.kassen):hover b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}}

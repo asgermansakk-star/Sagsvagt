@@ -7,11 +7,15 @@
 //
 // Partineutralitet (planens afsnit 5): Folketingets egne resuméer og afstemningstekster vises uændret, uden egne vinkler.
 // Beslutningsforslag står for sig under lovforslagene og aldrig øverst, så partier med mange forslag ikke fylder mest.
+import { sidstHentet, hentetLinje } from "./friskhed.mjs";
+import { sagensVej, vejBoks } from "./ekstra.mjs";
+import { listeDek } from "./tekst.mjs";
 import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { EMNER, emnerFor, forklar } from "./beriget.mjs";
 import { FLYTTET, flyttetSide } from "./adresser.mjs";
+import { aktualitet } from "./aktualitet.mjs";
 
 const RAAD_MAX = 30, SENESTE_MAX = 80;
 // Er der sider for forsamlingens politikere (avis/politikere.mjs)? Så linker oversigten til dem
@@ -57,10 +61,12 @@ export async function laesFolketinget(rod, idag) {
   return { samling: d.samling, sager: Object.values(d.sager).map((s) => ftSag(s, idag)).sort((a, b) => b.dato.localeCompare(a.dato) || a.nummer.localeCompare(b.nummer, "da", { numeric: true })) };
 }
 
+const REGION_HENTET = {}; // hvornår robotten sidst hentede fra regionen (avis/friskhed.mjs)
 export async function laesRegioner(rod) {
   const ud = [];
   for (const r of REGIONER) {
     const d = await readFile(join(rod, "data", "regioner", `${r.slug}.json`), "utf8").then(JSON.parse).catch(() => null);
+    REGION_HENTET[r.slug] = d?.opdateret || "";
     if (d?.sager) ud.push(...Object.values(d.sager).map((s) => ({ ...s, kommune: r.kommune })));
   }
   return ud;
@@ -145,12 +151,13 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
     const st = s.status === "besluttet" ? `<span class="status besluttet">Besluttet ${kortDato(s.dato)}</span>` : s.status === "kommer" ? `<span class="status kommer">På dagsordenen ${kortDato(s.dato)}</span>` : `<span class="status">Behandlet ${kortDato(s.dato)}</span>`;
     return `<p class="kicker">${st}, <a href="${rod}${s.udvalgUrl}">${esc(s.udvalg)}, ${esc(s.kommune)}</a></p>`;
   };
+  const vej = sagensVej(regionSager, H), vejH = { ...H, rod: "../../" }; // forretningsudvalget og siden regionsrådet
   for (const s of regionSager) {
     const krop = s.afsnit.filter((a) => a.titel !== "Resumé" && !/beslutning/i.test(a.titel));
     // Samme opstilling som kommunernes sager (avis/sagsside.mjs): faner, referatet, status, nøgletal, partierne og hele sagen
     const ss = H.sagsside(s, {
-      esc, idag: IDAG, status: H.statusDel(s), hvor: s.udvalg, sted: s.kommune, kildeNavn: "regionens", helKilde: "Regionens egen tekst", ugedag, datoTekst,
-      overblik: fejlLink(s),
+      esc, idag: IDAG, vej: vej.get(s.id), udfaldOrd: H.udfaldOrd, rod: "../../", status: H.statusDel(s), hvor: s.udvalg, sted: s.kommune, kildeNavn: "regionens", helKilde: "Regionens egen tekst", ugedag, datoTekst,
+      overblik: vejBoks(s, vej, vejH) + fejlLink(s),
       hel: forklar(krop.map((a) => `<h2>${esc(a.titel)}</h2>\n${afsnitTilHtml(a.tekst)}`).join("\n") + (s.status === "besluttet" ? `<h2 id="beslutning">Beslutning</h2>\n${afsnitTilHtml(s.beslutning)}` : ""), esc),
     });
     const artikel = `<article>
@@ -194,6 +201,7 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
       sti: `region/${r.sti}/`, rod: "../../", aktiv: "region",
       indhold: `<div class="wrap"><div class="listing"><p class="kicker"><a href="../">Alle regioner</a></p><h1>${esc(r.kommune)}</h1>${harPolitikere(r.slug) ? `<ul class="chips pl-link"><li><a href="politikere/">Følg en politiker i regionsrådet</a></li></ul>` : ""}
 <p class="lille region-kommuner">Kommuner: ${esc(kommunerI(r).join(", "))}</p>
+${hentetLinje({ hentet: sidstHentet(REGION_HENTET[r.slug], IDAG), hvem: r.kommune, web: "", esc })}
 ${raad.length ? `<h2 class="rubrik">Regionsrådet</h2>${flereListe(raad.map(linje))}` : ""}
 <h2 class="rubrik">${arkiv ? "Seneste sager" : "Alle sager"}</h2>${liste.length ? flereListe(liste.slice(0, SENESTE_MAX).map(linje)) : "<p>Ingen sager endnu.</p>"}
 ${arkiv ? `<p class="region-arkiv"><a href="arkiv.html">Se alle ${liste.length} sager</a></p>` : ""}</div></div>`,
@@ -208,7 +216,8 @@ ${REGIONER.map((r) => `<h2 class="rubrik"><a href="${r.sti}/">${esc(r.kommune)}<
   urls.push("region/");
 
   // Til Min avis og mandagsmailen: samme korte form som assets/sager.json, med niveau (n) og region (rg)
-  const kort = (s) => ({ id: s.id, t: s.titel, d: s.dek, u: s.udvalg, dato: s.dato, st: s.status, ud: s.udfald || undefined, e: s.emner, url: s.url, k: s.kilde, n: s.niveau, rg: s.region, nr: s.nummer, ty: s.type, r: s.rutine ? 1 : 0 });
+  // a: aktualiteten 1–5 (avis/aktualitet.mjs), som forsiden rangerer efter
+  const kort = (s) => { const k = ({ id: s.id, t: s.titel, d: listeDek(s.dek), u: s.udvalg, dato: s.dato, st: s.status, ud: s.udfald || undefined, e: s.emner, url: s.url, k: s.kilde, n: s.niveau, rg: s.region, nr: s.nummer, ty: s.type, r: s.rutine ? 1 : 0 }); k.a = aktualitet(k, IDAG); return k; };
   await writeFile(join(ROD, "assets", "niveauer.json"), JSON.stringify({
     opdateret: IDAG, samling: ft.samling,
     regioner: REGIONER.map((r) => ({ slug: r.slug, navn: r.kommune, url: `region/${r.sti}/`, kommuneRegioner: r.kommuneRegioner })),

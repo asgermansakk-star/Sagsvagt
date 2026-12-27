@@ -42,7 +42,7 @@ function taltFraTekst(om) {
   const m = om.match(/(\d+)\s*(?:stemmer\s*)?for\b[^\d]{0,14}(\d+)\s*(?:stemmer\s*)?imod/i);
   return m ? { for: +m[1], imod: +m[2], undlod: undlodTal(om) } : null;
 }
-const erAendring = (om = "") => /ændringsforslag|\bÆF\s*\d|stillet forslag om|forslag om at (?:ændre|tage|slette|tilføje)/i.test(om);
+const erAendring = (om = "") => /ændringsforslag|(?<![A-ZÆØÅ])U?ÆF(?![A-ZÆØÅ])|udvalgshenvisning|procedureforslag|stillet forslag om|forslag om at (?:ændre|tage|slette|tilføje)/i.test(om);
 
 // "Ø (Anna, Bo og Cy), F (Dan), A" bliver delt op af deltagere(); sæt dem sammen igen til {b, navn, medlemmer}
 function samlParenteser(liste) {
@@ -60,6 +60,8 @@ function samlParenteser(liste) {
 
 // Gør en afstemning fra afstemninger() til noget, der kan tegnes
 function læs(a, reserve) {
+  // De andre kommuner og regionerne: tallene og partierne er allerede læst (avis/stemmer.mjs)
+  if ("tal" in a) return { om: a.om, tal: a.tal || { for: 0, imod: 0, undlod: null }, partier: false, vandt: a.vandt, lister: { for: a.for, imod: a.imod, undlod: a.undlod }, nr: "", aendring: a.aendring };
   // "For: 7 personer": antal i stedet for navne
   const t = { for: null, imod: null, undlod: null };
   const lister = {};
@@ -94,6 +96,8 @@ export function vælg(s) {
   const rå = s.afstemninger;
   if (!rå.length) return null;
   const alle = rå.map((a) => læs(a, null));
+  // Uden for København er hovedafstemningen valgt ud fra udfaldet (hovedafstemning i avis/udfald.mjs); der kan godt mangle en
+  if ("tal" in rå[0]) { const k = rå.findIndex((a) => a.hoved); return { hoved: alle[k] ? { ...alle[k], aendring: false } : null, andre: alle.filter((_, i) => i !== k) }; }
   let hoved = [...alle].reverse().find((v) => !v.aendring) || alle.at(-1);
   if (!hoved.tal.for && !hoved.tal.imod && s.tal) { // afstemningen mangler tal: brug sagens egne
     const k = alle.indexOf(hoved); hoved = læs(rå[k], s.tal); alle[k] = hoved;
@@ -116,7 +120,7 @@ const grupper = (v, esc, link) => [["for", "For"], ["imod", "Imod"], ["undlod", 
   .map(([k, navn]) => `<div class="sg-gruppe sg-g-${k}"><p class="sg-gh">${navn}</p><ul class="sg-knapper">${v.lister[k].map((x) => knap(x, esc, link)).join("")}</ul></div>`).join("");
 
 export function stemmeGrafik(s, esc, link) {
-  const r = vælg(s); if (!r) return "";
+  const r = vælg(s); if (!r?.hoved) return "";
   const v = r.hoved, { for: f, imod: i, undlod: u } = v.tal;
   if (f + i + (u || 0) === 0) return "";
   const enstemmig = i === 0 && u === 0 && f > 0 && !v.partier && !v.aendring;
@@ -138,7 +142,7 @@ ${små ? `<div class="sg-smaa"><p class="sg-sh">${v.aendring ? "Andre afstemning
 }
 
 export function stemmeMini(s, esc) {
-  const r = vælg(s); if (!r) return "";
+  const r = vælg(s); if (!r?.hoved) return "";
   const v = r.hoved, { for: f, imod: i, undlod: u } = v.tal;
   if (f + i + (u || 0) === 0 || v.aendring) return ""; // kun ændringsforslag stemt: sagens udfald kendes ikke
   return `<span class="sg-mini sg-ud-${v.vandt || "x"}" role="img" aria-label="${esc(lang(v))}">${bar({ ...v }, "sg-bar-mini", esc).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<span class="sg-mini-tal">${ord(v)} ${f}–${i}${v.partier ? " partier" : ""}</span></span>`;

@@ -70,14 +70,14 @@ export async function bygSteder(prSted, H, o = {}) {
   const grupper = {};
   for (const n of steder) (grupper[n[0].toUpperCase()] ||= []).push(n);
   await writeFile(join(ROD, mappe, "index.html"), side({
-    titel: indexTitel, beskrivelse: indexBeskrivelse, sti: `${mappe}/`, rod, aktiv, kommune,
+    titel: indexTitel, beskrivelse: indexBeskrivelse, sti: `${mappe}/`, rod, aktiv, kommune, noindex: !steder.length, // tom: hverken i Google, sitemap eller menuer
     indhold: `<div class="wrap"><div class="listing">
   <h1>${esc(titel)}</h1>
   ${steder.length ? Object.entries(grupper).map(([b, ns]) => `<h2 class="sted-bogstav">${esc(b)}</h2><ul class="chips">${ns.map((n) => `<li><a href="${slug(n)}.html">${esc(n)} <span style="opacity:.6">(${prSted.get(n).length})</span></a></li>`).join("")}</ul>`).join("\n") : `<p class="intro">Ingen endnu. Siden fyldes op, efterhånden som der kommer flere sager.</p>`}
   ${KILDE}
 </div></div>`,
   }));
-  return [`${mappe}/`, ...steder.map((n) => `${mappe}/${slug(n)}.html`)];
+  return steder.length ? [`${mappe}/`, ...steder.map((n) => `${mappe}/${slug(n)}.html`)] : [];
 }
 
 // Del-knap: telefonens egen deling, ellers kopiér linket. Facebook-linket virker også uden JavaScript.

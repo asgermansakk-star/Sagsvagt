@@ -3,22 +3,36 @@
 import { writeFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { EMNER, PARTIER, stemmetal } from "./beriget.mjs";
+import { erByraad } from "./udfald.mjs";
 
 const OEVERST = /^(Økonomiudvalget|Borgerrepræsentationen)$/;
-const VERBUM = /\b(godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|udsat|oversendt|tilbagesendt|taget til efterretning|drøftet)\b/i;
 
 // ---------- Sagens vej ----------
 // Samme sag på flere møder: et fagudvalg → Økonomiudvalget → Borgerrepræsentationen. Vi kobler sager med samme overskrift,
 // når de følger den vej (eller er samme udvalg på en senere dato) inden for 150 dage. Rutinesager med ens overskrifter
 // i mange udvalg (fx "Tredje sag om bevillingsmæssige ændringer") er forskellige sager og kobles ikke.
-export function sagensVej(sager) {
+// De andre kommuner og regionerne fik det samme 23/12-2026 (se vejeUde): på 7.800 udvalgssager stod der "Udvalget sagde ja", men
+// ikke, at byrådet siden havde besluttet sagen, selv om beslutningen lå på Sagsvagt.
+const dage = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+const erOekonomi = (u = "") => /^(?:\d{4}\s*-\s*\d{4}:\s*)?(?:Udvalget for\s+)?Økonomi|^Magistraten|^Forretningsudvalget/i.test(u);
+export const erOeverst = (u) => erByraad(u) || erOekonomi(u);
+// "Byrådet 2026" og "Magistraten 2026-29" er Byrådet og Magistraten
+export const forum = (u = "") => u.replace(/^\d{4}\s*-\s*\d{4}:\s*/, "").replace(/\s+20\d\d(?:\s*[-–]\s*\d{2,4})?$/, "");
+export const NYLIG = 60; // dage: så længe "venter" en sag på det næste møde. Er den ældre, ved vi ikke, hvad der blev af den
+export function sagensVej(sager, { udfaldOrd = () => "" } = {}) {
   const norm = (t) => t.toLowerCase().replace(/[^a-zæøå0-9 ]/g, " ").replace(/\s+/g, " ").trim();
   const grupper = new Map();
-  for (const s of sager) { if (s.rutine) continue; const k = norm(s.kommunensTitel || s.titel); if (!grupper.has(k)) grupper.set(k, []); grupper.get(k).push(s); }
+  for (const s of sager) {
+    if (s.rutine) continue;
+    const kbh = !s.kommune || s.kommune === "København", t = norm(s.kommunensTitel || s.titel);
+    if (!kbh && (t.length < 20 || FAELLES.test(t))) continue;
+    const k = `${kbh ? "" : s.kommune}|${t}`; if (!grupper.has(k)) grupper.set(k, []); grupper.get(k).push(s);
+  }
   const vej = new Map();
-  for (const l of grupper.values()) {
+  for (const [k, l] of grupper) {
     if (l.length < 2) continue;
     l.sort((a, b) => a.dato.localeCompare(b.dato));
+    if (!k.startsWith("|")) { vejeUde(l, vej, udfaldOrd); continue; }
     const fag = new Set(l.filter((s) => !OEVERST.test(s.udvalg)).map((s) => s.udvalg));
     if (fag.size > 1) continue;
     const dage = (new Date(l.at(-1).dato) - new Date(l[0].dato)) / 864e5;
@@ -27,14 +41,45 @@ export function sagensVej(sager) {
   }
   return vej;
 }
+// Uden for København: samme titel i samme kommune (kommunen giver sagen den samme titel i udvalget, økonomiudvalget og byrådet).
+// Når byrådet har afgjort sagen, slutter vejen, og den samme titel igen er en ny sag ("Tillægsbevillinger" hver måned). Et punkt, som
+// alle udvalg har hver for sig (mødeplaner), er ikke én sag; det er det kun, når byrådet samler dem op.
+const FAELLES = /mødeplan|mødekalender|møderække|forretningsorden|årshjul|delegation|kompetence(?:fordeling|plan)/i;
+function vejeUde(l, vej, udfaldOrd) {
+  const rang = (s) => (erByraad(s.udvalg) ? 2 : erOekonomi(s.udvalg) ? 1 : 0), noegle = (s) => `${s.dato}|${s.udvalg}`;
+  l.sort((a, b) => a.dato.localeCompare(b.dato) || rang(a) - rang(b));
+  let tur = [];
+  const luk = () => {
+    const t = tur; tur = [];
+    const fag = new Set(t.filter((x) => !erOeverst(x.udvalg)).map((x) => x.udvalg));
+    if (!t.some((x) => erOeverst(x.udvalg)) || (fag.size > 3 && !t.some((x) => erByraad(x.udvalg)))) return;
+    for (const s of t) {
+      const set = new Set([noegle(s)]), trin = t.filter((x) => {
+        if (x === s) return true;
+        if (set.has(noegle(x)) || !(erOeverst(x.udvalg) || x.udvalg === s.udvalg || fag.size <= 3)) return false;
+        set.add(noegle(x)); return true;
+      });
+      if (trin.length > 1) vej.set(s.id, trin);
+    }
+  };
+  for (const s of l) {
+    if (tur.length && dage(tur[0].dato, s.dato) > 150) luk();
+    tur.push(s);
+    if (erByraad(s.udvalg) && s.status === "besluttet" && !/^(?:Udsat|Sendt)/.test(udfaldOrd(s))) luk();
+  }
+  luk();
+}
+
 export function vejBoks(s, vej, h) {
-  const l = vej.get(s.id);
-  const mangler = s.videre ? s.videre.split(/\s+og\s+|,\s*/).map((x) => x.trim()).filter((u) => OEVERST.test(u) && !(l || [s]).some((x) => x.udvalg === u)) : [];
+  const l = vej.get(s.id), rod = h.rod || "../";
+  const samme = (a, b) => forum(a) === forum(b) || (erByraad(a) && erByraad(b)) || (erOekonomi(a) && erOekonomi(b));
+  const mangler = s.videre && dage(s.dato, h.IDAG) <= NYLIG ? s.videre.split(/\s+og\s+|,\s*/).map((x) => x.trim()).filter((u) => erOeverst(u) && !(l || [s]).some((x) => samme(x.udvalg, u))) : [];
   if (!l && !mangler.length) return "";
   const trin = (l || [s]).map((x) => {
-    const st = x.status === "besluttet" ? h.stor((x.udfald.match(VERBUM) || ["Besluttet"])[0].toLowerCase()) : x.status === "kommer" ? "På dagsordenen" : "Behandlet";
+    // Samme ord som i status på sagens egen side (udfaldOrd i avis/sagsside.mjs). Før var det det første udsagnsord i referatet, også når det var om et ændringsforslag
+    const st = x.status === "besluttet" ? h.udfaldOrd(x) : x.status === "kommer" ? "På dagsordenen" : "Behandlet";
     return `<li class="vej-trin${x === s ? " her" : ""}${x.status === "kommer" ? " kommer" : ""}"><span class="vej-dato">${h.kortDato(x.dato)}</span>`
-      + `<span class="vej-hvor">${x === s ? `<b>${h.esc(h.hvorNavn(x.udvalg))}</b>` : `<a href="../${x.url}">${h.esc(h.hvorNavn(x.udvalg))}</a>`}</span><span class="vej-st">${h.esc(st)}</span></li>`;
+      + `<span class="vej-hvor">${x === s ? `<b>${h.esc(forum(h.hvorNavn(x.udvalg)))}</b>` : `<a href="${rod}${x.url}">${h.esc(forum(h.hvorNavn(x.udvalg)))}</a>`}</span><span class="vej-st">${h.esc(st)}</span></li>`;
   });
   for (const u of mangler) trin.push(`<li class="vej-trin senere"><span class="vej-dato">Senere</span><span class="vej-hvor">${h.esc(u)}</span><span class="vej-st">Afventer</span></li>`);
   return `<section class="vej" aria-labelledby="vej-h"><h2 id="vej-h">Sagens vej</h2><ol>${trin.join("")}</ol></section>`;
@@ -43,11 +88,13 @@ export function vejBoks(s, vej, h) {
 // ---------- Partiernes stemmer ----------
 // Tæller hver afstemning i referaterne, også om ændringsforslag. Et parti tæller med, når det står på listen over for, imod
 // eller undlod. Lokaludvalg stemmer som personer og er ikke med.
-function opgoer(afst) {
+export function opgoer(afst) {
   const partier = {}, par = {};
   for (const a of afst) {
-    const side = {};
-    for (const k of ["for", "imod", "undlod"]) for (const d of a[k]) if (d.b) side[d.b] = k;
+    // Et parti, hvis medlemmer stemte forskelligt, har ikke stemt samlet og tæller ikke med i den afstemning
+    const side = {}, delt = new Set();
+    for (const k of ["for", "imod", "undlod"]) for (const d of a[k]) if (d.b) { if (side[d.b] && side[d.b] !== k) delt.add(d.b); side[d.b] = k; }
+    for (const b of delt) delete side[b];
     for (const [b, k] of Object.entries(side)) {
       const p = (partier[b] ||= { n: 0, for: 0, imod: 0, undlod: 0, flertal: 0, kendt: 0 });
       p.n++; p[k]++;
@@ -59,11 +106,13 @@ function opgoer(afst) {
   }
   return { partier, par };
 }
+/** Afstemningerne, partierne deltog i. Pressesiden (avis/presse.mjs) tæller på de samme, så tallene er ens */
+export const partiafstemninger = (sager, erLokaludvalg) => sager.filter((s) => !erLokaludvalg(s.udvalg)).flatMap((s) => s.afstemninger.map((a) => ({ ...a, sag: s })))
+  .filter((a) => [...a.for, ...a.imod, ...a.undlod].some((d) => d.b));
 // o: til en anden kommune (fx { sti: "kommune/viborg/partier.html", rod: "../../", kommune, hvor: "Viborg Kommune", top: "Byrådet" })
 export async function bygPartier(sager, h, o = {}) {
   const { sti = "partier.html", rod = "", kommune = null, hvor = "Københavns", top = "Borgerrepræsentationen", aktiv = "partier" } = o;
-  const alle = sager.filter((s) => !h.erLokaludvalg(s.udvalg)).flatMap((s) => s.afstemninger.map((a) => ({ ...a, sag: s })))
-    .filter((a) => [...a.for, ...a.imod, ...a.undlod].some((d) => d.b));
+  const alle = partiafstemninger(sager, h.erLokaludvalg);
   if (!alle.length) return false;
   const omfang = [
     ["alle", "Alle", alle],
@@ -71,19 +120,23 @@ export async function bygPartier(sager, h, o = {}) {
     ["udvalg", "Udvalgene", alle.filter((a) => a.sag.udvalg !== top)],
   ];
   const fra = alle.map((a) => a.sag.dato).sort()[0];
+  // Bogstaverne for lokale lister er ikke de samme i alle kommuner: Q er Frie Grønne i København og noget andet i Randers
+  const navnFor = (b) => (kommune && !"ABCFIMOVÆØÅ".includes(b) ? `Liste ${b}` : PARTIER[b] || b);
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
   const visning = ([id, navn, afst], i) => {
     const { partier, par } = opgoer(afst);
     const bogst = Object.keys(partier).filter((b) => partier[b].n >= 5).sort((a, b) => a.localeCompare(b, "da"));
-    const tabel = `<table class="parti-tabel"><thead><tr><th scope="col">Parti</th><th scope="col">Afstemninger</th><th scope="col">For</th><th scope="col">Imod</th><th scope="col">Undlod</th><th scope="col">Med flertallet</th></tr></thead><tbody>`
-      + bogst.map((b) => { const p = partier[b]; const f = pct(p.flertal, p.kendt); return `<tr><th scope="row"><span class="parti"><b>${b}</b> ${h.esc(PARTIER[b] || b)}</span></th><td>${p.n}</td><td>${p.for}</td><td>${p.imod}</td><td>${p.undlod}</td><td><span class="pct"><span class="pct-bar"><span style="width:${f}%"></span></span>${f} %</span></td></tr>`; }).join("")
+    // Tre kolonner, så hele tabellen kan være på en telefon: partiet, stemmerne som én bjælke og andelen med flertallet
+    const stemmer = (p) => `<span class="pt-b" role="img" aria-label="${p.for} for, ${p.imod} imod, ${p.undlod} undlod">${[["for", p.for], ["imod", p.imod], ["undl", p.undlod]].filter(([, n]) => n).map(([k, n]) => `<i class="${k}" style="flex-grow:${n}"></i>`).join("")}</span><span class="pt-n" aria-hidden="true"><span class="for">${p.for}<em> for</em></span><span class="imod">${p.imod}<em> imod</em></span><span class="undl">${p.undlod}<em> undlod</em></span></span>`;
+    const tabel = `<table class="parti-tabel pt3"><thead><tr><th scope="col">Parti</th><th scope="col">For, imod, undlod</th><th scope="col">Med flertallet</th></tr></thead><tbody>`
+      + bogst.map((b) => { const p = partier[b]; return `<tr><th scope="row"><span class="parti"><b>${b}</b> ${h.esc(navnFor(b))}</span></th><td>${stemmer(p)}</td><td>${pct(p.flertal, p.kendt)} %</td></tr>`; }).join("")
       + `</tbody></table>`;
-    const matrix = `<div class="matrix-wrap"><table class="matrix"><caption>Hvor ofte to partier stemmer ens, i procent af de afstemninger, begge var med i.</caption><thead><tr><th></th>${bogst.map((b) => `<th scope="col" title="${h.esc(PARTIER[b] || b)}">${b}</th>`).join("")}</tr></thead><tbody>`
-      + bogst.map((x) => `<tr><th scope="row" title="${h.esc(PARTIER[x] || x)}">${x}</th>${bogst.map((y) => {
+    const matrix = `<div class="matrix-wrap" role="region" tabindex="0" aria-label="Hvem stemmer ens"><table class="matrix"><caption>Hvor ofte to partier stemmer ens, i procent af de afstemninger, begge var med i.</caption><thead><tr><td></td>${bogst.map((b) => `<th scope="col" title="${h.esc(navnFor(b))}">${b}</th>`).join("")}</tr></thead><tbody>`
+      + bogst.map((x) => `<tr><th scope="row" title="${h.esc(navnFor(x))}">${x}</th>${bogst.map((y) => {
         if (x === y) return `<td class="selv"></td>`;
         const q = par[`${x}|${y}`]; if (!q || q.n < 3) return `<td class="faa">–</td>`;
         const v = pct(q.enige, q.n);
-        return `<td style="--v:${v / 100}" title="${h.esc(PARTIER[x] || x)} og ${h.esc(PARTIER[y] || y)}: enige i ${q.enige} af ${q.n}">${v}</td>`;
+        return `<td style="--v:${v / 100}" title="${h.esc(navnFor(x))} og ${h.esc(navnFor(y))}: enige i ${q.enige} af ${q.n}">${v}</td>`;
       }).join("")}</tr>`).join("") + `</tbody></table></div>`;
     return `<section class="omfang" id="omfang-${id}"${i ? " hidden" : ""} aria-label="${h.esc(navn)}">
   ${tabel}
@@ -130,33 +183,57 @@ document.querySelector(".faner").addEventListener("click", function (e) {
 }
 
 // ---------- Høringer ----------
-// o: til en anden kommune, som bygPartier
+// Fristen er det, læseren skal bruge, så hver række begynder med en datobrik, og "Svar" fører til kommunens egen høring
+// (22/12-2026). Københavns åbne høringer kommer fra Bliv Hørt (assets/naerhed.json, avis/naerhed.mjs), så listen er hel. De af vores
+// sager, der handler om samme høring (samme frist og fælles ord), står under den: "Behandlet i Vesterbro Lokaludvalg".
+// Tomme afsnit vises ikke. o: til en anden kommune, som bygPartier; o.hoeringer: kommunens egne høringer, hvis vi har dem.
+const HOERING_STOP = new Set("forslag tillæg lokalplan lokalplanen høring høringssvar kommune kommunes københavns københavn udvalget lokaludvalg svar strategi godkendte drøfter sender behandler".split(" "));
+const hoeringOrd = (t) => new Set((String(t || "").toLowerCase().match(/[a-zæøåéü0-9]{4,}/g) || []).filter((o) => !HOERING_STOP.has(o) && !/^20\d\d$/.test(o)));
+// Sagerne til hver høring: samme frist, og flest fælles ord, når flere høringer har fristen
+export function hoeringMedSager(hoeringer, sager) {
+  const ud = hoeringer.map((x) => ({ ...x, sager: [] })), rest = [];
+  for (const s of sager) {
+    const o = hoeringOrd(`${s.titel} ${s.kommunensTitel || ""}`);
+    const faelles = (x) => [...hoeringOrd(`${x.titel} ${x.resume || ""}`)].filter((w) => o.has(w) || [...o].some((v) => v.startsWith(w) || w.startsWith(v))).length;
+    const bedst = ud.filter((x) => x.frist === s.frist).map((x) => [x, faelles(x)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])[0];
+    if (bedst) bedst[0].sager.push(s); else rest.push(s);
+  }
+  return { hoeringer: ud, rest };
+}
 export async function bygHoeringer(sager, h, o = {}) {
-  const { sti = "hoeringer.html", rod = "", kommune = null, hvor = "Københavns Kommune", aktiv = "hoeringer", web = "https://blivhoert.kk.dk" } = o;
-  const aabne = sager.filter((s) => s.frist && s.frist >= h.IDAG).sort((a, b) => a.frist.localeCompare(b.frist));
-  const sendes = sager.filter((s) => !s.frist && s.hoering && s.status !== "kommer" && (new Date(h.IDAG) - new Date(s.dato)) / 864e5 <= 60).sort((a, b) => b.dato.localeCompare(a.dato));
-  const kommer = sager.filter((s) => s.hoering && s.status === "kommer").sort((a, b) => a.dato.localeCompare(b.dato));
-  const lukket = sager.filter((s) => s.frist && s.frist < h.IDAG && (new Date(h.IDAG) - new Date(s.frist)) / 864e5 <= 120).sort((a, b) => b.frist.localeCompare(a.frist));
-  const dage = (iso) => Math.round((new Date(iso) - new Date(h.IDAG)) / 864e5);
-  const kort = (s, frist) => `<article>${h.kicker(s, rod)}<h2 class="hl"><a href="${rod}${s.url}">${h.esc(s.titel)}</a></h2>`
-    + (frist ? `<p class="frist${dage(s.frist) <= 7 ? " snart" : ""}">Høringsfrist ${h.ugedag(s.frist)} ${h.datoTekst(s.frist)}${dage(s.frist) >= 0 ? ` · ${dage(s.frist) === 0 ? "i dag" : `om ${dage(s.frist)} ${dage(s.frist) === 1 ? "dag" : "dage"}`}` : ""}</p>` : "")
-    + `${h.emneLinks(s, rod)}</article>`;
+  const { sti = "hoeringer.html", rod = "", kommune = null, hvor = "Københavns Kommune", aktiv = "hoeringer", web = "https://blivhoert.kk.dk", hoeringer = [], hentet = "" } = o;
   // Samme sag kan være behandlet i flere udvalg; den står kun én gang (den nyeste behandling)
-  const unik = (l) => { const set = new Set(); return [...l].sort((a, b) => b.dato.localeCompare(a.dato)).filter((s) => !set.has(s.titel.toLowerCase()) && set.add(s.titel.toLowerCase())); };
-  // Hver sektion som samlede celler med antallet ved overskriften; en tom sektion er én stille linje
-  const sektion = (titel, intro, l, frist) => { l = l.filter((s) => unik(l).includes(s)); return `<h2 class="sec-h celle-h" style="margin-top:34px">${titel}${l.length ? ` <span class="celle-n num">${l.length}</span>` : ""}</h2>${l.length ? `<div class="celler">${l.map((s) => kort(s, frist)).join("\n")}</div>` : `<p class="celle-tom">Ingen lige nu.</p>`}`; };
+  const unik = (l) => { const set = new Set(), v = new Set([...l].sort((a, b) => b.dato.localeCompare(a.dato)).filter((s) => !set.has(s.titel.toLowerCase()) && set.add(s.titel.toLowerCase()))); return l.filter((s) => v.has(s)); };
+  const aabne = unik(sager.filter((s) => s.frist && s.frist >= h.IDAG).sort((a, b) => a.frist.localeCompare(b.frist)));
+  const sendes = unik(sager.filter((s) => !s.frist && s.hoering && s.status !== "kommer" && (new Date(h.IDAG) - new Date(s.dato)) / 864e5 <= 60).sort((a, b) => b.dato.localeCompare(a.dato)));
+  const kommer = unik(sager.filter((s) => s.hoering && s.status === "kommer").sort((a, b) => a.dato.localeCompare(b.dato)));
+  const lukket = unik(sager.filter((s) => s.frist && s.frist < h.IDAG && (new Date(h.IDAG) - new Date(s.frist)) / 864e5 <= 120).sort((a, b) => b.frist.localeCompare(a.frist)));
+  const dage = (iso) => Math.round((new Date(iso) - new Date(h.IDAG)) / 864e5);
+  const om = (n) => (n === 0 ? "sidste dag" : n === 1 ? "1 dag tilbage" : `${n} dage tilbage`);
+  const MD = ["jan.", "feb.", "mar.", "apr.", "maj", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "dec."];
+  const brik = (iso) => `<p class="hr-dato"><span class="skjult">Frist </span><b>${+iso.slice(8)}.</b> <span>${MD[+iso.slice(5, 7) - 1]}</span></p>`;
+  const egne = hoeringMedSager(hoeringer.filter((x) => x.frist && x.frist >= h.IDAG).sort((a, b) => a.frist.localeCompare(b.frist)), aabne);
+  const raekker = [
+    ...egne.hoeringer.map((x) => ({ frist: x.frist, titel: x.titel, url: x.url, ude: true, meta: [x.type, x.bydel && !/^hele/i.test(x.bydel) ? x.bydel.replace(/\s+-\s+/g, "-") : ""], svar: x.url, sager: x.sager })),
+    ...egne.rest.map((s) => ({ frist: s.frist, titel: s.titel, url: rod + s.url, meta: [h.hvorNavn ? h.hvorNavn(s.udvalg) : s.udvalg], svar: web, sager: [] })),
+  ].sort((a, b) => a.frist.localeCompare(b.frist));
+  const raekke = (r) => `<article class="hr">${brik(r.frist)}<div class="hr-t"><h2 class="hl"><a href="${h.esc(r.url)}"${r.ude ? ' rel="noopener"' : ""}>${h.esc(r.titel)}</a></h2><p class="hr-m"><b${dage(r.frist) <= 7 ? ' class="snart"' : ""}>${om(dage(r.frist))}</b>${r.meta.filter(Boolean).map((m) => ` · ${h.esc(m)}`).join("")}</p>${r.sager.length ? `<p class="hr-s">Behandlet i ${r.sager.slice(0, 4).map((s) => `<a href="${rod}${s.url}">${h.esc(h.hvorNavn ? h.hvorNavn(s.udvalg) : s.udvalg)}</a>`).join(", ")}</p>` : ""}</div><a class="hr-svar" href="${h.esc(r.svar)}" rel="noopener" aria-label="Svar på høringen: ${h.esc(r.titel)}">Svar</a></article>`;
+  const udenFrist = (html) => html.replace(/<span class="frist-maerke[^>]*>[\s\S]*?<\/span>/g, ""); // fristen står i datobrikken eller er udløbet
+  const kort = (s) => `<article>${udenFrist(h.kicker(s, rod))}<h2 class="hl"><a href="${rod}${s.url}">${h.esc(s.titel)}</a></h2>${h.emneLinks(s, rod)}</article>`;
+  const sektion = (titel, l, tegn) => l.length ? `<h2 class="sec-h celle-h">${titel} <span class="celle-n num">${l.length}</span></h2><div class="celler">${l.map(tegn).join("\n")}</div>` : "";
+  const alt = [sektion("Åbne høringer", raekker, raekke), sektion("Skal behandles", kommer, kort), sektion("Besluttet at sende i høring", sendes, kort), sektion("Afsluttede høringer", lukket, kort)].filter(Boolean);
+  const webNavn = h.esc(web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""));
   await writeFile(join(h.ROD, sti), h.side({
     titel: kommune ? `Høringer, ${kommune.navn} – Sagsvagt` : "Høringer – Sagsvagt", beskrivelse: `Forslag fra ${hvor}, som er sendt i høring, og hvornår fristen for at svare udløber.`,
-    sti, rod, aktiv, kommune,
+    sti, rod, aktiv, kommune, noindex: !alt.length,
     indhold: `<div class="wrap"><div class="listing hoeringer">
   <h1>Høringer</h1>
-  <p class="intro">Du svarer på høringerne på <a href="${h.esc(web)}" rel="nofollow">${h.esc(web.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>${kommune ? " under høringer" : ""}.</p>
-  ${sektion("Åbne høringer", "", aabne, true)}
-  ${sektion("Besluttet at sende i høring", "De seneste 60 dage. Fristen står i høringen hos kommunen.", sendes, false)}
-  ${sektion("Skal behandles", "Forslag på kommende møder, som lægger op til en høring.", kommer, false)}
-  ${sektion("Afsluttede høringer", "", lukket, true)}
+  ${hentet}
+  ${alt.length ? alt.join("\n  ") : `<p class="celle-tom">Ingen høringer i ${h.esc(kommune?.navn || "København")} lige nu.</p>`}
+  <p class="kilde-osm">Høringerne ligger på <a href="${h.esc(web)}" rel="nofollow noopener">${webNavn}</a>.</p>
 </div></div>`,
   }));
+  return alt.length > 0; // en tom side skrives, så gamle links virker, men linkes ikke
 }
 
 // ---------- Kalendere ----------

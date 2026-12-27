@@ -96,7 +96,7 @@ footer{border-top:1px solid rgba(230,223,211,.1)}
 .tilmeld-ark{flex:1 0 auto;padding-bottom:48px}.tilmeld-ark .kant{height:64px;margin-top:-44px;object-position:top left}
 .tilmeld-side .tilmeld-kort{display:block;margin:0 auto;width:min(100% - 32px,34rem);padding:20px 0 64px;color:var(--nat);background:none;border-radius:0}
 .tilmeld-side:has(.tilmeld-kort.ok) .tilmeld-top h2,.tilmeld-side:has(.tilmeld-kort.ok) .tilmeld-top .maerke{display:none}
-.tilmeld-kort .felt label{font-size:1.5rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.tilmeld-kort .felt label{font-size:1.5rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:0}
 .tilmeld-kort .felt label small{font-size:.875rem;font-weight:600;letter-spacing:0;opacity:1;color:var(--muted)}
 .tilmeld-kort .felt input,.tilmeld-kort .felt select{min-height:52px;padding:8px 0 10px;border-radius:0;background-color:transparent;font:700 1.375rem/1.3 var(--sans);letter-spacing:-.01em;box-shadow:inset 0 -2.5px 0 var(--nat)}
 .tilmeld-kort .felt select{padding-right:32px;background-position:right 4px center}
@@ -107,9 +107,9 @@ footer{border-top:1px solid rgba(230,223,211,.1)}
 .trinvis .forrige{opacity:1}.trinvis .forrige:hover{opacity:1}
 .tilmeld-kort .trinvis .forrige label{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
 .tilmeld-kort .trinvis .forrige input,.tilmeld-kort .trinvis .forrige select{min-height:44px;font-size:1.0625rem;font-weight:600;box-shadow:inset 0 -1px 0 #BDB3A4}
-.felt-note,.form-msg.err{color:var(--vin)}.form-msg.ok{color:var(--indigo)}.felt-note a,.flueben a,.form-note a,.form-msg a{color:var(--nat)}
+.felt-note,.form-msg.err,.form-msg.trin-fejl{color:var(--vin)}.form-msg.trin-fejl{margin:12px 0;line-height:1.4}.form-msg.ok{color:var(--indigo)}.felt-note a,.flueben a,.form-note a,.form-msg a{color:var(--nat)}
 .form-note{color:var(--muted)}.konto-note{font-size:.9375rem;opacity:1;color:#3E3B40}.flueben input{accent-color:var(--indigo)}
-.tilmeld-kort .send{width:100%;min-height:58px;font-weight:800;margin-top:8px;background:var(--nat);color:var(--kalk)}
+.tilmeld-kort .send{width:100%;min-height:58px;font-weight:800;margin-top:4px;background:var(--nat);color:var(--kalk)}
 .trinvis:not(.klar) .send{background:transparent;color:var(--nat);box-shadow:inset 0 0 0 1.5px var(--nat)}
 .send .spin{border-color:rgba(230,223,211,.3);border-top-color:var(--kalk)}
 .done{text-align:left}.done .mark{width:56px;margin:0 0 8px}.done h3{font-size:clamp(2rem,1.4rem + 2.4vw,3rem);line-height:1.1;outline-offset:6px}.done p{color:#3E3B40}.done .tjek{color:var(--muted)}

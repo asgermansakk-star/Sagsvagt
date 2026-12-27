@@ -1,0 +1,171 @@
+{
+ "_om": "Asgers egne fotos fra fototuren 21/12-2026 (Foto: Sagsvagt). emner: hvilket foto der ligger i assets/emner/<id>[-n].jpg. steder: fotos af et bestemt sted og de stednavne, de passer til (sagens steder eller titel); de ligger også i assets/fotos/sted/. landemaerker: fotos, der viser et genkendeligt sted i København og derfor ikke bruges som emnefoto uden for København. Nummerplader på Metro 2, Bus og Københavns universitet er pixeleret.",
+ "emner": {
+  "trafik": [
+   "Trafik",
+   "Bus",
+   "Parkerede cykler"
+  ],
+  "bolig": [
+   "Boligblokke",
+   "Laventkaj",
+   "Marmormolen"
+  ],
+  "byggeri": [
+   "Stillads",
+   "DR byen og metro",
+   "Togbane"
+  ],
+  "klima": [
+   "Natur",
+   "Skov",
+   "Sneglen"
+  ],
+  "skole": [
+   "Skole lejeplads",
+   "Gynge",
+   "Fodboldbane"
+  ],
+  "budget": [
+   "Metro 2",
+   "Københavns universitet"
+  ],
+  "affald": [
+   "Bunker",
+   "Laventkaj"
+  ],
+  "social": [
+   "Fællesskab",
+   "Mand alene på stranden"
+  ],
+  "kultur": [
+   "Grundtvigskirken",
+   "Bunker"
+  ],
+  "aeldre": [
+   "Mand alene på stranden",
+   "Natur"
+  ],
+  "unge": [
+   "Københavns universitet",
+   "Fodboldbane"
+  ],
+  "erhverv": [
+   "DR byen og metro",
+   "Metro 2"
+  ],
+  "generel": [
+   "Grundtvigskirken",
+   "Metro 1",
+   "Togbane",
+   "Parkerede biler"
+  ]
+ },
+ "kort": {
+  "trafik": "Trafik",
+  "bolig": "Boligblokke",
+  "byggeri": "Stillads",
+  "klima": "Skov",
+  "skole": "Gynge",
+  "budget": "Metro 2",
+  "affald": "Laventkaj",
+  "social": "Fællesskab",
+  "kultur": "Bunker",
+  "aeldre": "Mand alene på stranden",
+  "unge": "Københavns universitet",
+  "erhverv": "DR byen og metro",
+  "generel": "Grundtvigskirken"
+ },
+ "sektorer": {
+  "software-og-internet": "DR byen og metro",
+  "tech-hardware": "Trafik",
+  "halvledere": "Metro 1",
+  "halvlederudstyr": "Marmormolen",
+  "medicin": "Københavns universitet",
+  "sundhed": "Fællesskab",
+  "finans": "Metro 2",
+  "byggeri": "Stillads",
+  "foedevarer-og-forbrug": "Fodboldbane",
+  "raavarer": "Skov",
+  "maskiner": "Laventkaj",
+  "olie-og-gas": "Sneglen",
+  "transport": "Bus",
+  "elnet": "Togbane",
+  "forsvar-og-rumfart": "Bunker",
+  "forsyning": "Mand alene på stranden",
+  "biler": "Parkerede biler"
+ },
+ "veje": {
+  "sd": "Grundtvigskirken",
+  "erhverv": "Marmormolen",
+  "shop": "Metro 2"
+ },
+ "steder": {
+  "Grundtvigskirken": [
+   "Grundtvigs Kirke",
+   "Grundtvigskirken",
+   "På Bjerget"
+  ],
+  "Marmormolen": [
+   "Marmormolen"
+  ],
+  "Laventkaj": [
+   "Levantkaj",
+   "Nordhavn"
+  ],
+  "DR byen og metro": [
+   "Ørestad",
+   "DR Byen",
+   "DR-Byen"
+  ],
+  "Københavns universitet": [
+   "Søndre Campus",
+   "KU Amager",
+   "Njalsgade",
+   "Karen Blixens Vej"
+  ],
+  "Sneglen": [
+   "Kastrup Søbad",
+   "Sneglen"
+  ],
+  "Metro 2": [
+   "Kongens Nytorv"
+  ]
+ },
+ "landemaerker": [
+  "Grundtvigskirken",
+  "Marmormolen",
+  "Laventkaj",
+  "DR byen og metro",
+  "Københavns universitet",
+  "Sneglen",
+  "Metro 2",
+  "Metro 1"
+ ],
+ "_om_forbedret": "Forbedret 22-23/12-2026 (Asger: \"De billeder jeg har taget er lidt dårlige … forbedre dem så godt du kan\"): alle udgaver er bygget igen fra originalerne (IMG-numrene i kilder) med identitet/fotolab/byg.py: rettet op, beskåret, lyset løftet lokalt, farverne løftet lidt og samme tone i hele sættet. Opskriften pr. foto står i identitet/fotolab/opskrift.py. Nummerplader er sløret på Bus, Københavns universitet, Parkerede biler og Trafik, og personen ved stoppestedet på Bus. Metro 2 er skåret, så varevognen og urreklamen ikke er med. Originalerne ligger hos Asger (Billeder/Fototur 2026-12-21) og er ikke i repoet.",
+ "kilder": {
+  "Boligblokke": "IMG_5965",
+  "Bunker": "IMG_5962",
+  "Bus": "IMG_6023",
+  "DR byen og metro": "IMG_6144",
+  "Fodboldbane": "IMG_5896",
+  "Fællesskab": "IMG_5936",
+  "Grundtvigskirken": "IMG_6019",
+  "Gynge": "IMG_5978",
+  "Københavns universitet": "IMG_6114",
+  "Laventkaj": "IMG_6033",
+  "Mand alene på stranden": "IMG_6072",
+  "Marmormolen": "IMG_6045",
+  "Metro 1": "IMG_6155",
+  "Metro 2": "IMG_6134",
+  "Natur": "IMG_5986",
+  "Parkerede biler": "IMG_5970",
+  "Parkerede cykler": "IMG_5892",
+  "Skole lejeplads": "IMG_6105",
+  "Skov": "IMG_5928",
+  "Sneglen": "IMG_6062",
+  "Stillads": "IMG_5908",
+  "Togbane": "IMG_5921",
+  "Trafik": "IMG_5995"
+ }
+}
