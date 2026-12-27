@@ -1683,7 +1683,10 @@ test("Erhverv: branchen skifter projekterne og prikkerne på kortet", async ({ p
 test("Landingssiden: dagens sager, App Store kun når linket findes, og intet kan trækkes sidelæns (uden login)", async ({ page }) => {
   await page.goto(LANDING ? "/" : "/landing/index.html");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Hvad beslutter de\s*i København\?$/);
-  await expect(page.locator(".for-an .a-top-sag")).toBeVisible(); await expect(page.locator(".for-an .a-sager li")).toHaveCount(3);
+  await expect(page.locator(".for-an .sk .a-top-sag")).toBeVisible(); await expect(page.locator(".for-an .a-sager li")).toHaveCount(3);
+  // Avisen på computeren er toppen af avisen selv, og alt inde i telefonerne og computeren er billeder: intet at trykke på eller tabbe til
+  await expect(page.locator(".pc .a-forside")).toHaveText((await (await page.request.get("/index.html")).text()).match(/class="a-forside">([^<]*)/)[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"'));
+  await expect(page.locator(".tel")).toHaveCount(7); await expect(page.locator(":is(.tel,.pc) :is(a,button,input)")).toHaveCount(0); await expect(page.locator(":is(.tel,.pc):not([inert])")).toHaveCount(0);
   const link = await page.locator('a[href*="apps.apple.com"]').count(); if (!link) await expect(page.locator(".hent").first()).toContainText("Snart i App Store");
   for (const a of await page.locator("main a[href]:not([href^='http']):not([href^='#'])").evaluateAll((l) => [...new Set(l.map((x) => x.href.split(/[?#]/)[0]))])) expect((await page.request.get(a)).status(), a).toBe(200);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

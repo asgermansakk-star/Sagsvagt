@@ -1,34 +1,43 @@
 // Hjemmesiden som landingsside for appsene (Asger 24/12-2026: "Hjemmesiden skal mere være en landingpage til det som Sagsvagt også kan. Men
-// Sagsvagt appen udelukkende er avisen", og 25/12: "hjemmesiden skal passe til disse apps"). Siderne fra appen er HTML med dagens rigtige sager
-// og ikke skærmbilleder, så de altid er nye, skarpe og virker i lyst og mørkt. Ingen telefoner rundt om dem.
+// Sagsvagt appen udelukkende er avisen"). Fra 27/12 er den sat op som App Store-billederne ("Gerne på samme måde som appen vises i app store"):
+// ét sammenhængende billede, hvor metrolinjen løber gennem hele siden, avisen står på en computer og appen på skrå telefoner (avis/telefon.mjs).
 // Skriver start.html, som er sagsvagt.dk/ (DirectoryIndex i .htaccess), eller prøvesiden landing/index.html (noindex), når den er slået fra i
 // avis/samlet.json. Kører til sidst i avis/byg.mjs, så sagerne er dagens. Erhverv og shoppen er kun med, når de er åbne.
 import { TEMA } from "./tema.mjs";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { appIkon, avisTop, esc, hoved, kortDato, raekker, sagsliste, topsag, udfaldKort } from "./appdele.mjs";
+import { appIkon, avisTop, esc, hoved, kortDato, meta, raekker, sagsliste, topsag, udfaldKort } from "./appdele.mjs";
 import { plads, UDSNIT } from "./gadekort.mjs";
+import { lille } from "./avisen.mjs";
+import { gyldige } from "./soegesider.mjs";
+import { AI, computer, faner, telefon, TILBAGE, uenighed } from "./telefon.mjs";
+import { forside, langDag, toppen } from "../assets/avisen.js";
 import { ERHVERV_AABEN } from "./erhverv-kontakt.mjs";
 import { LANDING, VIS_SHOP } from "./samlet-valg.mjs";
 
 const ROD = join(import.meta.dirname, "..");
 const json = async (f) => JSON.parse(await readFile(join(ROD, f), "utf8"));
 const langDato = (iso) => { const t = new Date(`${iso}T12:00:00Z`).toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }); return t[0].toUpperCase() + t.slice(1).replace(" den ", " "); };
-const FANER = [["avis", "Avisen"], ["naer", "Nær dig"], ["foelger", "Følger"], ["profil", "Profil"], ["soeg", "Søg"]];
-export const faner = (her, l = FANER) => `<div class="faner" aria-hidden="true">${l.map(([i, t]) => `<span${t === her ? ' class="her"' : ""}>${appIkon(i)}${t}</span>`).join("")}</div>`;
+export { faner };
 /** Knappen til App Store, eller at den kommer. app: "avis" eller "erhverv" */
 export const hent = (apps, app, rod, navn) => `<div class="hent"><img src="${rod}assets/landing/ikon-${app}.png" width="56" height="56" alt=""><span><b>${navn}</b><span>${apps[app] ? "Gratis til iPhone" : "Snart i App Store"}</span></span></div>`;
-const prikker = (n) => "<i></i>".repeat(n);
 /** Et projekt, som det står i Erhverv-appen */
 export const projekt = (p, rod, tag = "a") => `<${tag} class="projekt"${tag === "a" ? ` href="${rod}${p.url}"` : ""}><span class="a-emne">${esc(p.o || "Projekt")}</span><b>${esc(p.t)}</b>${p.b || p.kr || p.m ? `<p>${[p.b, p.kr || p.m].filter(Boolean).map(esc).join(" · ")}</p>` : ""}`
   + `${p.nr ? `<span class="spor">${[1, 2, 3, 4, 5, 6].map((n) => `<i${n <= p.nr ? ' class="ja"' : ""}></i>`).join("")}<span>${p.s}</span></span>` : ""}${p.se ? `<span class="se">${esc(p.se)}</span>` : ""}</${tag}>`;
 
-function kassen(k, side = "ud") {
+function kassen(k, side = "ud", kunFoerste = false) {
   const alt = k[side].reduce((a, r) => a + r.mio, 0);
-  return `<div class="kasse" style="height:430px">${k.hylder[side].map((h) => { const r = h.map((id) => k[side].find((x) => x.id === id)), s = r.reduce((a, x) => a + x.mio, 0);
+  return `<div class="kasse">${k.hylder[side].slice(0, kunFoerste ? 1 : 9).map((h) => { const r = h.map((id) => k[side].find((x) => x.id === id)), s = r.reduce((a, x) => a + x.mio, 0);
     return `<div style="flex:${(s / alt * 100).toFixed(2)} 1 0">${r.map((x) => `<span class="${x.mio / alt < 0.04 ? "lille" : ""}" style="flex:${(x.mio / s * 100).toFixed(2)} 1 0">${esc(x.mio / alt < 0.04 ? x.kort : x.navn)}<b>${(x.mio / 1000).toLocaleString("da-DK", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mia.</b></span>`).join("")}</div>`; }).join("")}</div>`;
 }
+
+// Metrolinjen gennem siden i mærkets farver, fra rød øverst til blå nederst. n er afsnittet, d er vejen i procent af afsnittet
+const FARVER = ["#C93A3F", "#B23A5C", "#94407F", "#7A449C", "#5F48AE", "#464BB8", "#344FC0", "#344FC0"];
+// Stregen er en maske oven på farverne: Safari regner ellers farveforløbet forkert, når stregen har fast bredde
+// På telefonen står teksten til venstre, så dér følger linjen højre kant forbi teksten og går bag om telefonen
+const SMAL = ["M100 47 C92 54 40 62 60 78 S93 88 93 100", ...Array(4).fill("M93 0 C93 12 97 22 88 31 S4 46 4 64 S93 86 93 100"), "M93 0 C93 12 97 22 88 31 S4 46 4 66 S50 86 50 100", "M50 0 V100"];
+const linje = (n, d) => `<svg class="lj" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lj${n}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="100"><stop stop-color="${FARVER[n]}"/><stop offset="1" stop-color="${FARVER[n + 1]}"/></linearGradient><mask id="lm${n}" maskUnits="userSpaceOnUse" x="0" y="-2" width="100" height="104"><path class="bred" d="${d}"/><path class="smal" d="${SMAL[n]}"/></mask></defs><rect y="-.6" width="100" height="101.2" fill="url(#lj${n})" mask="url(#lm${n})"/></svg>`;
 
 const BESKRIVELSE = "Se, hvad politikerne i København beslutter, mens du kan nå at sige noget. Sagsvagt er en gratis, partineutral avis om din by.";
 // Logget ind er forsiden avisen, som før (Asger 6/12-2026). Links til tilmeldingen (sagsvagt.dk/?fra=…#tilmeld i mails og opslag) går til vagt.html
@@ -48,8 +57,13 @@ export async function bygLanding(idag = process.env.IDAG || new Date().toISOStri
   const prik = naer.filter((s) => { const n = s.p.join(); return !set.has(n) && set.add(n); }), steder = new Set(), byg = byggesager.filter((b) => b.praecis).map((b) => plads(u, b.lat, b.lon)).filter((q) => q.every((x) => x > 2 && x < 98)).slice(0, 60);
   const kort = naer.filter((s) => s.km < 1.6 && s.titel.length < 90).sort((a, b) => (b.dato > a.dato ? 1 : -1)).filter((s) => ![s.sted, s.hvor].some((x) => steder.has(x)) && steder.add(s.sted) && steder.add(s.hvor)).slice(0, 3);
   const cirkel = plads(u, ...midte), rx = 1 / u.km * 100;
-  const naerbillede = [["l", "lys"], ["m", "moerk"]].map(([k, n]) => `<picture class="${k}"><img src="../assets/landing/naer-${n}.webp" width="${u.W}" height="${u.H}" alt=""${k === "m" ? ' loading="lazy"' : ""}></picture>`).join("");
   const kortlag = `<div class="lag"><i class="ring" style="left:${cirkel[0]}%;top:${cirkel[1]}%;width:${(rx * 2).toFixed(1)}%"></i>${prik.map((s) => `<i class="p" style="left:${s.p[0]}%;top:${s.p[1]}%"></i>`).join("")}${byg.map((q) => `<i class="p b" style="left:${q[0]}%;top:${q[1]}%"></i>`).join("")}<span class="her" style="left:${cirkel[0]}%;top:${cirkel[1]}%">${appIkon("hjem")}</span></div>`;
+  // Avisen på computeren er toppen af index.html, som avis/avisen.mjs lige har skrevet. Telefonen ved siden af er læserens egen: "Til dig"
+  const A = await json("assets/avis.json"), avisen = toppen(forside(A.sager, A.moeder, null, A.idag), A).replaceAll('src="', 'src="../');
+  const uenige = [uenig, ...sager.filter((s) => s !== uenig && s.st === "besluttet" && s.tal?.imod >= 8 && s.tal.for >= 8 && /trafik|bolig|byggeri|klima|affald/.test((s.et || s.e || [])[0])).sort((a, b) => (b.dato > a.dato ? 1 : b.dato < a.dato ? -1 : b.tal.imod - a.tal.imod))].map(lille).filter((s) => s.h).slice(0, 5);
+  // Sagen, der er kort fortalt: den øverste med eget billede og et resumé. Uden resumé vises kommunens egen første linje
+  const resume = (await json("avis/resume.json")).sager || {}, kortfortalt = [top, ...sager].find((s) => s.b && resume[s.id]?.resume?.length) || top, fortalt = resume[kortfortalt.id]?.resume || [kortfortalt.d];
+  const emnesider = (await json("avis/soegesider.json")).sider, emne = emnesider.map((e) => ({ ...e, svar: gyldige(e.svar || [], sager, idag) })).find((e) => e.slug === "metro-m4" && e.svar.length > 2) || emnesider.map((e) => ({ ...e, svar: gyldige(e.svar || [], sager, idag) })).find((e) => e.svar.length > 2);
   // Til debatten: emnesiderne med spørgsmål og svar (avis/soegesider.mjs)
   const debat = [["Parkering", "parkering"], ["Metro M4", "metro-m4"], ["Almene boliger", "almene-boliger"], ["Affaldssortering", "affaldssortering"], ["Budget 2027", "budget-2027"], ["Fælledby", "faelledby"]].filter(([, s]) => existsSync(join(ROD, "emne", `${s}.html`)));
   const erhverv = ["134 boliger på Østerbro", "Nye boliger og en skole på Levantkaj", "Langebro skal renoveres"].map((t) => projekter.find((p) => p.t.startsWith(t))).filter(Boolean);
@@ -59,71 +73,70 @@ export async function bygLanding(idag = process.env.IDAG || new Date().toISOStri
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${LANDING ? LIVE_HOVED : '<meta name="robots" content="noindex">'}
 <title>Sagsvagt – avisen om din by</title><meta name="description" content="${BESKRIVELSE}">${LANDING ? deling + ld : ""}
 ${TEMA}
-<link rel="icon" href="../assets/landing/maerke.svg"><link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="../assets/lancering.css"><link rel="stylesheet" href="../assets/gadesoeg.css"><script src="../assets/gadesoeg.js" defer></script>
+<link rel="icon" href="../assets/landing/maerke.svg"><link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="../assets/lancering.css"><link rel="stylesheet" href="../assets/telefon.css"><link rel="stylesheet" href="../assets/gadesoeg.css"><script src="../assets/gadesoeg.js" defer></script>
 <style>
-.foerst{overflow:hidden}.foerst h1{font:700 clamp(40px,13.4vw,128px)/1 var(--a-serif);letter-spacing:-.026em;margin-left:-.02em;padding-top:26px}.foerst h1 span{display:block;white-space:nowrap}
-.knapper{display:flex;gap:8px;margin:32px 0 28px}.trio{display:flex;gap:14px;margin-top:40px;padding:4px var(--kant) 60px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--kant);scrollbar-width:none}.trio::-webkit-scrollbar{display:none}
-.trio .skaerm{flex:none;width:min(350px,86vw);height:720px;scroll-snap-align:start}.trio .ind::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,var(--bund) 80%);z-index:1}.trio .penge .dato{margin-bottom:16px!important}.trio .penge .kasse{height:500px!important}
-picture.m,[data-tema="nat"] picture.l{display:none}[data-tema="nat"] picture.m{display:inline}
-.kortlag,.kortlag picture img{position:absolute;inset:0}.kortlag picture img{width:auto;max-width:none!important;height:100%;translate:-32.5% 0}.kortlag .lag{position:absolute;top:0;left:0;height:100%;aspect-ratio:16/10;translate:-32.5% 0}
-.popkort{position:absolute;inset:auto 16px 92px;z-index:2;display:flex;flex-direction:column;gap:5px;padding:16px 18px 18px;background:var(--bund);border-radius:22px 22px 22px 5px;box-shadow:0 14px 34px #0e0f1426}
+/* Ét sammenhængende billede: metrolinjen går ned gennem alle afsnit. Hvert afsnit har sit eget stykke, og stykkerne mødes i samme punkt */
+main{overflow-x:clip}.stop{position:relative}.lj{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.lj path{fill:none;stroke:#fff;stroke-width:7px;stroke-linecap:round;vector-effect:non-scaling-stroke}.lj .bred{display:none}
+[data-tema="nat"] .lj{filter:drop-shadow(0 0 18px #a45bc8aa)}
+.stop>.a-w{position:relative;z-index:3;pointer-events:none}.stop>.a-w :is(a,button,input,form){pointer-events:auto}.stop .scene{position:relative;z-index:2}
+.a-side .stop h2{font:700 clamp(42px,5.4vw,76px)/1.02 var(--a-serif);letter-spacing:-.024em;margin-left:-.02em}.stop .a-knap{margin-top:26px}
+.foerst h1{font:700 clamp(50px,14.6vw,64px)/1 var(--a-serif);letter-spacing:-.028em;margin-left:-.02em;padding-top:18px}.foerst h1 span{display:block;white-space:nowrap}
+.a-side .foerst .a-knap{margin:0}.knapper{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 24px}
+/* Telefon */
+.foerst .scene{height:748px;margin-top:20px;padding:0}.foerst .pc{--s:.5;position:absolute;left:max(24px,calc(50% - 180px));top:0}.foerst .tel{--s:.64;position:absolute;left:min(calc(100% - 286px),calc(50% - 60px));top:150px}
+.stop:not(.foerst){padding-top:72px}.stop:not(.foerst) .scene{display:flex;justify-content:center;padding-top:36px}.stop .tel{--s:.74}
+.naer .scene{height:720px}.naer .tel{position:absolute;top:52px}.naer .tel.moerk{left:calc(50% - 230px);--s:.68}.naer .tel.lys{left:calc(50% - 72px);top:120px;--s:.72}
+.gadefelt{max-width:520px;margin-top:26px}.gadefelt>div{display:flex;gap:8px}.a-side .gs-liste{padding:8px}.gadefelt input{flex:1;min-width:0;min-height:56px;padding:0 24px;border:0;border-radius:99px;background:var(--flade);color:var(--blaek);font:400 18px/1.2 var(--a-sans)}.gadefelt input::placeholder{color:var(--daempet);opacity:1}.a-side .gadefelt .a-knap{min-height:56px;margin:0}
 .ring{position:absolute;aspect-ratio:1;translate:-50% -50%;border:1.5px solid var(--blaek);border-radius:50%;background:color-mix(in srgb,var(--blaek) 7%,transparent)}
-.debat{width:100%;margin-top:-6px!important}.debat li+li{border-top:1px solid var(--streg)}.debat a{display:flex;align-items:baseline;justify-content:space-between;padding:13px 0;font:600 clamp(22px,2.2vw,27px)/1.25 var(--a-serif)}.debat .a-ikon{width:18px;height:18px;align-self:center;color:var(--daempet);stroke-width:2.4}@media(hover:hover){.debat a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}}
-@media (prefers-reduced-motion:no-preference){.trio .skaerm{animation:op .9s cubic-bezier(.2,.8,.2,1) both}.trio .penge{animation-delay:.09s}.trio .sted{animation-delay:.18s}@keyframes op{from{opacity:0;transform:translateY(70px)}}}
-.del{padding-top:104px}.del>.a-titel{margin-bottom:32px}.a-side .a-titel{font-size:clamp(38px,5vw,60px);line-height:1.04;letter-spacing:-.022em}
-.gadefelt{max-width:560px;margin-bottom:28px}.gadefelt>div{display:flex;gap:8px}.a-side .gs-liste{padding:8px}.gadefelt input{flex:1;min-width:0;min-height:56px;padding:0 24px;border:0;border-radius:99px;background:var(--flade);color:var(--blaek);font:400 18px/1.2 var(--a-sans)}.gadefelt input::placeholder{color:var(--daempet);opacity:1}.a-side .gadefelt .a-knap{min-height:56px}
-.naerkort{position:relative;aspect-ratio:16/10;border-radius:34px 34px 34px 6px;overflow:hidden;background:var(--flade)}.naerkort>picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lag .her{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--bund);box-shadow:0 0 0 2px var(--blaek),0 6px 16px #0003}.lag .her svg{width:20px;height:20px}
-.lag .p{position:absolute;translate:-50% -50%;width:13px;height:13px;border-radius:50%;background:var(--blaek);box-shadow:0 0 0 2.5px var(--bund)}
-.naerkort .lag{position:absolute;inset:0}.lag .b{width:11px;height:11px;border-radius:2px;rotate:45deg;background:var(--daempet)}@media(max-width:759px){.naerkort{aspect-ratio:4/5}.naerkort .lag,.naerkort>picture img{inset:0 auto 0 50%;width:200%;translate:-41% 0;position:absolute;height:auto;aspect-ratio:16/10}.naerkort>picture img,.naerkort .lag{height:100%;width:auto;max-width:none!important}}.naerliste{display:grid;gap:10px;margin-top:10px!important}.naerliste a{display:flex;flex-direction:column;gap:6px;height:100%;padding:18px 20px 20px;background:var(--flade);border-radius:22px 22px 22px 5px}
-.par{display:grid;gap:16px}.kort{display:flex;flex-direction:column;align-items:flex-start;padding:30px 24px 26px;background:var(--flade);border-radius:32px 32px 32px 6px;min-width:0}
-.kort h2{font:700 clamp(32px,3.6vw,44px)/1.06 var(--a-serif);letter-spacing:-.02em;margin:0 0 26px}.kort .a-knap{margin-top:auto}.kort .bund{margin-top:auto;padding-top:28px}.kort .bund .a-raekke{display:block;font-size:20px;margin-bottom:5px}
+.lag .p{position:absolute;translate:-50% -50%;width:13px;height:13px;border-radius:50%;background:var(--blaek);box-shadow:0 0 0 2.5px var(--bund)}.lag .b{width:11px;height:11px;border-radius:2px;rotate:45deg;background:var(--daempet)}
+.emnevalg{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px!important}.a-side .emnevalg .a-pille{box-shadow:0 0 0 5px var(--bund)}
 .erhverv{margin-top:112px;overflow:hidden}.erhverv .a-w{display:grid;gap:44px;padding-block:72px}.erhverv .hent b{color:#F4F0E9}.erhverv .hent span span{color:#C9C3BA}.erhverv .gader img{left:50%;top:50%;translate:-50% -50%;min-width:100%;min-height:100%;width:auto;height:auto;object-fit:cover}
 .erhverv .gader::after{content:"";position:absolute;inset:0;background:linear-gradient(#0B0C1299,#0B0C1233 50%,#0B0C1299)}.erhverv .lyskort{padding:8px 22px}
-.valg{width:100%;margin:0 0 18px}.valg p:first-child{font:600 20px/1.3 var(--a-serif)}.valg div{display:flex;gap:8px;margin-top:14px}.a-side .valg .a-pille{flex:1;justify-content:center;min-height:52px;background:var(--bund);font-size:17px}.a-side .valg .a-pille[aria-pressed=true]{background:var(--blaek);color:var(--bund)}
-.svar{min-height:3em;margin-top:12px!important;font-size:15px;color:var(--daempet)}
-.plakat{width:min(230px,78%);height:auto;margin:4px auto 32px!important;box-shadow:0 14px 34px #0003}.sidst{padding-top:72px}
-@media(max-width:479px){.knapper{flex-direction:column}.stemmer .for>i{width:154px}}
-@media(min-width:760px){.foerst h1{white-space:nowrap;padding-top:8px;font-size:min(10.6vw,128px)}.linje{display:flex;align-items:center;justify-content:space-between}.linje .knapper{margin:30px 0 0}.linje .hent{margin-top:30px}
-.naerliste{grid-template-columns:repeat(3,1fr)}.naerliste a{padding:22px 24px 24px}}
-@media(min-width:900px){
-.trio{justify-content:center;gap:20px;height:600px;margin-top:44px;padding-bottom:0;overflow:hidden;mask:linear-gradient(#000 86%,transparent)}.trio .skaerm{width:360px}.trio .penge{order:-1;margin-top:36px}.trio .sted{margin-top:36px}.trio .popkort{bottom:236px}.trio .kortlag{inset:-180px 0 auto;height:800px}.trio .penge .kasse{height:396px!important}
-.del{padding-top:152px}.del>.a-titel{margin-bottom:44px}.par{grid-template-columns:1fr 1fr;gap:20px}.kort{padding:44px 40px 40px}.naerkort{aspect-ratio:1120/560}
-.erhverv{margin-top:160px}.erhverv .a-w{grid-template-columns:1fr 440px;gap:80px;align-items:center;padding-block:120px}.erhverv .lyskort{padding:12px 28px}
-#shop{display:grid;grid-template-columns:1fr 200px;grid-template-rows:auto 1fr auto;column-gap:24px;justify-items:start}#shop .plakat{grid-area:1/2/4/3;width:200px;margin:0!important;align-self:center}#shop .a-knap{align-self:end;grid-row:3}.sidst{padding-top:120px}}
+.ende{text-align:center}.ende .lj{height:230px}.ende>.a-w{padding-top:150px}.ende .ikonet{width:120px;height:120px;margin:0 auto 26px!important;border-radius:28px;box-shadow:0 24px 50px -14px #0e0f1466}.a-side .ende+.a-w{padding-top:96px}
+/* Computer: teksten på den ene side, telefonen på den anden, og hver telefon rækker ned over det næste afsnit */
+@media(min-width:900px){.lj .bred{display:inline}.lj .smal{display:none}
+.foerst{display:flow-root;min-height:clamp(700px,calc(100vh - 72px),860px)}.foerst h1{font-size:clamp(60px,5.9vw,92px);padding-top:clamp(24px,8vh,84px)}.knapper{margin:38px 0 34px}
+.foerst .scene{position:absolute;inset:0;height:auto;margin:0;padding:0}.foerst .pc{--s:.82;left:calc(50% - 26px);top:26px}.foerst .tel{--s:.76;left:min(calc(100% - 350px),calc(50% + 370px));top:150px}
+.stop:not(.foerst){padding:0;height:700px}.stop:not(.foerst)>.a-w{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:100%}
+.stop:not(.foerst) .scene{position:absolute;inset:0;margin:0;padding:0;display:block;height:auto}.stop .scene .tel{--s:.84;position:absolute;top:-10px}
+.a-side .hoejre>.a-w>*{margin-left:max(50%,calc(100% - 540px))}.hoejre .scene .tel{left:calc(50% - 500px)}.venstre>.a-w>*{width:min(50%,560px)}.venstre .scene .tel{left:calc(50% + 120px)}
+.stop.naer{height:780px}.naer .scene .tel.moerk{--s:.76;left:calc(50% - 20px);top:-20px}.naer .scene .tel.lys{--s:.84;left:calc(50% + 208px);top:44px}
+.stop.ende{height:auto;padding:0}.stop.ende>.a-w{display:block;padding-top:210px}.ende .lj{height:300px}.ende .ikonet{width:148px;height:148px;border-radius:34px}
+.erhverv{margin-top:160px}.erhverv .a-w{grid-template-columns:1fr 440px;gap:80px;align-items:center;padding-block:120px}.erhverv .lyskort{padding:12px 28px}}
+@media(min-width:900px) and (max-width:1160px){.foerst .pc{--s:.66}.foerst .tel{--s:.62;left:calc(100% - 290px)}.stop .scene .tel{--s:.74}.hoejre .scene .tel{left:24px}.naer .scene .tel.moerk{--s:.64;left:46%}.naer .scene .tel.lys{--s:.7;left:66%}}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>
 ${hoved("../", "./", [...(ERHVERV_AABEN ? [["Erhverv", "../erhverv.html"]] : []), ["Skoler", "../skoler.html"], ...(VIS_SHOP ? [["Shop", "#shop"]] : []), ["Log ind", "../min/"]])}
 <main id="indhold">
-<section class="foerst"><div class="a-w"><h1 id="rubrik">Hvad beslutter de <span>i København?</span></h1>
-<script>(function(){var h=document.getElementById("rubrik"),f=function(){if(innerWidth<760){h.style.fontSize="";return}h.style.fontSize="100px";h.style.fontSize=Math.floor(10000*h.parentNode.firstElementChild.clientWidth/h.scrollWidth*.985)/100+"px";var w=h.getBoundingClientRect().width,r=document.createRange();r.selectNodeContents(h);h.style.fontSize=Math.floor(100*parseFloat(h.style.fontSize)*w/r.getBoundingClientRect().width)/100+"px"};f();addEventListener("resize",f)})()</script>
-<div class="linje"><div class="knapper">${apps.avis ? `<a class="a-knap" href="${esc(apps.avis)}">Hent appen</a><a class="a-knap stille" href="../index.html">Læs på nettet</a>` : `<a class="a-knap" href="../index.html">Læs avisen</a><a class="a-knap stille" href="../vagt.html?fra=landing-mail#tilmeld">Få mandagsmailen</a>`}</div>${hent(apps, "avis", "../", "Sagsvagt")}</div></div>
-<div class="trio" tabindex="0" role="group" aria-label="Tre sider fra appen"><div class="skaerm for-an"><div class="ind"><h2>København</h2><p class="dato">${langDato(idag)}</p><div class="piller" aria-hidden="true"><span class="a-pille" aria-current="true">Til dig</span><span class="a-pille">Alt</span><span class="a-pille">Trafik og cykler</span><span class="a-pille">Boliger</span></div>${topsag(top, "../")}${sagsliste(naeste, "../")}</div>${faner("Avisen")}</div>
-<div class="skaerm moerk penge"><div class="ind"><h2>Kommunekassen</h2><p class="dato">${esc(k.tal)} kr. i ${k.aar}</p>${kassen(k)}</div>${faner("Avisen")}</div>
-<div class="skaerm sted" aria-hidden="true"><div class="kortlag">${naerbillede}${kortlag}</div>${kort[0] ? `<div class="popkort"><span class="a-emne">${esc(kort[0].sted)}</span><span class="a-raekke">${esc(kort[0].titel)}</span><span class="a-meta">${kortDato(kort[0].dato)}</span></div>` : ""}${faner("Nær dig")}</div></div></section>
+<section class="stop foerst">${linje(0, "M50 100 C50 78 104 74 96 48 S62 20 100 6")}<div class="a-w"><h1 id="rubrik"><span>Hvad </span><span>beslutter de </span><span>i København?</span></h1>
+<div class="knapper">${apps.avis ? `<a class="a-knap" href="${esc(apps.avis)}">Hent appen</a><a class="a-knap stille" href="../index.html">Læs på nettet</a>` : `<a class="a-knap" href="../index.html">Læs avisen</a><a class="a-knap stille" href="../vagt.html?fra=landing-mail#tilmeld">Få mandagsmailen</a>`}</div>${hent(apps, "avis", "../", "Sagsvagt")}</div>
+<div class="scene">${computer({ adresse: "sagsvagt.dk", drej: [7, -17, 3], ind: `<div class="nav"><img src="../assets/sagsvagt-ord-lys.svg" width="104" height="27" alt=""><span>Nær dig</span><span>Søg</span><span>Møder</span></div><div class="t1">København</div><p class="dato">${langDag(A.idag, A.idag)}</p><div class="piller"><span class="a-pille" aria-current="true">Alt</span>${Object.values(A.emner).slice(0, 9).map((n) => `<span class="a-pille">${esc(n)}</span>`).join("")}</div>${avisen}` })}
+${telefon({ k: "for-an lys", drej: [8, 17, -7], ind: `<div class="ind"><div class="t1">København</div><p class="dato">${langDato(idag)}</p><div class="piller"><span class="a-pille" aria-current="true">Til dig</span><span class="a-pille">Alt</span><span class="a-pille">Trafik og cykler</span><span class="a-pille">Boliger</span></div>${topsag(top, "../")}${sagsliste(naeste, "../")}</div>`, loeft: { stil: "top:192px;padding:20px;--ls:1.04", h: topsag(top, "../") } })}</div></section>
 
-<section class="a-w del"><h2 class="a-titel">Se, hvad der sker<br>på din gade</h2>
-<form class="gadefelt" data-gadesoeg data-rod="../" data-kbh="../index.html" role="search" novalidate><div><label class="a-skjult" for="gade-q">Din gade</label><input id="gade-q" type="text" placeholder="Skriv din gade" autocomplete="off" enterkeyhint="search" autocapitalize="words"><button class="a-knap" type="submit">Find</button></div></form>
-<div class="naerkort ind-paa" aria-hidden="true">${naerbillede}${kortlag}</div>
-<ul class="naerliste">${kort.map((s) => `<li><a href="../${esc(s.url)}"><span class="a-emne">${esc(s.sted)}</span><span class="a-raekke">${esc(s.titel)}</span><span class="a-meta">${kortDato(s.dato)}</span></a></li>`).join("")}</ul></section>
+<section class="stop hoejre">${linje(1, "M50 0 C50 20 14 16 12 46 S70 70 74 100")}<div class="a-w"><h2>Hvem stemte<br>for og imod?</h2><a class="a-knap stille" href="../${uenig.url}">Se, hvem der stemte hvad</a></div>
+<div class="scene">${telefon({ k: "moerk", drej: [9, 20, 8], ind: `<div class="ind uenige">${TILBAGE}<div class="t1">Her var de uenige</div>${uenige.map((s) => uenighed(s, kortDato(s.d))).join("")}</div>`, loeft: { k: "lyst", stil: "top:184px;padding:2px 0 6px;--ls:1.07", h: uenighed(uenige[0], kortDato(uenige[0].d)) } })}</div></section>
 
-<section class="a-w del"><div class="par">
-<article class="kort ind-paa"><h2>Hvem stemte for, og hvem stemte imod?</h2><div class="stemmer" role="img" aria-label="${uenig.tal.for} for, ${uenig.tal.imod} imod"><div class="for"><b>${uenig.tal.for}<small>for</small></b><i>${prikker(uenig.tal.for)}</i></div><div class="imod"><b>${uenig.tal.imod}<small>imod</small></b><i>${prikker(uenig.tal.imod)}</i></div></div>
-<a class="bund" href="../${uenig.url}"><span class="a-raekke">${esc(uenig.t)}</span><span class="a-meta">${udfaldKort(uenig)} ${kortDato(uenig.dato)}</span></a></article>
-<article class="kort ind-paa"><h2>Klar til debatten?</h2><ul class="debat">${debat.map(([navn, s]) => `<li><a href="../emne/${s}.html">${navn}${appIkon("videre")}</a></li>`).join("")}</ul></article></div></section>
+<section class="stop venstre naer">${linje(2, "M74 0 C78 24 96 30 88 54 S30 74 26 100")}<div class="a-w"><h2>Se, hvad der<br>sker nær dig</h2>
+<form class="gadefelt" data-gadesoeg data-rod="../" data-kbh="../index.html" role="search" novalidate><div><label class="a-skjult" for="gade-q">Din gade</label><input id="gade-q" type="text" placeholder="Skriv din gade" autocomplete="off" enterkeyhint="search" autocapitalize="words"><button class="a-knap" type="submit">Find</button></div></form></div>
+<div class="scene">${["moerk", "lys"].map((n, i) => telefon({ k: `nd ${n}`, fane: "Nær dig", drej: i ? [7, -20, 5] : [7, 18, -5], ind: `<div class="kortlag"><img src="../assets/landing/naer-${n}.webp" width="${u.W}" height="${u.H}" loading="lazy" alt="">${kortlag}</div><span class="adr">${appIkon("sted")}Nørrebrogade</span>${kort[i] ? `<div class="pop"><span class="a-emne">${esc(kort[i].sted)}</span><span class="a-raekke">${esc(kort[i].titel)}</span><span class="a-meta">${kortDato(kort[i].dato)}</span></div>` : ""}` })).join("")}</div></section>
+
+<section class="stop hoejre">${linje(3, "M26 0 C22 26 8 30 14 56 S66 74 70 100")}<div class="a-w"><h2>Hele sagen,<br>kort fortalt</h2><a class="a-knap stille" href="../${kortfortalt.url}">Læs sagen</a></div>
+<div class="scene">${telefon({ k: "lys sagen", drej: [7, 14, -4], ind: `<div class="ind"><img class="foto" src="../${kortfortalt.b}" width="640" height="360" loading="lazy" alt="">${/^assets\/fotos\//.test(kortfortalt.b) ? `<span class="a-emne">Foto: Sagsvagt</span>` : ""}${meta(kortfortalt, [`${udfaldKort(kortfortalt)} ${kortDato(kortfortalt.dato)}`])}<span class="a-forside">${esc(kortfortalt.t)}</span></div>`, loeft: { k: "lyst kf3", stil: "bottom:92px;--ls:1.08", h: `<h3>Kort fortalt${AI}</h3>${fortalt.slice(0, 2).map((p) => `<p>${esc(p)}</p>`).join("")}` } })}</div></section>
+
+<section class="stop venstre">${linje(4, "M70 0 C74 24 96 26 90 52 S32 72 28 100")}<div class="a-w"><h2>Alt om ét emne<br>på én side</h2><div class="emnevalg">${debat.map(([navn, s]) => `<a class="a-pille" href="../emne/${s}.html">${navn}</a>`).join("")}</div></div>
+<div class="scene">${telefon({ k: "moerk emnet", fane: "Søg", drej: [9, -19, 8], ind: `<div class="ind">${TILBAGE}<div style="height:216px"></div>${emne.svar.map((x) => `<div class="sv"><b>${esc(x.q)}</b><p>${esc(x.a)}</p></div>`).join("")}</div>`, loeft: { k: "farvet", stil: "top:124px;--ls:1.12", h: `<div class="t1">${esc(emne.h1)}</div><span class="flg">Følg emnet</span>` } })}</div></section>
+
+<section class="stop hoejre">${linje(5, "M28 0 C24 26 8 28 12 54 S50 74 50 100")}<div class="a-w"><h2>Her går byens<br>penge hen</h2><a class="a-knap stille" href="../kommunekassen.html">Åbn kommunekassen</a></div>
+<div class="scene">${telefon({ k: "lys", drej: [9, 19, -8], ind: `<div class="ind">${TILBAGE}<div class="t1">Kommunekassen</div><p class="dato">${esc(k.tal)} kr. i ${k.aar}</p><div class="piller"><span class="a-pille" aria-current="true">Går til</span><span class="a-pille">Kommer fra</span></div>${kassen(k)}</div>`, loeft: { stil: "top:256px;left:32px;right:32px;height:250px;--ls:1.06;display:grid", h: kassen(k, "ud", true) } })}</div></section>
 
 ${ERHVERV_AABEN ? `<section class="nat erhverv" id="erhverv"><div class="gader"><img src="../assets/erhverv/gader-nat.webp" width="${UDSNIT.erhverv.W}" height="${UDSNIT.erhverv.H}" loading="lazy" alt=""></div><div class="a-w"><div><h2 class="a-titel">Projekterne, før de kommer i udbud</h2><div class="knapper"><a class="a-knap" href="../erhverv.html">Til virksomheder</a></div>${hent(apps, "erhverv", "../", "Sagsvagt Erhverv")}</div>
 <div class="lyskort ind-paa">${erhverv.map((p) => projekt(p, "../")).join("")}</div></div></section>` : ""}
 
-<section class="a-w del"><div class="par">
-<article class="kort" id="skole"><h2>Hold byrådsmøde i klassen</h2>
-<div class="valg"><p id="sp">Skal metroen forlænges?</p><div role="group" aria-labelledby="sp"><button class="a-pille" type="button" aria-pressed="false" data-s="Godt. Find nu det bedste argument imod.">Ja</button><button class="a-pille" type="button" aria-pressed="false" data-s="Godt. Find nu det bedste argument for.">Nej</button></div><p class="svar" role="status"></p></div>
-<a class="a-knap stille" href="../skoler.html">Til skoler</a></article>
-${VIS_SHOP ? `<article class="kort" id="shop"><h2>Din by på væggen</h2><img class="plakat" src="../assets/shop/kommuneplakat-koebenhavn-lys.webp" width="800" height="1120" loading="lazy" alt="Plakat, hvor politikernes navne danner København"><a class="a-knap stille" href="../shop/">Se plakaten</a></article>` : ""}
-</div></section>
-<section class="a-w sidst">${raekker([["Kommunekassen", "../kommunekassen.html"], ["Bjarvik: pengene bag byen", "../bjarvik.html"], ["Sager på din egen hjemmeside", "../boks.html"], ["Priser", "../priser.html"], ["Om Sagsvagt", "../om.html"]])}</section></main>
+<section class="stop ende">${linje(6, "M50 0 V100")}<div class="a-w"><img class="ikonet" src="../assets/landing/ikon-avis.png" width="148" height="148" loading="lazy" alt=""><h2>${apps.avis ? "Få avisen<br>på din iPhone" : "Snart på<br>din iPhone"}</h2><a class="a-knap" href="${apps.avis ? esc(apps.avis) : "../index.html"}">${apps.avis ? "Hent appen" : "Læs dagens avis"}</a></div></section>
+<section class="a-w">${raekker([["Til skoler: Hold byrådsmøde i klassen", "../skoler.html"], ["Bjarvik: pengene bag byen", "../bjarvik.html"], ["Sager på din egen hjemmeside", "../boks.html"], ...(VIS_SHOP ? [["Din by på væggen", "../shop/"]] : []), ["Priser", "../priser.html"], ["Om Sagsvagt", "../om.html"]])}</section></main>
 <footer class="a-w a-fod"><img class="maerke" src="../assets/landing/maerke.svg" width="36" height="44" alt=""><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Resuméer og overskrifter er skrevet med hjælp fra AI. <a href="../privatliv.html" style="text-decoration:underline">Privatliv</a><br>CVR 46841514. Kort © OpenStreetMap/ODbL</p></footer>
-<script>(function(){var k=document.querySelectorAll(".valg button");k.forEach(function(x){x.addEventListener("click",function(){k.forEach(function(y){y.setAttribute("aria-pressed",y===x)});document.querySelector(".svar").textContent=x.dataset.s})})})()</script></body></html>
+</body></html>
 `;
   if (LANDING) { // i roden: samme side med stier uden ../
     await rm(join(ROD, "landing"), { recursive: true, force: true }); await writeFile(join(ROD, "start.html"), side.replaceAll('"../', '"').replaceAll(", ../", ", "));

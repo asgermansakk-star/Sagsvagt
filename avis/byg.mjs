@@ -1218,10 +1218,10 @@ if(g.length)k.fitBounds(g,{padding:[24,24],maxZoom:14})}).catch(function(){var p
   console.log(`Billeder: ${Object.entries(BV.fordeling(alleSager)).map(([k, n]) => `${k} ${n}`).join(", ")}; billedlisten har ${billedliste.length} steder`);
   // Det nye design (avis/samlet.mjs) lægger sin forside og sine kommunesider oven på de gamle, når det er slået til i avis/samlet.json
   if (LIVE) await import("./samlet.mjs");
-  // Landingssiden viser dagens sager i appens design (avis/landing.mjs)
-  await bygLanding(IDAG);
   // Avisen som i appen (avis/avisen.mjs) afløser forsiden fra avis/samlet.mjs
   if (APPAVIS) await bygAvisen(IDAG, { slug });
+  // Landingssiden viser dagens avis på en computer og appen på telefoner (avis/landing.mjs), så den kommer efter avisen
+  await bygLanding(IDAG);
   // Kommunekassen: hvor pengene kommer fra, hvad de går til, og hvad kommunen køber (avis/kommunekassen.mjs)
   await bygKommunekassen(IDAG);
   console.log(`Byggede forside, ${sager.length} sager, ${udvalg.length} udvalg, ${lokal.length} bydele, ${Object.keys(EMNER).length} emner, ${antalBokse} bokse`);

@@ -1,0 +1,49 @@
+/* Telefoner og skærme på landingssiden, sat op som billederne i App Store (Asger 27/12-2026: "Gerne på samme måde som appen vises i
+   app store"). Tegnet i CSS-3D med dagens rigtige sager i, så de altid er nye og skarpe. --s er størrelsen, --rx/--ry/--rz er drejningen.
+   Skærmen er 390 bred, som på telefonen. .loeft er det, der er løftet ud af skærmen. HTML'en skrives af avis/telefon.mjs. */
+.tel,.pc{position:relative;flex:none;width:calc(var(--w)*var(--s)*1px);height:calc(var(--h)*var(--s)*1px);perspective:1500px;-webkit-user-select:none;user-select:none}
+.tel{--w:414;--h:872;--r:67px;--s:.84}.pc{--w:1204;--h:784;--r:30px;--s:.8;perspective:2400px}
+.tel .z,.pc .z,.tel .k,.pc .k{position:absolute;left:0;top:0;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform-style:preserve-3d}
+.tel .z,.pc .z{transform-origin:0 0;transform:scale3d(var(--s),var(--s),var(--s))}
+.tel .k,.pc .k{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotateZ(var(--rz,0deg))}
+.k>.lag3{position:absolute;inset:0;border-radius:var(--r);background:#3B3B44}.k>.lag3:nth-child(1){transform:translateZ(-34px);background:#24242B;box-shadow:0 60px 90px 10px #0e0f1445}.k>.lag3:nth-child(2){transform:translateZ(-28px);background:#5C5C68}.k>.lag3:nth-child(3){transform:translateZ(-22px);background:#83838F}.k>.lag3:nth-child(4){transform:translateZ(-16px);background:#8E8E9B}.k>.lag3:nth-child(5){transform:translateZ(-10px);background:#74747F}.k>.lag3:nth-child(6){transform:translateZ(-5px);background:#4A4A54}
+.k>.lag3:nth-child(7){transform:none;background:#050507;box-shadow:inset 0 0 0 1.5px #9A9AA6,inset 0 0 0 3px #3A3A42}
+.pc .lag3:nth-child(-n+2){display:none}.pc .lag3:nth-child(3){box-shadow:0 60px 110px 0 #0e0f1440}
+.k>.sk{position:absolute;inset:12px;border-radius:55px;overflow:hidden;background:var(--bund);color:var(--blaek);transform:translateZ(1px);font:400 17px/1.5 var(--a-sans)}.pc .k>.sk{border-radius:20px}
+.tel,.pc,.tel.lys{--bund:#F4F0E9;--flade:#E9E2D6;--blaek:#0E0F14;--daempet:#5A565B;--streg:#CFC7B9}.tel.moerk{--bund:#0E0F14;--flade:#1C1D25;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}
+.sk>.oe{position:absolute;z-index:4;left:50%;top:11px;width:110px;height:32px;margin-left:-55px;border-radius:99px;background:#000}
+.sk>.stat{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;padding:17px 27px 0 42px;font:600 16px/1.25 var(--a-sans)}.sk>.stat svg{width:72px;height:20px;fill:currentColor}
+.sk>.ind{position:absolute;inset:60px 0 0;padding:0 20px}
+.sk .t1{font:700 32px/1.12 var(--a-serif);letter-spacing:-.02em}.a-side .sk .dato{margin-top:4px;font-size:15px;color:var(--daempet)}
+.sk .piller{display:flex;gap:8px;margin:14px -20px 14px 0;overflow:hidden}.a-side .sk .a-pille{flex:none;min-height:34px;padding:0 14px;font-size:14px}
+.sk .tilbage{display:grid;place-items:center;width:42px;height:42px;margin-bottom:12px;border-radius:50%;background:color-mix(in srgb,var(--blaek) 9%,transparent)}.sk .tilbage .a-ikon{width:20px;height:20px;rotate:180deg;stroke-width:2.2}
+.tel .a-top-sag{padding-bottom:14px}.tel .a-forside{font-size:25px;text-wrap:wrap}.tel .a-sager{border-top:1px solid var(--streg);padding-top:22px}
+.sk .faner{inset:auto 14px 16px;-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bund) 94%,transparent)}
+/* Løftet ud af skærmen */
+.k>.loeft{position:absolute;left:12px;right:12px;background:var(--bund);color:var(--blaek);border-radius:28px 28px 28px 7px;box-shadow:0 26px 50px #0e0f1452,0 0 0 .75px #80808c38;transform:translateZ(var(--lz,64px)) scale(var(--ls,1.05));font:400 17px/1.5 var(--a-sans)}
+.k>.loeft.lyst{--bund:#FBF8F2;--flade:#E9E2D6;--blaek:#0E0F14;--daempet:#5A565B;--streg:#CFC7B9}
+
+/* De enkelte sider i appen */
+.uenig{padding:16px 20px}.uenig .a-raekke{display:block;font-size:18px}.uenig .a-meta{margin-top:6px}.uenige .uenig{margin-inline:-20px}.uenige .uenig+.uenig::before{content:"";display:block;height:1px;margin-bottom:16px;translate:0 -16px;background:var(--streg)}
+.uenige .t1{margin-bottom:20px}.uenige .uenig:nth-of-type(2){margin-bottom:24px}.uenig .st{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin-top:12px;font-size:15px}.uenig .st b{font-size:18px;font-weight:600}.uenig .st i{display:grid;grid-template-columns:repeat(10,7px);gap:3px;margin-top:8px}.uenig .st i i{width:7px;height:7px;margin:0;border-radius:50%;background:var(--blaek)}.uenig .st .nej i i{background:none;box-shadow:inset 0 0 0 1.5px var(--blaek)}
+.nd .sk .kortlag{position:absolute;inset:0}.nd .kortlag>img{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;translate:-37.5% 0}.nd .kortlag .lag{position:absolute;top:0;left:0;height:100%;aspect-ratio:16/10;translate:-37.5% 0}
+.nd .adr{position:absolute;z-index:2;left:50%;top:66px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:var(--bund);font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 6px 20px #0e0f1422}
+.nd .pop{position:absolute;z-index:2;inset:auto 14px 96px;display:flex;flex-direction:column;gap:5px;padding:16px 18px 18px;border-radius:22px 22px 22px 5px;background:var(--bund);box-shadow:0 14px 34px #0e0f1426}
+.sagen .foto{display:block;width:calc(100% + 40px);max-width:none!important;height:196px;margin:0 -20px 14px;object-fit:cover}.sagen .a-meta{font-size:15px;color:var(--blaek);font-weight:600;margin-top:6px}.sagen .a-forside{display:block;margin-top:12px;font-size:28px}
+.kf3{padding:18px 20px 20px}.kf3 h3{display:flex;justify-content:space-between;align-items:center;font:600 21px/1.25 var(--a-serif)}.kf3 h3 small{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--a-sans);color:var(--daempet)}.kf3 h3 small .a-ikon{width:15px;height:15px}.a-side .kf3 p{margin-top:9px;font-size:16px;line-height:1.45}
+.k>.loeft.farvet{background:var(--glidende);color:#fff;padding:24px 22px;left:30px;right:30px}.farvet .t1{font:700 31px/1.1 var(--a-serif);letter-spacing:-.02em}.a-side .farvet p{margin-top:8px;font-size:15px;font-weight:600}.farvet .flg{display:inline-flex;margin-top:18px;padding:11px 18px;border-radius:99px;background:#F4F0E9;color:#0E0F14;font-size:15px;font-weight:600}
+.emnet .sv{padding-top:18px}.emnet .sv b{display:block;font:600 20px/1.25 var(--a-serif)}.a-side .emnet .sv p{margin-top:5px;font-size:16px;line-height:1.45}
+.sk .kasse{height:590px}.loeft .kasse{border-radius:28px 28px 28px 7px}.loeft .kasse b{font-size:27px}.sk .kasse b{font-size:27px}.sk .kasse .lille b{font-size:13px}
+
+/* Avisen på computeren */
+.pc .bar{display:flex;align-items:center;gap:9px;height:46px;padding:0 20px;border-bottom:1px solid var(--streg);background:var(--flade)}.pc .bar i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--blaek) 18%,transparent)}.pc .bar span{margin:0 auto;translate:-30px 0;padding:5px 90px;border-radius:99px;background:var(--bund);font-size:14px;font-weight:600}
+.pc .in{padding:20px 60px}.pc .nav{display:flex;align-items:center;gap:26px;margin-bottom:22px;font-size:15px;font-weight:600}.pc .nav img{height:27px;width:auto;margin-right:auto}
+.pc .t1{font-size:46px}.pc .piller{margin:16px -60px 22px 0}.a-side .pc .piller .a-pille{min-height:42px;padding:0 18px;font-size:15px}
+.pc .av-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:start}.pc .av-top .a-forside{font-size:38px;line-height:1.1}.pc .av-top .a-sager .a-sag:first-child{padding-top:0}
+
+/* Løftet kommer op af skærmen, og telefonen drejer på plads, når man ruller. Kun hvor browseren selv kan, og aldrig når man har bedt om ro */
+@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+  .stop .tel{view-timeline:--tel block}.stop .tel .k{animation:tel-drej linear both;animation-timeline:--tel;animation-range:entry 0% cover 50%}.stop .tel .loeft{animation:tel-loeft linear both;animation-timeline:--tel;animation-range:cover 26% cover 48%}
+  @keyframes tel-drej{from{transform:rotateX(calc(var(--rx) + 14deg)) rotateY(calc(var(--ry)*1.7)) rotateZ(calc(var(--rz)*1.25))}}
+  @keyframes tel-loeft{from{transform:translateZ(2px) scale(1);box-shadow:0 0 0 #0e0f1400}}
+}}
