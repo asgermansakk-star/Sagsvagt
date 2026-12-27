@@ -485,7 +485,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $lancer = mm_lancering($idag);
     if ($lancer) $emne = 'Den nye Sagsvagt er her · ' . $emne;
     $top = $v['besluttet'][0] ?? $v['kommer'][0] ?? null;
-    $preheader = $top ? $top['t'] . ($nB + $nK > 1 ? ' og ' . ($nB + $nK - 1) . ' sager mere' : '') . '.' : 'Der er ingen nye sager om dine emner i denne uge.';
+    $preheader = $top ? $top['t'] . ($nB + $nK > 1 ? ' og ' . ($nB + $nK === 2 ? 'én sag' : ($nB + $nK - 1) . ' sager') . ' mere' : '') . '.' : 'Der er ingen nye sager om dine emner i denne uge.';
 
     $stemmer = fn($s) => !empty($s['tal']['undlod']) ? ' <b style="white-space:nowrap;">' . $s['tal']['undlod'] . ' undlod.</b>' : '';
     // Afstemningen som bjælke, neutral som på sitet: for i blokkens tekstfarve, imod i sten, undlod i stregfarven

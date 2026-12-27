@@ -2105,7 +2105,7 @@ function kortHtml(o, s, esc, skjult, rod) {
     const medMine = moeder.filter((m) => m.mine.length), andre = moeder.filter((m) => !m.mine.length);
     $("#kommer").innerHTML = !moeder.length ? tom(FLERE ? "Kommunerne har ikke offentliggjort dagsordener til kommende møder endnu." : "Kommunen har ikke offentliggjort dagsordener til kommende møder endnu.")
       : (medMine.length ? medMine.slice(0, 3).map((m) => `<div class="m-moede" data-dato="${m.dato}"><p class="dag">${esc(stor(dato(m.dato, { weekday: "long", day: "numeric", month: "long" })))}</p>`
-          + `<p class="m-u"><b>${esc(hvor(m.u, FLERE && m.kn))}</b> · ${m.n} punkter, ${m.mine.length} om dine emner · <a href="${esc(m.url)}" rel="nofollow">Dagsordenen</a></p>`
+          + `<p class="m-u"><b>${esc(hvor(m.u, FLERE && m.kn))}</b> · ${m.n} ${m.n === 1 ? "punkt" : "punkter"}, ${m.mine.length} om dine emner · <a href="${esc(m.url)}" rel="nofollow">Dagsordenen</a></p>`
           + `${m.mine.slice(0, 2).map((s) => kortet(s, "mini")).join("")}</div>`).join("")
         : tom("Ingen af de kommende møder har sager om dine emner."))
       + (andre.length ? `<p class="m-andre">${medMine.length ? "Andre møder" : "Kommende møder"}: ${andre.map((m) => `<a href="${esc(m.url)}" rel="nofollow">${esc(hvor(m.u, FLERE && m.kn))}, ${esc(kort(m.dato))}</a>`).join(" · ")}</p>` : "");
@@ -2147,8 +2147,8 @@ function kortHtml(o, s, esc, skjult, rod) {
       const punkter = moeder.filter((m) => m.dato === iso).reduce((a, m) => a + (m.n || 0), 0);
       const dine = kommende.filter((s) => s.dato === iso).length;
       const lang = stor(dato(iso, { weekday: "long", day: "numeric", month: "long" }));
-      return `<button type="button" data-dag="${iso}" aria-pressed="${iso === valgtDag}" aria-label="${esc(`${lang}: ${punkter ? `${punkter} punkter på dagsordenen` : "ingen møder"}${dine ? `, ${dine} om dine emner` : ""}`)}">`
-        + `<small>${esc(dato(iso, { weekday: "short" }).replace(".", ""))}</small><b>${dag(iso).getUTCDate()}</b><i>${punkter ? `${punkter} punkter` : "Ingen møder"}</i>${dine ? `<em aria-hidden="true">${dine}</em>` : ""}</button>`;
+      return `<button type="button" data-dag="${iso}" aria-pressed="${iso === valgtDag}" aria-label="${esc(`${lang}: ${punkter ? `${punkter} ${punkter === 1 ? "punkt" : "punkter"} på dagsordenen` : "ingen møder"}${dine ? `, ${dine} om dine emner` : ""}`)}">`
+        + `<small>${esc(dato(iso, { weekday: "short" }).replace(".", ""))}</small><b>${dag(iso).getUTCDate()}</b><i>${punkter ? `${punkter} ${punkter === 1 ? "punkt" : "punkter"}` : "Ingen møder"}</i>${dine ? `<em aria-hidden="true">${dine}</em>` : ""}</button>`;
     }).join("");
     const iAlt = dage.reduce((a, iso) => a + kommende.filter((s) => s.dato === iso).length, 0);
     $("#ugen-note").textContent = iAlt ? "" : "Ingen af de næste fem dages møder har sager om dine emner endnu.";
@@ -2248,7 +2248,7 @@ function kortHtml(o, s, esc, skjult, rod) {
     if (fane === "ord") liste = liste.filter((s) => s.m.ord.length);
     else if (fane !== "alle") liste = liste.filter((s) => s.m.emner.includes(fane));
     liste = liste.filter((s) => !s.r || q).sort((a, b) => b.dato.localeCompare(a.dato) || b.score - a.score);
-    $("#antal").textContent = q ? `${liste.length} sager matcher "${soeg.trim()}"` : `${liste.length} sager`;
+    $("#antal").textContent = `${liste.length} ${liste.length === 1 ? "sag" : "sager"}${q ? ` matcher "${soeg.trim()}"` : ""}`;
     $("#liste").innerHTML = liste.length
       ? liste.slice(0, vist).map((s) => `<li>${billedeLink(s)}<div>${kicker(s)}<h3 class="hl"><a href="${link(s)}" data-laes="${esc(s.id)}">${esc(s.t)}</a></h3>${tags(s)}</div>${handl(s)}</li>`).join("")
       : `<li>${q ? tomTilstand("soeg", "Ingen sager matcher søgningen.", { tekst: "Ryd søgningen", attr: 'href="#sager" data-ryd' })

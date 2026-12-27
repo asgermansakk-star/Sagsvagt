@@ -68,7 +68,7 @@
     json("assets/gader.json").then(function (d) {
       var l = d.g.filter(function (x) { return ren(x[0]) === ren(g); }).sort(function (a, b) { return b[2] - a[2]; });
       if (l.length === 1) { location.replace(link(d.k[l[0][1]][0], l[0][0])); return; }
-      $("gade-antal").textContent = l.length ? g + " findes i " + l.length + " kommuner" : "Ingen sager om " + g + " endnu.";
+      $("gade-antal").textContent = l.length ? g + " findes i " + (l.length === 1 ? "én kommune" : l.length + " kommuner") : "Ingen sager om " + g + " endnu.";
       if (l.length) { $("gade-flere-h").textContent = "Vælg din kommune"; $("gade-flere-l").innerHTML = l.map(function (x) { return '<li><a href="' + esc(link(d.k[x[1]][0], x[0])) + '">' + esc(d.k[x[1]][1]) + ' <span class="antal">' + x[2] + "</span></a></li>"; }).join(""); $("gade-flere").hidden = false; }
       else foelg(g, "");
     }).catch(function () { $("gade-antal").textContent = "Sagerne kunne ikke hentes lige nu. Prøv igen om lidt."; });

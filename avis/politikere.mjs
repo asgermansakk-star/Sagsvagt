@@ -193,7 +193,7 @@ function oversigt(medlemmer, { forsamling, titel, rod, sti, aktiv, H }) {
       `<li data-navn="${H.esc(m.navn.toLowerCase())}"><a href="${m.slug}.html">${mini(m, rod, H)}<span class="pl-ln"><b>${H.esc(m.navn)}</b><small>${H.esc(stort(m.titel || m.kreds || (m.udvalg || [])[0] || forsamling))}</small></span></a></li>`).join("")}</ul></section>`;
   }).join("");
   return H.side({
-    titel: `${titel} – Sagsvagt`, beskrivelse: `Følg politikerne i ${forsamling} på Sagsvagt: ${medlemmer.length} medlemmer.`, sti, rod, aktiv,
+    titel: `${titel} – Sagsvagt`, beskrivelse: `Følg politikerne i ${forsamling} på Sagsvagt: ${medlemmer.length} ${medlemmer.length === 1 ? "medlem" : "medlemmer"}.`, sti, rod, aktiv,
     indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl pl-oversigt"><a class="pl-alle" href="${rod}politikere/">${PIL}Alle politikere</a><h1>${H.esc(titel)}</h1>
 <label class="pl-soeg"><span class="sr">Find en politiker</span><input type="search" placeholder="Find en politiker" autocomplete="off" enterkeyhint="search"></label>
 ${sekt}<p class="pl-tom" hidden>Ingen med det navn.</p>${listeKredit(medlemmer, H)}</div></div>
@@ -208,7 +208,7 @@ function samleside(samlet, H) {
     titel: "Politikere – Sagsvagt", beskrivelse: "Følg politikerne i Folketinget, Københavns Borgerrepræsentation og regionsrådene på Sagsvagt.", sti: "politikere/", rod, aktiv: "politikere",
     indhold: `${CSS(rod)}<div class="wrap"><div class="listing pl pl-oversigt"><h1>Politikere</h1>
 ${grupper.map(([g, l]) => `<section class="pl-gruppe">${l.length > 1 || g !== l[0].navn ? `<h2 class="rubrik">${H.esc(g)}</h2>` : ""}<ul class="pl-liste">${l.map((x) =>
-  `<li><a href="${rod}${x.sti}"><span class="pl-ln"><b>${H.esc(x.navn)}</b><small>${x.forsamling === "Borgerrepræsentationen" ? "Borgerrepræsentationen" /* listen har også stedfortrædere, så tallet passer ikke altid med de 55 pladser */ : `${x.forsamling ? `${H.esc(x.forsamling)} · ` : ""}${x.antal} medlemmer`}</small></span></a></li>`).join("")}</ul></section>`).join("")}
+  `<li><a href="${rod}${x.sti}"><span class="pl-ln"><b>${H.esc(x.navn)}</b><small>${x.forsamling === "Borgerrepræsentationen" ? "Borgerrepræsentationen" /* listen har også stedfortrædere, så tallet passer ikke altid med de 55 pladser */ : `${x.forsamling ? `${H.esc(x.forsamling)} · ` : ""}${x.antal} ${x.antal === 1 ? "medlem" : "medlemmer"}`}</small></span></a></li>`).join("")}</ul></section>`).join("")}
 </div></div>`,
   });
 }

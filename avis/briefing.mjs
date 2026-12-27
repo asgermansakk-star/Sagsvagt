@@ -99,7 +99,7 @@ body { background: #fff0; display: block; min-height: 0; }
     ${logo}
     <p class="rubrik">Mødebriefing</p>
     <h1>${esc(hvor(m.u))}</h1>
-    <p>${esc(datoTekst(m.dato).replace(/^./, (c) => c.toUpperCase()))} · ${m.n} punkter på dagsordenen · ${vigtige.length} gennemgået her</p>
+    <p>${esc(datoTekst(m.dato).replace(/^./, (c) => c.toUpperCase()))} · ${m.n} ${m.n === 1 ? "punkt" : "punkter"} på dagsordenen · ${vigtige.length} gennemgået her</p>
   </header>
   <ol class="b-indhold">${vigtige.map((s) => `<li><b>${nr(s)}</b>${esc(s.t)}</li>`).join("")}</ol>
   ${sektioner.join("\n")}

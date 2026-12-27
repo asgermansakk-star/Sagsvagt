@@ -123,7 +123,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
     const lukket = pause && !aaben;
     const indhold = lukket ? `<div class="wrap"><div class="listing kommune-side lukket">
   <h1>Sagsvagt er lukket i ${esc(k.navn)} for en tid</h1>
-  <p class="intro">Undskyld. Vi gør avisen færdig i København først, og snart åbner den i kommunerne igen.</p>
+  <p class="intro">Undskyld. Vi gør avisen færdig i København først, og snart åbner den i de andre kommuner igen.</p>
   <p class="knapper"><a class="btn" href="${tilmeld(k)}">Få besked, når ${esc(k.navn)} åbner</a> <a class="btn sek" href="../index.html">Læs avisen fra København</a></p>
   <p class="egne">Du kan imens læse dagsordenerne hos ${esc(k.kommune)}: <a href="${esc(k.web)}" rel="nofollow">${esc(domaene(k.web))}</a></p>
 </div></div>${stil}` : egen ? egen.gammel
@@ -165,7 +165,7 @@ export async function bygKommuner({ sager, andre = [], alle = [], soegValg = [],
     sti: "kommune/", rod: "../", aktiv: "kommune",
     indhold: `<div class="wrap"><div class="listing kommune-side">
   <h1>${pause ? "Kun København er åben lige nu" : "Sagsvagt i din kommune"}</h1>
-  ${pause ? `<p class="intro">Undskyld. Vi gør avisen færdig i København først, og snart åbner den i kommunerne igen.</p>
+  ${pause ? `<p class="intro">Undskyld. Vi gør avisen færdig i København først, og snart åbner den i de andre kommuner igen.</p>
   <p class="knapper"><a class="btn" href="../index.html">Læs avisen fra København</a></p>` : ""}
   <section class="dine-k" id="dine-k" hidden><h2 class="region-h">Dine kommuner</h2><ul class="chips"></ul><p><a href="../min/#kommuner">Følg flere kommuner i Min avis</a></p></section>
   <label class="k-soeg"><span>Find din kommune</span><input type="search" id="k-soeg" placeholder="Skriv fx Aarhus eller Køge" autocomplete="off"></label>

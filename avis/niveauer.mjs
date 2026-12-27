@@ -204,7 +204,7 @@ ${sek("Beslutningsforslag", "ft-b", B, "Ingen beslutningsforslag endnu.")}
 ${hentetLinje({ hentet: sidstHentet(REGION_HENTET[r.slug], IDAG), hvem: r.kommune, web: "", esc })}
 ${raad.length ? `<h2 class="rubrik">Regionsrådet</h2>${flereListe(raad.map(linje))}` : ""}
 <h2 class="rubrik">${arkiv ? "Seneste sager" : "Alle sager"}</h2>${liste.length ? flereListe(liste.slice(0, SENESTE_MAX).map(linje)) : "<p>Ingen sager endnu.</p>"}
-${arkiv ? `<p class="region-arkiv"><a href="arkiv.html">Se alle ${liste.length} sager</a></p>` : ""}</div></div>`,
+${arkiv ? `<p class="region-arkiv"><a href="arkiv.html">${liste.length > 2 ? `Se alle ${liste.length} sager` : "Se alle sager"}</a></p>` : ""}</div></div>`,
     }));
     urls.push(`region/${r.sti}/`);
   }

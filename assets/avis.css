@@ -1139,7 +1139,7 @@ body form.boks-valg textarea { min-height: 128px; }
    Status-pillen og udvalget lå begge i gitterets første celle (pillen til højre, udvalget til venstre), så lange udvalgsnavne
    løb ind under pillen. Nu er overrubrikken én række, der brydes: pillen først, udvalget efter, og på telefonen på hver sin linje. */
 main > .wrap > .article > article > header > .kicker { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px 12px; grid-column: 1; grid-row: 1; margin: 0 0 14px; font-size: 0; }
-main > .wrap > .article > article > header > .kicker > .status { margin: 0 !important; flex: none; }
+main > .wrap > .article > article > header > .kicker > .status { margin: 0 !important; flex: none; align-self: center !important; }
 main > .wrap > .article > article > header > .kicker > a { margin: 0 !important; min-width: 0; font-size: var(--sekundaer); line-height: 1.35; text-wrap: balance; }
 main > .wrap > .article > article > header > .kicker > .frist-maerke { margin: 0; font: 600 .75rem/1.6 var(--rund); }
 /* De glidende kort har samme faste farver dag og nat */

@@ -251,7 +251,7 @@ export function lavMandagsmail({ data, profil = {}, idag, linkTil = (s) => s.k, 
   const dele = [nB && tal(nB, "beslutning", "beslutninger"), nK && `${tal(nK, "sag", "sager")} på vej`].filter(Boolean);
   const emne = dele.length ? `Uge ${uge}: ${dele.join(" og ")} om dine emner` : `Uge ${uge}: Ingen nye sager om dine emner`;
   const top = v.besluttet[0] || v.kommer[0];
-  const preheader = top ? `${top.t}${nB + nK > 1 ? ` og ${nB + nK - 1} sager mere` : ""}.` : "Der er ingen nye sager om dine emner i denne uge.";
+  const preheader = top ? `${top.t}${nB + nK > 1 ? ` og ${nB + nK === 2 ? "én sag" : `${nB + nK - 1} sager`} mere` : ""}.` : "Der er ingen nye sager om dine emner i denne uge.";
 
   // Stemmetallet står allerede i udfaldet ("med 50 stemmer mod 3"); vi tilføjer kun dem, der undlod
   const stemmer = (s) => (s.tal?.undlod ? ` <b style="white-space:nowrap;">${s.tal.undlod} undlod.</b>` : "");

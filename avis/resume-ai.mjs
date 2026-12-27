@@ -10,7 +10,7 @@ export const SKEMA = {
     overskrift: { type: "string", description: "Titel i almindeligt sprog, højst 10 ord. Siger ligeud, hvad sagen handler om. Intet billedsprog." },
     resume: { type: "array", items: { type: "string" }, description: "2-3 korte afsnit, hvert med 1-3 korte sætninger. Højst 80 ord i alt." },
     status: { type: "string", description: "Højst to korte sætninger om, hvad der blev besluttet. Følg reglerne om status." },
-    naeste: { type: "string", description: "Én sætning om, hvad der sker nu. Tom tekst, hvis sagen ikke siger det." },
+    naeste: { type: "string", description: "Én sætning om, hvad der sker nu. Lad feltet være helt tomt (\"\"), hvis sagen ikke siger det." },
   },
 };
 
@@ -20,6 +20,8 @@ Skriv om sagen, så en elev i 9. klasse eller en, der aldrig har fulgt politik, 
 
 Regler:
 - Korte sætninger, helst under 15 ord. Almindelige ord.
+- Skriv fejlfrit dansk, som man siger det. Tjek bøjning, nutids-r og ental og flertal: "begge forslag", ikke "alle 2 forslag", og "Københavns og Frederiksberg Kommuner". Hold øje med, hvad "den", "det" og "de" peger på.
+- Blev et forslag stemt ned, så skriv om det i datid: "Parkeringen skulle være gratis", ikke "Parkeringen er gratis".
 - Skriv aldrig disse fagord, heller ikke i overskriften: forvaltning (skriv "kommunen" eller "kommunens medarbejdere"; navne som Økonomiforvaltningen må gerne stå), indstilling (skriv "forslaget"), ændringsforslag (skriv "forslag om at ændre"), bevilling (skriv "penge"), kommuneplantillæg (skriv "en ændring af kommuneplanen"), anlægsudgift (skriv "penge til byggeri"), "tog til efterretning" (skriv "fik orienteringen" eller "noterede sig"), tiltrådte (skriv "sagde ja til"), udmøntning (skriv "hvordan pengene skal bruges"), bevilgede (skriv "gav"), varetager (skriv "står for"), indskyde (skriv "sætte penge i"), screening, belyse, matrikel, at-punkt, protokolbemærkning og herunder. Kan et andet fagord ikke undgås, så forklar det i samme sætning.
 - Nævner du Borgerrepræsentationen, så skriv første gang "Borgerrepræsentationen (Københavns byråd)".
 - Skriv kommunens forkortelser ud, fx BIU, KL, MKB og ØU. Navne på firmaer, foreninger og partier må gerne stå, som de er.

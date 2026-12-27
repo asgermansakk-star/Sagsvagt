@@ -246,7 +246,7 @@ export async function bygKalendere(moeder, h) {
     const d = m.dato.replace(/-/g, ""); const naeste = new Date(Date.UTC(+m.dato.slice(0, 4), +m.dato.slice(5, 7) - 1, +m.dato.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
     const punkter = m.sager.filter((s) => !s.rutine).map((s) => `• ${s.titel}`).join("\n");
     return ["BEGIN:VEVENT", `UID:${d}-${h.slug(m.udvalg)}@sagsvagt.dk`, `DTSTAMP:${d}T000000Z`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${naeste}`,
-      `SUMMARY:${icsTekst(`Møde: ${h.hvorNavn(m.udvalg)}`)}`, `DESCRIPTION:${icsTekst(`${m.antal} punkter på dagsordenen.\n${punkter}\n\nDagsordenen: ${m.url}`)}`, `URL:${m.url}`, "TRANSP:TRANSPARENT", "END:VEVENT"].map(fold).join("\r\n");
+      `SUMMARY:${icsTekst(`Møde: ${h.hvorNavn(m.udvalg)}`)}`, `DESCRIPTION:${icsTekst(`${m.antal} ${m.antal === 1 ? "punkt" : "punkter"} på dagsordenen.\n${punkter}\n\nDagsordenen: ${m.url}`)}`, `URL:${m.url}`, "TRANSP:TRANSPARENT", "END:VEVENT"].map(fold).join("\r\n");
   };
   const kalender = (navn, l) => ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sagsvagt//Møder//DA", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     fold(`X-WR-CALNAME:${icsTekst(navn)}`), "X-WR-TIMEZONE:Europe/Copenhagen", "REFRESH-INTERVAL;VALUE=DURATION:PT12H", ...l.map(begivenhed), "END:VCALENDAR"].join("\r\n") + "\r\n";

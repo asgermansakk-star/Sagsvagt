@@ -87,7 +87,7 @@ function billede(B, H) {
   };
   if (taet) afsnit("Tætteste afstemning", C.rosen, taet.t, `${taet.tal.for} for · ${taet.tal.imod} imod · ${hvor(taet.u)}`);
   if (top) afsnit("Ugens sag", C.lyng, top.t, `${kortUdfald(top)} · ${hvor(top.u)}`);
-  if (topEmne) { y += story ? 80 : 66; dele.push(tekst(M, y, 24, 700, C.rosen, "MEST PÅ DAGSORDENEN", 'letter-spacing="2.5"')); y += 52; dele.push(tekst(M, y, 40, 700, C.kalk, `${data.emner[topEmne].navn} · ${topEmneN} sager`, 'letter-spacing="-.8"')); }
+  if (topEmne) { y += story ? 80 : 66; dele.push(tekst(M, y, 24, 700, C.rosen, "MEST PÅ DAGSORDENEN", 'letter-spacing="2.5"')); y += 52; dele.push(tekst(M, y, 40, 700, C.kalk, `${data.emner[topEmne].navn} · ${topEmneN} ${topEmneN === 1 ? "sag" : "sager"}`, 'letter-spacing="-.8"')); }
   // Bund: opfordring
   const bundY = story ? H - 330 : H - 86;
   dele.push(`<rect x="${M}" y="${bundY - 46}" width="${maal("Få dine sager på mail · sagsvagt.dk", 30, 700) + 56}" height="68" rx="34" fill="${C.kalk}"/>`);
@@ -115,8 +115,8 @@ const opslag = `Ugen i tal, uge ${nr} (${periode})
 ${tal(besluttet.length)} beslutninger på ${moeder} møder i Borgerrepræsentationen, udvalgene og lokaludvalgene i København.
 ${taet ? `\nTætteste afstemning: ${taet.t} (${hvor(taet.u)}), ${taet.tal.for} for og ${taet.tal.imod} imod.` : ""}
 ${top ? `\nUgens sag: ${top.t} (${hvor(top.u)}). ${kortUdfald(top)}.` : ""}
-${topEmne ? `\nMest på dagsordenen: ${data.emner[topEmne].navn} med ${topEmneN} sager.` : ""}
-${naesteUge ? `\nOg ${naesteUge} sager er på vej de næste to uger.` : ""}
+${topEmne ? `\nMest på dagsordenen: ${data.emner[topEmne].navn} med ${topEmneN} ${topEmneN === 1 ? "sag" : "sager"}.` : ""}
+${naesteUge ? `\nOg ${naesteUge} ${naesteUge === 1 ? "sag" : "sager"} er på vej de næste to uger.` : ""}
 
 Få de sager, der handler om dine emner, på mail hver mandag. Gratis og partineutralt: sagsvagt.dk
 

@@ -41,7 +41,7 @@ export const PARTIER = {
   V: "Venstre", Æ: "Danmarksdemokraterne", Ø: "Enhedslisten", Å: "Alternativet",
 };
 // "Ø, F, A og V." → [{ b: "Ø", navn: "Enhedslisten" }, …]. Lokaludvalg stemmer ofte med personnavne, som vises som de er.
-export const deltagere = (tekst = "") => tekst.replace(/\.\s*$/, "").split(/[,;]\s*|\s+og\s+/).map((x) => x.trim().replace(/\.$/, "")).filter(Boolean)
+export const deltagere = (tekst = "") => tekst.replace(/\.\s*$/, "").split(/[,;]\s*(?:og\s+)?|\s+og\s+/).map((x) => x.trim().replace(/\.$/, "")).filter(Boolean)
   .map((x) => (x === "0" ? "O" : x)).map((x) => (/^[A-ZÆØÅ]$/.test(x) ? { b: x, navn: PARTIER[x] || x } : { navn: x }));
 // Stemmetal fra beslutningen: "med 37 stemmer mod 17. 1 undlod at stemme."
 // Rækkefølgen er ikke fast: Borgerrepræsentationen skriver "forkastet med 50 stemmer mod 3" (flertallet først),

@@ -27,10 +27,14 @@ export function resumeKandidater(kk, andre, resumeer, { fra, fraAlle, rutine }) 
   return [...kk.filter((s) => skal(s, fra)).sort(nyest), ...andre.filter((s) => skal(s, fraAlle)).sort(nyest)];
 }
 
+// "Udvalget anbefalede planen. Referatet viser ikke, hvad der blev besluttet." modsiger sig selv. Står der en beslutning, falder
+// den anden sætning væk; står den alene, bliver den (27/12-2026)
+export const udenModsigelse = (t = "") => t.replace(/(?<=\S[.!?]) Referatet viser ikke, hvad der blev besluttet(?: ud ?over det(?:te)?)?\.(?=\s|$)/, "").trim();
+
 export function medResume(s, resumeer) {
   const r = resumeer[s.id];
   if (resumeForaeldet(r, s) || !Array.isArray(r.resume) || !r.resume.length) return s;
-  return { ...s, resume: r.resume.map(retDobbelt), ...(r.status ? { resumeStatus: r.status } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.lavet ? { resumeLavet: String(r.lavet).slice(0, 10) } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: retDobbelt(r.overskrift.trim()) } : {}) };
+  return { ...s, resume: r.resume.map(retDobbelt), ...(r.status ? { resumeStatus: udenModsigelse(r.status) } : {}), ...(r.naeste ? { naeste: r.naeste } : {}), ...(r.lavet ? { resumeLavet: String(r.lavet).slice(0, 10) } : {}), ...(r.overskrift && !s.kommunensTitel ? { kommunensTitel: s.titel, titel: retDobbelt(r.overskrift.trim()) } : {}) };
 }
 
 export function resumeBoks(s, esc) {
