@@ -28,7 +28,7 @@
 .pl-ik.q{background:rgba(40,55,122,.1);color:var(--indigo)}.pl-ik.f{background:rgba(138,36,48,.1);color:var(--vin)}
 .pl-r .status{color:var(--indigo)}.pl-ik.f + div .status{color:var(--vin)}.pl-ik.s{background:rgba(14,15,20,.06);color:var(--muted)}.pl-ik.s + div .status{color:var(--muted)}
 @media (min-width:1000px){.pl-hero{margin-top:40px}}
-@media (prefers-color-scheme:dark){.pl-hero{box-shadow:inset 0 0 0 1px rgba(230,223,211,.1),0 30px 60px -36px rgba(0,0,0,.8)}}
+[data-tema="nat"] .pl-hero{box-shadow:inset 0 0 0 1px rgba(230,223,211,.1),0 30px 60px -36px rgba(0,0,0,.8)}
 :root.nat .pl-hero{box-shadow:inset 0 0 0 1px rgba(230,223,211,.1),0 30px 60px -36px rgba(0,0,0,.8)}
 @media (max-width:360px){.pl-parti{width:56px!important;height:56px!important}.pl-parti span{font-size:1.75rem!important}.pl h1{font-size:1.875rem!important}}
 @media (max-width:600px){.pl-top{gap:16px}.pl h1{font-size:2.25rem;line-height:1.05}.pl-hero{padding:24px 20px;border-radius:24px}.pl-top{gap:16px}.pl-parti{width:80px;height:80px}.pl-parti span{font-size:2.5rem}.pl-foelg{order:3;width:100%;justify-content:center;margin-top:8px}}
@@ -58,7 +58,7 @@
 .pl-ind{margin:6px 0 0;font-size:.9375rem;line-height:1.5;color:var(--tekst,inherit)}
 .pl-om{margin:8px 0 0;font-size:.875rem;color:var(--muted)}
 .pl-om a{color:inherit;font-weight:600;text-underline-offset:3px}
-@media (prefers-color-scheme:dark){.pl-ik.u{background:color-mix(in srgb,var(--p) 30%,transparent);color:color-mix(in srgb,var(--p) 45%,#fff)}.pl-ik.u + div .status{color:color-mix(in srgb,var(--p) 45%,#fff)}}
+[data-tema="nat"] .pl-ik.u{background:color-mix(in srgb,var(--p) 30%,transparent);color:color-mix(in srgb,var(--p) 45%,#fff)}[data-tema="nat"] .pl-ik.u + div .status{color:color-mix(in srgb,var(--p) 45%,#fff)}
 :root.nat .pl-ik.u{background:color-mix(in srgb,var(--p) 30%,transparent);color:color-mix(in srgb,var(--p) 45%,#fff)}
 :root.nat .pl-ik.u + div .status{color:color-mix(in srgb,var(--p) 45%,#fff)}
 /* Fra et parti i en afstemning (sag → #parti-x): partiet lander under sidehovedet og lyser kort op */

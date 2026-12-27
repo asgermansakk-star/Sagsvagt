@@ -9,6 +9,7 @@
 // med aktieanalyser i stil med JP's "Seneste podcasts" og "Vis flere" (gult = handling).
 // Logget ud viser forsiden vejene til Sæt Dagsordenen, Erhverv og shoppen. Logget ind kun dem, kontoen har valgt
 // (profil.dele fra api/mig.php, se api/_dele.php).
+import { TEMA, TEMA_KNAP } from "./tema.mjs";
 import { readFile, writeFile, mkdir, access, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { aktualitet, point, ranger, medNaerhed, slaaSammen } from "./aktualitet.mjs";
@@ -275,11 +276,11 @@ const HEAD = (rod, titel, klasse = "", { sti = "", forsiden = false, beskrivelse
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-${LIVE ? "" : '<meta name="robots" content="noindex">\n'}<script>${LIVE && forsiden ? `/* Links til tilmeldingen på forsiden (sagsvagt.dk/?fra=…#tilmeld) fra mails og opslag */(function t(e){if(location.hash==="#tilmeld")location.replace("/vagt.html"+location.search+location.hash);else if(!e)addEventListener("hashchange",t)})();` : ""}try{var r=document.documentElement;localStorage.getItem("sv-inde")?r.classList.add("inde"):r.classList.add("ude");var t=localStorage.getItem("sv-tema");if(t)r.dataset.tema=t;var k=JSON.parse(localStorage.getItem("svKommune")||"null");if(k&&k.s)r.classList.add("kendt");if(k&&k.s&&k.s!=="koebenhavn"&&/(?:forside-samlet|index)\\.html$|\\/$/.test(location.pathname)&&document.currentScript.closest("head")){r.classList.add("skifter");setTimeout(function(){r.classList.remove("skifter")},2000)}}catch(e){}</script>
+${LIVE ? "" : '<meta name="robots" content="noindex">\n'}<script>${LIVE && forsiden ? `/* Links til tilmeldingen på forsiden (sagsvagt.dk/?fra=…#tilmeld) fra mails og opslag */(function t(e){if(location.hash==="#tilmeld")location.replace("/vagt.html"+location.search+location.hash);else if(!e)addEventListener("hashchange",t)})();` : ""}try{var r=document.documentElement;localStorage.getItem("sv-inde")?r.classList.add("inde"):r.classList.add("ude");var k=JSON.parse(localStorage.getItem("svKommune")||"null");if(k&&k.s)r.classList.add("kendt");if(k&&k.s&&k.s!=="koebenhavn"&&/(?:forside-samlet|index)\\.html$|\\/$/.test(location.pathname)&&document.currentScript.closest("head")){r.classList.add("skifter");setTimeout(function(){r.classList.remove("skifter")},2000)}}catch(e){}</script>
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(beskrivelse)}">
 <link rel="canonical" href="${SITE}${sti}">
-<meta name="theme-color" content="#F2EEE7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0C10" media="(prefers-color-scheme: dark)">
+${TEMA}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(beskrivelse)}"><meta property="og:url" content="${SITE}${sti}"><meta property="og:image" content="${SITE}assets/og-billede.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="da_DK"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${rod}favicon.ico" sizes="48x48"><link rel="icon" href="${rod}favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="${rod}apple-touch-icon.png"><link rel="manifest" href="${rod}site.webmanifest">
 <link rel="stylesheet" href="${rod}assets/samlet.css">
@@ -300,7 +301,7 @@ const BESOEG = `<script>try{if(!/^(localhost|127[.])/.test(location.hostname)&&n
 // TradingView (Asger 21/12: "Ja, TradingView"). Intet hentes fra TradingView, før læseren trykker "Vis kurser fra
 // TradingView"; valget huskes i localStorage (sv-tv) og kan slås fra igen. Vi viser kun deres widgets og regner intet selv.
 const TV_JS = `<script>(function(){var r=document.documentElement,K="sv-tv",B=${JSON.stringify(TV.baand)};
-function moerk(){var t=r.dataset.tema;return t?t==="nat":matchMedia("(prefers-color-scheme: dark)").matches}
+function moerk(){return r.dataset.tema==="nat"}
 function widget(el,navn,cfg){var c=document.createElement("div");c.className="tradingview-widget-container";var w=document.createElement("div");w.className="tradingview-widget-container__widget";c.appendChild(w);var s=document.createElement("script");s.src="https://s3.tradingview.com/external-embedding/embed-widget-"+navn+".js";s.async=true;s.text=JSON.stringify(cfg);c.appendChild(s);el.appendChild(c)}
 function start(){if(r.classList.contains("tv"))return;r.classList.add("tv");
 var b=document.querySelector("[data-tv-baand]");if(b)widget(b,"ticker-tape",{symbols:B,showSymbolLogo:true,isTransparent:true,displayMode:"compact",colorTheme:moerk()?"dark":"light",locale:"da_DK"});
@@ -313,8 +314,7 @@ const FAELLES_JS = `<script>(function(){var r=document.documentElement,m=documen
 function aab(o){m.hidden=!o;k.setAttribute("aria-expanded",o);if(o){var a=m.querySelector("a");a&&a.focus()}}
 k.onclick=function(e){e.stopPropagation();aab(m.hidden)};document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target))aab(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden){aab(false);k.focus()}});
-var n=m.querySelector("[data-nat]"),nat=function(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches};
-n.setAttribute("aria-pressed",nat());n.onclick=function(){r.dataset.tema=nat()?"dag":"nat";n.setAttribute("aria-pressed",nat());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}};
+var n=m.querySelector("[data-nat]");${TEMA_KNAP};
 /* Menuen og bundbjælken fører til læserens egen kommunes møder, høringer og søgning (svKommune), når kommunen har dem.
    Kaldes igen, når profilen er hentet. */
 window.svVeje=function(){try{var ks=(JSON.parse(localStorage.getItem("svKommune")||"null")||{}).s,L=${JSON.stringify(KOMMUNER.filter((k) => !AABNE_SLUGS.has(k.slug)).map((k) => k.slug))};if(!ks||L.indexOf(ks)>=0)return;

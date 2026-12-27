@@ -12,11 +12,6 @@
   --brod:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
   --r-kort:22px; --r-billede:14px; --ease:cubic-bezier(.2,.8,.2,1);
 }
-@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]){
-  color-scheme:dark;
-  --bund:#0E0F14; --flade:#1C1D25; --flade-2:#282932; --kant:#34353F; --tekst:#EEE8DE; --graa:#B3ADA4; --svag:#6E6B68;
-  --vin:#EEE8DE; --indigo:#EEE8DE; --paa-vin:#0E0F14; --skygge:0,0,0;
-}}
 :root[data-tema="nat"]{
   color-scheme:dark;
   --bund:#0E0F14; --flade:#1C1D25; --flade-2:#282932; --kant:#34353F; --tekst:#EEE8DE; --graa:#B3ADA4; --svag:#6E6B68;
@@ -31,7 +26,6 @@ img{display:block;width:100%}
 .ikon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .num{font-family:var(--rund);font-variant-numeric:tabular-nums}
 .logo-nat{display:block}.logo-kalk{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-tema="dag"]) .logo-nat{display:none}:root:not([data-tema="dag"]) .logo-kalk{display:block}}
 :root[data-tema="nat"] .logo-nat{display:none}:root[data-tema="nat"] .logo-kalk{display:block}
 
 /* Øen øverst: næste møde */

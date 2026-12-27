@@ -3,6 +3,7 @@
 // 1. Sider til det, folk søger på (soegesider.json): én side til hver søgning, med svar skrevet i hånden ud fra sagerne. Hvert svar har sin
 //    kilde. Et svar med "til" forsvinder efter den dag, og et svar uden sin sag kommer ikke med. Listen over sager opdaterer sig selv.
 // 2. De tolv faste emner (EMNER) og oversigten emne/index.html, på samme måde, men kun med sagerne.
+import { TEMA } from "./tema.mjs";
 import { VIS_PRESSE } from "./samlet-valg.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -58,7 +59,7 @@ export const hovedet = ({ titel, beskrivelse, sti, jsonld, rod = "../", stil = "
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titel)}</title><meta name="description" content="${esc(beskrivelse)}">
 <link rel="canonical" href="${SITE}${sti}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(beskrivelse)}"><meta property="og:url" content="${SITE}${sti}"><meta property="og:image" content="${SITE}assets/og-billede.jpg"><meta property="og:locale" content="da_DK">
-<meta name="theme-color" content="#F4F0E9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E0F14" media="(prefers-color-scheme:dark)">
+${TEMA}
 <link rel="icon" href="${rod}assets/landing/maerke.svg"><link rel="stylesheet" href="${rod}assets/app.css"><style>${STIL}${stil}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>

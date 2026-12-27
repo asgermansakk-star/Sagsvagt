@@ -49,7 +49,7 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
 <script>/* Profil: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
-   Nattilstand følger systemet, indtil man selv vælger, og huskes i sv-tema. Logget ud fører logoet til forsiden. */
+   Siden er lys, indtil man selv vælger Nattilstand; valget huskes i sv-tema (avis/tema.mjs). Logget ud fører logoet til forsiden. */
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
 if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="/"});
@@ -57,5 +57,4 @@ function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b)
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-var n=document.getElementById("nat");if(n){var m=function(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches};
-n.setAttribute("aria-pressed",m());n.onclick=function(){r.dataset.tema=m()?"dag":"nat";n.setAttribute("aria-pressed",m());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}}})();</script>
+var n=document.getElementById("nat");if(n){var nat=function(){return r.dataset.tema==="nat"};n.setAttribute("aria-pressed",nat());n.onclick=function(){r.dataset.tema=nat()?"dag":"nat";n.setAttribute("aria-pressed",nat());var c=document.querySelector("meta[name=theme-color]");if(c)c.content=nat()?"#0E0F14":"#F4F0E9";try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}}})();</script>

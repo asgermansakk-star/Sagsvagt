@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="Sagsvagt">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#F2EEE7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0C10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F0E9"><script>try{if(localStorage.getItem("sv-tema")==="nat"){document.documentElement.dataset.tema="nat";document.querySelector("meta[name=theme-color]").content="#0E0F14"}}catch(e){}</script>
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>try{var r=document.documentElement;localStorage.getItem("sv-inde")?r.classList.add("inde"):r.classList.add("ude");var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)r.dataset.tema=t;var k=JSON.parse(localStorage.getItem("svKommune")||"null");if(k&&k.s)r.classList.add("kendt")}catch(e){}</script>
+<script>try{var r=document.documentElement;localStorage.getItem("sv-inde")?r.classList.add("inde"):r.classList.add("ude");var k=JSON.parse(localStorage.getItem("svKommune")||"null");if(k&&k.s)r.classList.add("kendt")}catch(e){}</script>
 <!-- Min avis i forsidens design (Asger 23/12-2026): samlet.css er forsidens stilark, og sidehoved, menu, sidefod, bundbjælke og
      kort er forsidens egne dele, som avis/samlet.mjs skriver ind mellem mærkerne "samlet:…" herunder. avis.css og
      grafik-laes.css bærer stadig sagsvinduet og det, der kun findes i Min avis. -->
@@ -1549,7 +1549,7 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
 <script>/* Profil: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
-   Nattilstand følger systemet, indtil man selv vælger, og huskes i sv-tema. Logget ud fører logoet til forsiden. */
+   Siden er lys, indtil man selv vælger Nattilstand; valget huskes i sv-tema (avis/tema.mjs). Logget ud fører logoet til forsiden. */
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
 if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="../index.html"});
@@ -1557,8 +1557,7 @@ function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b)
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-var n=document.getElementById("nat");if(n){var m=function(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches};
-n.setAttribute("aria-pressed",m());n.onclick=function(){r.dataset.tema=m()?"dag":"nat";n.setAttribute("aria-pressed",m());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}}})();</script>
+var n=document.getElementById("nat");if(n){var nat=function(){return r.dataset.tema==="nat"};n.setAttribute("aria-pressed",nat());n.onclick=function(){r.dataset.tema=nat()?"dag":"nat";n.setAttribute("aria-pressed",nat());var c=document.querySelector("meta[name=theme-color]");if(c)c.content=nat()?"#0E0F14":"#F4F0E9";try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}}})();</script>
 
 <!-- /samlet:fod -->
 <!-- samlet:js -->
@@ -1566,8 +1565,7 @@ n.setAttribute("aria-pressed",m());n.onclick=function(){r.dataset.tema=m()?"dag"
 function aab(o){m.hidden=!o;k.setAttribute("aria-expanded",o);if(o){var a=m.querySelector("a");a&&a.focus()}}
 k.onclick=function(e){e.stopPropagation();aab(m.hidden)};document.addEventListener("click",function(e){if(!m.hidden&&!m.contains(e.target))aab(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden){aab(false);k.focus()}});
-var n=m.querySelector("[data-nat]"),nat=function(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches};
-n.setAttribute("aria-pressed",nat());n.onclick=function(){r.dataset.tema=nat()?"dag":"nat";n.setAttribute("aria-pressed",nat());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}};
+var n=m.querySelector("[data-nat]");var nat=function(){return r.dataset.tema==="nat"};n.setAttribute("aria-pressed",nat());n.onclick=function(){r.dataset.tema=nat()?"dag":"nat";n.setAttribute("aria-pressed",nat());var c=document.querySelector("meta[name=theme-color]");if(c)c.content=nat()?"#0E0F14":"#F4F0E9";try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}};
 /* Menuen og bundbjælken fører til læserens egen kommunes møder, høringer og søgning (svKommune), når kommunen har dem.
    Kaldes igen, når profilen er hentet. */
 window.svVeje=function(){try{var ks=(JSON.parse(localStorage.getItem("svKommune")||"null")||{}).s,L=["frederiksberg","ballerup","broendby","dragoer","gentofte","gladsaxe","glostrup","herlev","albertslund","hvidovre","hoeje-taastrup","lyngby-taarbaek","roedovre","ishoej","taarnby","vallensbaek","furesoe","alleroed","fredensborg","helsingoer","hilleroed","hoersholm","rudersdal","egedal","frederikssund","greve","koege","halsnaes","roskilde","solroed","gribskov","odsherred","holbaek","faxe","kalundborg","ringsted","slagelse","stevns","soroe","lejre","lolland","naestved","guldborgsund","vordingborg","bornholm","middelfart","assens","faaborg-midtfyn","kerteminde","nyborg","odense","svendborg","nordfyn","langeland","aeroe","haderslev","billund","soenderborg","toender","esbjerg","fanoe","varde","vejen","aabenraa","fredericia","horsens","kolding","vejle","herning","holstebro","lemvig","struer","syddjurs","norddjurs","favrskov","odder","randers","silkeborg","samsoe","skanderborg","aarhus","ikast-brande","ringkoebing-skjern","hedensted","morsoe","skive","thisted","viborg","broenderslev","frederikshavn","vesthimmerland","laesoe","rebild","mariagerfjord","jammerbugt","aalborg","hjoerring"];if(!ks||L.indexOf(ks)>=0)return;

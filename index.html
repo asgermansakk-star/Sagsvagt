@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>(function t(e){if(location.hash==="#tilmeld")location.replace("/vagt.html"+location.search+location.hash);else if(!e)addEventListener("hashchange",t)})();try{var t=localStorage.getItem("sv-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<script>(function t(e){if(location.hash==="#tilmeld")location.replace("/vagt.html"+location.search+location.hash);else if(!e)addEventListener("hashchange",t)})();</script>
 <title>Avisen for København – Sagsvagt</title><meta name="description" content="Avisen for København: hvad politikerne har besluttet, hvad der er på vej, og hvilke høringer du kan svare på nu.">
 <link rel="canonical" href="https://sagsvagt.dk/index.html"><meta property="og:type" content="website"><meta property="og:title" content="Avisen for København – Sagsvagt"><meta property="og:description" content="Avisen for København: hvad politikerne har besluttet, hvad der er på vej, og hvilke høringer du kan svare på nu."><meta property="og:url" content="https://sagsvagt.dk/index.html"><meta property="og:image" content="https://sagsvagt.dk/assets/og-billede.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="da_DK"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F4F0E9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E0F14" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#F4F0E9"><script>try{if(localStorage.getItem("sv-tema")==="nat"){document.documentElement.dataset.tema="nat";document.querySelector("meta[name=theme-color]").content="#0E0F14"}}catch(e){}</script>
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><link rel="alternate" type="application/rss+xml" title="Sagsvagt: København" href="https://sagsvagt.dk/feed/alle.xml">
 <link rel="stylesheet" href="assets/app.css"><style>
 .av-side{--a-flade:var(--flade);--nat:var(--blaek);--tekst:var(--blaek);--muted:var(--daempet);--graa:var(--daempet);--a-kant:var(--streg);--rund:var(--a-sans);--vin:var(--blaek)}
@@ -89,7 +89,7 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
 <script>/* Profil: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
-   Nattilstand følger systemet, indtil man selv vælger, og huskes i sv-tema. Logget ud fører logoet til forsiden. */
+   Siden er lys, indtil man selv vælger Nattilstand; valget huskes i sv-tema (avis/tema.mjs). Logget ud fører logoet til forsiden. */
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
 if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="/"});
@@ -97,6 +97,5 @@ function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b)
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-var n=document.getElementById("nat");if(n){var m=function(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches};
-n.setAttribute("aria-pressed",m());n.onclick=function(){r.dataset.tema=m()?"dag":"nat";n.setAttribute("aria-pressed",m());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}}})();</script>
+var n=document.getElementById("nat");if(n){var nat=function(){return r.dataset.tema==="nat"};n.setAttribute("aria-pressed",nat());n.onclick=function(){r.dataset.tema=nat()?"dag":"nat";n.setAttribute("aria-pressed",nat());var c=document.querySelector("meta[name=theme-color]");if(c)c.content=nat()?"#0E0F14":"#F4F0E9";try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}}})();</script>
 </body></html>

@@ -330,7 +330,6 @@ form[data-gadesoeg] { position: relative; }
 .gs-svar a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 /* Nattilstand, undtagen på sider, der altid er lyse (data-lys: forsiden vagt.html) */
 html[data-tema="nat"] form:not([data-lys]) .gs-liste { --gs-flade: #1A1C25; --gs-tekst: #F2EEE7; --gs-graa: #B4B0AA; --gs-kant: rgba(255,255,255,.12); --gs-valgt: #272A36; }
-@media (prefers-color-scheme: dark) { html:not([data-tema="dag"]) form:not([data-lys]) .gs-liste { --gs-flade: #1A1C25; --gs-tekst: #F2EEE7; --gs-graa: #B4B0AA; --gs-kant: rgba(255,255,255,.12); --gs-valgt: #272A36; } }
 @media (forced-colors: active) { .gs-liste { border: 1px solid; } .gs-liste li[aria-selected="true"] { outline: 2px solid; } }
 /* Listen må gerne stå ud over det kort, feltet ligger i, og skal ligge over næste afsnit */
 section:has(.gs-liste:not([hidden])), .hero:has(.gs-liste:not([hidden])) { position: relative; z-index: 6; }

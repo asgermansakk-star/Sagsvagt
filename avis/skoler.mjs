@@ -5,6 +5,7 @@
 // modsatte. Scriptet stopper, hvis tallene ikke længere står i sagen (assets/skole/koebenhavn.json). Argumenterne er kortet ned fra sagens
 // egne "For og imod" (AI, avis/perspektiv.json), to til hver side.
 // Skriver skoler.html (noindex, til Asger siger til). Kør: node avis/skoler.mjs
+import { TEMA } from "./tema.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { appIkon, esc, hoved, kortDato, raekker } from "./appdele.mjs";
@@ -35,7 +36,7 @@ export async function bygSkoler() {
   const side = `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Hold byrådsmøde i klassen – Sagsvagt</title><meta name="description" content="Tag en rigtig sag op på tavlen, lad klassen stemme, og se, hvad København gjorde.">
-<meta name="theme-color" content="#F4F0E9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E0F14" media="(prefers-color-scheme:dark)">
+${TEMA}
 <link rel="icon" href="assets/landing/maerke.svg"><link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/lancering.css"><link rel="stylesheet" href="assets/skoler.css">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>

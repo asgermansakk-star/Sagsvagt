@@ -4,6 +4,7 @@
 // Vin = på dagsordenen, Indigo = besluttet. Udseendet står i assets/avisforside.css, emne-ikonerne i assets/emne-ikoner.svg (Lucide).
 // Alt på siden kommer fra sagerne; råbet over rubrikken kan redaktionen sætte i avis/redaktion.json (sager.<id>.raab),
 // ellers er det udfaldet ("Godkendt") eller emnet.
+import { TEMA, TEMA_KNAP } from "./tema.mjs";
 import { IKONER } from "./ikoner.mjs";
 import { naarAaben } from "./erhverv-kontakt.mjs";
 import { readFile } from "node:fs/promises";
@@ -122,7 +123,7 @@ b.onclick=function(){var sm=!r.classList.contains("gm-smal");r.classList.add("gm
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
 <script>/* Profil: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
-   Nattilstand følger systemet, indtil man selv vælger, og huskes i sv-tema. Logget ud fører logoet til forsiden. */
+   Siden er lys, indtil man selv vælger Nattilstand; valget huskes i sv-tema (avis/tema.mjs). Logget ud fører logoet til forsiden. */
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
 var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
 if(ude)document.querySelectorAll("[data-idag]").forEach(function(x){x.href="${rod || "/"}"});
@@ -130,8 +131,7 @@ function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b)
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-var n=document.getElementById("nat");if(n){var m=function(){return r.dataset.tema?r.dataset.tema==="nat":matchMedia("(prefers-color-scheme: dark)").matches};
-n.setAttribute("aria-pressed",m());n.onclick=function(){r.dataset.tema=m()?"dag":"nat";n.setAttribute("aria-pressed",m());try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}}})();</script>
+var n=document.getElementById("nat");if(n){${TEMA_KNAP}}})();</script>
 `;
 }
 // k: kommunen ({ slug, navn }) for de andre kommuners forside (kommune/<slug>.html, avis/kommuner.mjs); null = København (index.html).
@@ -274,7 +274,7 @@ export async function nyForside({ sager, nyheder, top, idag, valg = {}, plankort
 <html lang="da">
 <head>
 ${hoved}
-<script>try{var t=localStorage.getItem("sv-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+${TEMA}
 <link rel="stylesheet" href="${rod}assets/avisforside.css">${natkortStil ? `\n${natkortStil}` : ""}
 </head>
 <body>

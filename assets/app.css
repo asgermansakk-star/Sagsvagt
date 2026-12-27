@@ -6,8 +6,9 @@
   --bund:#F4F0E9;--flade:#E9E2D6;--blaek:#0E0F14;--daempet:#5A565B;--streg:#CFC7B9;
   --glidende:linear-gradient(30deg,#8F2733,#4A2B5E 52%,#25347A);
   --a-serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;--a-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
-  --kant:20px;--bred:1120px;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bund:#0E0F14;--flade:#1C1D25;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}}
+  --kant:20px;--bred:1120px;color-scheme:light}
+/* Lys er det normale; mørk kun, når læseren selv har valgt Nattilstand (avis/tema.mjs) */
+:root[data-tema="nat"]{color-scheme:dark;--bund:#0E0F14;--flade:#1C1D25;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}
 @media(min-width:760px){:root{--kant:40px}}
 
 .a-side,.a-side *,.a-side ::before,.a-side ::after{box-sizing:border-box}
@@ -24,7 +25,7 @@ body.a-side{margin:0;background:var(--bund);color:var(--blaek);font:400 17px/1.5
 /* Hovedet: ordmærket alene */
 .a-top{display:flex;align-items:center;gap:4px;min-height:72px}
 .a-ord{display:flex;align-items:center;min-height:44px;margin-right:auto}.a-ord img{height:30px;width:auto;margin-left:-5px}
-.a-ord .m{display:none}@media(prefers-color-scheme:dark){.a-ord .m{display:block}.a-ord .l{display:none}}
+.a-ord .m{display:none}[data-tema="nat"] .a-ord .m{display:block}[data-tema="nat"] .a-ord .l{display:none}
 .a-top nav{display:flex;gap:4px}.a-top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;font-size:15px;font-weight:600}
 .a-top nav a:last-child{background:var(--flade)}
 @media(hover:hover){.a-top nav a:hover{background:var(--flade)}}

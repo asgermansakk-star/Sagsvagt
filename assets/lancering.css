@@ -27,7 +27,7 @@
 .gader{position:absolute;inset:0;z-index:-1;overflow:hidden}.gader img{position:absolute;max-width:none!important}
 .a-side .nat .a-knap{background:#F4F0E9;color:#0E0F14}.a-side .nat .a-knap.stille{background:#0e0f1466;color:#F4F0E9;box-shadow:inset 0 0 0 1px #ffffff5c}
 .lyskort{--bund:#FCFAF5;--flade:#F1ECE2;--blaek:#0E0F14;--daempet:#5A565B;--streg:#DDD6C9;background:var(--bund);color:var(--blaek);border-radius:28px 28px 28px 6px;box-shadow:0 30px 70px -20px #0009}
-@media(prefers-color-scheme:dark){.lyskort{--bund:#1A1B23;--flade:#262731;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}}
+[data-tema="nat"] .lyskort{--bund:#1A1B23;--flade:#262731;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}
 .projekt{display:block;padding:17px 0}.projekt+.projekt,li+li>.projekt{border-top:1px solid var(--streg)}
 .projekt b{display:block;margin-top:4px;font:600 19px/1.28 var(--a-serif);letter-spacing:-.005em;text-wrap:pretty}.projekt p{margin-top:4px;font-size:15px;color:var(--daempet)}
 .projekt .spor{display:flex;align-items:center;gap:3px;margin-top:9px;font-size:13px;color:var(--daempet)}.projekt .spor i{width:11px;height:3px;border-radius:9px;background:var(--streg)}.projekt .spor i.ja{background:var(--blaek)}.projekt .spor span{margin-left:6px}

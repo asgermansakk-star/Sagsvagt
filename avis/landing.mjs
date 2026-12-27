@@ -3,6 +3,7 @@
 // og ikke skærmbilleder, så de altid er nye, skarpe og virker i lyst og mørkt. Ingen telefoner rundt om dem.
 // Skriver start.html, som er sagsvagt.dk/ (DirectoryIndex i .htaccess), eller prøvesiden landing/index.html (noindex), når den er slået fra i
 // avis/samlet.json. Kører til sidst i avis/byg.mjs, så sagerne er dagens. Erhverv og shoppen er kun med, når de er åbne.
+import { TEMA } from "./tema.mjs";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -47,7 +48,7 @@ export async function bygLanding(idag = process.env.IDAG || new Date().toISOStri
   const prik = naer.filter((s) => { const n = s.p.join(); return !set.has(n) && set.add(n); }), steder = new Set(), byg = byggesager.filter((b) => b.praecis).map((b) => plads(u, b.lat, b.lon)).filter((q) => q.every((x) => x > 2 && x < 98)).slice(0, 60);
   const kort = naer.filter((s) => s.km < 1.6 && s.titel.length < 90).sort((a, b) => (b.dato > a.dato ? 1 : -1)).filter((s) => ![s.sted, s.hvor].some((x) => steder.has(x)) && steder.add(s.sted) && steder.add(s.hvor)).slice(0, 3);
   const cirkel = plads(u, ...midte), rx = 1 / u.km * 100;
-  const naerbillede = `<picture><source srcset="../assets/landing/naer-moerk.webp" media="(prefers-color-scheme:dark)"><img src="../assets/landing/naer-lys.webp" width="${u.W}" height="${u.H}" alt=""></picture>`;
+  const naerbillede = [["l", "lys"], ["m", "moerk"]].map(([k, n]) => `<picture class="${k}"><img src="../assets/landing/naer-${n}.webp" width="${u.W}" height="${u.H}" alt=""${k === "m" ? ' loading="lazy"' : ""}></picture>`).join("");
   const kortlag = `<div class="lag"><i class="ring" style="left:${cirkel[0]}%;top:${cirkel[1]}%;width:${(rx * 2).toFixed(1)}%"></i>${prik.map((s) => `<i class="p" style="left:${s.p[0]}%;top:${s.p[1]}%"></i>`).join("")}${byg.map((q) => `<i class="p b" style="left:${q[0]}%;top:${q[1]}%"></i>`).join("")}<span class="her" style="left:${cirkel[0]}%;top:${cirkel[1]}%">${appIkon("hjem")}</span></div>`;
   // Til debatten: emnesiderne med spørgsmål og svar (avis/soegesider.mjs)
   const debat = [["Parkering", "parkering"], ["Metro M4", "metro-m4"], ["Almene boliger", "almene-boliger"], ["Affaldssortering", "affaldssortering"], ["Budget 2027", "budget-2027"], ["Fælledby", "faelledby"]].filter(([, s]) => existsSync(join(ROD, "emne", `${s}.html`)));
@@ -57,12 +58,13 @@ export async function bygLanding(idag = process.env.IDAG || new Date().toISOStri
   const side = `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${LANDING ? LIVE_HOVED : '<meta name="robots" content="noindex">'}
 <title>Sagsvagt – avisen om din by</title><meta name="description" content="${BESKRIVELSE}">${LANDING ? deling + ld : ""}
-<meta name="theme-color" content="#F4F0E9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E0F14" media="(prefers-color-scheme:dark)">
+${TEMA}
 <link rel="icon" href="../assets/landing/maerke.svg"><link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="../assets/lancering.css"><link rel="stylesheet" href="../assets/gadesoeg.css"><script src="../assets/gadesoeg.js" defer></script>
 <style>
 .foerst{overflow:hidden}.foerst h1{font:700 clamp(40px,13.4vw,128px)/1 var(--a-serif);letter-spacing:-.026em;margin-left:-.02em;padding-top:26px}.foerst h1 span{display:block;white-space:nowrap}
 .knapper{display:flex;gap:8px;margin:32px 0 28px}.trio{display:flex;gap:14px;margin-top:40px;padding:4px var(--kant) 60px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:var(--kant);scrollbar-width:none}.trio::-webkit-scrollbar{display:none}
 .trio .skaerm{flex:none;width:min(350px,86vw);height:720px;scroll-snap-align:start}.trio .ind::after{content:"";position:absolute;inset:auto 0 0;height:120px;background:linear-gradient(transparent,var(--bund) 80%);z-index:1}.trio .penge .dato{margin-bottom:16px!important}.trio .penge .kasse{height:500px!important}
+picture.m,[data-tema="nat"] picture.l{display:none}[data-tema="nat"] picture.m{display:inline}
 .kortlag,.kortlag picture img{position:absolute;inset:0}.kortlag picture img{width:auto;max-width:none!important;height:100%;translate:-32.5% 0}.kortlag .lag{position:absolute;top:0;left:0;height:100%;aspect-ratio:16/10;translate:-32.5% 0}
 .popkort{position:absolute;inset:auto 16px 92px;z-index:2;display:flex;flex-direction:column;gap:5px;padding:16px 18px 18px;background:var(--bund);border-radius:22px 22px 22px 5px;box-shadow:0 14px 34px #0e0f1426}
 .ring{position:absolute;aspect-ratio:1;translate:-50% -50%;border:1.5px solid var(--blaek);border-radius:50%;background:color-mix(in srgb,var(--blaek) 7%,transparent)}

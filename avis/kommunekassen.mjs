@@ -5,6 +5,7 @@
 // Skriver assets/kommunekassen.json (som appen læser) og kommunekassen.html. Kører til sidst i avis/byg.mjs, og kan køres alene:
 // node avis/kommunekassen.mjs. Ingen AI, og intet hentes: regnskabet står i avis/regnskab.json (avis/hent-regnskab.mjs, én gang om året),
 // de store køb i avis/kommunekassen.json (læst i hånden), selskabernes skat i avis/skat.json og resten i kommunens egne sager.
+import { TEMA } from "./tema.mjs";
 import { VIS_SKAT, venter } from "./samlet-valg.mjs";
 import { readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
@@ -250,7 +251,7 @@ export function kassesiden(k, sager) {
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kommunekassen – Sagsvagt</title><meta name="description" content="${esc(BESKRIVELSE)}">
 <link rel="canonical" href="${SITE}kommunekassen.html"><meta property="og:type" content="website"><meta property="og:title" content="Kommunekassen – Sagsvagt"><meta property="og:description" content="${esc(BESKRIVELSE)}"><meta property="og:url" content="${SITE}kommunekassen.html"><meta property="og:image" content="${SITE}assets/og-billede.jpg"><meta property="og:locale" content="da_DK">
-<meta name="theme-color" content="#F4F0E9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E0F14" media="(prefers-color-scheme:dark)">
+${TEMA}
 <link rel="icon" href="assets/landing/maerke.svg"><link rel="stylesheet" href="assets/app.css"><style>${STIL}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>

@@ -1,5 +1,6 @@
 // Bygger avisen (forside, en side pr. sag, udvalgs- og bydelssider, sitemap)
 // ud fra data/*.json. Kør: npm run byg
+import { TEMA } from "./tema.mjs";
 import { listeDek } from "./tekst.mjs";
 import { bygEmnesider } from "./soegesider.mjs";
 import { bygAlleSider } from "./allesider.mjs";
@@ -372,8 +373,8 @@ async function bygFaelles() {
 // konto.js gør kun resten af siden utilgængelig for tastatur og skærmlæser og viser laget, hvis sessionen er udløbet.
 // Hvilket sidehoved (Asger 6/12-2026): "ude" på alle sider, når browseren ikke er logget ind. Så viser avis.css design ét
 // (logo, menuen og Log ind i én række som på sagsvagt.dk's forside); logget ind står avisens hoved i to etager.
-// Nattilstand (sv-tema fra glaspanelet; uden eget valg følger den systemet) sættes, før siden tegnes.
-const UDE = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}try{var t=localStorage.getItem("sv-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"nat":"");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>`;
+// Nattilstand (sv-tema) sættes af TEMA i avis/tema.mjs, før siden tegnes; uden eget valg er siden lys.
+const UDE = `<script>try{localStorage.getItem("sv-inde")||document.documentElement.classList.add("ude")}catch(e){}</script>`;
 // Login-væggen med lukkeknap og smagsprøve (Asger 7/12-2026): krydset (eller Escape) lukker væggen, og så kan man læse
 // den første del af avisen. Under den toner siden ud, og samme kort står der igen med Log ind, Skriv dig op og mandagsmailen
 // med kun e-mail. Lukket huskes i fanen (sessionStorage "sv-smag"), så næste side straks viser smagsprøven. konto.js gør resten.
@@ -429,7 +430,7 @@ function side({ titel, beskrivelse, sti, rod, indhold, aktiv = "", ogType = "web
 <title>${esc(titel)}</title>
 <meta name="description" content="${esc(beskrivelse)}">
 <link rel="canonical" href="${canonical}">
-<meta name="theme-color" content="#0E0F14">
+${TEMA}
 <meta property="og:type" content="${ogType}">
 <meta property="og:title" content="${esc(titel)}">
 <meta property="og:description" content="${esc(beskrivelse)}">

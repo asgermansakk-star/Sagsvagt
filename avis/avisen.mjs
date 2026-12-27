@@ -1,6 +1,7 @@
 // Avisens forside i appens design og med appens indhold: index.html (Asger 27/12-2026: "Avisen skal lige ændres til avisen som i appen").
 // Regnestykket og udseendet står i assets/avisen.js, som også kører i browseren. Her læses sagerne, og siden skrives færdig, så den kan læses
 // uden JavaScript og af Google. Kører efter avis/samlet.mjs. Slås fra med "appavis": false i avis/samlet.json.
+import { TEMA } from "./tema.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { appIkon, egetBillede, hoved, udfaldKort } from "./appdele.mjs";
@@ -55,10 +56,10 @@ export async function bygAvisen(idag = process.env.IDAG || new Date().toISOStrin
   const besoeg = (await readFile(join(ROD, "start.html"), "utf8")).match(/<script>try\{if\(!\/\^\(localhost.*?<\/script>/s)?.[0] || "";
   const side = `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script>(function t(e){if(location.hash==="#tilmeld")location.replace("/vagt.html"+location.search+location.hash);else if(!e)addEventListener("hashchange",t)})();try{var t=localStorage.getItem("sv-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<script>(function t(e){if(location.hash==="#tilmeld")location.replace("/vagt.html"+location.search+location.hash);else if(!e)addEventListener("hashchange",t)})();</script>
 <title>Avisen for København – Sagsvagt</title><meta name="description" content="${BESKRIVELSE}">
 <link rel="canonical" href="https://sagsvagt.dk/index.html"><meta property="og:type" content="website"><meta property="og:title" content="Avisen for København – Sagsvagt"><meta property="og:description" content="${BESKRIVELSE}"><meta property="og:url" content="https://sagsvagt.dk/index.html"><meta property="og:image" content="https://sagsvagt.dk/assets/og-billede.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="da_DK"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F4F0E9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E0F14" media="(prefers-color-scheme:dark)">
+${TEMA}
 <link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="site.webmanifest"><link rel="alternate" type="application/rss+xml" title="Sagsvagt: København" href="https://sagsvagt.dk/feed/alle.xml">
 <link rel="stylesheet" href="assets/app.css"><style>${STIL}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
