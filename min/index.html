@@ -1022,6 +1022,11 @@
   .lukket .login button[type="submit"] { margin-top: 20px; }
   .lukket .login small { margin-top: 24px; }
   .login .login-ny { margin: 24px 0 0; padding-top: 24px; }
+  .login .login-fejl:not([hidden]) { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 0; font: 600 1rem/1.4 var(--rund); color: var(--nat); scroll-margin: 96px; }
+  .login .login-fejl svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .lukket .login input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--nat) !important; }
+  @media (prefers-reduced-motion: no-preference) { .login .login-fejl.ryst { animation: login-ryst .32s ease; } }
+  @keyframes login-ryst { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
   .panel { padding: 48px 40px; gap: 20px 28px; }
   .panel label { margin-bottom: 8px; }
   .panel .hint { margin: 4px 0 0; }
@@ -1727,17 +1732,37 @@ function kortHtml(o, s, esc, skjult, rod) {
       <label for="login-mail">Din e-mail</label><input id="login-mail" type="email" autocomplete="email" placeholder="navn@eksempel.dk">
       <div class="label-raekke"><label for="login-kode">Adgangskode</label><a href="adgang.html" data-glemt>Glemt adgangskode?</a></div>
       <div class="kode-felt"><input id="login-kode" type="password" autocomplete="current-password"><button type="button" class="vis-kode" data-vis-kode aria-pressed="false" aria-label="Vis adgangskode">Vis</button></div>
+      <p class="login-fejl" id="login-fejl" role="alert" hidden></p>
       <button type="submit">Log ind</button>
-      <small id="login-note" role="status" aria-live="polite">Har du ingen adgangskode endnu? <a href="adgang.html" data-glemt style="color:inherit">Få et link på mail</a></small>
+      <small id="login-note">Har du ingen adgangskode endnu? <a href="adgang.html" data-glemt style="color:inherit">Få et link på mail</a></small>
       <p class="login-ny">Ny på Sagsvagt? <a href="${skrivOp}">Skriv dig op</a></p>`;
     f.onsubmit = (e) => {
       e.preventDefault();
-      const note = $("#login-note"), knap = f.querySelector("button");
-      knap.disabled = true;
-      api("login.php", { email: $("#login-mail").value, adgangskode: $("#login-kode").value })
+      const mail = $("#login-mail"), kode = $("#login-kode"), knap = f.querySelector('button[type="submit"]');
+      const email = mail.value.trim();
+      if (!email || !kode.value) return loginFejl(!email && !kode.value ? "Skriv din e-mail og adgangskode." : email ? "Skriv din adgangskode." : "Skriv din e-mail.", [!email && mail, !kode.value && kode]);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return loginFejl("E-mailen er ikke skrevet rigtigt. Tjek den for slåfejl.", [mail]);
+      loginFejl(""); knap.disabled = true; knap.textContent = "Logger ind …";
+      api("login.php", { email, adgangskode: kode.value })
         .then(() => { window.svLyd?.spil("login"); setTimeout(() => location.reload(), window.svLyd?.til ? 260 : 0); })
-        .catch((err) => { window.svLyd?.spil("fejl"); note.className = "fejl"; note.innerHTML = `${esc(err.message)} <a href="adgang.html" data-glemt style="color:inherit">Glemt adgangskode?</a>`; knap.disabled = false; });
+        .catch((err) => {
+          window.svLyd?.spil("fejl"); knap.disabled = false; knap.textContent = "Log ind";
+          // Uden net kaster fetch en TypeError på engelsk. Serveren siger ikke, om det er mailen eller koden, så ingen kan se, hvem der har en konto
+          loginFejl(err instanceof TypeError ? "Ingen forbindelse. Tjek nettet, og prøv igen." : err.message, err instanceof TypeError || /mange forsøg/i.test(err.message) ? [] : [kode, mail]);
+        });
     };
+    // Fejlen står lige over knappen som i appen, så tastaturet på telefonen ikke dækker den (Asger 27/12-2026: "siger den ikke, hvis man har skrevet forkert")
+    function loginFejl(tekst, felter = []) {
+      const p = $("#login-fejl"), galt = felter.filter(Boolean);
+      for (const i of [$("#login-mail"), $("#login-kode")]) { const g = galt.includes(i); i.toggleAttribute("aria-invalid", g); if (g) { i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-describedby", "login-fejl"); } else i.removeAttribute("aria-describedby"); }
+      p.hidden = !tekst;
+      p.innerHTML = tekst ? `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>${esc(tekst)}</span>` : "";
+      if (!tekst) return;
+      p.classList.remove("ryst"); void p.offsetWidth; p.classList.add("ryst");
+      galt[0]?.focus({ preventScroll: true }); p.scrollIntoView({ block: "nearest" });
+    }
+    // Beskeden bliver stående, til der er rettet i et af felterne
+    f.oninput = () => { if (!$("#login-fejl").hidden) loginFejl(""); };
     // Uden at scrolle: på telefonen står forklaringen over login-boksen
     $("#login-mail").focus({ preventScroll: true });
   }

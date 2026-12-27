@@ -289,7 +289,7 @@
     try { await G[k.dataset.g](k); } catch (x) { fejl(x); } finally { delete k.dataset.arbejder; }
   });
   const FORM = {
-    "login-form": async () => { await api("login.php", { email: $("#l-email").value, adgangskode: $("#l-kode").value }); $("#l-kode").value = ""; try { localStorage.setItem("sv-inde", "1"); } catch { /* huskes ikke */ } await ind(); },
+    "login-form": async () => { $("#login-besked").textContent = ""; await api("login.php", { email: $("#l-email").value, adgangskode: $("#l-kode").value }); $("#l-kode").value = ""; try { localStorage.setItem("sv-inde", "1"); } catch { /* huskes ikke */ } await ind(); },
     "laeser-form": async (f) => {
       const a = L.find((x) => +x.id === +f.dataset.id), m = $("#f-email").value.trim(), k = $("#f-kommuner").value.trim();
       if (m !== a.email) await api("admin/status.php", { id: +a.id, handling: "ret_email", email: m });
