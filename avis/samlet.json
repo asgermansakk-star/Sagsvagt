@@ -1,5 +1,5 @@
 {
-  "om": "Kontakterne til det nye design (avis/samlet.mjs). live: true = avisen (index.html) og kommunesiderne (kommune/) er i det nye design. landing: true = sagsvagt.dk/ er landingssiden (start.html, avis/landing.mjs; Asger 24/12-2026), og avisen ligger på /index.html. forside: true = sagsvagt.dk/ er i stedet avisens forside (den gamle plan fra 22/12). appavis: true = avisen er som i appen (avis/avisen.mjs, Asger 27/12-2026); false = forsiden med Kommunal, Regional og Stat. sagsbilleder: de nye billeder øverst på sagssiderne; slås til efter lanceringen, fordi robotten er omkring et døgn om dem. aktier: aktiebåndet, sektorerne og sektorsiderne; venter på juristen. selskabsskat: hvad det enkelte selskab betaler i skat (Bjarvik og Kommunekassen); venter på juristen. shop: shoppen; venter på betaling og vilkår. presse: pressesiden; venter på Asgers ja til teksten. Asger bestemmer, hvornår de ændres.",
+  "om": "Kontakterne til det nye design (avis/samlet.mjs). live: true = avisen (index.html) og kommunesiderne (kommune/) er i det nye design. landing: true = sagsvagt.dk/ er landingssiden (start.html, avis/landing.mjs; Asger 24/12-2026), og avisen ligger på /index.html. forside: true = sagsvagt.dk/ er i stedet avisens forside (den gamle plan fra 22/12). appavis: true = avisen er som i appen (avis/avisen.mjs, Asger 27/12-2026); false = forsiden med Kommunal, Regional og Stat. sagsbilleder: de nye billeder øverst på sagssiderne; slås til efter lanceringen, fordi robotten er omkring et døgn om dem. aktier: aktiebåndet, sektorerne og sektorsiderne; venter på juristen. selskabsskat: hvad det enkelte selskab betaler i skat (Bjarvik og Kommunekassen); venter på juristen. shop: shoppen; venter på betaling og vilkår. presse: pressesiden; Asger sagde ja 27/12-2026. Asger bestemmer, hvornår de ændres.",
   "live": true,
   "forside": false,
   "sagsbilleder": false,
@@ -8,5 +8,5 @@
   "landing": true,
   "appavis": true,
   "selskabsskat": false,
-  "presse": false
+  "presse": true
 }

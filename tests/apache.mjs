@@ -37,7 +37,7 @@ try {
     ["/", 200, LANDING ? /avisen om din by/ : FORSIDE_NY ? NY : OP], ["/index.html", 200, LIVE ? NY : /./], ["/vagt.html", 200, OP], ["/vagt", 200, OP],
     ...(FORSIDE_NY ? [["/kommune/koebenhavn", 200, /København/], ["/kommune/koebenhavn.html", 301, "/kommune/koebenhavn"]] : [["/kommune/koebenhavn", 301, "/index.html"], ["/kommune/koebenhavn.html", 301, "/index.html"]]),
     ["/kommune/aarhus", 200, /Aarhus/], ["/kommune/aarhus.html", 301, "/kommune/aarhus"], ["/kommune/koebenhavn/politikere/", 200, /Borgerrepræsentationen/], ["/gade.html?k=aarhus&g=Vestergade", 301, "/gade?k=aarhus&g=Vestergade"],
-    ["/priser", 200, /Priser/], ["/priser/", 301, "/priser"], ["/udvalg/index.html", 301, "/udvalg/"], ["/min/", 200, /Min avis/], ["/erhverv", 200, /Erhverv/], ["/findes-ikke", 404, /Siden findes ikke/],
+    ["/priser", 200, /Priser/], ["/priser/", 301, "/priser"], ["/kommune/koebenhavn/", 301, "/kommune/koebenhavn"], ["/udvalg/", 200, /./], ["/presse", 200, /Presse/], ["/udvalg/index.html", 301, "/udvalg/"], ["/min/", 200, /Min avis/], ["/erhverv", 200, /Erhverv/], ["/findes-ikke", 404, /Siden findes ikke/],
     ["/assets/politikere/foto/x.jpg", 410, /./], ["/.htaccess", 403, /./],
   ]) {
     const r = await fetch(B + sti, { redirect: "manual" }), t = await r.text();
