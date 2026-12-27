@@ -4,6 +4,8 @@
 // Vin = på dagsordenen, Indigo = besluttet. Udseendet står i assets/avisforside.css, emne-ikonerne i assets/emne-ikoner.svg (Lucide).
 // Alt på siden kommer fra sagerne; råbet over rubrikken kan redaktionen sætte i avis/redaktion.json (sager.<id>.raab),
 // ellers er det udfaldet ("Godkendt") eller emnet.
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { TEMA, TEMA_KNAP } from "./tema.mjs";
 import { IKONER } from "./ikoner.mjs";
 import { naarAaben } from "./erhverv-kontakt.mjs";
@@ -59,6 +61,8 @@ export const IKON = {
 // Appens egne ikoner til fanerne (avis/ikoner.mjs): a-avis, a-naer, a-foelger, a-profil og a-soeg
 for (const n of ["avis", "naer", "foelger", "profil", "soeg", "kalender", "tale"]) IKON[`a-${n}`] = `<path d="${IKONER[n]}"/>`;
 export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+// Browseren gemmer stilarket i en time (.htaccess). Mærket er filens indhold, så en ny menu aldrig vises med det gamle stilark
+const GLASBUND_V = createHash("sha256").update(readFileSync(new URL("../assets/glasbund.css", import.meta.url))).digest("hex").slice(0, 8);
 // Én menu på hele avisen (Asger 27/12-2026: "Det skal være en rød tråd imellem hele avisen, så man altid kan komme frem og tilbage. Trykker
 // man på sagsvagt logoet, skal man helt tilbage på landingpage"). Før havde forsiden sin menu øverst, sagerne et panel i siden og Min avis
 // sin egen. Nu står den samme bjælke øverst alle steder og bliver stående, når man ruller. På telefonen står fanerne i glasbjælken nederst med
@@ -97,7 +101,7 @@ addEventListener("hashchange",function(){if(!history.state||history.state.tm==nu
 var hjemme=false;try{hjemme=!!document.referrer&&new URL(document.referrer).origin===location.origin&&document.referrer.split("#")[0]!==location.href.split("#")[0]}catch(e){}
 t.addEventListener("click",function(e){if(hjemme&&history.length>1+n()&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();history.go(-1-n())}})})();</script>
 `;
-  return `<link rel="stylesheet" href="${rod}assets/glasbund.css">
+  return `<link rel="stylesheet" href="${rod}assets/glasbund.css?v=${GLASBUND_V}">
 ${top ? bjaelke : ""}<div class="gm-bund">
   <nav class="gm-faner" aria-label="Faner">
     ${faner.slice(0, 3).map(fane).join("\n    ")}

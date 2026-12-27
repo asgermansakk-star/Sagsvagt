@@ -9,6 +9,8 @@
 :root { --tm-kant: 20px; --tm-tekst: var(--nat, var(--blaek, var(--tekst, #0E0F14))); --tm-svag: var(--muted, var(--daempet, var(--graa, #5A565B))); --tm-flade: var(--a-flade, var(--flade, #E9E2D6)); /* --nat først: --blaek er marineblå i avis.css */ --tm-bund: var(--a-bund, var(--bund, #F4F0E9)); --tm-skrift: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
 @media (min-width: 760px) { :root { --tm-kant: 40px; } }
 html { scroll-padding-top: 88px; }
+/* Det gamle panel i siden (til 27/12-2026): sider og stilark, browseren har gemt, må hverken vise det eller give det plads */
+html body { padding-left: 0; } aside.gm { display: none !important; }
 .tm { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--tm-bund) 90%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
 .tm-ind { box-sizing: border-box; display: flex; align-items: center; gap: 4px; max-width: calc(1120px + 2 * var(--tm-kant)); min-height: 72px; margin: 0 auto; padding: 0 var(--tm-kant); }
 .tm-logo { display: flex; align-items: center; min-height: 44px; margin-right: auto; }
