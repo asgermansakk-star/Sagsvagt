@@ -37,6 +37,7 @@
 .foto-form { display: grid; gap: 20px; margin: 22px 0; padding: 48px 40px; background: var(--kalk-lys); border-radius: var(--r-kort); }
 @media (max-width: 600px) { .foto-form { padding: 24px 16px; } }
 .foto-form .felt { display: grid; gap: 8px; }
+.foto-form .felt > label { line-height: 1.2; } /* ellers lægger linjens luft sig oven i de 8 px */
 .foto-form label { font-weight: 600; font-size: var(--fodnote); }
 .foto-form input[type=text], .foto-form input[type=email], .foto-form textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--r-felt); background: #fff; }
 .foto-form input[type=file] { font: inherit; }

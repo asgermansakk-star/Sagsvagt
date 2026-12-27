@@ -37,6 +37,7 @@
 .laes-indhold .foto-form { display: grid; gap: 20px; margin: 22px 0; padding: 48px 40px; background: var(--kalk-lys); border-radius: var(--r-kort); }
 @media (max-width: 600px) { .laes-indhold .foto-form { padding: 24px 16px; } }
 .laes-indhold .foto-form .felt { display: grid; gap: 8px; }
+.laes-indhold .foto-form .felt > label { line-height: 1.2; } 
 .laes-indhold .foto-form label { font-weight: 600; font-size: var(--fodnote); }
 .laes-indhold .foto-form input[type=text], .laes-indhold .foto-form input[type=email], .laes-indhold .foto-form textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--r-felt); background: #fff; }
 .laes-indhold .foto-form input[type=file] { font: inherit; }
