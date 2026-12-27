@@ -44,7 +44,7 @@
 .ss-ai:not(.tip-skjult):has(.ai-maerke:focus-visible, .ai-forkl:focus-within) .ai-forkl[hidden] { display: block !important; }
 @media (hover: hover) {
   .ss-ai:not(.tip-skjult):has(.ai-maerke:hover, .ai-forkl:hover) .ai-forkl[hidden] { display: block !important; }
-  .ss-ai .ai-maerke:hover { background: var(--a-flade-2); }
+  .ss-ai .ai-maerke[aria-expanded="false"]:hover { background: var(--a-flade-2); }
 }
 .ss-ai .ai-forkl .ik { width: 14px; height: 14px; margin-left: 3px; vertical-align: -1px; }
 
@@ -77,13 +77,13 @@ main > .wrap > .article .ss-sek > .kf h2 { font: 700 1.375rem/1.2 var(--serif); 
 .ss-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ss-tal { padding: 20px 22px; min-height: 104px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 12px; font: inherit; color: var(--nat); text-align: left; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s, box-shadow .2s, transform .12s; }
 .ss-tal.bred { grid-column: 1 / -1; }
-.ss-tal .ss-e { margin: 0; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
+.ss-tal .ss-e { margin: 0; padding-right: 18px; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
 .ss-tal strong { grid-column: 1; align-self: end; font: 700 1.375rem/1.2 var(--rund); letter-spacing: -.01em; margin-top: 8px; text-wrap: balance; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ss-tal:hover { border-color: color-mix(in srgb, var(--nat) 24%, transparent); }
 .ss-tal:active { transform: scale(.98); }
 .ss-tal[aria-expanded="true"] { border-color: var(--nat); box-shadow: inset 0 0 0 1px var(--nat); }
 .ss-tal:focus-visible { outline: 2px solid var(--nat); outline-offset: 3px; }
-.ss-tal .k-pil { width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; stroke-width: 2.25; transition: transform .2s; }
+.ss-tal .k-pil { width: 14px; height: 14px; margin: 0 -18px 0 4px; /* fylder ingenting, så pilen aldrig står alene på en linje */ vertical-align: -2px; stroke-width: 2.25; transition: transform .2s; }
 .ss-tal[aria-expanded="true"] .k-pil { transform: rotate(180deg); }
 .ss-tal .g { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--skifer); }
 .ss-tal .g:has(.ik) { display: none; } /* kun rigtige tegninger af tal, ingen pynteikoner */
