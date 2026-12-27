@@ -1,6 +1,7 @@
 // Sproget på sagssiden (Asger 27/12-2026: "Alle 2 stemt ned er grammatisk forkert")
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { deltagere } from "../../avis/beriget.mjs";
 import { naesteEfterMoedet, stemtNed } from "../../avis/sagsside.mjs";
 import { udenModsigelse } from "../../avis/resume.mjs";
@@ -29,4 +30,10 @@ test("status siger ikke både, hvad der blev besluttet, og at det ikke fremgår"
 
 test("forslag om ændringer: ingen, begge, alle 3 og 1 af 2", () => {
   assert.deepEqual([[0, 2], [1, 2], [2, 2], [3, 3]].map(([n, alle]) => stemtNed(n, alle)), ["Ingen blev stemt ned", "1 af 2 blev stemt ned", "Begge blev stemt ned", "Alle 3 blev stemt ned"]);
+});
+
+test("lange ord i sagens overskrift deles med bindestreg på alle skærme", () => {
+  const css = readFileSync(new URL("../../assets/avis.css", import.meta.url), "utf8");
+  const regel = css.match(/^main > \.wrap > \.article > article > header > h1\.hl \{ grid-row[^}]*\}/m)?.[0] || "";
+  assert.match(regel, /(?<!-)hyphens: auto/); // uden den blev det "medborgerskabspolitikk / en" ved 1280 px
 });
