@@ -570,28 +570,63 @@ test("mails slås til og fra under Tilpas i Min avis", async ({ page }) => {
   await mandag.click(); await expect(svar).toContainText("ikke gemt"); await expect(mandag).toBeChecked();
 });
 
-test("Hub: overblik med et kort pr. område, og hver tilmeldt har ét næste skridt og resten i en menu", async ({ page }) => {
+// Redaktionen (Asger 27/12-2026: "Det skal være lettere at være admin"): I dag viser kun det, der venter; resten åbner i et ark
+const REDAKTION = () => {
   const abonnenter = [
-    { id: 1, email: "a@example.test", status: "tilmeldt", kommuner: "København", emner: "Skoler", rolle: "Borger", oprettet: "2026-12-01T09:00:00Z" },
-    { id: 2, email: "b@example.test", status: "aktiv", kommuner: "København", emner: "", rolle: "Borger", oprettet: "2026-11-01T09:00:00Z" },
+    { id: 1, email: "a@example.test", status: "tilmeldt", kommuner: "Kbh", emner: "Skoler", rolle: "Borger", oprettet: "2026-12-01T09:00:00Z" },
+    { id: 2, email: "b@example.test", status: "aktiv", kommuner: "Aarhus", emner: "", rolle: "Borger", oprettet: "2026-11-01T09:00:00Z" },
+    { id: 3, email: "c@example.test.test", status: "aktiv", kommuner: "København", emner: "", rolle: "Borger", oprettet: "2026-11-01T09:00:00Z", mail_fejl: "2026-12-02T09:00:00Z" },
+    { id: 4, email: "red@example.test", status: "aktiv", kommuner: "København", emner: "", rolle: "", oprettet: "2026-10-01T09:00:00Z" },
   ];
-  const svar = { "admin/abonnenter.php": { abonnenter, antal: { tilmeldt: 1, aktiv: 1 } }, "admin/fotos.php": { fotos: [] }, "admin/feedback.php": { feedback: [] } };
-  await page.route("**/api/**", (r) => { const n = new URL(r.request().url()).pathname.replace(/^\/api\//, ""); return svar[n] ? r.fulfill({ json: svar[n] }) : r.fulfill({ status: 500, json: { fejl: "Ikke i testen" } }); });
-  await page.goto("/min/admin.html");
-  await expect(page.locator("#panel h1")).toHaveText("Hub");
-  await expect(page).toHaveTitle(/^Hub/);
-  await expect(page.locator(".ov")).toHaveCount(8);
-  await expect(page.locator("#ov-tilmeldte .ov-tal")).toHaveText("2");
-  await expect(page.locator("#ov-tilmeldte .ov-naeste")).toHaveText("Invitér 1 uden konto");
-  await expect(page.locator(".gruppe h2")).toHaveText(["Læsere", "Udsendelser", "Salg"]);
-  await page.locator("#kun-nye").uncheck();
-  await expect(page.locator("#raekker tr")).toHaveCount(2);
-  await expect(page.locator("#raekker [data-inviter]")).toHaveCount(1); // kun den uden konto har et næste skridt
-  await page.locator("#raekker .hub-mere summary").first().click();
-  await expect(page.locator("details.hub-mere[open] [data-slet]")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("details.hub-mere[open]")).toHaveCount(0);
+  const mandag = new Date(); mandag.setUTCDate(mandag.getUTCDate() + 3); const uge = mandag.toISOString().slice(0, 10), i14 = [...Array(14)].map((_, i) => ({ d: new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10), n: i % 3 }));
+  const overblik = { mig: "red@example.test", laesere: { ialt: 3, konto: 2, uden: 1, retur: 1, i_dag: 1, uge: 7, ugen_foer: 2, pr_dag: i14, kilder: [{ navn: "google", n: 4 }] }, besoeg: { i_dag: 12, uge: 80 },
+    mail: { uge, kl7: `${uge}T06:00:00Z`, lagt_klar: false, stoppet: null, i_koe: 0, sendt: 0 }, feedback: { ialt: 2, nye: 0 }, fotos: { nye: 0 }, avis: new Date().toISOString() };
+  return { "admin/overblik.php": overblik, "admin/abonnenter.php": { abonnenter, antal: {} } };
+};
+const redaktion = async (page, svar, kald = []) => {
+  await page.route("**/api/**", (r) => { const n = new URL(r.request().url()).pathname.replace(/^\/api\//, ""), d = r.request().postDataJSON() || {}; kald.push([n, d]); return svar[n] ? r.fulfill({ json: svar[n] }) : r.fulfill({ status: 409, json: { fejl: "Ikke i testen" } }); });
+  await page.goto("/min/admin.html"); await expect(page.locator("#v-idag h1")).toHaveText("I dag"); return kald;
+};
+test("Redaktionen: I dag viser det, der venter, og fører direkte derhen", async ({ page }) => {
+  await redaktion(page, REDAKTION());
+  await expect(page).toHaveTitle(/^Redaktionen/);
+  await expect(page.locator("#venter b")).toHaveText(["Ret en e-mail, der kom retur", "Invitér en læser uden konto"]);
+  await expect(page.locator("#tael")).toContainText("2");
+  await expect(page.locator(".r-soejler i")).toHaveCount(14);
+  await page.locator("#venter button").first().click();
+  await expect(page.locator("#v-laesere h1")).toBeVisible(); await expect(page.locator("#liste b")).toHaveText(["c@example.test.test"]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+});
+test("Redaktionen: intet venter, når der intet er at gøre", async ({ page }) => {
+  const svar = REDAKTION(); svar["admin/abonnenter.php"].abonnenter = svar["admin/abonnenter.php"].abonnenter.filter((a) => a.id === 2 || a.id === 4);
+  await redaktion(page, svar); await expect(page.locator("#venter")).toHaveText("Intet venter på dig"); await expect(page.locator("#tael")).toBeHidden();
+});
+test("Redaktionen: læserne kan søges, og sletning og afmelding sker først efter et ja", async ({ page }) => {
+  const kald = await redaktion(page, { ...REDAKTION(), "admin/status.php": { ok: true } });
+  await page.locator('#faner a[href="#laesere"]').click();
+  await expect(page.locator("#liste li")).toHaveCount(3); // redaktionens egen konto er ikke med
+  await page.fill("#soeg", "københavn"); await expect(page.locator("#liste b")).toHaveText(["a@example.test", "c@example.test.test"]); // også "Kbh"
+  await page.locator("#liste button").first().click();
+  await expect(page.locator("#ark-t")).toHaveText("a@example.test"); await expect(page.locator("#f-gem")).toBeHidden();
+  await page.locator('[data-g="slet"]').click(); await expect(page.locator("#sporg-t")).toHaveText("Slet a@example.test helt?"); await expect(page.locator("#sporg button").last()).toBeFocused();
+  await page.locator("#sporg button", { hasText: "Fortryd" }).click(); expect(kald.filter(([n]) => n === "admin/status.php")).toHaveLength(0);
+  await page.locator('[data-g="slet"]').click(); await page.locator("#sporg button", { hasText: "Slet helt" }).click();
+  await expect(page.locator("#ark")).toBeHidden(); expect(kald.filter(([n]) => n === "admin/status.php").map(([, d]) => d)).toEqual([{ id: 1, handling: "slet" }]);
+});
+test("Redaktionen: mandagsmailen kan ses og stoppes, og intet sendes ved at se den", async ({ page }) => {
+  const svar = REDAKTION(), m = (id, email, spring = "") => ({ a: { id, email, kommuner: "København", sendt: null, planlagt: null }, type: "Sager", kommuner: ["København"], spring, mail: { emne: `Ugen til ${id}`, html: `<p>Hej ${id}</p>`, tekst: "Hej" } });
+  svar["admin/mandagsmail.php"] = { mails: [m(1, "a@example.test"), m(2, "b@example.test"), m(3, "c@example.test.test", "ingen sager i ugen")], uge: null, ok: true, fjernet: 0 };
+  const kald = await redaktion(page, svar), mail = () => kald.filter(([n]) => n === "admin/mandagsmail.php").map(([, d]) => d.handling);
+  await page.locator('#faner a[href="#mails"]').click(); await expect(page.locator("#mandag p")).toContainText("Sendes af sig selv");
+  await page.locator('#mandag [data-g="mandag"]').click(); await expect(page.locator("#ark-i")).toContainText("2 læsere får den"); await expect(page.locator("#m-emne")).toHaveText("Ugen til 1");
+  await page.selectOption("#m-hvem", "2"); await expect(page.locator("#m-emne")).toHaveText("Ugen til 2"); await expect(page.frameLocator("#m-ramme").locator("p")).toHaveText("Hej 2");
+  await page.locator("summary", { hasText: "Send den selv" }).click(); await page.locator('[data-g="send-nu"]').click(); await expect(page.locator("#sporg-t")).toHaveText("Send mandagsmailen til 2 læsere nu?");
+  await page.locator("#sporg button", { hasText: "Fortryd" }).click(); expect(mail()).toEqual(["forhaand"]);
+  await page.locator("#ark .r-luk").click(); await page.locator('[data-g="stop"]').click(); await page.locator("#sporg button", { hasText: "Stop den" }).click(); await expect(page.locator("#besked")).toHaveText("Mandagsmailen er stoppet"); expect(mail()).toEqual(["forhaand", "fortryd"]);
+});
+test("Redaktionen: uden login vises kun login", async ({ page }) => {
+  await page.route("**/api/**", (r) => r.fulfill({ status: 403, json: { fejl: "Kun for redaktionen" } }));
+  await page.goto("/min/admin.html"); await expect(page.locator("#login h1")).toBeVisible(); await expect(page.locator("#faner")).toBeHidden(); await expect(page.locator("#v-idag")).toBeHidden();
 });
 
 // Tilmeldingsrejsen (9/12-2026): kilden (?fra=) og valget af Plus eller Pro følger med fra sagen og Min avis' login helt

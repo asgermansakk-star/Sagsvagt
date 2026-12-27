@@ -1204,7 +1204,7 @@
   <p class="konto-hvem"><span class="initial" id="konto-initial" aria-hidden="true"></span><span id="konto-mail"></span></p>
   <button type="button" data-tilpas>Rediger profil</button>
   <a href="#mandagsmail">Din mandagsmail</a>
-  <a href="admin.html" id="admin-link" hidden>Hub</a>
+  <a href="admin.html" id="admin-link" hidden>Redaktionen</a>
   <hr>
   <button type="button" id="push-knap">Få besked om nye sager</button>
   <button type="button" id="lyd-knap">Slå lyde fra</button>
@@ -1709,6 +1709,8 @@ function kortHtml(o, s, esc, skjult, rod) {
   $("#logud").addEventListener("click", () => { try { localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {} api("logud.php").finally(() => (location.href = location.pathname)); });
   // Redaktionen får et link til oversigten over tilmeldte
   $("#admin-link").hidden = !server.admin;
+  // Redaktionen står også under Profil på telefonen, så den er ét tryk væk (Asger 27/12-2026: "lettere at være admin")
+  if (server.admin) document.querySelector('#mig a[href*="#mandagsmail"]')?.insertAdjacentHTML("beforebegin", '<a class="gm-p mig-ind" href="admin.html"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg>Redaktionen</a>');
 
   // Login med e-mail og adgangskode (adgangskoden oprettes via linket i invitationen)
   function rigtigLogin() {

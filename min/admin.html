@@ -2,871 +2,141 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Hub – Sagsvagt</title>
+<title>Redaktionen – Sagsvagt</title>
+<meta name="theme-color" content="#F4F0E9"><script>try{if(localStorage.getItem("sv-tema")==="nat"){document.documentElement.dataset.tema="nat";document.querySelector("meta[name=theme-color]").content="#0E0F14"}}catch(e){}</script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/fonts/montserrat.css">
-<link rel="stylesheet" href="../assets/avis.css">
-<link rel="stylesheet" href="../assets/redaktion.css">
+<!-- Lægges siden på hjemmeskærmen, åbner den som en app -->
+<link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Redaktionen"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="../assets/app.css">
 <style>
-  /* Hub: redaktionens samlede side (før "Tilmeldte"). Kræver login som redaktør (admins i api/_konfig.php).
-     Asger 8/12-2026: "rodet ud i siden". Øverst et overblik med et kort pr. område (tal, status og næste skridt),
-     derunder områderne samlet i Læsere, Udsendelser og Salg. Samme Apple-design som avisen: lys bund med Mødets glød,
-     hvide kort med hårfin kant, piller og rund skrift. Listen over tilmeldte følger liste-tjeklisten (pro-design afsnit 10). */
-  html body.hub { background: var(--a-gloed) no-repeat, var(--a-bund); color: var(--nat); }
-  .hub [hidden] { display: none !important; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Redaktionen (Asger 27/12-2026: "Det skal være lettere at være admin"). Fire faner som i appen: I dag, Læsere, Mails og Mere.
+   I dag viser kun det, der venter, og tallene. Resten åbner i et ark, så der er én ting på skærmen ad gangen.
+   Kræver login som redaktør (admins i api/_konfig.php). Udseendet er appens (assets/app.css). */
+[hidden]{display:none!important}
+.a-side{--bred:760px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.a-side h1{font:700 clamp(40px,8vw,56px)/1.05 var(--a-serif);letter-spacing:-.022em;margin:4px 0 20px -.03em}
+.r-top{padding-top:env(safe-area-inset-top)}
+.r-afsnit{padding-top:36px}.r-graa{color:var(--daempet);font-size:15px;line-height:1.45}
+.r-besked{position:fixed;z-index:60;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));translate:-50% 0;width:max-content;max-width:min(520px,calc(100vw - 40px));padding:14px 20px;border-radius:22px;background:var(--blaek);color:var(--bund);font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 18px 40px -18px #0008}
 
-  .side-admin { padding-top: 28px; padding-bottom: 96px; }
-  .side-admin h1 { margin: 6px 0 22px -.04em; font: 700 clamp(2.6rem, 6vw, 3.6rem)/1 var(--serif); letter-spacing: -.03em; color: var(--nat); }
-  .lille { color: var(--muted); font-size: .8125rem; }
-  .besked { font: 600 .9375rem var(--rund); margin: 0 0 14px; }
-  .besked:empty { display: none; }
-  .besked.ok { color: var(--indigo); } .besked.fejl { color: var(--vin); }
+/* Fanerne: nederst på telefonen, øverst på computeren */
+.r-faner{position:fixed;z-index:20;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:color-mix(in srgb,var(--bund) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 0 0 1px var(--streg),0 16px 40px -18px #0006}
+.r-faner a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:24px;font-size:12px;font-weight:600;color:var(--daempet)}
+.r-faner .a-ikon{width:24px;height:24px}.r-faner a[aria-current]{background:var(--flade);color:var(--blaek)}
+.r-tael{position:absolute;top:5px;left:calc(50% + 6px);min-width:19px;padding:0 5px;border-radius:99px;background:var(--glidende);color:#fff;font-size:12px;line-height:19px;text-align:center}
+@media(min-width:760px){
+  .a-side{padding-bottom:96px}.r-besked{bottom:32px}
+  .r-top{display:flex;align-items:center;min-height:72px}.r-top .a-ord{margin:0}
+  .r-faner{position:static;display:flex;gap:4px;margin-left:auto;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .r-faner a{flex-direction:row;gap:8px;min-height:44px;padding:0 16px;font-size:15px;color:var(--blaek)}.r-faner .a-ikon{display:none}.r-tael{position:static}
+}
 
-  /* Overblikket: ét kort pr. område. Rød pil = der er noget at gøre; ellers står der "Intet at gøre". */
-  .ov-gitter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 12px; }
-  .ov { display: flex; flex-direction: column; gap: 2px; min-height: 164px; padding: 16px 18px 15px; border-radius: 22px; color: var(--nat); text-decoration: none;
-    background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 14px 34px -26px rgba(14,15,20,.35); transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
-  .ov:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--a-kant), 0 20px 40px -24px rgba(14,15,20,.4); }
-  .ov:focus-visible { outline: 2px solid var(--vin); outline-offset: 2px; }
-  .ov-gruppe { font: 600 11px var(--rund); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .ov-navn { font: 600 15px/1.25 var(--rund); }
-  .ov-tal { margin-top: 10px; font: 700 34px/1 var(--rund); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .ov-status { font: 500 13px/1.35 var(--rund); color: var(--muted); }
-  .ov-naeste { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 12px; font: 600 13px/1.3 var(--rund); color: var(--muted); }
-  .ov-naeste.goer { color: var(--vin); }
-  .ov-naeste.goer::after { content: "→"; }
-  @media (prefers-reduced-motion: reduce) { .ov { transition: none; } .ov:hover { transform: none; } }
+/* Rækker: hele rækken kan trykkes på */
+.r-l>li+li{border-top:1px solid var(--streg)}
+.r-l>li>:is(button,a){display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 0;border:0;background:none;text-align:left}
+.r-l span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.r-l b{font-weight:600;overflow-wrap:anywhere}.r-l small{font-size:14px;line-height:1.35;color:var(--daempet)}
+.r-l .a-ikon{width:18px;height:18px;color:var(--daempet);stroke-width:2.3}.r-l em{font-style:normal;color:var(--daempet);font-variant-numeric:tabular-nums}
+@media(hover:hover){.r-l>li>:is(button,a):hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}}
 
-  /* Grupperne og deres kort */
-  .gruppe h2 { margin: 44px 0 14px; font: 700 28px/1.1 var(--serif); letter-spacing: -.018em; color: var(--nat); }
-  .flade, details.import { margin: 0 0 12px; border-radius: 22px; background: var(--a-flade); box-shadow: inset 0 0 0 1px var(--a-kant), 0 14px 34px -28px rgba(14,15,20,.35); scroll-margin-top: 84px; }
-  .flade { padding: 20px 22px 22px; }
-  .flade-hoved { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 0 0 14px; }
-  .flade-hoved h3 { margin: 0; font: 600 19px var(--rund); }
-  details.import > summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 22px; font: 600 16px var(--rund); cursor: pointer; list-style: none; }
-  details.import > summary::-webkit-details-marker { display: none; }
-  details.import > summary::after { content: ""; flex: none; margin-left: auto; width: 9px; height: 9px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
-  details.import[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-  details.import > summary:hover { color: var(--vin); }
-  details.import > :not(summary) { margin-left: 22px; margin-right: 22px; }
-  details.import[open] { padding-bottom: 22px; }
-  details.import p.lille { max-width: 74ch; line-height: 1.5; }
-  details.import > p { margin-top: 0; margin-bottom: 12px; }
-  details.import > .handl-raekke { margin-top: 16px; }
-  /* Læserfotos: knapperne fra avisen (.btn) som små piller */
-  .hub .fb .btn { display: inline-flex; align-items: center; min-height: 36px; margin: 8px 6px 0 0; padding: 0 14px; border: 0; border-radius: 999px; background: var(--nat); color: var(--a-flade); font: 600 13px var(--rund); cursor: pointer; }
-  .hub .fb .btn.btn-sekundaer { background: var(--a-flade); color: var(--nat); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nat) 22%, transparent); }
-  .hub .fb .btn:hover { background: var(--vin); color: var(--a-flade); }
-  details.import textarea { display: block; width: calc(100% - 44px); min-height: 140px; font: inherit; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); margin-top: 10px; margin-bottom: 12px; }
+/* I dag: det, der venter, som ét blad */
+.r-venter{padding:6px 20px;border-radius:26px 26px 26px 5px;background:var(--flade)}
+.r-venter .r-l b{font:600 19px/1.25 var(--a-serif)}
+.r-intet{padding:22px 0;font:600 19px/1.3 var(--a-serif)}
+.r-tal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.r-tal b{display:block;font:700 clamp(34px,9vw,46px)/1.05 var(--a-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.r-tal span{font-size:14px;line-height:1.3;color:var(--daempet)}
+.r-soejler{display:flex;align-items:flex-end;gap:5px;height:84px;margin-top:24px}.r-soejler i{flex:1;min-height:3px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--blaek) 26%,var(--bund))}.r-soejler i:last-child{background:var(--blaek)}
+.r-akse{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--daempet)}
 
-  /* Knapper og felter som piller */
-  .handl-raekke { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
-  .knap { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--nat); color: var(--a-flade); font: 600 14px var(--rund); cursor: pointer; }
-  .knap:not(:disabled):hover { background: var(--vin); }
-  .knap.sek { background: var(--a-flade); color: var(--nat); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nat) 22%, transparent); }
-  .knap.sek:not(:disabled):hover { background: var(--a-flade-2); color: var(--nat); }
-  .knap:disabled { opacity: .4; cursor: not-allowed; }
-  .hub input:not([type="checkbox"]):not([type="radio"]), .hub select { min-height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 500 14px var(--rund); color: var(--nat); }
-  .hub input:focus, .hub select:focus, .hub textarea:focus { outline: none; box-shadow: inset 0 0 0 2px var(--indigo); }
-  .hub input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--nat); vertical-align: middle; }
-  .omraade { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--rund); color: var(--nat); }
-  .omraade select { margin: 0; }
-  .kun-nye { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 14px var(--rund); color: var(--nat); cursor: pointer; }
-  .mini-knap { font: 600 .8125rem var(--rund); background: none; border: 0; color: var(--indigo); cursor: pointer; padding: 6px 0; }
-  .mini-knap:hover { text-decoration: underline; text-underline-offset: 2px; }
-  .mini-knap.farlig { color: var(--vin); }
-  .handl { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 16px; }
-  .handl .mini-knap { white-space: nowrap; text-align: left; }
+/* Felter */
+.a-side .r-felt{display:block;margin-top:22px;font-size:15px;font-weight:600}
+.a-side :is(input:not([type=checkbox]),select,textarea){display:block;width:100%;min-height:52px;margin-top:8px;padding:0 16px;border:0;border-radius:16px;background:var(--flade);box-shadow:inset 0 0 0 1px var(--streg);color:var(--blaek);font:400 17px/1.4 var(--a-sans);-webkit-appearance:none;appearance:none}
+.a-side textarea{min-height:140px;padding:14px 16px;resize:vertical}.a-side select:not([type=x]){padding-right:44px;background:var(--flade) no-repeat right 16px center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 9.5 12 16l6.5-6.5'/%3E%3C/svg%3E")}
+.a-side :is(input,select,textarea):focus-visible{outline:2px solid var(--blaek);outline-offset:1px;border-radius:16px}
+.r-knapper{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.a-side .a-knap:disabled{opacity:.4;cursor:default}
+@media(max-width:519px){.r-knapper .a-knap{flex:1 1 100%}}
+.a-side .r-link{min-height:44px;padding:0;border:0;background:none;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.r-chips{display:flex;gap:8px;margin:14px calc(var(--kant)*-1) 6px;padding:4px var(--kant);overflow-x:auto;scrollbar-width:none}.r-chips::-webkit-scrollbar{display:none}.r-chips .a-pille{flex:none;gap:7px}.r-chips i{font-style:normal;opacity:.62;font-variant-numeric:tabular-nums}
+.r-soeg{position:relative}.r-soeg .a-ikon{position:absolute;left:17px;top:16px;width:20px;height:20px;color:var(--daempet)}.a-side .r-soeg input{padding-left:48px;border-radius:99px}
+.r-invit{margin-top:14px}.r-invit .a-knap{width:100%}
+.r-valg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:8px;padding:4px;border-radius:99px;background:var(--flade)}.r-valg button{min-height:44px;border:0;border-radius:99px;background:none;font-size:15px;font-weight:600}.r-valg [aria-pressed=true]{background:var(--blaek);color:var(--bund)}
 
-  /* Tallene over listen er filtre: et klik viser kun dem med den status, "I alt" viser alle */
-  .tal { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tal button { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
-    background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 14px var(--rund); color: var(--nat); }
-  .tal button:hover { background: color-mix(in srgb, var(--nat) 7%, var(--a-flade)); }
-  .tal b { font-variant-numeric: tabular-nums; color: var(--muted); }
-  .tal button[aria-pressed="true"] { background: var(--nat); color: var(--a-flade); box-shadow: none; }
-  .tal button[aria-pressed="true"] b { color: inherit; opacity: .7; }
+/* Mandagsmailen */
+.r-mail{padding:22px 20px 24px;border-radius:26px 26px 26px 5px;background:var(--flade)}.r-mail h2{font:700 28px/1.15 var(--a-serif);letter-spacing:-.012em}.r-mail p{margin-top:8px}
+.r-mail .a-knap.stille{background:none}
 
-  /* Tabellerne */
-  .tabel-wrap { overflow-x: auto; }
-  table.liste { width: 100%; border-collapse: collapse; font-size: .875rem; }
-  table.liste th, table.liste td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--a-kant); vertical-align: top; }
-  table.liste thead th { padding-top: 6px; padding-bottom: 10px; font: 600 12px var(--rund); color: var(--muted); white-space: nowrap; }
-  table.liste tbody tr:last-child td { border-bottom: 0; }
-  .st { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--a-flade-2); box-shadow: inset 0 0 0 1px var(--a-kant); font: 600 .75rem/1.3 var(--rund); white-space: nowrap; }
-  .st.aktiv, .st.sendt { background: var(--ok-flade); color: var(--indigo); box-shadow: none; }
-  .st.inviteret, .st.klar { background: color-mix(in srgb, var(--indigo) 8%, var(--a-flade)); color: var(--indigo); }
-  .st.afmeldt, .st.over { color: var(--muted); } /* ikke .spring: den klasse er "Spring til indhold"-linket i avis.css */
-  .st.fejl { background: color-mix(in srgb, var(--vin) 12%, var(--a-flade)); color: var(--vin); box-shadow: none; }
-
-  /* Tilmeldte: samlede celler (fed linje + grå linje), Næste skridt som knap, sjældne handlinger i "…" */
-  #tilmeldte .tabel-wrap { overflow: visible; } /* "…"-menuen må gå ud over kortet */
-  #raekker td { padding-top: 14px; padding-bottom: 14px; }
-  #raekker .hoved { display: block; font-weight: 600; font-size: .9375rem; color: var(--nat); overflow-wrap: anywhere; }
-  #raekker .lille { display: block; margin-top: 3px; }
-  #raekker .maerker { display: inline-flex; gap: 6px; margin-left: 6px; vertical-align: 1px; }
-  .naeste { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer; white-space: nowrap;
-    background: var(--a-flade); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nat) 20%, transparent); font: 600 13px var(--rund); color: var(--nat); }
-  .naeste:hover { background: var(--nat); color: var(--a-flade); }
-  .naeste.vigtig { color: var(--vin); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vin) 40%, transparent); }
-  .naeste.vigtig:hover { background: var(--vin); color: var(--a-flade); }
-  .naeste svg, .hub-mere svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-  .hub-mere { position: relative; }
-  .hub-mere > summary { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; list-style: none; color: var(--muted); }
-  .hub-mere > summary::-webkit-details-marker { display: none; }
-  .hub-mere > summary:hover, .hub-mere[open] > summary { background: var(--a-flade-2); color: var(--nat); }
-  .mere-menu { position: absolute; z-index: 20; right: 0; top: 40px; min-width: 200px; padding: 6px; border-radius: 16px; background: var(--a-flade);
-    box-shadow: inset 0 0 0 1px var(--a-kant), 0 20px 50px -16px rgba(14,15,20,.35); display: flex; flex-direction: column; }
-  .mere-menu .mini-knap { min-height: 40px; padding: 0 12px; border-radius: 10px; text-align: left; color: var(--nat); font-size: 14px; }
-  .mere-menu .mini-knap:hover { background: var(--a-flade-2); text-decoration: none; }
-  .mere-menu .mini-knap.farlig { color: var(--vin); }
-  .mere-menu hr { margin: 6px 8px; border: 0; border-top: 1px solid var(--a-kant); }
-  @media (max-width: 759px) {
-    /* Telefon: hver tilmeldt bliver et kort med menuen øverst til højre og Næste skridt nederst */
-    #tilmeldte table, #tilmeldte tbody { display: block; }
-    #tilmeldte thead tr { display: flex; align-items: center; gap: 10px; }
-    #tilmeldte thead th { display: none; border: 0; padding: 0 0 8px; }
-    #tilmeldte thead th:first-child { display: block; }
-    #tilmeldte thead th:first-child::after { content: "Vælg alle"; margin-left: 10px; font: 600 13px var(--rund); color: var(--muted); }
-    #raekker tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) 36px; column-gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--a-kant); }
-    #raekker tr:last-child { border-bottom: 0; }
-    #raekker td { padding: 0; border: 0; }
-    #raekker td:nth-child(1) { grid-row: 1; grid-column: 1; padding-top: 2px; }
-    #raekker td:nth-child(2) { grid-row: 1; grid-column: 2; }
-    #raekker td:nth-child(6) { grid-row: 1; grid-column: 3; }
-    #raekker td:nth-child(3), #raekker td:nth-child(4), #raekker td:nth-child(5) { grid-column: 2 / 4; margin-top: 10px; }
-    #raekker td:nth-child(4) .lille { display: inline; margin-left: 6px; }
-    #raekker td:nth-child(5):empty { display: none; }
-    #raekker td[colspan] { grid-column: 1 / -1; }
-  }
-
-  /* De øvrige lister (Mandagsmail, Tipalarm, Plus og Pro, Gratis Pro): på telefonen bliver hver række et kort uden sidelæns scroll.
-     Første celle er kortets titel, de andre står med kolonnens navn i gråt foran (data-l sættes af kortEtiketter nederst), handlingerne nederst. */
-  @media (max-width: 759px) {
-    .tabel-wrap:has(> table.kort-mobil) { overflow: visible; }
-    table.kort-mobil, table.kort-mobil tbody, table.kort-mobil tr { display: block; }
-    table.kort-mobil thead { display: none; }
-    table.kort-mobil tr { padding: 14px 0; border-bottom: 1px solid var(--a-kant); }
-    table.kort-mobil tr:last-child { border-bottom: 0; }
-    table.kort-mobil td { display: block; position: relative; padding: 0 0 0 calc(6.5rem + 12px); border: 0; overflow-wrap: anywhere; }
-    table.kort-mobil td + td { margin-top: 6px; }
-    table.kort-mobil td::before { content: attr(data-l); position: absolute; left: 0; top: 2px; width: 6.5rem; font: 600 12px/1.6 var(--rund); color: var(--muted); }
-    table.kort-mobil td:first-child, table.kort-mobil td[data-l=""], table.kort-mobil td[colspan] { padding-left: 0; }
-    table.kort-mobil td:first-child::before, table.kort-mobil td[data-l=""]::before, table.kort-mobil td[colspan]::before { content: none; }
-    table.kort-mobil td:first-child:not([colspan]) { font-weight: 600; font-size: .9375rem; color: var(--nat); margin-bottom: 4px; }
-    table.kort-mobil td:empty { display: none; }
-    table.kort-mobil td[data-l=""] { margin-top: 10px; }
-    table.kort-mobil td[data-l=""] .handl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    table.kort-mobil td[data-l=""] .mini-knap, table.kort-mobil td[data-l=""] .knap { min-height: 44px; }
-  }
-
-  /* Mandagsmail: forhåndsvisning af én mail i en dialog */
-  #mm-vis { width: min(680px, 96vw); height: min(860px, 92vh); padding: 0; border: 0; border-radius: 22px; background: var(--a-flade); overflow: hidden; }
-  #mm-vis::backdrop { background: rgba(14,15,20,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  #mm-vis .mm-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; font: 600 .875rem var(--rund); border-bottom: 1px solid var(--a-kant); }
-  #mm-ramme { width: 100%; height: calc(100% - 50px); border: 0; background: #fff; }
-
-  .fb { padding: 14px 0; border-bottom: 1px solid var(--a-kant); }
-  .fb:last-child { border-bottom: 0; }
-  .fb p { margin: 6px 0 0; white-space: pre-wrap; font-size: .9375rem; }
-
-  @media (max-width: 999px) { .ov-gitter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 599px) {
-    .side-admin { padding-top: 18px; }
-    .side-admin h1 { margin-bottom: 16px; }
-    .ov-gitter { gap: 10px; }
-    .ov { min-height: 150px; padding: 14px 14px 13px; border-radius: 20px; }
-    .ov-tal { font-size: 30px; }
-    .flade { padding: 16px 16px 18px; }
-    details.import > summary { padding: 0 16px; }
-    details.import > :not(summary) { margin-left: 16px; margin-right: 16px; }
-    details.import textarea { width: calc(100% - 32px); }
-    .gruppe h2 { margin-top: 36px; font-size: 24px; }
-    .handl-raekke .knap { width: 100%; justify-content: center; }
-  }
+/* Arket: nedefra på telefonen, midt på skærmen på computeren */
+dialog{padding:0;border:0;color:var(--blaek);background:var(--bund)}dialog::backdrop{background:#0E0F1499}[data-tema="nat"] dialog{box-shadow:0 0 0 1px var(--streg)}[data-tema="nat"] dialog::backdrop{background:#000A}
+.r-ark{width:100%;max-width:none;max-height:calc(100dvh - 28px - env(safe-area-inset-top));margin:auto 0 0;border-radius:28px 28px 0 0;overflow:auto;overscroll-behavior:contain}
+.r-ark-i{padding:10px var(--kant) calc(32px + env(safe-area-inset-bottom))}
+.r-ark-h{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;gap:12px;margin:0 calc(var(--kant)*-1) 8px;padding:14px var(--kant) 10px;background:var(--bund)}.r-ark-h h2{flex:1;min-width:0;padding-top:6px;font:700 26px/1.2 var(--a-serif);letter-spacing:-.012em;overflow-wrap:anywhere}
+.a-side .r-luk{display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--flade)}.r-luk .a-ikon{width:20px;height:20px;stroke-width:2.2}
+.r-sporg{width:min(420px,calc(100vw - 32px));margin:auto;padding:26px 24px 22px;border-radius:28px 28px 28px 6px}.r-sporg h2{font:700 24px/1.2 var(--a-serif);letter-spacing:-.01em}.r-sporg p{margin-top:10px;font-size:16px;line-height:1.45}.r-sporg .r-knapper{flex-direction:column;margin-top:22px}.r-sporg .a-knap{width:100%;flex:none}
+@media(min-width:760px){.r-ark{width:min(620px,calc(100vw - 80px));max-height:min(860px,calc(100dvh - 80px));margin:auto;border-radius:28px 28px 28px 6px}.r-ark.bred{width:min(760px,calc(100vw - 80px))}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:r-op .28s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:r-ton .2s}@keyframes r-op{from{transform:translateY(28px);opacity:0}}@keyframes r-ton{from{opacity:0}}}
+.r-ramme{display:block;width:100%;height:min(62dvh,620px);margin-top:16px;border:0;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--streg)}
+.a-side details{margin-top:20px;border-top:1px solid var(--streg)}.a-side summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-weight:600;cursor:pointer;list-style:none}.a-side summary::-webkit-details-marker{display:none}.a-side summary .a-ikon{width:18px;height:18px;color:var(--daempet);stroke-width:2.3;transition:rotate .2s}.a-side details[open] summary .a-ikon{rotate:180deg}
+.r-post>li{padding:18px 0}.r-post>li+li{border-top:1px solid var(--streg)}.r-post p{margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}.r-post img{margin-top:14px;border-radius:20px 20px 20px 5px}
+.r-svar{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin-top:8px;font-size:15px}.r-svar b{font-weight:600;font-variant-numeric:tabular-nums}
+.r-ark h3{margin-top:28px;font:600 19px/1.3 var(--a-serif)}
+.r-login{max-width:440px;margin-inline:auto;padding-top:6vh}
 </style>
 </head>
-<body class="hub redaktion">
-<header class="hub-top"><div class="wrap">
-  <a class="logo" href="./" aria-label="Sagsvagt, til Min avis"><img src="../assets/sagsvagt-vandret-nat.svg" width="300" height="80" alt="Sagsvagt"></a>
-  <nav aria-label="Redaktionen"><a href="./">Min avis</a><a href="admin.html" aria-current="page">Hub</a><a href="erhverv-admin.html">Erhverv</a><a href="saelg.html">Sælg</a></nav>
-</div></header>
-<main><div class="wrap side-admin">
-
-  <section id="login" class="login-boks flade" hidden>
+<body class="a-side">
+<a class="a-spring" href="#main">Spring til indholdet</a>
+<header class="a-w r-top">
+  <div class="a-top" id="top-ord"><a class="a-ord" href="../index.html" aria-label="Sagsvagt, til avisen"><img class="l" src="../assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""><img class="m" src="../assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a></div>
+  <nav class="r-faner" id="faner" aria-label="Redaktionen" hidden>
+    <a href="#idag"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H7a3 3 0 0 1-3-3z"/></svg>I dag<b class="r-tael" id="tael" hidden></b></a>
+    <a href="#laesere"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.8-3.700 3.700-5.500 7.500-5.500s6.700 1.800 7.500 5.500"/></svg>Læsere</a>
+    <a href="#mails"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2.500 2.500 0 0 1 2.500-2.500H20V16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM4.500 7.500 12 13l7.500-6.500"/></svg>Mails</a>
+    <a href="#mere"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mere</a>
+  </nav>
+</header>
+<main class="a-w" id="main">
+  <section class="r-login" id="login" hidden>
     <h1>Redaktionen</h1>
     <form id="login-form" novalidate>
-      <label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="email">
-      <label for="l-kode">Adgangskode</label><input id="l-kode" type="password" autocomplete="current-password">
-      <button class="knap" type="submit">Log ind</button>
+      <label class="r-felt">E-mail<input id="l-email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label class="r-felt">Adgangskode<input id="l-kode" type="password" autocomplete="current-password"></label>
+      <div class="r-knapper"><button class="a-knap" type="submit">Log ind</button></div>
     </form>
-    <p class="besked" id="login-besked" role="status"></p>
-    <p class="lille">Første gang? <button class="mini-knap" id="start" type="button">Send en invitation til redaktionens e-mail</button></p>
+    <p class="r-graa" id="login-besked" role="status" style="margin-top:16px"></p>
+    <p style="margin-top:12px"><a class="r-link" href="adgang.html" style="text-decoration:underline">Glemt adgangskode</a></p>
+    <p><button class="r-link" type="button" data-g="start">Første gang? Få en invitation på mail</button></p>
   </section>
 
-  <section id="panel" hidden>
-    <h1>Hub</h1>
-    <nav class="ov-gitter" aria-label="Overblik">
-      <a class="ov" id="ov-tilmeldte" href="#tilmeldte"><span class="ov-gruppe">Læsere</span><b class="ov-navn">Tilmeldte</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-      <a class="ov" id="ov-feedback" href="#fb-boks"><span class="ov-gruppe">Læsere</span><b class="ov-navn">Feedback</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-      <a class="ov" id="ov-fotos" href="#fotos-boks"><span class="ov-gruppe">Læsere</span><b class="ov-navn">Læserfotos</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-      <a class="ov" id="ov-spoerg" href="#sp-boks"><span class="ov-gruppe">Læsere</span><b class="ov-navn">Spørgeskema</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-      <a class="ov" id="ov-mm" href="#mm-boks"><span class="ov-gruppe">Udsendelser</span><b class="ov-navn">Mandagsmail</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-      <a class="ov" id="ov-push" href="#push-boks"><span class="ov-gruppe">Udsendelser</span><b class="ov-navn">Push-beskeder</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-      <a class="ov" id="ov-tip" href="#tip-boks"><span class="ov-gruppe">Udsendelser</span><b class="ov-navn">Tipalarm</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-      <a class="ov" id="ov-salg" href="#pk-boks"><span class="ov-gruppe">Salg</span><b class="ov-navn">Plus og Pro</b><span class="ov-tal">–</span><span class="ov-status">Henter …</span><span class="ov-naeste">&nbsp;</span></a>
-    </nav>
-    <p class="besked" id="besked" role="status" aria-live="polite"></p>
-
-    <section class="gruppe" aria-labelledby="g-laesere">
-      <h2 id="g-laesere">Læsere</h2>
-      <section class="flade" id="tilmeldte" aria-labelledby="tilmeldte-h">
-        <div class="flade-hoved"><h3 id="tilmeldte-h">Tilmeldte</h3><div class="tal" id="tal" role="group" aria-label="Vis efter status"></div></div>
-        <div class="handl-raekke">
-          <label class="omraade">Område <select id="omraade"></select></label>
-          <label class="kun-nye"><input type="checkbox" id="kun-nye" checked> Kun dem uden konto</label>
-        </div>
-        <div class="handl-raekke">
-          <button class="knap" id="inviter-valgte" type="button" disabled>Send invitation til valgte</button>
-          <button class="knap sek" id="inviter-alle" type="button">Send invitation til alle, der ikke har en konto</button>
-        </div>
-        <div class="tabel-wrap"><table class="liste">
-          <thead><tr><th><input type="checkbox" id="alle-valg" aria-label="Vælg alle"></th><th>Person</th><th>Kommuner og emner</th><th>Status</th><th>Næste skridt</th><th><span class="sr">Flere handlinger</span></th></tr></thead>
-          <tbody id="raekker"></tbody>
-        </table></div>
-      </section>
-    <details class="import" id="fb-boks">
-          <summary id="fb-titel">Feedback fra Min avis</summary>
-          <div id="fb-liste"></div>
-        </details>
-    <details class="import" id="fotos-boks">
-          <summary id="foto-titel">Læserfotos</summary>
-          <p class="lille">Godkendte fotos vises først på siden, når de er lagt i <code>assets/laeserfotos/&lt;sag-id&gt;.jpg</code> med fotograf og tekst i <code>assets/laeserfotos/index.json</code>. Tryk "Hent billedet" for at gemme det.</p>
-          <div id="foto-liste"></div>
-        </details>
-    <details class="import" id="sp-boks">
-          <summary id="sp-titel">Spørgeskema</summary>
-          <p class="lille" id="sp-status">Henter …</p>
-          <p class="lille">Når runden er slået til, får dem, der har bekræftet deres tilmelding for mindst 30 dage siden, en boks med et personligt link (<code>spoergeskema.html</code>) nederst i mandagsmailen. Højst to mandage, og ikke efter de har svaret. Under Mandagsmail kan du se boksen i mailene, før de sendes.</p>
-          <div class="handl-raekke">
-            <button class="knap" id="sp-aktiv" type="button" disabled>Slå til i mandagsmailen</button>
-          </div>
-          <div id="sp-resultat"></div>
-        </details>
-    <details class="import" id="import-boks">
-          <summary>Læg tilmeldte ind fra mails</summary>
-          <p class="lille">Til dem, der skrev sig op, før tilmeldingerne kom i databasen. Kopiér hele tabellen fra en eller flere tilmeldingsmails (kilde, email, kommuner, emner, rolle) og indsæt den her, så kommer alle oplysningerne med. Du kan også bare indsætte e-mailadresser. Findes en adresse allerede, udfyldes kun de felter, der mangler.</p>
-          <textarea id="import-tekst" placeholder="kilde&#9;facebook.com&#10;email&#9;navn@eksempel.dk&#10;kommuner&#9;Brønderslev&#10;emner&#9;Skoler&#10;rolle&#9;Borger"></textarea>
-          <button class="knap sek" id="importer" type="button">Læg ind</button>
-        </details>
-    </section>
-
-    <section class="gruppe" aria-labelledby="g-udsendelser">
-      <h2 id="g-udsendelser">Udsendelser</h2>
-    <details class="import" id="mm-boks">
-          <summary id="mm-titel">Mandagsmail</summary>
-          <p class="lille">Laver en mail til alle tilmeldte, så du kan se dem, før de sendes. Følger de en åben kommune, får de sagerne om deres emner (uden emner: ugens vigtigste sager). Er deres kommune ikke åben endnu, får de en kort mail om, at den er på vej. Afmeldte, ubekræftede og adresser markeret med "Mail kom retur" får ingen. Ingen får samme uges mail to gange. <b>Mailen sendes af sig selv:</b> søndag fra kl. 18 lægges ugens mails i kø, du får en prøvemail med en stop-knap, og mailene sendes ved første besøg på sagsvagt.dk efter mandag kl. 7. Her kan du se dem, stoppe ugen eller sende i hånden.</p>
-          <div class="handl-raekke">
-            <label class="lille"><b>Mandag</b> <input type="date" id="mm-dato"></label>
-            <button class="knap sek" id="mm-forbered" type="button">Forbered mails</button>
-            <button class="knap sek" id="mm-send" type="button" disabled>Send nu</button>
-            <button class="knap" id="mm-planlaeg" type="button" disabled>Send mandag kl. 7</button>
-            <button class="knap sek" id="mm-fortryd" type="button">Stop ugens mail</button>
-          </div>
-          <p class="lille" id="mm-status" role="status" aria-live="polite"></p>
-          <div class="tabel-wrap" id="mm-tabel" hidden><table class="liste">
-            <thead><tr><th>E-mail</th><th>Kommuner</th><th>Mailen</th><th>Status</th><th></th></tr></thead>
-            <tbody id="mm-raekker"></tbody>
-          </table></div>
-          <dialog id="mm-vis" aria-label="Forhåndsvisning af mail"><div class="mm-top"><b id="mm-vis-emne"></b><button class="mini-knap" type="button" id="mm-luk">Luk</button></div><iframe id="mm-ramme" title="Mailen" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe></dialog>
-        </details>
-    <details class="import" id="pm-boks" hidden>
-          <summary id="pm-titel">Besked om pausen</summary>
-          <p class="lille">Avisen er kun åben i nogle kommuner. Her sender du én mail til dem, hvis kommune er lukket for en tid. Afmeldte og ubekræftede får den ikke, og ingen får den to gange. <b>Den sendes kun, når du selv trykker.</b></p>
-          <div class="handl-raekke">
-            <button class="knap sek" id="pm-se" type="button">Se mailen</button>
-            <button class="knap sek" id="pm-proeve" type="button">Send en prøve til mig</button>
-            <button class="knap" id="pm-send" type="button" disabled>Send</button>
-          </div>
-          <p class="lille" id="pm-status" role="status" aria-live="polite"></p>
-          <div class="tabel-wrap" id="pm-tabel" hidden><table class="liste"><thead><tr><th>E-mail</th><th>Kommuner</th><th>Status</th></tr></thead><tbody id="pm-raekker"></tbody></table></div>
-        </details>
-    <details class="import" id="push-boks">
-          <summary id="push-titel">Push-beskeder</summary>
-          <p class="lille" id="push-status">Henter …</p>
-          <p class="lille">Testerne kan slå beskeder til under Konto i Min avis. Når udsendelsen er slået til, får hver af dem højst én besked, hver gang avisen bliver opdateret: om en gemt sag, der er blevet besluttet, eller ellers om de nye sager om deres emner, ord og bydel i de kommuner, de følger. Mens den er slået fra, sendes der intet til andre end testbeskeden til den, der lige har slået beskeder til.</p>
-          <div class="handl-raekke">
-            <button class="knap" id="push-aktiv" type="button">Slå udsendelse til</button>
-            <button class="knap sek" id="push-koer" type="button">Kør udsendelsen nu</button>
-          </div>
-        </details>
-    <details class="import" id="tip-boks">
-          <summary id="tip-titel">Tipalarm til redaktioner</summary>
-          <p class="lille">Efter aftale med et lokalt medie: redaktionen får en mail, så snart robotten har lagt nye sager op fra deres kommune (efter kørslerne ca. kl. 5 og 15), med de nye sager, der har en grund til at være et tip. Den første mail kommer efter næste kørsel; sager, der findes, når redaktionen tilføjes, kommer ikke med.</p>
-          <div class="handl-raekke" style="flex-wrap:wrap">
-            <input id="tip-navn" placeholder="Redaktion, fx Folketidende" aria-label="Redaktionens navn" style="flex:1 1 180px">
-            <select id="tip-kommune" aria-label="Kommune" style="flex:0 1 180px"></select>
-            <input id="tip-modtagere" placeholder="redaktion@avis.dk, kollega@avis.dk" aria-label="Modtagere" style="flex:2 1 240px">
-            <button class="knap" id="tip-gem" type="button">Tilføj</button>
-          </div>
-          <div class="tabel-wrap"><table class="liste">
-            <thead><tr><th>Redaktion</th><th>Kommune</th><th>Modtagere</th><th>Mails</th><th></th></tr></thead>
-            <tbody id="tip-raekker"></tbody>
-          </table></div>
-        </details>
-    </section>
-
-    <section class="gruppe" aria-labelledby="g-salg">
-      <h2 id="g-salg">Salg</h2>
-    <details class="import" id="pk-boks">
-          <summary id="pk-titel">Plus og Pro</summary>
-          <p class="lille" id="pk-status">Henter …</p>
-          <p class="lille">Når bestilling er åben, kan læserne bestille Plus og Pro i Min avis, og priser.html viser "Bestil". Du får en mail ved hver bestilling og opsigelse. Med faktura sender du selv fakturaen, og listen her er fakturagrundlaget. Med MobilePay trækkes beløbet hver måned, første gang efter de 14 dages fortrydelsesret.</p>
-          <p class="lille" id="pk-kort">Henter …</p>
-          <div class="handl-raekke">
-            <button class="knap" id="pk-aaben" type="button">Åbn for bestilling</button>
-            <button class="knap sek" id="pk-kort-knap" type="button" hidden>Slå MobilePay til</button>
-            <button class="knap sek" id="pk-traek" type="button" hidden>Træk forfaldne nu</button>
-            <button class="knap sek" id="pk-csv" type="button">Hent fakturagrundlag (CSV)</button>
-          </div>
-          <div class="tabel-wrap"><table class="liste">
-            <thead><tr><th>E-mail</th><th>Pakke</th><th>Pris pr. md.</th><th>Fra</th><th>Betaling</th><th>Faktura til</th><th>Kommuner</th></tr></thead>
-            <tbody id="pk-raekker"></tbody>
-          </table></div>
-          <h3 style="font-size:1rem;margin:22px 0 6px">Gratis Pro</h3>
-          <p class="lille">Giv en pakke gratis, fx til en moddebattør. Har de allerede en bekræftet konto, får de pakken med det samme; ellers får de den, så snart de har oprettet sig med e-mailen og bekræftet den. De får ingen faktura, og der trækkes intet. De får ingen mail fra os, så send dem selv et link til sagsvagt.dk.</p>
-          <div class="handl-raekke" style="flex-wrap:wrap">
-            <input id="gave-email" type="email" placeholder="navn@eksempel.dk" aria-label="E-mail" style="flex:2 1 220px">
-            <select id="gave-pakke" aria-label="Pakke" style="flex:0 1 110px"><option value="pro">Pro</option><option value="plus">Plus</option></select>
-            <input id="gave-note" placeholder="Note, fx navn og hvorfor" aria-label="Note" style="flex:2 1 200px">
-            <button class="knap" id="gave-giv" type="button">Giv gratis</button>
-          </div>
-          <div class="tabel-wrap"><table class="liste">
-            <thead><tr><th>E-mail</th><th>Pakke</th><th>Note</th><th>Status</th><th></th></tr></thead>
-            <tbody id="gave-raekker"></tbody>
-          </table></div>
-        </details>
-    </section>
+  <section id="v-idag" hidden>
+    <h1>I dag</h1>
+    <div class="r-venter" id="venter" aria-live="polite"></div>
+    <div class="r-afsnit"><h2 class="a-afsnit">Nye læsere</h2><div id="tal"></div></div>
+    <div class="r-afsnit" id="kilder-boks" hidden><h2 class="a-afsnit">Her kom de fra, sidste 7 dage</h2><ul class="r-l" id="kilder"></ul></div>
   </section>
-</div></main>
-<script>
-(function () {
-  var $ = function (s) { return document.querySelector(s); };
-  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  var api = function (fil, data) {
-    return fetch("../api/" + fil, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data || {}) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.fejl || "Noget gik galt."); e.status = r.status; throw e; } return j; }); });
-  };
-  var dato = function (iso) { return iso ? new Date(iso).toLocaleDateString("da-DK", { day: "numeric", month: "short", year: "numeric" }) : ""; };
-  var NAVN = { tilmeldt: "Tilmeldt", inviteret: "Inviteret", aktiv: "Har konto", afmeldt: "Afmeldt" };
-  var data = [];
-  var statusValg = ""; // det tal, der er klikket på ("" = I alt)
-  // Henvisninger: kilden "ven-xxxxxx" er de første 6 tegn af SHA-256 af den e-mail, der delte linket (som i vagt.html)
-  var VEN = {};
-  function findHenvisere() {
-    if (!window.crypto || !crypto.subtle) return;
-    Promise.all(data.map(function (a) {
-      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(a.email.trim().toLowerCase())).then(function (h) {
-        return [Array.prototype.map.call(new Uint8Array(h).slice(0, 3), function (x) { return x.toString(16).padStart(2, "0"); }).join(""), a.email];
-      });
-    })).then(function (l) { VEN = {}; l.forEach(function (x) { VEN[x[0]] = x[1]; }); vis(); });
-  }
-  function kildeTekst(k) {
-    var m = /^ven-([0-9a-f]{6})$/.exec(k);
-    return esc(k) + (m && VEN[m[1]] ? " · delt af " + esc(VEN[m[1]]) : "");
-  }
-  function besked(t, k) { var b = $("#besked"); b.className = "besked " + (k || ""); b.textContent = t; }
-  // Overblikket øverst: hvert område skriver sit tal, sin status og sit næste skridt i sit kort (tomt = intet at gøre)
-  var flertal = function (n, en, flere) { return n + " " + (n === 1 ? en : flere); };
-  function kort(id, tal, status, naeste) {
-    var k = document.getElementById("ov-" + id); if (!k) return;
-    k.querySelector(".ov-tal").textContent = tal; k.querySelector(".ov-status").textContent = status;
-    var n = k.querySelector(".ov-naeste"); n.textContent = naeste || "Intet at gøre"; n.classList.toggle("goer", !!naeste);
-  }
-  window.hubKort = kort; // mandagsmailens modul nederst bruger den også
 
-  // Område: kommunerne skrives frit ved tilmeldingen ("Kbh", "Københavns Kommune", "Frederiksberg og København"),
-  // så de ryddes op her, før man kan filtrere på dem.
-  var INGEN = "Ikke angivet";
-  function omraader(tekst) {
-    var l = String(tekst || "").split(/[,;\/&+\n]|\s+og\s+/i).map(function (k) {
-      k = k.trim().replace(/\s+kommunes?$/i, "").replace(/\.$/, "");
-      if (/^(k(ø|o|oe)benhavns?|kbh|cph|copenhagen|københavn [a-zæøå]+)$/i.test(k)) return "København";
-      return k ? k.charAt(0).toUpperCase() + k.slice(1) : "";
-    }).filter(Boolean);
-    return l.length ? l : [INGEN];
-  }
-  // Markerede adresser (mails kom retur) springes over, til adressen er rettet
-  var kanInviteres = function (a) { return (a.status === "tilmeldt" || a.status === "inviteret") && !a.mail_fejl; };
-  function iOmraade(a) { var o = $("#omraade").value; return !o || omraader(a.kommuner).indexOf(o) > -1; }
-  function fyldOmraader() {
-    var valgt = $("#omraade").value, t = {};
-    data.forEach(function (a) { omraader(a.kommuner).forEach(function (o) { t[o] = t[o] || { i: 0, n: 0 }; t[o].i++; if (kanInviteres(a)) t[o].n++; }); });
-    var navne = Object.keys(t).sort(function (x, y) { return x === "København" ? -1 : y === "København" ? 1 : x === INGEN ? 1 : y === INGEN ? -1 : t[y].i - t[x].i || x.localeCompare(y, "da"); });
-    // Første gang vælges København, så man ikke kommer til at invitere alle på én gang
-    if (valgt === "" && fyldOmraader.foerste !== false && t["København"]) valgt = "København";
-    fyldOmraader.foerste = false;
-    $("#omraade").innerHTML = '<option value="">Alle områder (' + data.length + ')</option>' + navne.map(function (o) {
-      return '<option value="' + esc(o) + '"' + (o === valgt ? " selected" : "") + ">" + esc(o) + " (" + t[o].i + (t[o].n !== t[o].i ? ", " + t[o].n + " uden konto" : "") + ")</option>";
-    }).join("");
-  }
+  <section id="v-laesere" hidden>
+    <h1>Læsere</h1>
+    <div class="r-soeg"><label class="a-skjult" for="soeg">Find en læser</label><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.700 15.700 20.500 20.500"/></svg><input id="soeg" type="search" placeholder="Find en læser eller en kommune" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="r-chips" id="chips" role="group" aria-label="Vis"></div>
+    <div class="r-invit" id="invit" hidden><button class="a-knap" type="button" data-g="inviter-alle"></button></div>
+    <ul class="r-l" id="liste"></ul>
+    <p class="r-graa" id="liste-tom" role="status" style="padding:20px 0" hidden></p>
+    <div class="r-knapper" id="flere" hidden><button class="a-knap stille" type="button" data-g="flere">Vis flere</button></div>
+  </section>
 
-  function hent() {
-    return api("admin/abonnenter.php").then(function (j) {
-      data = j.abonnenter; $("#login").hidden = true; $("#panel").hidden = false;
-      var a = j.antal || {};
-      $("#tal").innerHTML = [["", "I alt", data.length], ["tilmeldt", "Tilmeldt", a.tilmeldt || 0], ["inviteret", "Inviteret", a.inviteret || 0], ["aktiv", "Har konto", a.aktiv || 0], ["afmeldt", "Afmeldt", a.afmeldt || 0]]
-        .map(function (x) { return '<button type="button" data-status="' + x[0] + '" aria-pressed="' + (x[0] === statusValg) + '"><b>' + x[2] + "</b>" + x[1] + "</button>"; }).join("");
-      fyldOmraader();
-      vis();
-      var retur = data.filter(function (x) { return x.mail_fejl && x.status !== "afmeldt"; }).length, uden = data.filter(kanInviteres).length;
-      kort("tilmeldte", data.length, "i alt · " + (a.aktiv || 0) + " har konto",
-        retur ? "Ret " + flertal(retur, "e-mail, der kom retur", "e-mails, der kom retur") : uden ? "Invitér " + uden + " uden konto" : "");
-      findHenvisere();
-      hentFeedback(); hentSpoerg();
-      hentFotos();
-      hentPush();
-      hentPause();
-      hentPakker();
-      hentTips();
-    });
-  }
-  // Plus og Pro: åben eller lukket for bestilling, og dem, der skal faktureres (api/admin/pakker.php)
-  var pakker = { pakker: {}, betalende: [] };
-  function visPakker(j) {
-    pakker = j;
-    var sum = j.betalende.reduce(function (s, r) { return s + r.pris; }, 0), gratis = j.betalende.filter(function (r) { return r.gave; }).length;
-    j.betalende = j.betalende.filter(function (r) { return !r.gave; }); // gaverne står i deres egen liste og kommer ikke i fakturagrundlaget
-    $("#gave-raekker").innerHTML = (j.gaver || []).map(function (g) {
-      var st = g.brugt ? "Givet " + dato(g.brugt) : (+g.konto ? "Venter på, at kontoen bekræftes" : "Venter på, at de opretter sig");
-      return "<tr><td>" + esc(g.email) + "</td><td>" + esc((j.pakker[g.pakke] || {}).navn || g.pakke) + "</td><td>" + esc(g.note || "") + "</td><td>" + st + '</td><td><button class="knap sek" type="button" data-gave-fjern="' + esc(g.email) + '">Fjern</button></td></tr>';
-    }).join("") || '<tr><td colspan="5" class="lille">Ingen endnu.</td></tr>';
-    $("#pk-titel").textContent = "Plus og Pro (" + (j.aaben ? "åben for bestilling" : "lukket") + ")";
-    $("#pk-status").textContent = j.betalende.length + (j.betalende.length === 1 ? " betalende læser" : " betalende læsere") + ", i alt " + sum + " kr. pr. måned inkl. moms." + (gratis ? " " + gratis + " har en gratis pakke." : "");
-    $("#pk-aaben").textContent = j.aaben ? "Luk for bestilling" : "Åbn for bestilling";
-    kort("salg", j.betalende.length, (j.betalende.length === 1 ? "betalende" : "betalende") + " · " + sum + " kr. pr. md. · " + (j.aaben ? "åben" : "lukket for bestilling"), "");
-    $("#pk-aaben").setAttribute("data-til", j.aaben ? "" : "1");
-    // MobilePay (api/_betaling.php)
-    var k = j.kort || {};
-    $("#pk-kort").textContent = !k.sat_op ? "MobilePay: ikke sat op. Nøglerne fra MobilePays erhvervsportal skal skrives i api/_konfig.php (se konfig.eksempel.php)."
-      : "MobilePay: " + (k.slaaet_til ? "slået til for nye bestillinger" : "slået fra (nye bestillinger betales med faktura)") + (k.test ? " · TESTMILJØ (apitest.vipps.no)" : "") + (k.slaaet_til && !k.webhook ? " · webhooken er ikke registreret" : "")
-        + " · trukket denne måned: " + (k.denne_maaned ? k.denne_maaned.n + " træk, " + (k.denne_maaned.sum / 100) + " kr." : "0")
-        + (k.sidst_koert ? " · sidste kørsel " + dato(k.sidst_koert) : "") + (k.fejl ? " · seneste fejl: " + k.fejl : "")
-        + (k.koersel ? " · kørt nu: " + (k.koersel.sprunget_over || ((k.koersel.trukket || 0) + " sendt til MobilePay")) + (k.koersel.fejl && k.koersel.fejl.length ? ", fejl: " + k.koersel.fejl.join("; ") : "") : "");
-    $("#pk-kort-knap").hidden = !k.sat_op; $("#pk-traek").hidden = !k.sat_op;
-    $("#pk-kort-knap").textContent = k.slaaet_til ? "Slå MobilePay fra" : "Slå MobilePay til";
-    $("#pk-kort-knap").setAttribute("data-til", k.slaaet_til ? "" : "1");
-    function betaling(b) {
-      if (!b) return "Faktura";
-      var t = esc(b.metode || "MobilePay") + (b.test ? " (test)" : "") + " · " + (b.betalt_til ? "betalt til " + esc(b.betalt_til) : "første træk " + esc(b.foerste_traek));
-      return b.fejl ? t + ' · <b class="fejl">' + b.fejl + " afvist" + (b.sidste_fejl ? ": " + esc(b.sidste_fejl) : "") + "</b>" : t;
-    }
-    $("#pk-raekker").innerHTML = j.betalende.map(function (r) {
-      return "<tr><td>" + esc(r.email) + "</td><td>" + esc((j.pakker[r.pakke] || {}).navn || r.pakke) + "</td><td>" + r.pris + " kr.</td><td>" + esc(r.pakke_fra || "") + (r.pakke_slut ? "<br><b>Opsagt, slutter " + esc(r.pakke_slut) + "</b>" : "") + "</td><td>" + betaling(r.betaling) + "</td><td>" + esc(r.faktura_til || "") + "</td><td>" + esc(r.kommuner) + "</td></tr>";
-    }).join("") || '<tr><td colspan="7" class="lille">Ingen endnu.</td></tr>';
-  }
-  function hentPakker(data) { return api("admin/pakker.php", data || {}).then(visPakker).catch(function (e) { $("#pk-status").textContent = e.message; }); }
-  // Tipalarm til redaktioner (api/admin/tips.php)
-  var tipData = { redaktioner: [], kommuner: {} };
-  function visTips(j) {
-    tipData = j;
-    var sel = $("#tip-kommune");
-    if (!sel.options.length) sel.innerHTML = '<option value="">Kommune</option>' + Object.keys(j.kommuner).sort(function (a, b) { return j.kommuner[a].localeCompare(j.kommuner[b], "da"); })
-      .map(function (s) { return '<option value="' + esc(s) + '">' + esc(j.kommuner[s]) + "</option>"; }).join("");
-    var aktive = j.redaktioner.filter(function (r) { return +r.aktiv; }).length;
-    $("#tip-titel").textContent = "Tipalarm til redaktioner (" + aktive + " aktive)";
-    kort("tip", aktive, (aktive === 1 ? "redaktion" : "redaktioner") + " · " + flertal(j.redaktioner.reduce(function (s, r) { return s + (+r.sendt || 0); }, 0), "mail", "mails") + " sendt", aktive ? "" : "Tilføj en redaktion");
-    $("#tip-raekker").innerHTML = j.redaktioner.map(function (r) {
-      return "<tr><td>" + esc(r.navn) + (+r.aktiv ? "" : ' <span class="lille">(stoppet)</span>') + "</td><td>" + esc(j.kommuner[r.kommune] || r.kommune) + "</td><td>" + esc(r.modtagere) + "</td><td>" + (+r.sendt || 0)
-        + (r.sidst_sendt ? '<div class="lille">sidst ' + dato(r.sidst_sendt) + "</div>" : "") + "</td><td>"
-        + '<div class="handl"><button class="mini-knap" data-tip="forhaand" data-id="' + r.id + '">Vis mail</button><button class="mini-knap" data-tip="proeve" data-id="' + r.id + '">Prøve til mig</button>'
-        + '<button class="mini-knap" data-tip="aktiv" data-id="' + r.id + '">' + (+r.aktiv ? "Stop" : "Start") + '</button><button class="mini-knap farlig" data-tip="slet" data-id="' + r.id + '">Slet</button></div></td></tr>';
-    }).join("") || '<tr><td colspan="5" class="lille">Ingen redaktioner endnu.</td></tr>';
-  }
-  function hentTips() { api("admin/tips.php", {}).then(visTips).catch(function () { $("#tip-titel").textContent = "Tipalarm til redaktioner (kunne ikke hentes)"; kort("tip", "–", "Kunne ikke hentes", ""); }); }
-  $("#tip-gem").addEventListener("click", function () {
-    api("admin/tips.php", { handling: "gem", navn: $("#tip-navn").value, kommune: $("#tip-kommune").value, modtagere: $("#tip-modtagere").value, aktiv: true }).then(function (j) {
-      visTips(j); $("#tip-navn").value = ""; $("#tip-modtagere").value = "";
-      besked("Redaktionen er tilføjet. Den første tipalarm kommer, når robotten har lagt nye sager op.", "ok");
-    }).catch(function (e) { besked(e.message, "fejl"); });
-  });
-  $("#tip-raekker").addEventListener("click", function (e) {
-    var t = e.target.closest("[data-tip]"); if (!t) return;
-    var id = +t.dataset.id, r = tipData.redaktioner.filter(function (x) { return +x.id === id; })[0], h = t.dataset.tip;
-    var fejl = function (e) { besked(e.message, "fejl"); };
-    if (h === "forhaand") api("admin/tips.php", { handling: "forhaand", id: id }).then(function (j) {
-      if (!j.mail) return besked("Ingen tips fra " + (tipData.kommuner[r.kommune] || r.kommune) + " de seneste 14 dage.", "");
-      $("#mm-vis-emne").textContent = j.mail.emne + " → " + j.modtagere.join(", "); $("#mm-ramme").srcdoc = j.mail.html; $("#mm-vis").showModal();
-    }).catch(fejl);
-    if (h === "proeve") api("admin/tips.php", { handling: "proeve", id: id }).then(function (j) { besked(j.ok ? "Prøven er sendt til " + j.sendt_til.join(", ") + "." : "Ingen tips at sende.", j.ok ? "ok" : ""); }).catch(fejl);
-    if (h === "aktiv") api("admin/tips.php", { handling: "gem", id: id, navn: r.navn, kommune: r.kommune, modtagere: r.modtagere, aktiv: !+r.aktiv }).then(visTips).catch(fejl);
-    if (h === "slet" && confirm("Slet " + r.navn + " fra tipalarmen?")) api("admin/tips.php", { handling: "slet", id: id }).then(visTips).catch(fejl);
-  });
-  // Beskeden om, at avisen er lukket for en tid i nogle kommuner (api/admin/pausemail.php). Boksen vises kun under en pause.
-  var PM = null;
-  function hentPause() {
-    return api("admin/pausemail.php", { handling: "forhaand" }).then(function (j) {
-      PM = j; $("#pm-boks").hidden = false;
-      $("#pm-titel").textContent = "Besked om pausen (" + (j.mangler ? j.mangler + " mangler" : "sendt til alle") + ")";
-      $("#pm-send").disabled = !j.mangler; $("#pm-send").textContent = j.mangler ? "Send til " + j.mangler : "Sendt";
-      $("#pm-status").textContent = j.delvist ? j.delvist + " følger også en åben kommune og får den ikke; de ser det i Min avis." : "";
-      if (j.uden) $("#pm-status").textContent += " " + j.uden + " har ikke skrevet en kommune og får den heller ikke.";
-      $("#pm-tabel").hidden = !j.modtagere.length;
-      $("#pm-raekker").innerHTML = j.modtagere.map(function (m) { return "<tr><td>" + esc(m.email) + "</td><td>" + esc(m.kommuner) + "</td><td>" + (m.sendt ? "Sendt " + dato(m.sendt) : "Mangler") + "</td></tr>"; }).join("");
-    }).catch(function () { $("#pm-boks").hidden = true; });
-  }
-  $("#pm-se").addEventListener("click", function () { if (!PM) return; $("#mm-vis-emne").textContent = PM.mail.emne; $("#mm-ramme").srcdoc = PM.mail.html; $("#mm-boks").open = true; $("#mm-vis").showModal(); });
-  $("#pm-proeve").addEventListener("click", function () { api("admin/pausemail.php", { handling: "proeve" }).then(function (j) { besked("Prøven er sendt til " + j.til + ".", "ok"); }).catch(function (e) { besked(e.message, "fejl"); }); });
-  $("#pm-send").addEventListener("click", function () {
-    if (!PM || !confirm("Send mailen til " + PM.mangler + (PM.mangler === 1 ? " person?" : " personer?") + " Det kan ikke fortrydes.")) return;
-    $("#pm-send").disabled = true; $("#pm-status").textContent = "Sender …";
-    api("admin/pausemail.php", { handling: "send" }).then(function (j) { besked(j.sendt + (j.sendt === 1 ? " mail sendt" : " mails sendt") + (j.fejl ? ", " + j.fejl + " fejlede" : "") + ".", j.fejl ? "fejl" : "ok"); return hentPause(); })
-      .catch(function (e) { besked(e.message, "fejl"); hentPause(); });
-  });
-  // Push-beskeder: status, til/fra og en udsendelse nu (api/admin/push.php)
-  function visPush(j) {
-    $("#push-titel").textContent = "Push-beskeder (" + (j.aktiv ? "slået til" : "slået fra") + ")";
-    $("#push-status").textContent = j.personer + (j.personer === 1 ? " tester" : " testere") + " har slået beskeder til på " + j.abonnementer + (j.abonnementer === 1 ? " enhed" : " enheder") + "."
-      + (j.sidst_sendt ? " Seneste besked: " + dato(j.sidst_sendt) + "." : "")
-      + (j.koersel ? (j.koersel.koert ? " Udsendelsen kørte: " + (j.koersel.nye || 0) + " nye sager, " + (j.koersel.sendt || 0) + " beskeder sendt." : " Intet nyt at sende.") : "");
-    $("#push-aktiv").textContent = j.aktiv ? "Slå udsendelse fra" : "Slå udsendelse til";
-    kort("push", j.personer, (j.personer === 1 ? "tester" : "testere") + " · udsendelsen er " + (j.aktiv ? "slået til" : "slået fra"), "");
-    $("#push-aktiv").dataset.til = j.aktiv ? "1" : "";
-  }
-  function hentPush() { api("admin/push.php", { handling: "status" }).then(visPush).catch(function () { $("#push-status").textContent = "Kunne ikke hente status."; kort("push", "–", "Kunne ikke hentes", ""); }); }
-  $("#push-aktiv").addEventListener("click", function () {
-    var til = !$("#push-aktiv").dataset.til;
-    if (til && !confirm("Slå udsendelsen til? Så får testere, der har slået beskeder til, en besked, når der kommer nye sager om deres emner.")) return;
-    api("admin/push.php", { handling: "aktiv", til: til }).then(visPush).catch(function (e) { besked(e.message, "fejl"); });
-  });
-  $("#push-koer").addEventListener("click", function () { api("admin/push.php", { handling: "koer" }).then(visPush).catch(function (e) { besked(e.message, "fejl"); }); });
-  var INDTRYK = { godt: "Godt", blandet: "Blandet", daarligt: "Dårligt" };
-  function hentFeedback() {
-    api("admin/feedback.php").then(function (j) {
-      var l = j.feedback || [];
-      $("#fb-titel").textContent = "Feedback fra Min avis (" + l.length + ")";
-      kort("feedback", l.length, l.length ? (l.length === 1 ? "besked" : "beskeder") + " · seneste " + dato(l[0].oprettet) : "beskeder fra Min avis", "");
-      $("#fb-liste").innerHTML = l.length ? l.map(function (f) {
-        return '<div class="fb"><span class="lille">' + dato(f.oprettet) + " · " + (f.email ? esc(f.email) + (+f.kontakt ? "" : " (vil ikke kontaktes)") : "Slettet konto")
-          + (f.vurdering ? " · <b>" + esc(INDTRYK[f.vurdering] || f.vurdering) + "</b>" : "") + (f.side ? " · " + esc(f.side) : "") + "</span><p>" + esc(f.tekst) + "</p></div>";
-      }).join("") : '<p class="lille">Ingen feedback endnu.</p>';
-    }).catch(function () {});
-  }
-  // Spørgeskemaet: tal, knapper og svarene talt op (api/admin/spoergeskema.php). Navnene skal passe med avis/spoergeskema.mjs.
-  var SP = {
-    brug: ["Hvad bruger du Sagsvagt til?", { mandagsmail: "Mandagsmailen", minavis: "Min avis", forside: "Forsiden og sagerne", soeg: "Søgningen", kort: "Kort eller mødekalender", push: "Beskeder på telefonen", andet: "Andet" }],
-    hyppighed: ["Hvor tit læser du mandagsmailen?", { hver_uge: "Hver uge", par_gange: "Et par gange om måneden", sjaeldent: "Sjældnere", aldrig: "Aldrig eller får den ikke" }],
-    rammer: ["Hvor godt rammer sagerne? (1-5)", null],
-    hjulpet: ["Har Sagsvagt hjulpet dig med noget konkret?", { ja: "Ja", nej: "Nej", ved_ikke: "Ved ikke" }],
-    anbefal: ["Anbefale til en ven eller kollega (0-10)", null],
-    rolle: ["Hvad passer bedst på dig?", { borger: "Borger", politiker: "Lokalpolitiker", journalist: "Journalist", forening: "Forening eller organisation", kommune: "Ansat i en kommune", erhverv: "I en virksomhed", andet: "Andet" }],
-    betale: ["Højst betale om måneden", { nej: "Intet, ville stoppe", under_30: "Under 30 kr.", "30_59": "30-59 kr.", "60_99": "60-99 kr.", "100_plus": "100 kr. eller mere" }]
-  };
-  function visSpoerg(j) {
-    $("#sp-titel").textContent = "Spørgeskema (" + (j.aktiv ? "slået til, " : "") + j.svar + " svar)";
-    kort("spoerg", j.svar, "svar · runde " + j.runde + " er " + (j.aktiv ? "slået til" : "slået fra"), "");
-    $("#sp-status").textContent = "Runde " + j.runde + " er " + (j.aktiv ? "slået til" : "slået fra") + ". " + j.kan_faa + " kan få boksen i næste mandagsmail. "
-      + j.vist + " har fået den, og " + j.svar + " har svaret.";
-    var k = $("#sp-aktiv"); k.disabled = false; k.dataset.til = j.aktiv ? "" : "1"; k.className = j.aktiv ? "knap sek" : "knap";
-    k.textContent = j.aktiv ? "Slå fra i mandagsmailen" : "Slå til i mandagsmailen";
-    if (!j.svar) { $("#sp-resultat").innerHTML = '<p class="lille">Ingen svar endnu.</p>'; return; }
-    var html = "";
-    Object.keys(SP).forEach(function (n) {
-      var o = j.optalt[n] || {}, navne = SP[n][1], sum = 0, noegler = navne ? Object.keys(navne) : Object.keys(o).sort(function (a, b) { return a - b; });
-      Object.keys(o).forEach(function (x) { sum += o[x]; });
-      var snit = !navne && sum ? Object.keys(o).reduce(function (s, x) { return s + x * o[x]; }, 0) / sum : null;
-      html += "<h3 style=\"font-size:1rem;margin:18px 0 6px\">" + esc(SP[n][0]) + (snit != null ? " · gennemsnit " + snit.toFixed(1).replace(".", ",") : "")
-        + (n === "anbefal" && j.nps != null ? " · NPS " + j.nps : "") + '</h3><table class="liste"><tbody>'
-        + noegler.map(function (x) { return "<tr><td>" + esc(navne ? navne[x] : x) + "</td><td style=\"text-align:right\">" + (o[x] || 0) + "</td></tr>"; }).join("") + "</tbody></table>";
-    });
-    html += '<h3 style="font-size:1rem;margin:22px 0 6px">Det, de skrev</h3>' + (j.tekster.length ? j.tekster.map(function (t) {
-      return '<div class="fb"><span class="lille">' + dato(t.tid) + (t.rolle ? " · " + esc(SP.rolle[1][t.rolle] || t.rolle) : "") + " · " + (t.email ? esc(t.email) : "vil ikke kontaktes") + "</span>"
-        + (t.hjulpet ? "<p><b>Hjulpet:</b> " + esc(t.hjulpet) + "</p>" : "") + (t.mangler ? "<p><b>Mangler:</b> " + esc(t.mangler) + "</p>" : "") + "</div>";
-    }).join("") : '<p class="lille">Ingen har skrevet noget endnu.</p>');
-    $("#sp-resultat").innerHTML = html;
-  }
-  function hentSpoerg() { api("admin/spoergeskema.php", { handling: "status" }).then(visSpoerg).catch(function () { $("#sp-status").textContent = "Kunne ikke hente spørgeskemaet."; kort("spoerg", "–", "Kunne ikke hentes", ""); }); }
-  $("#sp-aktiv").addEventListener("click", function () {
-    var k = this, til = !!k.dataset.til; k.disabled = true;
-    api("admin/spoergeskema.php", { handling: "aktiv", til: til }).then(function (j) {
-      visSpoerg(j); besked(til ? "Spørgeskemaet kommer med i de næste mandagsmails." : "Spørgeskemaet er slået fra i mandagsmailen.");
-    }).catch(function (e) { besked(e.message, "fejl"); k.disabled = false; });
-  });
-  var FOTOSTATUS = { ny: "Ny", godkendt: "Godkendt", afvist: "Afvist" };
-  function hentFotos() {
-    api("admin/fotos.php").then(function (j) {
-      var l = j.fotos || [];
-      var nye = l.filter(function (f) { return f.status === "ny"; }).length;
-      $("#foto-titel").textContent = "Læserfotos (" + nye + " nye af " + l.length + ")";
-      kort("fotos", nye, (nye === 1 ? "nyt" : "nye") + " af " + l.length, nye ? "Godkend eller afvis " + (nye === 1 ? "det" : "dem") : "");
-      $("#foto-liste").innerHTML = l.length ? l.map(function (f) {
-        return '<div class="fb"><span class="lille">' + dato(f.oprettet) + " · " + esc(f.navn) + " &lt;" + esc(f.email) + "&gt; · <b>" + esc(FOTOSTATUS[f.status] || f.status) + "</b>"
-          + (f.sag ? ' · <a href="../sag/' + esc(f.sag) + '.html" target="_blank" rel="noopener">' + esc(f.sag) + "</a>" : "") + (f.sted ? " · " + esc(f.sted) : "") + "</span>"
-          + (f.tekst ? "<p>" + esc(f.tekst) + "</p>" : "")
-          + '<p><button type="button" class="btn btn-lille btn-sekundaer" data-foto-vis="' + f.id + '">Hent billedet</button> '
-          + '<button type="button" class="btn btn-lille" data-foto-status="godkendt" data-id="' + f.id + '">Godkend</button> '
-          + '<button type="button" class="btn btn-lille btn-sekundaer" data-foto-status="afvist" data-id="' + f.id + '">Afvis</button></p><div class="foto-vis"></div></div>';
-      }).join("") : '<p class="lille">Ingen læserfotos endnu.</p>';
-    }).catch(function () {});
-  }
-  document.addEventListener("click", function (e) {
-    var v = e.target.closest("[data-foto-vis]");
-    if (v) {
-      api("admin/fotos.php", { handling: "vis", id: +v.dataset.fotoVis }).then(function (j) {
-        v.closest(".fb").querySelector(".foto-vis").innerHTML = '<a href="' + j.data + '" download="' + esc(j.fil) + '"><img src="' + j.data + '" alt="Læserfoto" style="max-width:100%;border-radius:10px;margin-top:8px"></a>';
-      }).catch(function (e) { besked(e.message, "fejl"); });
-      return;
-    }
-    var s = e.target.closest("[data-foto-status]");
-    if (s) api("admin/fotos.php", { handling: "status", id: +s.dataset.id, status: s.dataset.fotoStatus }).then(hentFotos).catch(function (e) { besked(e.message, "fejl"); });
-  });
-  // Rækkerne efter liste-tjeklisten: e-mail med det sekundære på en grå linje, kommuner med emner, status, ét næste skridt
-  // som knap og de sjældne handlinger i "…". Knapperne har de samme data-attributter som før (data-ret, data-kommuner …).
-  var IKON = { send: '<path d="M14.5 21.5 22 2 2.5 9.5l8 3.5z"/><path d="M22 2 10.5 13"/>', ret: '<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
-    mere: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>' };
-  var ikon = function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + IKON[n] + "</svg>"; };
-  function vis() {
-    var kunNye = $("#kun-nye").checked;
-    $("#raekker").innerHTML = data.filter(function (a) { return iOmraade(a) && (!kunNye || kanInviteres(a)) && (!statusValg || a.status === statusValg); }).map(function (a) {
-      var kanInv = kanInviteres(a), m = esc(a.email);
-      var maerker = (a.pakke ? '<span class="st aktiv">' + esc(a.pakke === "pro" ? "Pro" : "Plus") + "</span>" : "") + (a.mail_fejl ? '<span class="st fejl" title="Markeret ' + dato(a.mail_fejl) + '">Mail kom retur</span>' : "");
-      var naeste = a.mail_fejl && a.status !== "afmeldt" ? '<button class="naeste vigtig" data-ret="' + a.id + '" type="button" aria-label="Ret e-mail for ' + m + '">' + ikon("ret") + "Ret e-mail</button>"
-        : kanInv ? '<button class="naeste" data-inviter="' + a.id + '" type="button" aria-label="Send invitation til ' + m + '">' + ikon("send") + (a.status === "inviteret" ? "Invitér igen" : "Send invitation") + "</button>" : "";
-      var stDato = a.status === "inviteret" && a.inviteret ? dato(a.inviteret) : a.sidst_inde ? "sidst inde " + dato(a.sidst_inde) : "";
-      return "<tr><td>" + (kanInv ? '<input type="checkbox" class="valg" value="' + a.id + '" aria-label="Vælg ' + m + '">' : "") + "</td>"
-        + '<td><span class="hoved">' + m + (maerker ? '<span class="maerker">' + maerker + "</span>" : "") + "</span>"
-        + '<span class="lille">' + [esc(a.rolle), "tilmeldt " + dato(a.oprettet), a.kilde ? kildeTekst(a.kilde) : ""].filter(Boolean).join(" · ") + "</span></td>"
-        + '<td><span class="hoved">' + esc(a.kommuner || "Ikke angivet") + "</span>" + (a.emner ? '<span class="lille">' + esc(a.emner) + "</span>" : "") + "</td>"
-        + '<td><span class="st ' + esc(a.status) + '">' + esc(NAVN[a.status] || a.status) + "</span>" + (stDato ? '<span class="lille">' + stDato + "</span>" : "") + "</td>"
-        + "<td>" + naeste + "</td>"
-        + '<td><details class="hub-mere"><summary aria-label="Flere handlinger for ' + m + '">' + ikon("mere") + '</summary><div class="mere-menu">'
-        + '<button class="mini-knap" data-ret="' + a.id + '" type="button">Ret e-mail</button>'
-        + '<button class="mini-knap" data-kommuner="' + a.id + '" type="button">Ret kommuner</button>'
-        + '<button class="mini-knap" data-pakke="' + a.id + '" type="button">Pakke</button>'
-        + '<button class="mini-knap" data-fejl="' + a.id + '" data-til="' + (a.mail_fejl ? "" : "1") + '" type="button">' + (a.mail_fejl ? "Mail virker" : "Mail kom retur") + "</button><hr>"
-        + (a.status !== "afmeldt" ? '<button class="mini-knap farlig" data-afmeld="' + a.id + '" type="button">Afmeld</button>' : "") + '<button class="mini-knap farlig" data-slet="' + a.id + '" type="button">Slet</button></div></details></td></tr>';
-    }).join("") || '<tr><td colspan="6" class="lille">Ingen.</td></tr>';
-    opdaterKnap();
-  }
-  function valgte() { return Array.prototype.map.call(document.querySelectorAll(".valg:checked"), function (x) { return +x.value; }); }
-  // Dem i det valgte område, der kan inviteres (har ikke oprettet en konto og er ikke afmeldt)
-  function iOmraadetUdenKonto() { return data.filter(function (a) { return iOmraade(a) && kanInviteres(a); }).map(function (a) { return a.id; }); }
-  function opdaterKnap() {
-    var n = valgte().length, o = $("#omraade").value, m = iOmraadetUdenKonto().length;
-    $("#inviter-valgte").disabled = !n; $("#inviter-valgte").textContent = n ? "Send invitation til " + n + " valgte" : "Send invitation til valgte";
-    $("#inviter-alle").disabled = !m;
-    $("#inviter-alle").textContent = "Send invitation til " + (m === 1 ? "den 1" : "alle " + m) + (o ? " i " + o : "") + " uden konto";
-  }
+  <section id="v-mails" hidden>
+    <h1>Mails</h1>
+    <div class="r-mail" id="mandag"></div>
+    <ul class="r-l" id="mail-rk" style="padding-top:16px"></ul>
+  </section>
 
-  function inviter(data, tekst) {
-    if (!confirm(tekst)) return;
-    besked("Sender invitationer …");
-    api("admin/inviter.php", data).then(function (j) {
-      besked(j.sendt + (j.sendt === 1 ? " invitation sendt." : " invitationer sendt.") + (j.fejlede.length ? " Kunne ikke sende til: " + j.fejlede.join(", ") : ""), j.fejlede.length ? "fejl" : "ok");
-      return hent();
-    }).catch(function (e) { besked(e.message, "fejl"); });
-  }
-  document.addEventListener("change", function (e) {
-    if (e.target.id === "alle-valg") document.querySelectorAll(".valg").forEach(function (x) { x.checked = e.target.checked; });
-    if (e.target.id === "kun-nye" && e.target.checked) vaelgStatus("", true);
-    if (e.target.id === "kun-nye" || e.target.id === "omraade") { $("#alle-valg").checked = false; vis(); }
-    opdaterKnap();
-  });
-  // Et klik på et tal viser præcis dem, tallet tæller: alle områder og ikke kun dem uden konto. Klik igen for alle.
-  function vaelgStatus(s, beholdVisning) {
-    statusValg = s;
-    document.querySelectorAll("#tal [data-status]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.status === s); });
-    if (beholdVisning) return;
-    $("#kun-nye").checked = false; $("#omraade").value = ""; $("#alle-valg").checked = false;
-    vis();
-  }
-  document.addEventListener("click", function (e) {
-    var t = e.target, id, tal = t.closest && t.closest("#tal [data-status]");
-    if (tal) { vaelgStatus(tal.dataset.status === statusValg ? "" : tal.dataset.status); return; }
-    if (t.id === "inviter-valgte") inviter({ ids: valgte() }, "Send invitation til " + valgte().length + " valgte? De får en mail med et link til at oprette en adgangskode.");
-    else if (t.id === "inviter-alle") {
-      var ids = iOmraadetUdenKonto(), o = $("#omraade").value;
-      inviter({ ids: ids }, "Send invitation til " + ids.length + (o ? " i " + o : " i alle områder") + ", der ikke har en konto endnu? De får en mail med et link til at oprette en adgangskode." + (ids.length > 200 ? " Der sendes højst 200 ad gangen." : ""));
-    }
-    else if ((id = t.getAttribute("data-inviter"))) { var v = data.find(function (x) { return x.id == id; }); inviter({ ids: [+id] }, "Send invitation til " + (v ? v.email : "") + "? De får en mail med et link til at oprette en adgangskode."); }
-    else if ((id = t.getAttribute("data-afmeld"))) { if (confirm("Afmeld? De får ingen mails og kan ikke logge ind.")) api("admin/status.php", { id: +id, handling: "afmeld" }).then(hent).catch(function (e) { besked(e.message, "fejl"); }); }
-    else if ((id = t.getAttribute("data-ret"))) {
-      var a = data.find(function (x) { return x.id == id; }), ny = prompt("Ny e-mailadresse til " + (a ? a.email : "") + ":", a ? a.email : "");
-      if (ny && (!a || ny.trim() !== a.email)) api("admin/status.php", { id: +id, handling: "ret_email", email: ny }).then(function () { besked("E-mailadressen er rettet.", "ok"); return hent(); }).catch(function (e) { besked(e.message, "fejl"); });
-    }
-    // Gratis følger man én kommune. Skriver nogen for at skifte, eller har de købt Plus (op til 3) eller Pro (alle), rettes det her
-    else if ((id = t.getAttribute("data-kommuner"))) {
-      var b = data.find(function (x) { return x.id == id; }), nye = prompt("Kommuner til " + (b ? b.email : "") + " (adskilt med komma). Gratis: 1 · Plus: op til 3 · Pro: alle", b ? b.kommuner : "");
-      if (nye !== null && (!b || nye.trim() !== b.kommuner)) api("admin/status.php", { id: +id, handling: "ret_kommuner", kommuner: nye }).then(function () { besked("Kommunerne er rettet.", "ok"); return hent(); }).catch(function (e) { besked(e.message, "fejl"); });
-    }
-    else if ((id = t.getAttribute("data-pakke"))) {
-      var c = data.find(function (x) { return x.id == id; }), p = prompt("Pakke til " + (c ? c.email : "") + ": gratis, plus eller pro. Går de til gratis, beholdes kun den første kommune.", c && c.pakke ? c.pakke : "gratis");
-      if (p !== null) hentPakker({ handling: "saet", id: +id, pakke: p.trim().toLowerCase() }).then(hent);
-    }
-    else if (t.id === "pk-aaben") {
-      var til = !!t.getAttribute("data-til");
-      if (confirm(til ? "Åbn for bestilling af Plus og Pro? Læserne kan så bestille i Min avis, og du skal sende fakturaerne." : "Luk for nye bestillinger? Dem, der allerede har Plus eller Pro, beholder det.")) hentPakker({ handling: "aaben", til: til });
-    }
-    else if (t.id === "pk-kort-knap") {
-      var tilK = !!t.getAttribute("data-til");
-      if (confirm(tilK ? "Slå MobilePay til? Nye bestillinger godkendes i MobilePay-appen, og beløbet trækkes hver måned. Dem, der betaler med faktura, gør det stadig." : "Slå MobilePay fra for nye bestillinger? De aftaler, der findes, trækkes stadig hver måned.")) hentPakker({ handling: "betaling", til: tilK });
-    }
-    else if (t.id === "pk-traek") hentPakker({ handling: "traek" });
-    else if (t.id === "gave-giv") {
-      var ge = $("#gave-email").value.trim();
-      if (!ge) { besked("Skriv en e-mail.", "fejl"); return; }
-      api("admin/pakker.php", { handling: "gave", email: ge, pakke: $("#gave-pakke").value, note: $("#gave-note").value }).then(function (j) {
-        visPakker(j); $("#gave-email").value = ""; $("#gave-note").value = "";
-        besked(j.gave === "givet" ? ge + " har fået pakken gratis." : "Gemt. " + ge + " får pakken, når de har oprettet sig og bekræftet e-mailen.", "ok");
-      }).catch(function (e) { besked(e.message, "fejl"); });
-    }
-    else if ((id = t.getAttribute("data-gave-fjern"))) {
-      if (confirm("Tag den gratis pakke fra " + id + "? Har de fået den, går de tilbage til Gratis med deres første kommune.")) hentPakker({ handling: "gave_fjern", email: id }).then(function () { besked("Gaven er fjernet.", "ok"); });
-    }
-    else if (t.id === "pk-csv") {
-      var linjer = [["E-mail", "Pakke", "Pris pr. måned inkl. moms", "Fra", "Betaling", "Faktura til", "Kommuner"]].concat(pakker.betalende.map(function (r) { return [r.email, (pakker.pakker[r.pakke] || {}).navn || r.pakke, r.pris, (r.pakke_fra || "") + (r.pakke_slut ? " (opsagt, slutter " + r.pakke_slut + ")" : ""), r.betaling ? "MobilePay" + (r.betaling.betalt_til ? ", betalt til " + r.betaling.betalt_til : "") : "Faktura", r.faktura_til || "", r.kommuner]; }));
-      var csv = "\ufeff" + linjer.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(";"); }).join("\r\n");
-      var a2 = document.createElement("a"); a2.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a2.download = "sagsvagt-plus-pro-" + new Date().toISOString().slice(0, 7) + ".csv"; a2.click();
-    }
-    else if ((id = t.getAttribute("data-fejl"))) api("admin/status.php", { id: +id, handling: "mail_fejl", til: !!t.getAttribute("data-til") }).then(hent).catch(function (e) { besked(e.message, "fejl"); });
-    else if ((id = t.getAttribute("data-slet"))) { if (confirm("Slet helt? Det kan ikke fortrydes.")) api("admin/status.php", { id: +id, handling: "slet" }).then(hent).catch(function (e) { besked(e.message, "fejl"); }); }
-    else if (t.id === "importer") api("admin/importer.php", { tekst: $("#import-tekst").value }).then(function (j) { besked(j.nye + " lagt ind, " + j.opdateret + " opdateret, " + j.fandtes + " fandtes allerede.", "ok"); $("#import-tekst").value = ""; return hent(); }).catch(function (e) { besked(e.message, "fejl"); });
-    else if (t.id === "start") api("admin/start.php").then(function () { $("#login-besked").className = "besked ok"; $("#login-besked").textContent = "Har redaktionens e-mail ingen konto endnu, er der sendt en invitation til den."; }).catch(function (e) { $("#login-besked").className = "besked fejl"; $("#login-besked").textContent = e.message; });
-  });
-  document.addEventListener("click", function (e) {
-    var her = e.target.closest && e.target.closest("details.hub-mere");
-    document.querySelectorAll("details.hub-mere[open]").forEach(function (d) { if (d !== her || e.target.closest(".mere-menu button")) d.open = false; });
-    var ov = e.target.closest && e.target.closest(".ov");
-    if (ov) { var maal = document.querySelector(ov.getAttribute("href")); if (maal && maal.tagName === "DETAILS") maal.open = true; }
-  });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") document.querySelectorAll("details.hub-mere[open]").forEach(function (d) { d.open = false; d.querySelector("summary").focus(); }); });
-  $("#login-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    api("login.php", { email: $("#l-email").value, adgangskode: $("#l-kode").value }).then(hent).catch(function (err) { $("#login-besked").className = "besked fejl"; $("#login-besked").textContent = err.message; });
-  });
-
-  hent().catch(function (e) {
-    if (e.status === 401 || e.status === 403) { $("#login").hidden = false; $("#l-email").focus(); }
-    else { $("#login").hidden = false; $("#login-besked").className = "besked fejl"; $("#login-besked").textContent = "Serveren svarer ikke. Admin-siden virker kun på sagsvagt.dk eller den lokale PHP-server."; }
-  });
-})();
-  // Telefon: lister med kolonnenavne bliver til kort (CSS table.kort-mobil); hver celle får sin kolonnes navn i data-l, også når rækkerne tegnes igen
-  (function kortEtiketter() {
-    document.querySelectorAll("table.liste").forEach(function (t) {
-      if (!t.tHead || t.closest("#tilmeldte")) return;
-      var navne = [].map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); });
-      var saet = function () { [].forEach.call(t.tBodies[0].rows, function (r) { [].forEach.call(r.cells, function (c, i) { if (!c.hasAttribute("colspan")) c.setAttribute("data-l", navne[i] || ""); }); }); };
-      t.classList.add("kort-mobil"); saet();
-      new MutationObserver(saet).observe(t.tBodies[0], { childList: true });
-    });
-  })();
-</script>
-<script type="module">
-// Mandagsmailen: serveren laver ugens mail til hver tilmeldt (api/_mandagsmail_lav.php, den samme mail som den
-// automatiske udsendelse søndag/mandag), så du kan se dem, stoppe ugen eller sende i hånden.
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const api = (fil, data) => fetch("../api/" + fil, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify(data || {}) })
-  .then((r) => r.json().catch(() => ({})).then((j) => { if (!r.ok) throw new Error(j.fejl || "Noget gik galt."); return j; }));
-
-// Næste mandag (eller i dag, hvis det er mandag)
-const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7));
-$("#mm-dato").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-let MAILS = [];
-// Overblikket: datoen for næste mandagsmail og, når mailene er forberedt, hvor mange der er klar
-const mmKort = () => { const k = MAILS.filter((m) => m.st === "klar").length, d = kl8();
-  window.hubKort?.("mm", isNaN(d) ? "–" : d.toLocaleDateString("da-DK", { day: "numeric", month: "short" }),
-    MAILS.length ? `kl. 7 · ${k} klar` : "kl. 7 · lægges i kø søndag", MAILS.length ? "" : "Se mailene før mandag"); };
-const status = (t) => { $("#mm-status").textContent = t; };
-const NAVN = { klar: "Klar", planlagt: "Planlagt", sendt: "Sendt", fejl: "Fejlede", spring: "Springes over" };
-let UGE = null; // den automatiske planlægning for ugen: { planlagt, antal, stoppet } eller null
-// Klokken 7 dansk tid den valgte dag (serveren får den i UTC: "2026-10-19T05:00:00Z")
-const kl8 = () => new Date(`${$("#mm-dato").value}T07:00:00`);
-const kl8Tekst = () => `${kl8().toLocaleDateString("da-DK", { weekday: "long", day: "numeric", month: "long" })} kl. 7`;
-async function forbered() {
-  const uge = $("#mm-dato").value;
-  if (!uge) { status("Vælg mandagens dato."); return; }
-  $("#mm-forbered").disabled = $("#mm-send").disabled = $("#mm-planlaeg").disabled = true; status("Laver ugens mails …");
-  try {
-    const svar = await api("admin/mandagsmail.php", { handling: "forhaand", uge });
-    UGE = svar.uge;
-    MAILS = svar.mails.map((m) => ({ a: m.a, p: { kommuner: m.kommuner }, uge, type: m.type, mail: m.mail, grund: m.spring,
-      st: m.a.sendt ? "sendt" : m.a.planlagt ? "planlagt" : m.spring ? "spring" : "klar" }));
-    vis();
-  } catch (e) { status(e.message); }
-  finally { $("#mm-forbered").disabled = false; }
-}
-
-function vis() {
-  const klar = MAILS.filter((m) => m.st === "klar"), t = (st) => MAILS.filter((m) => m.st === st).length;
-  $("#mm-tabel").hidden = !MAILS.length;
-  $("#mm-raekker").innerHTML = MAILS.map((m, i) => `<tr><td>${esc(m.a.email)}</td><td>${esc(m.p.kommuner.length ? m.p.kommuner.join(", ") : m.a.kommuner)}</td>`
-    + `<td>${m.mail ? esc(m.mail.emne) : '<span class="lille">–</span>'}</td><td><span class="st ${m.st === "klar" ? "klar" : m.st === "sendt" ? "sendt" : "over"}">${esc(NAVN[m.st])}</span><br><span class="lille">${esc(m.type)}${m.st === "spring" ? `: ${esc(m.grund)}` : ""}</span>${m.fejl ? `<br><span class="lille">${esc(m.fejl)}</span>` : ""}</td>`
-    + `<td>${m.mail ? `<button class="mini-knap" type="button" data-vis="${i}">Vis</button>` : ""}</td></tr>`).join("");
-  $("#mm-titel").textContent = `Mandagsmail (${klar.length} klar)`;
-  const ty = (x) => MAILS.filter((m) => m.st === "klar" && m.type === x).length;
-  const auto = UGE ? (UGE.stoppet ? " Ugens automatiske mail er stoppet." : ` Ugens mail blev lagt i kø automatisk (${UGE.antal}).`) : " Ugens mail lægges i kø automatisk søndag fra kl. 18.";
-  if (!klar.length && t("planlagt")) status(`${t("planlagt")} ${t("planlagt") === 1 ? "mail er" : "mails er"} planlagt til ${kl8Tekst()}. Du kan stoppe dem indtil da.${t("sendt") ? ` ${t("sendt")} har allerede fået ugens mail.` : ""}${auto}`);
-  else status(`${klar.length} klar til at sende: ${ty("Sager")} med sager om deres emner, ${ty("Sager (alle emner)")} med ugens vigtigste sager (ingen emner valgt) og ${ty("Venteliste")} om, at deres kommune er på vej. ${t("sendt")} har allerede fået ugens mail.${t("planlagt") ? ` ${t("planlagt")} er planlagt til ${kl8Tekst()}.` : ""}${t("spring") ? ` ${t("spring")} springes over.` : ""}${auto}`);
-  // Planlagte kan også sendes nu
-  const kan = MAILS.filter((m) => m.st === "klar" || m.st === "planlagt").length, n = (x) => `${x} ${x === 1 ? "mail" : "mails"}`;
-  $("#mm-send").disabled = !kan;
-  $("#mm-send").textContent = kan ? `Send ${n(kan)} nu` : "Send nu";
-  $("#mm-planlaeg").disabled = !klar.length || kl8() <= new Date();
-  $("#mm-planlaeg").textContent = `Send ${klar.length ? n(klar.length) + " " : ""}${isNaN(kl8()) ? "mandag" : kl8().toLocaleDateString("da-DK", { weekday: "long" })} kl. 7`;
-  $("#mm-fortryd").disabled = !!UGE?.stoppet && !t("planlagt");
-  mmKort();
-}
-
-// Send nu, eller læg mailene i kø til klokken 7 (planlaeg)
-async function send(planlaeg) {
-  const klar = MAILS.filter((m) => m.st === "klar" || (!planlaeg && m.st === "planlagt"));
-  const hvem = `${klar.length} ${klar.length === 1 ? "person" : "personer"}`;
-  if (!klar.length || !confirm(planlaeg ? `Send mandagsmailen til ${hvem} ${kl8Tekst()}? Du kan stoppe dem indtil da.` : `Send mandagsmailen til ${hvem} nu? Det kan ikke fortrydes.`)) return;
-  $("#mm-send").disabled = $("#mm-planlaeg").disabled = $("#mm-forbered").disabled = true;
-  const tid = kl8().toISOString().replace(/\.\d{3}Z$/, "Z");
-  let ok = 0, fejl = 0;
-  for (const [n, m] of klar.entries()) {
-    status(`${planlaeg ? "Planlægger" : "Sender"} ${n + 1} af ${klar.length} …`);
-    try {
-      const svar = await api("admin/mandagsmail.php", { handling: planlaeg ? "planlaeg" : "send", uge: m.uge, id: m.a.id, tid, emne: m.mail.emne, html: m.mail.html, tekst: m.mail.tekst });
-      m.st = planlaeg && !svar.allerede ? "planlagt" : "sendt"; m.fejl = ""; ok++;
-    } catch (e) { m.st = "fejl"; m.fejl = e.message; fejl++; }
-  }
-  vis();
-  status(`${ok} ${ok === 1 ? "mail" : "mails"} ${planlaeg ? `planlagt til ${kl8Tekst()}` : "sendt"}${fejl ? `, ${fejl} fejlede (se listen)` : ""}.`);
-  $("#mm-forbered").disabled = false;
-}
-
-// Stop ugens mail: tømmer køen (også den automatiske) og planlægger den ikke igen
-async function fortryd() {
-  if (!confirm("Stop ugens mandagsmail? De planlagte mails fjernes, og ugen planlægges ikke automatisk igen. Du kan stadig sende i hånden.")) return;
-  try {
-    const { fjernet } = await api("admin/mandagsmail.php", { handling: "fortryd", uge: $("#mm-dato").value });
-    for (const m of MAILS) if (m.st === "planlagt") m.st = "klar";
-    UGE = { ...(UGE || {}), stoppet: new Date().toISOString() };
-    vis(); status(`Ugens mail er stoppet. ${fjernet} planlagte ${fjernet === 1 ? "mail" : "mails"} fjernet. Intet er sendt.`);
-  } catch (e) { status(e.message); }
-}
-
-$("#mm-forbered").addEventListener("click", forbered);
-$("#mm-send").addEventListener("click", () => send(false));
-$("#mm-planlaeg").addEventListener("click", () => send(true));
-$("#mm-fortryd").addEventListener("click", fortryd);
-// Ny dato: forbered igen, så status og knapper passer til den uge
-$("#mm-dato").addEventListener("change", () => { MAILS = []; vis(); status(""); });
-$("#mm-raekker").addEventListener("click", (e) => {
-  const i = e.target.getAttribute("data-vis"); if (i == null) return;
-  const m = MAILS[+i];
-  $("#mm-vis-emne").textContent = m.mail.emne; $("#mm-ramme").srcdoc = m.mail.html; $("#mm-vis").showModal();
-});
-$("#mm-luk").addEventListener("click", () => $("#mm-vis").close());
-mmKort();
-</script>
+  <section id="v-mere" hidden>
+    <h1>Mere</h1>
+    <ul class="r-l" id="mere-rk"></ul>
+  </section>
+</main>
+<div class="r-besked" id="besked" role="status" aria-live="polite" hidden></div>
+<dialog class="r-ark" id="ark" aria-labelledby="ark-t"><div class="r-ark-i"><div class="r-ark-h"><h2 id="ark-t" tabindex="-1"></h2><button class="r-luk" type="button" data-g="luk" aria-label="Luk"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="ark-i"></div></div></dialog>
+<dialog class="r-sporg" id="sporg" aria-labelledby="sporg-t"><h2 id="sporg-t"></h2><p id="sporg-p"></p><div class="r-knapper" id="sporg-k"></div></dialog>
+<script src="../assets/redaktion.js"></script>
 </body>
 </html>
