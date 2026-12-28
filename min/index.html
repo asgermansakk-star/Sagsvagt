@@ -2866,7 +2866,7 @@ function kortHtml(o, s, esc, skjult, rod) {
      Billedet er emnets tegning, assets/emner/tegning/<id>-640.webp (avis/tegninger.mjs). En ny tegning skal have et nyt filnavn. Skal fotoet krediteres, så skriv
      kreditlinjen i EMNEFOTO_KREDIT, fx trafik: "Foto: Asger Mansa". Intet andet skal ændres. */
   const EMNEFOTO_KREDIT = {};
-  const EMNETEGNING = { skole: "skole-2" }; // rettede tegninger; også i avis/emnetegning.mjs
+  const EMNETEGNING = { aeldre: "aeldre-3", affald: "affald-3", bolig: "bolig-3", budget: "budget-3", byggeri: "byggeri-3", erhverv: "erhverv-3", klima: "klima-3", kultur: "kultur-3", skole: "skole-4", social: "social-3", trafik: "trafik-3", unge: "unge-3" }; // rettede tegninger; også i avis/emnetegning.mjs
   const emnekortBillede = (id) => EMNEBILLEDER.has(id) ? `../assets/emner/tegning/${EMNETEGNING[id] || id}-640.webp` : "../assets/emner/kort/generel.webp";
   let forudValgt = [];
   function tegnEmnekort() {
