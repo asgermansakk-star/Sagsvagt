@@ -1376,6 +1376,11 @@ test("logget ind: venstrekanterne flugter, og ingen kant står 1-4 px fra en and
   expect(await x("#p-kommunal .gitter .kort:has(.kort-b) b", true)).toBe(await x("#p-kommunal .gitter .kort-b"));
   // … og et kort uden billede med sin egen kant
   if (await page.locator("#p-kommunal .kort.uden").count()) expect(await x("#p-kommunal .kort.uden b", true)).toBe(await x("#p-kommunal .kort.uden"));
+  // Også når overskriften er så kort, at den ikke fylder linjen (28/12-2026: den rykkede til højre på mobil)
+  expect(await page.locator("#p-kommunal .gitter.tre:not(.flere) .kort").first().evaluate((e) => {
+    const k = e.cloneNode(true); k.className = "kort uden"; k.querySelector(".kort-b")?.remove(); k.querySelector("b").textContent = "Kort titel"; e.after(k);
+    const r = document.createRange(); r.selectNodeContents(k.querySelector("b")); const d = r.getClientRects()[0].left - k.getBoundingClientRect().left; k.remove(); return Math.round(d);
+  })).toBe(0);
   expect(await x("#p-kommunal .stor-top .emne")).toBe(await x("#p-kommunal .stor h2", true));
   expect(await x("#p-kommunal .stor-kf li", true)).toBe(await x("#p-kommunal .stor-kort"));
   // De store korts indre kant er den samme i hilsenen og den store nyhed, og kommunefeltets tekst står på den på mobil

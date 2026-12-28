@@ -640,5 +640,5 @@ details[open]>summary .ar-tekst span{display:block}
 .kort-e{margin-top:4px;font:600 .8125rem/1.3 var(--rund);color:var(--graa)}.kort .kort-e+b{margin-top:-2px}
 .kort.uden{padding-top:16px;border-top:1px solid var(--kant)}.kort.uden .kort-e{margin-top:0}
 .stor.uden .stor-lag{display:none}.stor.uden .stor-kort{grid-template-columns:minmax(0,1fr)}
-@media (max-width:760px){.gitter.tre:not(.flere) .kort:not(.uden) .kort-e{display:none}.gitter.tre:not(.flere) .kort.uden{display:flex;flex-direction:column;align-items:stretch;gap:4px}}
+@media (max-width:760px){.gitter.tre:not(.flere) .kort:not(.uden) .kort-e{display:none}.gitter.tre:not(.flere) .kort.uden{display:flex;flex-direction:column;align-items:stretch;gap:4px}.gitter.tre:not(.flere) .kort.uden b{align-self:auto}}
 @media (max-width:520px){.kort-e{font-size:.75rem}}
