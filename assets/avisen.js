@@ -74,6 +74,8 @@ const emnet = (s, D) => { const n = D.emner[(s.T || [])[0] || (s.E || [])[0]]; r
 const pil = (D) => `<svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${D.videre}"/></svg>`;
 export const overskrift = (t, href, D, id = "") => `<h2 class="a-afsnit"${id ? ` id="${id}"` : ""}>${href ? `<a href="${href}">${esc(t)}${pil(D)}</a>` : esc(t)}</h2>`;
 const ny = (s, nye) => (nye?.has(s.i) ? "Ny" : "");
+/** Avisens egne tegninger findes også i 1920, så de er skarpe på skærme med dobbelt opløsning (avis/tegninger.mjs) */
+const stor = (b) => (/\/(?:tegninger|tegning)\/.*-960\.jpg$/.test(b) ? ` srcset="${esc(b)} 960w, ${esc(b.replace("-960.", "-1920."))} 1920w" sizes="(max-width:899px) calc(100vw - 40px), 612px"` : "");
 const raekke = (s, D, { nye, status = false } = {}) => `<li><a class="a-sag" href="${esc(s.w)}"><span>${emnet(s, D)}<span class="a-raekke">${esc(sat(s.t))}</span>${linje(s, [ny(s, nye), status || (s.o !== "Besluttet" && s.o !== "På vej") ? `${s.o} ${kortDag(s.d, D.idag)}` : kortDag(s.d, D.idag), s.u])}</span>${s.b ? `<img src="${esc(s.b)}" width="76" height="76" loading="lazy" alt="">` : ""}</a></li>`;
 const liste = (l, D, v) => `<ul class="a-sager">${l.map((s) => raekke(s, D, v)).join("")}</ul>`;
 const prikker = (n, k) => `<i class="${k}" style="--r:${Math.ceil(n / 10)}">${"<b></b>".repeat(n)}</i>`;
@@ -83,7 +85,7 @@ const stemmer = ([ja, nej, ordet]) => `<span class="av-stemmer" role="img" aria-
 export function toppen(f, D, nye) {
   if (!f.top) return f.erTom ? `<div class="av-tom"><p class="a-afsnit">Ingen sager her lige nu</p><p>Vælg Alt for at se alle sager i kommunen.</p></div>` : "";
   const s = f.top;
-  return `<div class="av-top"><a class="a-top-sag" href="${esc(s.w)}">${s.B ? `<img src="${esc(s.B)}" width="1200" height="675" alt="" fetchpriority="high">` : ""}<span>${emnet(s, D)}<span class="a-forside">${esc(sat(s.t))}</span>${linje(s, [ny(s, nye), `${s.o} ${kortDag(s.d, D.idag)}`, s.u])}</span></a>${f.naeste.length ? liste(f.naeste, D, { nye, status: true }) : ""}</div>`;
+  return `<div class="av-top"><a class="a-top-sag" href="${esc(s.w)}">${s.B ? `<img src="${esc(s.B)}"${stor(s.B)} width="1200" height="675" alt="" fetchpriority="high">` : ""}<span>${emnet(s, D)}<span class="a-forside">${esc(sat(s.t))}</span>${linje(s, [ny(s, nye), `${s.o} ${kortDag(s.d, D.idag)}`, s.u])}</span></a>${f.naeste.length ? liste(f.naeste, D, { nye, status: true }) : ""}</div>`;
 }
 /** Alt efter høringerne og Bjarvik */
 export function resten(f, D, nye) {

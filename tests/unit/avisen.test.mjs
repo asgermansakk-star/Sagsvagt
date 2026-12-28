@@ -40,3 +40,9 @@ test("frister og tekst sættes som i appen", () => {
   assert.equal(sat("Kommunen giver støtte til 24 ejendomme og 3 mio. kr. til en"), "Kommunen giver støtte til 24 ejendomme og 3\u00a0mio.\u00a0kr. til\u00a0en");
 });
 test("tekst fra sagerne kan ikke blive til kode", () => { const f = forside([sag("a", { t: '<img src=x onerror="a">', u: "<b>U</b>" })], [], null, IDAG); assert.doesNotMatch(toppen(f, D) + resten(f, D), /<img src=x|<b>U/); });
+
+test("avisens egne tegninger er skarpe øverst på forsiden; andre billeder findes kun i én størrelse", () => {
+  const f = (B) => toppen(forside([sag("a", { v: 5, B })], [], null, IDAG), D);
+  assert.match(f("assets/tegninger/tudse-960.jpg"), /src="assets\/tegninger\/tudse-960\.jpg" srcset="assets\/tegninger\/tudse-960\.jpg 960w, assets\/tegninger\/tudse-1920\.jpg 1920w" sizes=/);
+  assert.doesNotMatch(f("assets/stedkort/nat/101-levantkaj.jpg"), /srcset/);
+});

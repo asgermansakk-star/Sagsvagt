@@ -13,7 +13,7 @@ import { EMNER, emnerFor, deltagere, stemmetal, indstillingPunkter, videreTil, a
 import { bygDelebilleder } from "./delebilleder.mjs";
 import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
-import { laesTegninger, tegningFigur } from "./tegninger.mjs";
+import { emneFigur, laesTegninger, tegningFigur } from "./tegninger.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
 import { lavBilledvalg } from "./billedvalg.mjs";
 import { KORTKILDE } from "./kortbase.mjs";
@@ -835,23 +835,26 @@ async function main() {
   // et tjekket frit billede (identitet/billeder-sager.json) eller kortet over stedet; de sidste kommer på billedlisten
   // Har sagen en af avisens egne tegninger (avis/tegninger.json), står den øverst, og kortet rykker ned under Overblik
   const tegninger = laesTegninger(ROD);
-  const BV = lavBilledvalg({ ROD, tegninger, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE });
+  const karakter = (s) => aktualitet({ t: s.titel, u: s.udvalg, dato: s.dato, st: s.status, tal: s.tal, e: s.emner, v: s.vaegt, r: s.rutine ? 1 : 0 }, IDAG);
+  const BV = lavBilledvalg({ ROD, tegninger, karakter, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE });
   await BV.forbered(alleSager);
   const billedeSti = (s) => BV.valg(s).fil;
-  H.billedeFil = billedeSti; // b i sager.json (Min avis)
+  H.billedeFil = (s) => billedeSti(s) || undefined; // b i sager.json (Min avis og appen); udeladt, når sagen ikke har et billede
   const luftfotos = await bygLuftfotos(plankort, H), laeserfotos = await laesLaeserfotos(ROD);
-  H.billedeSti = billedeSti;
+  H.billedeSti = (s) => billedeSti(s) || "assets/natkort/16x9/koebenhavn.jpg"; // de gamle forsider (avis/forside.mjs, nyforside.mjs) skal altid have et billede
   H.stedkort = (s) => (BV.valg(s).type === "kort" && stedKort.get(s.id)?.fil === BV.valg(s).fil ? stedKort.get(s.id) : null); // forsidens kortlinje (avis/forside.mjs)
   H.plankort = plankort; // kommunernes forsider (avis/kommuner.mjs → nyForside)
   // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)
   // Slået fra (avis/samlet.json: sagsbilleder) står det samme billede som før det nye design, så sagssiderne ikke skal lægges op igen
-  const topFoer = (s, rod) => stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`;
+  // København: kortet over stedet, ellers emnets tegning ved 3 eller mere, ellers intet (Asger 28/12-2026)
+  const emnetop = (s, rod) => { const v = BV.valg(s); return v.type === "emne" ? emneFigur(v.emne, EMNER[v.emne].navn, rod, esc) : v.type === "intet" ? "" : erKK(s) ? "" : `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`; };
+  const topFoer = (s, rod) => stedkortFigur(s, stedKort, rod, esc) || emnetop(s, rod);
   const topBillede = (s, rod) => tegningFigur(s, tegninger, rod, esc) || (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || (!SAGSBILLEDER ? topFoer(s, rod) : H.stedkort(s) ? stedkortFigur(s, stedKort, rod, esc) : BV.figur(s, rod, esc)));
   const kortNede = (s, rod) => (tegninger.has(s.id) ? luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) || plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) : "");
   const flereBilleder = (s, rod) => (tegninger.has(s.id) ? "" : luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id))) + laeserfotoFigur(s, laeserfotos, rod, esc);
   // Listernes miniaturer bruger små udgaver af billedet (avis/smaabilleder.mjs); width/height holder pladsen, til billedet er hentet
   const smaa = await bygSmaa(ROD, sager.map(billedeSti));
-  const lilleBillede = (s, rod) => `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" ${smaaAttr(billedeSti(s), rod, smaa)} width="128" height="72" alt="" loading="lazy"></a>`;
+  const lilleBillede = (s, rod) => !billedeSti(s) ? "" : `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" ${smaaAttr(billedeSti(s), rod, smaa)} width="128" height="72" alt="" loading="lazy"></a>`;
   // Sider for sager, der ikke kommer igen, læses, før mappen tømmes, og skrives som "flyttet" efter sagssiderne
   const forsvundne = await gemForsvundne(join(ROD, "sag"), tidligere, new Set(alleSager.map((s) => slug(s.id))));
   // En lukket kommunes sager kan ingen åbne (.htaccess sender dem til undskyldningen), så de bliver stående, som de er. Ellers skal ~40.000 filer

@@ -34,14 +34,14 @@ function proeveRod() {
   return R;
 }
 
-function valg(R) {
+function valg(R, karakter = () => 1) {
   const plankort = new Map([["plan-1", { fil: "assets/plankort/1.jpg" }]]);
   const stedKort = new Map([
     ["sted-tingbjerg", { fil: "assets/stedkort/nat/101-tingbjerg.jpg", sted: "Tingbjerg", lat: 55.72, lon: 12.48 }],
     ["sted-langebro", { fil: "assets/stedkort/nat/101-langebro.jpg", sted: "Langebro", lat: 55.67, lon: 12.578 }],
     ["sted-marmor", { fil: "assets/stedkort/nat/101-marmormolen.jpg", sted: "Marmormolen", lat: 55.7, lon: 12.6 }],
   ]);
-  return lavBilledvalg({ ROD: R, plankort, stedKort, stederFor: () => [], erKK, KOMMUNE, emneId, emneFil });
+  return lavBilledvalg({ ROD: R, karakter, plankort, stedKort, stederFor: () => [], erKK, KOMMUNE, emneId, emneFil });
 }
 const sag = (id, x = {}) => ({ id, titel: "Sag", dato: "2026-12-20", url: `sag/${id}.html`, emner: ["trafik"], ...x });
 
@@ -54,10 +54,13 @@ test("en sag om et sted, Asger har fotograferet, får hans foto af stedet", () =
   assert.deepEqual([v.type, v.fil, v.kredit], ["asger", "assets/fotos/sted/marmormolen.jpg", "Foto: Sagsvagt"]);
 });
 
-test("en sag uden et bestemt sted får Asgers emnefoto", () => {
-  const v = valg(proeveRod()).valg(sag("kk-1"));
-  assert.equal(v.type, "asger");
-  assert.match(v.fil, /^assets\/emner\/trafik(-\d)?\.jpg$/);
+// Asger 28/12-2026: "Den skal endten erstattes af de nye tegninger vi har hvis den har en rating på 3 eller derover. Ellers skal den ikke have noget."
+test("en sag uden et bestemt sted får emnets tegning ved 3 eller mere og ellers intet billede", () => {
+  for (const k of [3, 4, 5]) { const v = valg(proeveRod(), () => k).valg(sag("kk-1")); assert.deepEqual([v.type, v.fil], ["emne", "assets/emner/tegning/trafik-960.jpg"]); }
+  for (const k of [1, 2]) { const v = valg(proeveRod(), () => k).valg(sag("kk-1")); assert.deepEqual([v.type, v.fil], ["intet", ""]); }
+  assert.equal(valg(proeveRod(), () => 5).valg(sag("kk-1", { emner: [] })).type, "intet", "uden et emne er der intet at tegne");
+  assert.equal(valg(proeveRod(), () => 1).valg(sag("sted-langebro")).type, "kort", "kortet over stedet bliver, også under 3");
+  assert.equal(valg(proeveRod(), () => 5).valg(sag("viborg-1", { kommune: "Viborg" })).type, "asger", "de lukkede kommuner er uændrede");
 });
 
 test("et sted uden Asgers foto får det godkendte frie billede med fotograf, licens og kilde", () => {
@@ -116,13 +119,13 @@ test("de godkendte frie billeder i identitet/billeder-sager.json har fil, fotogr
   }
 });
 
-test("Asgers stedfotos findes, og kreditten under emnefotoet er Foto: Sagsvagt", () => {
+test("Asgers stedfotos findes, og kreditten under et af hans fotos er Foto: Sagsvagt", () => {
   const F = JSON.parse(readFileSync(join(rod, "identitet/fotos-sagsvagt.json"), "utf8"));
   for (const foto of Object.keys(F.steder)) {
     const fil = `assets/fotos/sted/${foto.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/[^a-z0-9]+/g, "-")}.jpg`;
     assert.ok(existsSync(join(rod, fil)), `${fil} mangler`);
   }
   const B = valg(proeveRod());
-  assert.match(B.figur(sag("kk-2"), "../", esc), /<figcaption>Foto: Sagsvagt<\/figcaption>/);
+  assert.match(B.figur(sag("viborg-2", { kommune: "Viborg" }), "../", esc), /<figcaption>Foto: Sagsvagt<\/figcaption>/);
   assert.equal(friKreditHtml({ kilde: "k", licens: "CC0" }, esc), 'Foto: <a href="k" rel="noopener nofollow">ukendt fotograf</a>, CC0, via Wikimedia Commons');
 });

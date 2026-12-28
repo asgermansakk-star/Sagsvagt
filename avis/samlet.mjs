@@ -13,6 +13,7 @@ import { TEMA, TEMA_KNAP } from "./tema.mjs";
 import { readFile, writeFile, mkdir, access, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { aktualitet, point, ranger, medNaerhed, slaaSammen } from "./aktualitet.mjs";
+import { emneTegning, tegnetEmne } from "./tegninger.mjs";
 import { sektorKort as etKort, note as sektorNote, kortFarver } from "./sektorkort.mjs";
 import { kortFortalt, sektorerFor, trae, naesteMoede } from "./ideer.mjs";
 import { VIS_FOTOS } from "./politikere.mjs";
@@ -58,12 +59,13 @@ const SEKFINDES = new Set(SEKTORER.map((x) => x.slug)), SEKNAVNE = Object.fromEn
 const sagSektorer = (s) => (VIS_AKTIER ? sektorerFor(s.e, SAGSEK, SEKFINDES) : []);
 const EMNER = SAGER.emner;
 
-// Billeder: de små webp-udgaver, hvis de findes (avis/smaabilleder.mjs), ellers emnekortene
+// Billeder: de små webp-udgaver, hvis de findes (avis/smaabilleder.mjs). Har sagen intet billede (b), får den emnets tegning ved 3 eller mere,
+// ellers intet (Asger 28/12-2026, avis/tegninger.mjs)
 const lille = async (fil, w) => { const s = fil.replace(/^assets\//, "assets/smaa/").replace(/\.jpg$/, `-${w}.webp`); return (await findes(s)) ? s : fil; };
-const emneKort = (e) => `assets/emner/kort/${e && EMNER[e] ? e : "generel"}.webp`;
 async function billede(s, w = 480) {
   if (s.b) return lille(s.b, w);
-  return emneKort((s.e || [])[0]);
+  const e = tegnetEmne([...(s.et || []), ...(s.e || [])], AKT(s));
+  return e ? emneTegning(e) : "";
 }
 const emneNavn = (s) => EMNER[(s.e || [])[0]]?.navn || s.u;
 const farve = (s) => EMNER[(s.e || [])[0]]?.f || "b";
@@ -127,41 +129,26 @@ async function data(s, fuld) {
 // hentet. ES5 og uden noget udefra end esc. s er den score, kortet er rangeret efter (med nærhed); den vises ikke.
 function storHtml(o, s, esc, rod) {
   rod = rod || ""; // sider i en undermappe (kommunesiderne) sætter "../" foran links og billeder
-  return '<article class="stor" data-s="' + s + '"><a class="stor-kort" href="' + esc(rod + o.u) + '"><span class="stor-lag" aria-hidden="true"><span class="stor-lys"></span>'
-    + '<img class="stor-bg' + (o.kb === 2 ? ' sted' : '') + '" src="' + esc(rod + (o.b9 || o.b4.replace("-480.", "-960."))) + '" alt="" width="1200" height="674" fetchpriority="high"></span><span class="stor-top"><span class="emne ' + o.f + '">' + esc(o.en) + '</span></span>'
+  return '<article class="stor' + (o.b4 ? '' : ' uden') + '" data-s="' + s + '"><a class="stor-kort" href="' + esc(rod + o.u) + '"><span class="stor-lag" aria-hidden="true"><span class="stor-lys"></span>'
+    + (o.b4 ? '<img class="stor-bg' + (o.kb === 2 ? ' sted' : '') + '" src="' + esc(rod + (o.b9 || o.b4.replace("-480.", "-960."))) + '" alt="" width="1200" height="674" fetchpriority="high">' : '') + '</span><span class="stor-top"><span class="emne ' + o.f + '">' + esc(o.en) + '</span></span>'
     + '<h2>' + esc(o.t) + '</h2><span class="stor-meta">' + esc(o.m) + '</span></a>' + (o.kf ? '<ul class="stor-kf" aria-label="Kort fortalt">' + o.kf.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : o.x ? '<p class="stor-tekst">' + esc(o.x) + '</p>' : '')
     + (o.sk ? '<p class="stor-sek"><span>Sektorer</span>' + o.sk.map(function (x) { return '<a href="' + esc(rod) + 'sektor/' + esc(x[0]) + '.html">' + esc(x[1]) + '</a>'; }).join('') + '</p>' : '') + '</article>';
 }
 function kortHtml(o, s, esc, skjult, rod) {
-  rod = rod || "";
-  return '<a class="kort" href="' + esc(rod + o.u) + '" data-s="' + s + '"' + (skjult ? ' hidden' : '') + '><span class="kort-b' + (o.kb ? ' kortbillede' + (o.kb === 2 ? ' sted' : '') : '') + '"><img src="' + esc(rod + o.b4)
-    + '" alt="" width="480" height="270" loading="lazy"><span class="emne ' + o.f + '">' + esc(o.en) + '</span></span><b>' + esc(o.t) + '</b><span class="meta">' + esc(o.m).replace(/^(.*) · (?=[^·]*$)/, '<span class="meta-u">$1 · </span>') + '</span></a>'; // på telefonen kun datoen
+  rod = rod || ""; // emnet står under billedet, så det ikke dækker tegningen eller stednavnet på kortet (28/12-2026)
+  return '<a class="kort' + (o.b4 ? '' : ' uden') + '" href="' + esc(rod + o.u) + '" data-s="' + s + '"' + (skjult ? ' hidden' : '') + '>' + (o.b4 ? '<span class="kort-b' + (o.kb ? ' kortbillede' + (o.kb === 2 ? ' sted' : '') : '') + '"><img src="' + esc(rod + o.b4)
+    + '" alt="" width="480" height="270" loading="lazy"></span>' : '') + '<span class="kort-e">' + esc(o.en) + '</span><b>' + esc(o.t) + '</b><span class="meta">' + esc(o.m).replace(/^(.*) · (?=[^·]*$)/, '<span class="meta-u">$1 · </span>') + '</span></a>'; // på telefonen kun datoen
 }
 // Pladserne i en fane: Stor Nyhed, 2 kort, 3 kort og resten under "Vis flere" (skitsen)
 function fordel(l) { return { stor: l[0], to: l.slice(1, 3), tre: l.slice(3, 6), flere: l.slice(6) }; }
 
-// Samme foto må ikke gå igen blandt seks kort i træk (22/12-2026: i Vejle stod rådhuset på fire af de seks øverste sager). Har et af
-// de fem kort før det samme foto, får sagen et andet af Asgers fotos til sine emner, ellers kommunens natkort. Uden for København
-// bruges fotos af københavnske steder (landemaerker) ikke, som i avis/billedvalg.mjs. Plankort og stedkort rører vi ikke.
-const EGNE_FOTOS = await laes("identitet/fotos-sagsvagt.json");
-const LANDEMAERKE = new Set(EGNE_FOTOS.landemaerker || []);
-const emneFotos = (e, kbh) => (EGNE_FOTOS.emner?.[e] || []).map((foto, i) => ({ foto, fil: `assets/emner/${e}${i ? `-${i + 1}` : ""}.jpg` })).filter((x) => kbh || !LANDEMAERKE.has(x.foto));
-const fotoNavn = (sti) => { const nk = sti.match(/natkort\/16x9\/([a-z-]+?)(?:-\d{3})?\.(?:jpg|webp)$/); if (nk) return `natkort-${nk[1]}`; const m = sti.match(/emner\/([a-z]+?)(?:-(\d))?(?:-\d{3})?\.(?:jpg|webp)$/), n = m && EGNE_FOTOS.emner?.[m[1]]?.[(+m[2] || 1) - 1]; return n || sti.replace(/-\d{3}\.webp$/, "").replace(/^assets\/smaa\//, "assets/"); };
-async function varier(l, slug = "koebenhavn") {
-  const kbh = slug === "koebenhavn", set = [];
+// Samme emnetegning må ikke gå igen blandt fire kort i træk: så står det næste kort uden (det samme sker i min/index.html). Plankort, stedkort og en sags egen tegning rører vi ikke.
+// (Før 28/12-2026 fik kortet et andet emnefoto i stedet; emnefotosene er taget ud.)
+async function varier(l) {
+  const set = [];
   for (const o of l) {
-    const optaget = (n) => set.slice(-5).includes(n);
-    let navn = fotoNavn(o.b4);
-    if (!o.kb && optaget(navn)) {
-      const muligt = [...o.e.flatMap((e) => emneFotos(e, kbh)), ...emneFotos("generel", kbh), { foto: `natkort-${slug}`, fil: `assets/natkort/16x9/${slug}.jpg` },
-        ...["bolig", "trafik", "byggeri", "klima", "skole"].flatMap((e) => emneFotos(e, kbh))].filter((x) => !optaget(x.foto));
-      for (const x of muligt) if (await findes(x.fil)) {
-        o.b4 = await lille(x.fil, 480); const b9 = await lille(x.fil, 960);
-        if (b9 !== o.b4.replace("-480.", "-960.")) o.b9 = b9; else delete o.b9;
-        delete o.bk; navn = x.foto; break;
-      }
-    }
-    set.push(navn);
+    if (/\/emner\//.test(o.b4) && set.slice(-3).includes(o.b4)) { o.b4 = ""; delete o.b9; }
+    set.push(o.b4);
   }
   return l;
 }
@@ -558,7 +545,7 @@ noget=saet("[data-inde-bydel]",by?tag(by.s,5).map(function(o){return'<a class="i
 noget=saet("[data-inde-besluttet]",tag(IND.besluttet,3,true).map(function(o){return'<a class="inde-kort citat" href="'+esc(o.u)+'"><q>'+esc(o.c)+'</q><b>'+esc(o.t)+'</b><span class="meta">'+esc(o.m+" · "+o.d)+'</span></a>'}).join(""))||noget;
 noget=saet("[data-inde-stemmer]",tag(IND.afstemninger,6,true).map(function(o){var n=o.f+o.i+o.ul;return'<a class="inde-kort stemme" href="'+esc(o.u)+'"><b>'+esc(o.t)+'</b><span class="stemmer" role="img" aria-label="'+o.f+' stemte for, '+o.i+' imod'+(o.ul?", "+o.ul+" undlod":"")+'"><span class="bjaelke">'+(o.f?'<i class="for" style="flex-grow:'+o.f+'"></i>':'')+(o.i?'<i class="imod" style="flex-grow:'+o.i+'"></i>':'')+(o.ul?'<i class="undlod" style="flex-grow:'+o.ul+'"></i>':'')+'</span><span class="tal"><span class="for">'+o.f+' for</span><span class="imod">'+o.i+' imod</span>'+(o.ul?'<span class="undlod">'+o.ul+' undlod</span>':'')+'</span></span>'+mHtml(o)+'</a>'}).join(""))||noget;
 var bh=fe.map(function(e){var d=IND.emner[e],l=d?tag(d.s,6):[];if(l.length<2){l.forEach(function(o){delete brugt[o.u]});return""}
-return'<div class="inde-afsnit"><h2 class="inde-h emnebaand"><a href="'+(KNU==="koebenhavn"?"":"kommune/"+KNU+"/")+'emne/'+esc(e)+'.html"><img src="assets/emner/kort/'+esc(e)+'.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span>'+esc(EM[e].navn)+'</span><small>'+d.n+'</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></h2><div class="inde-rul">'+l.map(function(o){return'<a class="inde-kort tekst" href="'+esc(o.u)+'">'+stHtml(o)+'<b>'+esc(o.t)+'</b>'+mHtml(o)+'</a>'}).join("")+'</div></div>'}).join("");
+return'<div class="inde-afsnit"><h2 class="inde-h emnebaand"><a href="'+(KNU==="koebenhavn"?"":"kommune/"+KNU+"/")+'emne/'+esc(e)+'.html"><img src="assets/emner/tegning/'+esc(e)+'-640.webp" alt="" width="40" height="40" loading="lazy" decoding="async"><span>'+esc(EM[e].navn)+'</span><small>'+d.n+'</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></h2><div class="inde-rul">'+l.map(function(o){return'<a class="inde-kort tekst" href="'+esc(o.u)+'">'+stHtml(o)+'<b>'+esc(o.t)+'</b>'+mHtml(o)+'</a>'}).join("")+'</div></div>'}).join("");
 inde.querySelector("[data-inde-emner]").innerHTML=bh;inde.hidden=!(noget||bh)}
 if(blok){blok.hidden=!r.classList.contains("inde");blok.addEventListener("click",function(e){var b=e.target.closest("[data-emne]");if(!b)return;filter=filter===b.dataset.emne?"":b.dataset.emne;tegn();var ny=blok.querySelector('[data-emne="'+b.dataset.emne+'"]');ny&&ny.focus()})}
 /* Næste møde: én stille linje under kommunefeltet (nedtællingen i den gamle forside fyldte for meget, Asger 22/12-2026) */

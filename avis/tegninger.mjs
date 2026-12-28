@@ -13,6 +13,15 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 export const BREDDER = [960, 1920];
+
+// Emnernes tegninger (Asger 28/12-2026 om de gamle illustrationer og emnefotos: "Denne grafik skal fjernes helt. Den skal endten erstattes af
+// de nye tegninger vi har hvis den har en rating på 3 eller derover. Ellers skal den ikke have noget."). Filerne ligger i assets/emner/tegning/.
+// Skiftes en tegning, skal filen have et nyt navn: browserne gemmer billeder i et år og spørger ikke igen (.htaccess).
+export const MINDST = 3;
+export const TEGNEDE_EMNER = new Set(["aeldre", "affald", "bolig", "budget", "byggeri", "erhverv", "klima", "kultur", "skole", "social", "trafik", "unge"]);
+export const emneTegning = (id, w = 960) => `assets/emner/tegning/${id}-${w}.jpg`;
+/** Emnet, en sag uden egen tegning tegnes med: det i overskriften, ellers det første. "" når den har under 3 eller intet emne */
+export const tegnetEmne = (emner, karakter) => (karakter >= MINDST ? emner.find((id) => TEGNEDE_EMNER.has(id)) || "" : "");
 const fil = (navn, w) => `assets/tegninger/${navn}-${w}.jpg`;
 
 /** Tegningerne, der må vises: sagens id → { navn, fil, stor, alt, tekst } */
@@ -38,6 +47,12 @@ export function tegningFigur(s, tegninger, rod, esc) {
           <figcaption>${esc(t.tekst)}. Tegning: Sagsvagt</figcaption>
         </figure>`;
 }
+
+/** Emnets tegning øverst på en sag med 3 eller mere, der hverken har sin egen tegning eller et kort */
+export const emneFigur = (id, navn, rod, esc) => `<figure class="tegning">
+          <img src="${rod}${emneTegning(id)}" srcset="${rod}${emneTegning(id)} 960w, ${rod}${emneTegning(id, 1920)} 1920w" sizes="(max-width:760px) calc(100vw - 40px), 500px" width="1920" height="1080" fetchpriority="high" alt="Tegning til emnet ${esc(navn)}">
+          <figcaption>Tegning: Sagsvagt</figcaption>
+        </figure>`;
 
 if (process.argv[1] === import.meta.filename) {
   const ROD = join(import.meta.dirname, ".."), [hvad, a, b] = process.argv.slice(2);

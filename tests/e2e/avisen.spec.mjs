@@ -1383,7 +1383,7 @@ test("logget ind: venstrekanterne flugter, og ingen kant står 1-4 px fra en and
   expect(kort - await x("[data-inde-bydel] .inde-kort")).toBe(16);
   for (const s of ["[data-inde-besluttet] .citat b", "[data-inde-stemmer] .inde-kort b", "[data-inde-emner] .inde-kort b"]) expect(await x(s, true), s).toBe(kort);
   expect(await x("[data-inde-stemmer] .bjaelke i")).toBe(kort);
-  expect(await x("#p-kommunal .gitter.to .kort-b .emne") - await x("#p-kommunal .gitter.to .kort-b")).toBe(16);
+  expect(await x("#p-kommunal .gitter.to .kort-e", true)).toBe(await x("#p-kommunal .gitter.to .kort")); // emnet står under billedet og flugter med det
   // Anførselstegnet hænger ude, så citatets første bogstav flugter med sagens navn (højst 1 px, skriften afgør resten)
   const q = await page.locator("[data-inde-besluttet] .citat q").first().evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e.firstChild); return r.getClientRects()[0].left; });
   expect(Math.abs(q - kort)).toBeLessThanOrEqual(1.5);

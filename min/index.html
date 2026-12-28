@@ -1565,15 +1565,15 @@ document.dispatchEvent(new Event("sv-profil"))}).catch(function(){})}else dele(n
 <!-- samlet:kort -->
 <script>function storHtml(o, s, esc, rod) {
   rod = rod || ""; // sider i en undermappe (kommunesiderne) sætter "../" foran links og billeder
-  return '<article class="stor" data-s="' + s + '"><a class="stor-kort" href="' + esc(rod + o.u) + '"><span class="stor-lag" aria-hidden="true"><span class="stor-lys"></span>'
-    + '<img class="stor-bg' + (o.kb === 2 ? ' sted' : '') + '" src="' + esc(rod + (o.b9 || o.b4.replace("-480.", "-960."))) + '" alt="" width="1200" height="674" fetchpriority="high"></span><span class="stor-top"><span class="emne ' + o.f + '">' + esc(o.en) + '</span></span>'
+  return '<article class="stor' + (o.b4 ? '' : ' uden') + '" data-s="' + s + '"><a class="stor-kort" href="' + esc(rod + o.u) + '"><span class="stor-lag" aria-hidden="true"><span class="stor-lys"></span>'
+    + (o.b4 ? '<img class="stor-bg' + (o.kb === 2 ? ' sted' : '') + '" src="' + esc(rod + (o.b9 || o.b4.replace("-480.", "-960."))) + '" alt="" width="1200" height="674" fetchpriority="high">' : '') + '</span><span class="stor-top"><span class="emne ' + o.f + '">' + esc(o.en) + '</span></span>'
     + '<h2>' + esc(o.t) + '</h2><span class="stor-meta">' + esc(o.m) + '</span></a>' + (o.kf ? '<ul class="stor-kf" aria-label="Kort fortalt">' + o.kf.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : o.x ? '<p class="stor-tekst">' + esc(o.x) + '</p>' : '')
     + (o.sk ? '<p class="stor-sek"><span>Sektorer</span>' + o.sk.map(function (x) { return '<a href="' + esc(rod) + 'sektor/' + esc(x[0]) + '.html">' + esc(x[1]) + '</a>'; }).join('') + '</p>' : '') + '</article>';
 }
 function kortHtml(o, s, esc, skjult, rod) {
-  rod = rod || "";
-  return '<a class="kort" href="' + esc(rod + o.u) + '" data-s="' + s + '"' + (skjult ? ' hidden' : '') + '><span class="kort-b' + (o.kb ? ' kortbillede' + (o.kb === 2 ? ' sted' : '') : '') + '"><img src="' + esc(rod + o.b4)
-    + '" alt="" width="480" height="270" loading="lazy"><span class="emne ' + o.f + '">' + esc(o.en) + '</span></span><b>' + esc(o.t) + '</b><span class="meta">' + esc(o.m).replace(/^(.*) · (?=[^·]*$)/, '<span class="meta-u">$1 · </span>') + '</span></a>'; // på telefonen kun datoen
+  rod = rod || ""; // emnet står under billedet, så det ikke dækker tegningen eller stednavnet på kortet (28/12-2026)
+  return '<a class="kort' + (o.b4 ? '' : ' uden') + '" href="' + esc(rod + o.u) + '" data-s="' + s + '"' + (skjult ? ' hidden' : '') + '>' + (o.b4 ? '<span class="kort-b' + (o.kb ? ' kortbillede' + (o.kb === 2 ? ' sted' : '') : '') + '"><img src="' + esc(rod + o.b4)
+    + '" alt="" width="480" height="270" loading="lazy"></span>' : '') + '<span class="kort-e">' + esc(o.en) + '</span><b>' + esc(o.t) + '</b><span class="meta">' + esc(o.m).replace(/^(.*) · (?=[^·]*$)/, '<span class="meta-u">$1 · </span>') + '</span></a>'; // på telefonen kun datoen
 }</script>
 <!-- /samlet:kort -->
 
@@ -1965,21 +1965,24 @@ function kortHtml(o, s, esc, skjult, rod) {
   // Uden klart udfald (mest andre kommuner) bruges den korte form af beslutningen (kb)
   const beslutning = (s, stor = false) => s.st === "besluttet" && (s.ud || s.kb)
     ? `<div class="decision"><b>Beslutning</b>${esc(s.ud || (s.kb.length > 220 ? s.kb.slice(0, 220).replace(/\s+\S*$/, "") + " …" : s.kb))}${stemmer(s, stor)}</div>` : "";
-  // Billedet: plankortet eller stedkortet fra avisen (b i sager.json), ellers emnets tegning, som på sagssiderne
+  // Billedet: sagens egen tegning eller kort (b i sager.json), ellers emnets tegning ved 3 eller mere, ellers intet (avis/tegninger.mjs)
   const EMNEBILLEDER = new Set(["aeldre", "affald", "bolig", "budget", "byggeri", "erhverv", "klima", "kultur", "skole", "social", "trafik", "unge"]);
-  const billede = (s) => `../${s.b || `assets/emner/${[...(s.et || []), ...(s.e || [])].find((id) => EMNEBILLEDER.has(id)) || "generel"}.jpg`}`; // s.b har normalt sagens faste variant (avis/emnebilleder.mjs)
+  const billede = (s) => { const id = (s.a || 1) >= 3 && [...(s.et || []), ...(s.e || [])].find((x) => EMNEBILLEDER.has(x)); return s.b && !/^assets\/emner\/[^/]+$/.test(s.b) ? `../${s.b}` : id ? `../assets/emner/tegning/${id}-960.jpg` : ""; };
   const link = (s) => `../${s.url}`;
   // Når avisen er åben, får menuen et link til den. Mens den er lukket, ville linket sende folk til tilmeldingssiden.
-  const billedeLink = (s) => `<a class="kort-billede" href="${link(s)}" data-laes="${esc(s.id)}" tabindex="-1" aria-hidden="true"><img src="${billede(s)}" alt="" loading="lazy"></a>`;
+  const billedeLink = (s) => !billede(s) ? "" : `<a class="kort-billede" href="${link(s)}" data-laes="${esc(s.id)}" tabindex="-1" aria-hidden="true"><img src="${billede(s)}" alt="" loading="lazy"></a>`;
   // Forsidens kort (storHtml og kortHtml fra avis/samlet.mjs, skrevet ind nederst på siden): samme data som på forsiden.
   // Linket åbner sagsvinduet (data-laes); skriv og gem ligger oven på det store kort.
+  // Samme emnetegning står ikke på fire kort i træk; så er det næste uden (som varier i avis/samlet.mjs)
+  const UDEN = new Set();
+  const udenGentagelser = (l) => { UDEN.clear(); const set = []; for (const s of l) { const b = billede(s); if (/\/emner\//.test(b) && set.slice(-3).includes(b)) { UDEN.add(s.id); set.push(""); } else set.push(b); } };
   const somKort = (s) => {
-    const e = EMNER[s.m?.emner?.[0]] || EMNER[(s.e || [])[0]], b = billede(s).slice(3);
+    const e = EMNER[s.m?.emner?.[0]] || EMNER[(s.e || [])[0]], b = UDEN.has(s.id) ? "" : billede(s).slice(3);
     const x = s.st === "besluttet" ? (s.ud || s.kb || "") : "";
     return { u: s.url, t: s.t, en: e ? e.navn : s.st === "besluttet" ? "Besluttet" : s.st === "kommer" ? "På vej" : "Behandlet", f: e ? e.f : "", b4: b, b9: b,
       kb: /\/plankort\//.test(b) ? 1 : /\/stedkort\//.test(b) ? 2 : 0, m: `${hvor(s.u, kommuneVis(s))} · ${kort(s.dato)}`, x: x.length > 150 ? x.slice(0, 147).replace(/\s+\S*$/, "") + " …" : x };
   };
-  const medLaes = (html, s) => html.replace(/<a class="(stor-kort|kort)" /, `<a class="$1" data-laes="${esc(s.id)}" `);
+  const medLaes = (html, s) => html.replace(/<a class="(stor-kort|kort(?: uden)?)" /, `<a class="$1" data-laes="${esc(s.id)}" `);
   const storKort = (s) => medLaes(storHtml(somKort(s), s.score || 0, esc, "../"), s).replace("</a>", `</a>${handl(s)}`).replace(/<\/article>$/, `${stemmer(s, true)}</article>`);
   const lilleKort = (s, skjult) => medLaes(kortHtml(somKort(s), s.score || 0, esc, skjult, "../"), s);
   const kortet = (s, slags) => {
@@ -2100,6 +2103,7 @@ function kortHtml(o, s, esc, skjult, rod) {
     const gitter = [...sket].filter((s) => s !== top && !s.r && s.t.toLowerCase() !== top?.t.toLowerCase()).sort((a, b) => b.dato.localeCompare(a.dato) || b.score - a.score)
       .filter((s, i, l) => l.findIndex((x) => x.t.toLowerCase() === s.t.toLowerCase()) === i).slice(0, 72);
     const rest = gitter.slice(5);
+    udenGentagelser(top ? [top, ...gitter] : gitter);
     $("#besluttet").innerHTML = top
       ? storKort(top)
         + (gitter.length ? `<div class="gitter to">${gitter.slice(0, 2).map((s) => lilleKort(s)).join("")}</div>` : "")
@@ -2861,11 +2865,10 @@ function kortHtml(o, s, esc, skjult, rod) {
   }
   /* Emnekortene (Asger 20/12-2026: "mere visuelt, når du vælger, hvad du går op i"): ét kort med billede pr. emne i stedet for
      tekstpiller. Kortene er knapper med aria-pressed og data-emne, så de slår emnet til og fra som "Du følger"-rækken.
-     Billedet er assets/emner/kort/<id>.webp. Skift et emnefoto ind ved at lægge et nyt foto samme sted med samme navn
-     (helst 640×360 eller større i 16:9; kortet beskærer selv til 16:9 og midten). Skal fotoet krediteres, så skriv
+     Billedet er emnets tegning, assets/emner/tegning/<id>-640.webp (avis/tegninger.mjs). En ny tegning skal have et nyt filnavn. Skal fotoet krediteres, så skriv
      kreditlinjen i EMNEFOTO_KREDIT, fx trafik: "Foto: Asger Mansa". Intet andet skal ændres. */
   const EMNEFOTO_KREDIT = {};
-  const emnekortBillede = (id) => `../assets/emner/kort/${EMNEBILLEDER.has(id) ? id : "generel"}.webp`;
+  const emnekortBillede = (id) => EMNEBILLEDER.has(id) ? `../assets/emner/tegning/${id}-640.webp` : "../assets/emner/kort/generel.webp";
   let forudValgt = [];
   function tegnEmnekort() {
     const antal = (id) => SAGER.filter((s) => !s.r && s.e.includes(id)).length;

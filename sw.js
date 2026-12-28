@@ -2,7 +2,7 @@
 // Registreres kun fra Min avis. Sider og sager hentes altid fra nettet først og gemmes som reserve;
 // layout, skrift og ikoner gemmes og opdateres i baggrunden. /api/ (login og profil) gemmes aldrig.
 // Ret VERSION, når listen herunder ændres, så gamle kopier ryddes væk.
-const VERSION = "sagsvagt-v9";
+const VERSION = "sagsvagt-v10";
 const FAST = `${VERSION}-fast`, SIDER = `${VERSION}-sider`;
 const GRUNDLAG = [
   "/min/", "/offline.html", "/assets/avis.css", "/assets/grafik-laes.css", "/assets/samlet.css", "/assets/glasbund.css", "/assets/sagsvagt-ord-lys.svg", "/assets/sagsvagt-ord-moerk.svg",

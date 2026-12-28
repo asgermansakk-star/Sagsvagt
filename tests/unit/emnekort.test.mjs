@@ -1,5 +1,5 @@
-// Emnekortene i Min avis' velkomst (20/12-2026): hvert emne med en tegning har et lille kortbillede i assets/emner/kort/,
-// så velkomsten ikke henter de store tegninger. Et emnefoto skiftes ind ved at lægge et nyt billede med samme navn.
+// Emnekortene i Min avis' velkomst (20/12-2026): hvert emne med en tegning har et lille kortbillede i assets/emner/tegning/,
+// så velkomsten ikke henter de store tegninger. En ny tegning skal have et nyt filnavn, for browserne gemmer billeder i et år.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
@@ -12,7 +12,7 @@ test("hvert emne med en tegning har et kortbillede, og ingen er for tungt", () =
   const ider = [...html.match(/const EMNEBILLEDER = new Set\(\[([^\]]+)\]\)/)[1].matchAll(/"([a-z]+)"/g)].map((m) => m[1]);
   assert.ok(ider.length >= 12);
   for (const id of [...ider, "generel"]) {
-    const fil = join(rod, "assets/emner/kort", `${id}.webp`), b = readFileSync(fil);
+    const fil = join(rod, id === "generel" ? "assets/emner/kort/generel.webp" : `assets/emner/tegning/${id}-640.webp`), b = readFileSync(fil);
     assert.equal(b.toString("ascii", 0, 4), "RIFF", `${id}.webp er ikke webp`);
     assert.ok(statSync(fil).size < 60_000, `${id}.webp er over 60 kB`);
   }

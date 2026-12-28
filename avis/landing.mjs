@@ -60,7 +60,7 @@ export async function bygLanding(idag = process.env.IDAG || new Date().toISOStri
   const cirkel = plads(u, ...midte), rx = 1 / u.km * 100;
   const kortlag = `<div class="lag"><i class="ring" style="left:${cirkel[0]}%;top:${cirkel[1]}%;width:${(rx * 2).toFixed(1)}%"></i>${prik.map((s) => `<i class="p" style="left:${s.p[0]}%;top:${s.p[1]}%"></i>`).join("")}${byg.map((q) => `<i class="p b" style="left:${q[0]}%;top:${q[1]}%"></i>`).join("")}<span class="her" style="left:${cirkel[0]}%;top:${cirkel[1]}%">${appIkon("hjem")}</span></div>`;
   // Avisen på computeren er toppen af index.html, som avis/avisen.mjs lige har skrevet. Telefonen ved siden af er læserens egen: "Til dig"
-  const A = await json("assets/avis.json"), avisen = toppen(forside(A.sager, A.moeder, null, A.idag), A).replaceAll('src="', 'src="../');
+  const A = await json("assets/avis.json"), avisen = toppen(forside(A.sager, A.moeder, null, A.idag), A).replace(/ srcset="[^"]*" sizes="[^"]*"/g, "").replaceAll('src="', 'src="../'); // småt her, så 960 er nok
   const uenige = [uenig, ...sager.filter((s) => s !== uenig && s.st === "besluttet" && s.tal?.imod >= 8 && s.tal.for >= 8 && /trafik|bolig|byggeri|klima|affald/.test((s.et || s.e || [])[0])).sort((a, b) => (b.dato > a.dato ? 1 : b.dato < a.dato ? -1 : b.tal.imod - a.tal.imod))].map(lille).filter((s) => s.h).slice(0, 5);
   // Sagen, der er kort fortalt: den øverste med eget billede og et resumé. Uden resumé vises kommunens egen første linje
   const resume = (await json("avis/resume.json")).sager || {}, kortfortalt = [top, ...sager].find((s) => s.b && resume[s.id]?.resume?.length) || top, fortalt = resume[kortfortalt.id]?.resume || [kortfortalt.d];

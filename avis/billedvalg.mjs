@@ -9,6 +9,7 @@
 //   2. Har sagen et bestemt sted, som Asgers fotos ikke viser: et frit billede fra Wikimedia Commons, hvis det er fundet
 //      og tjekket (identitet/billeder-sager.json, status "godkendt", laves af avis/hent-frie-billeder.mjs; robotten søger
 //      aldrig selv online).
+//   Fra 28/12-2026 er emnefotoet i punkt 1 ude: har sagen 3 eller mere (avis/aktualitet.mjs), får den emnets tegning, ellers intet billede.
 //   3. Ellers kortet over stedet (stedkortet, eller kommunens natkort, når der intet sted er), og sagen kommer på
 //      billedlisten (identitet/billedliste.md), så Asger kan fotografere stedet på næste fototur.
 import { readFileSync, existsSync } from "node:fs";
@@ -16,6 +17,7 @@ import { writeFile, mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import jpeg from "jpeg-js";
 import { skalerNed } from "./smaabilleder.mjs";
+import { emneTegning, tegnetEmne } from "./tegninger.mjs";
 
 const slugFoto = (n) => n.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const laes = (sti, std) => { try { return JSON.parse(readFileSync(sti, "utf8")); } catch { return std; } };
@@ -39,7 +41,7 @@ const hvadFor = (type = "") => (HVAD.find(([re]) => re.test(type)) || [null, "st
 /**
  * @returns {{ valg: Function, figur: Function, skrivListe: Function, fordeling: Function }}
  */
-export function lavBilledvalg({ ROD, tegninger = new Map(), plankort, stedKort, stederFor, erKK, KOMMUNE, emneId, emneFil, KORTKILDE = "Kort: © OpenStreetMap-bidragydere" }) {
+export function lavBilledvalg({ ROD, tegninger = new Map(), karakter = () => 1, plankort, stedKort, stederFor, erKK, KOMMUNE, emneId, emneFil, KORTKILDE = "Kort: © OpenStreetMap-bidragydere" }) {
   const FOTOS = laes(join(ROD, "identitet", "fotos-sagsvagt.json"), { emner: {}, steder: {}, landemaerker: [] });
   const FRI = laes(join(ROD, "identitet", "billeder-sager.json"), { steder: {} });
   const KOORD = laes(join(ROD, "avis", "steder-koordinater.json"), {});
@@ -75,7 +77,11 @@ export function lavBilledvalg({ ROD, tegninger = new Map(), plankort, stedKort, 
       tilListe(n, { sted: sk.sted, kommune: kommuneNavn(s), adresse: fri?.adresse || "", lat: sk.lat, lon: sk.lon, osm: k.type || "", soeg: "sted", hvad: hvadFor(k.type) }, s);
       if (sk.fil) return { type: "kort", fil: sk.fil, sted: sk.sted, kredit: `${sk.sted} på kortet. ${KORTKILDE} · Sagsvagt` };
     }
-    // 1b. Emnefotoet (sagen har intet bestemt sted)
+    // 1b. København: emnets tegning, når sagen har 3 eller mere. Ellers intet. De lukkede kommuner beholder deres emnefotos, til de åbner
+    if (erKK(s)) {
+      const e = tegnetEmne([...(s.emnerTitel || []), ...(s.emner || [])], karakter(s));
+      return e ? { type: "emne", fil: emneTegning(e), emne: e, kredit: "Tegning: Sagsvagt" } : { type: "intet", fil: "" };
+    }
     const id = emneId(s), fil = emneFil(s), m = fil.match(/\/([a-z]+)(?:-(\d))?\.jpg$/), l = FOTOS.emner?.[id] || [];
     const foto = l[(m?.[2] ? +m[2] : 1) - 1];
     if (erKK(s) || !LANDEMAERKE.has(foto)) return { type: "asger", fil, foto, kredit: "Foto: Sagsvagt" };

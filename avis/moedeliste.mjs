@@ -31,7 +31,7 @@ const AABNE_SENESTE = 3;
  */
 // veje: [[href, navn]] til resten af Møder-fanen (udvalg, politikerne, høringer), som piller øverst (Asger 7/12-2026, én menu)
 export function moedeListe({ kommende, seneste, idag, esc, href, billede, billedeAttr, tag, navn, mere, kalender, veje = [], hentet = "" }) {
-  const punkt = (s) => `<li><a class="mo-p" href="${href(s)}"><img ${billedeAttr ? billedeAttr(s) : `src="${billede(s)}"`} alt="" loading="lazy" width="96" height="54"><span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
+  const punkt = (s) => `<li><a class="mo-p${billede(s) ? "" : " uden"}" href="${href(s)}">${billede(s) ? `<img ${billedeAttr ? billedeAttr(s) : `src="${billede(s)}"`} alt="" loading="lazy" width="96" height="54">` : ""}<span class="mo-p-t">${tag(s)}<b>${esc(s.titel)}</b>${s.status === "besluttet" && s.udfald ? `<small>${esc(s.udfald)}</small>` : ""}</span></a></li>`;
   const moede = (m, h = 4, fold = "") => {
     const vis = m.sager.filter((s) => !s.rutine).slice(0, PUNKTER), rutine = m.sager.filter((s) => s.rutine).length, flere = m.sager.length - vis.length - rutine;
     const nBesl = m.sager.filter((s) => s.status === "besluttet").length;
