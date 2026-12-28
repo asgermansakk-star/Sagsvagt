@@ -37,7 +37,8 @@ if ($handling === 'liste') {
             'ord_hits' => count(array_filter($sig, fn($x) => isset($x['ty']['ord']))), 'sidst_mail' => $s[$k['id']]['sendt'] ?? null, 'mails' => (int)($s[$k['id']]['n'] ?? 0), 'foelger' => $f[$k['id']] ?? 0, 'pipeline' => $pl[$k['id']] ?? 0, 'udbud' => count(er_udbud_til($k))];
     }, $kunder);
     $i = er_indeks();
-    svar(200, ['kunder' => $ud, 'kommuner' => $i['kommuner'], 'genereret' => $i['genereret'] ?? null, 'produkter' => ER_PRODUKTER, 'status' => ER_STATUS, 'brancher' => ER_BRANCHER]);
+    svar(200, ['kunder' => $ud, 'kommuner' => $i['kommuner'], 'genereret' => $i['genereret'] ?? null, 'produkter' => ER_PRODUKTER, 'status' => ER_STATUS, 'brancher' => ER_BRANCHER,
+        'regioner' => array_map(fn($r) => ['navn' => $r['navn'], 'antal' => count($r['kommuner'])], er_regioner())]);
 }
 
 if ($handling === 'gem') {
@@ -46,9 +47,8 @@ if ($handling === 'gem') {
     if ($firma === '') fejl(400, 'Skriv firmaets navn.');
     if ($email === '') fejl(400, 'Skriv en gyldig e-mail til kontaktpersonen.');
     $modtagere = array_slice(array_values(array_filter(array_map('ren_email', preg_split('/[\s,;]+/', (string)($d['modtagere'] ?? '')) ?: []))), 0, 8);
-    $aabne = array_column(er_indeks()['kommuner'], 'slug');
-    $kommuner = array_values(array_intersect(array_map('strval', (array)($d['kommuner'] ?? [])), $aabne));
-    if (!$kommuner) fejl(400, 'Vælg mindst én åben kommune.');
+    $kommuner = er_rens_daekning($d['kommuner'] ?? []);
+    if (!$kommuner) fejl(400, 'Vælg mindst én åben kommune, en region eller hele landet.');
     $ord = implode(', ', array_slice(array_values(array_filter(array_map(fn($o) => trim(mb_substr($o, 0, 60)), explode(',', (string)($d['ord'] ?? ''))), fn($o) => mb_strlen($o) >= 3)), 0, 25));
     $produkt = array_key_exists($d['produkt'] ?? '', ER_PRODUKTER) ? $d['produkt'] : 'signaler';
     $status = array_key_exists($d['status'] ?? '', ER_STATUS) ? $d['status'] : 'proeve';

@@ -86,3 +86,4 @@ body.tak-aaben{overflow:hidden}
 .tilmeld-kort input::-webkit-calendar-picker-indicator{display:none!important}
 .trinvis .aktiv.bad{animation:trin-ryst .32s}@keyframes trin-ryst{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.tilmeld-side>*,.trinvis .aktiv.bad{animation:none}.trinvis .felt,.trinvis .flueben,.trin-bar i{transition:none}}
+#p-daekning{margin-top:10px}

@@ -47,7 +47,8 @@
         <div class="felt"><label for="p-produkt">Produkt</label><select id="p-produkt"><option value="signaler">Tidlige signaler</option><option value="energi">Energiradar</option><option value="begge">Begge</option></select></div>
         <div class="felt"><label for="p-kommune">Jeres kommuner <small>(op til fem)</small></label><input id="p-kommune" list="p-kommuner" placeholder="Fx Vejle, og tryk Enter" autocomplete="off" aria-describedby="p-kommune-note"><datalist id="p-kommuner"></datalist>
           <p class="valgte" id="p-valgte" aria-live="polite"></p>
-          <p class="felt-note" id="p-kommune-note">Skriv en kommune, og tryk Enter. Gentag for flere. Vil I følge en region eller hele landet, så <a href="#produkter">se produkterne</a>.</p></div>
+          <p class="felt-note" id="p-kommune-note">Skriv en kommune, og tryk Enter. Gentag for flere. Vil I hellere følge en region eller hele landet, så vælg det her:</p>
+          <select id="p-daekning" aria-label="Region eller hele landet"><option value="">Kun de kommuner, vi har valgt</option><option value="region:region-nordjylland">Region Nordjylland</option><option value="region:region-midtjylland">Region Midtjylland</option><option value="region:region-syddanmark">Region Syddanmark</option><option value="region:region-oestdanmark">Region Østdanmark</option><option value="alle">Hele landet</option></select></div>
         <div class="felt"><label for="p-ord">Egne søgeord <small>(valgfrit, kan springes over)</small></label><input id="p-ord" maxlength="600" placeholder="Fx en vej eller et projekt"></div>
         <label class="flueben"><input id="p-samtykke" type="checkbox"> <span>Ja tak, Sagsvagt må sende mig rapportlinket og mails om nye sager og udbud i prøveperioden. Prøven stopper af sig selv.</span></label>
         <button class="a-knap send" type="submit"><span>Skriv mig op</span></button>
@@ -113,19 +114,19 @@
   <section class="afsnit" id="produkter">
     <div class="a-w">
       <h2 class="a-titel">Ét abonnement pr. branche</h2>
-      <p class="intro">Vælg de kommuner, du arbejder i. Alle priser er pr. måned ekskl. moms og kan opsiges fra måned til måned. Tre brugere er med, flere koster 250 kr. pr. bruger. Betaler I for et år ad gangen, får I to måneder gratis. Sagsvagt har CVR-nummer og sender faktura.</p>
+      <p class="intro">Vælg de kommuner, du arbejder i. Vil I have begge produkter, lægges 50 % til prisen. Alle priser er pr. måned ekskl. moms og kan opsiges fra måned til måned. Tre brugere er med, flere koster 250 kr. pr. bruger. Betaler I for et år ad gangen, får I to måneder gratis. Sagsvagt har CVR-nummer og sender faktura.</p>
       <div class="produkter">
         <article class="a-kort produkt">
           <h3>Tidlige signaler</h3>
           <p class="hvem">Til developere, rådgivere, arkitekter og erhvervsmæglere</p>
           <ul><li>Lokalplaner fra idé og indledende høring til endelig vedtagelse</li><li>Grundsalg, byggefelter og kommunale ejendomme</li><li>Byggeri, almene boliger, veje og anlægsbevillinger</li><li>Kommende møder, så du kan nå at reagere</li></ul>
-          <div class="pris"><b>1.995 kr.</b><span>op til 5 kommuner · 3.495 kr. for en region · 5.995 kr. for hele landet</span></div>
+          <div class="pris"><b>299 kr.</b><span>1 kommune · 995 kr. op til 5 kommuner · 1.795 kr. for en region · 2.995 kr. for hele landet</span></div>
         </article>
         <article class="a-kort produkt">
           <h3>Energiradar</h3>
           <p class="hvem">Til udviklere af sol, vind, biogas og varme</p>
           <ul><li>Solparker, vindmøller, biogas og PtX på dagsordenen</li><li>Energiplaner, temaplaner og kommuneplantillæg</li><li>Fjernvarme og varmepumper</li><li>Hvor sagerne står, og hvornår de afgøres</li></ul>
-          <div class="pris"><b>1.995 kr.</b><span>op til 5 kommuner · 3.495 kr. for en region · 6.995 kr. for hele landet</span></div>
+          <div class="pris"><b>299 kr.</b><span>1 kommune · 995 kr. op til 5 kommuner · 1.795 kr. for en region · 2.995 kr. for hele landet</span></div>
         </article>
       </div>
       <div class="pro"><p><b>Arbejder du alene?</b> Pro giver lokalpolitikere, journalister og foreningsfolk alle kommuner i en region i Min avis og mandagsmailen. <a href="priser.html">Se priserne</a></p><div class="pris"><b>99 kr.</b><span>pr. måned</span></div></div>
@@ -140,7 +141,7 @@
           <h2 class="a-titel">40 % rabat til de første 10 kunder</h2>
           <p>Bliver I kunde efter prøven, betaler I 40 % mindre, så længe I er kunde. Vi gennemgår rapporten med jer og retter den til jeres forretning undervejs. Det gælder alle produkter og alle niveauer.</p>
         </div>
-        <div class="pris-stor"><b>1.197 kr.</b><span>pr. måned for Tidlige signaler i 5 kommuner, ekskl. moms</span><a class="a-knap" href="#proeve">Prøv gratis i 30 dage</a></div>
+        <div class="pris-stor"><b>597 kr.</b><span>pr. måned for Tidlige signaler i 5 kommuner, ekskl. moms</span><a class="a-knap" href="#proeve">Prøv gratis i 30 dage</a></div>
       </div>
     </div>
   </section>
@@ -172,7 +173,7 @@
     <div class="a-w">
       <h2 class="a-titel">Prøv selv, eller se det sammen med os</h2>
       <div class="valg">
-        <div class="a-kort valg-kort" id="proeve"><h3>Prøv gratis i 30 dage</h3><p>Jeres egen rapport for op til fem kommuner, og en mail, så snart der er nyt. Prøven stopper af sig selv.</p><a class="a-knap" href="#proeve">Prøv gratis</a></div>
+        <div class="a-kort valg-kort" id="proeve"><h3>Prøv gratis i 30 dage</h3><p>Jeres egen rapport for op til fem kommuner, en region eller hele landet, og en mail, så snart der er nyt. Prøven stopper af sig selv.</p><a class="a-knap" href="#proeve">Prøv gratis</a></div>
         <div class="a-kort valg-kort" id="book"><h3>Book en gennemgang</h3><p>Vi viser rapporten for jeres egne kommuner på 20 minutter. Vi svarer inden for én hverdag med et tidspunkt.</p><a class="a-knap stille" href="#book">Book en gennemgang</a></div>
       </div>
     </div>
@@ -362,13 +363,13 @@
       if (i.id === "p-firma") return "Skriv navnet på virksomheden.";
       if (i.id === "p-email") return "Skriv en gyldig e-mail, så vi kan sende linket.";
       if (i.id === "p-samtykke") return "Sæt kryds, så vi må sende rapporten og mails om nye sager i prøveperioden.";
-      return !v || findKommune(v) ? "Vælg mindst én kommune (højst fem i prøven)." : `Vi kan ikke finde ${v} blandt de kommuner, vi læser. Vælg en fra listen.`;
+      return !v || findKommune(v) ? "Vælg mindst én kommune (højst fem), en region eller hele landet." : `Vi kan ikke finde ${v} blandt de kommuner, vi læser. Vælg en fra listen.`;
     },
     gyldig: (f) => {
       const i = $("input, select", f);
       if (i.id === "p-firma") return !!i.value.trim();
       if (i.id === "p-email") return mailOk(i.value);
-      if (i.id === "p-kommune") return valgte.size > 0 && !i.value.trim();
+      if (i.id === "p-kommune") return (valgte.size > 0 || !!$p("p-daekning").value) && !i.value.trim();
       if (i.id === "p-samtykke") return i.checked;
       return true; // navn, produkt og egne søgeord (som serveren)
     },
@@ -395,12 +396,12 @@
     fProeve.querySelectorAll(".bad").forEach((f) => { f.classList.remove("bad"); $("input, select", f).removeAttribute("aria-invalid"); });
     if (!$p("p-firma").value.trim()) return stop("Skriv navnet på virksomheden.", "p-firma");
     if (!mailOk($p("p-email").value)) return stop("Skriv en gyldig e-mail, så vi kan sende linket.", "p-email");
-    if (!valgte.size) return stop("Vælg mindst én kommune (højst fem i prøven).", "p-kommune");
+    if (!valgte.size && !$p("p-daekning").value) return stop("Vælg mindst én kommune (højst fem), en region eller hele landet.", "p-kommune");
     if (!$p("p-samtykke").checked) return stop("Sæt kryds, så vi må sende rapporten og mails om nye sager i prøveperioden.", "p-samtykke");
     const knap = pKnap.parentElement; knap.disabled = true; pKnap.textContent = "Sender …";
     fetch("api/erhverv-proeve.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" },
       body: JSON.stringify({ firma: $p("p-firma").value, navn: $p("p-navn").value, email: $p("p-email").value, produkt: $p("p-produkt").value,
-        kommuner: [...valgte.keys()], ord: $p("p-ord").value, samtykke: $p("p-samtykke").checked, sv_felt: fProeve.sv_felt.value }) })
+        kommuner: $p("p-daekning").value ? [$p("p-daekning").value] : [...valgte.keys()], ord: $p("p-ord").value, samtykke: $p("p-samtykke").checked, sv_felt: fProeve.sv_felt.value }) })
       .then((r) => r.json().catch(() => ({})).then((j) => { if (!r.ok) throw new Error(j.fejl || "Det lykkedes ikke. Prøv igen om lidt."); }))
       .then(() => { $p("p-done-mail").textContent = $p("p-email").value.trim(); vistSendt(fProeve); })
       .catch((err) => { pMsg.className = "form-msg err"; pMsg.textContent = err.message; knap.disabled = false; pKnap.textContent = "Skriv mig op"; });

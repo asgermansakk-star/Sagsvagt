@@ -24,9 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         "Prøven for {$k['firma']} kører til og med " . mm_dato($slut) . ". Gem linket: det er jeres adgang til rapporten. I får også en mail, så snart der kommer nye signaler, nye punkter på dagsordenen og nye udbud.\n\nSvar på denne mail, hvis noget mangler, eller I vil have flere kommuner med.",
         'Åbn rapporten', er_link($k), "Linket er personligt. Del det kun i jeres egen virksomhed.");
     send_mail((string)$k['email'], 'Jeres rapport på Sagsvagt Erhverv er klar', $html, $tekst);
-    $navne = array_column(er_indeks()['kommuner'], 'navn', 'slug');
     $t = "Firma: {$k['firma']}\nKontakt: {$k['kontakt']} <{$k['email']}>\nProdukt: " . (ER_PRODUKTER[$k['produkt']] ?? '') . "\nKommuner: "
-       . implode(', ', array_map(fn($s) => $navne[$s] ?? $s, er_liste((string)$k['kommuner']))) . "\nSøgeord: {$k['ord']}\nPrøve til: $slut\n{$k['noter']}\n";
+       . implode(', ', er_daekning_navne($k)) . "\nSøgeord: {$k['ord']}\nPrøve til: $slut\n{$k['noter']}\n";
     @send_mail(TILMELDINGER_TIL, "Erhverv: ny prøve fra {$k['firma']}", '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($t, ENT_QUOTES, 'UTF-8') . '</pre>', $t, (string)$k['email']);
     vis_side('Prøven er startet', "Rapporten for {$k['firma']} er klar og kører til og med " . mm_dato($slut) . ". Vi har også sendt linket på mail.", $aabn($k));
 }

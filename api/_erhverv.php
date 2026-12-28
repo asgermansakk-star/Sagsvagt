@@ -106,6 +106,48 @@ function er_kunde_for_konto(PDO $db, array $b): ?array {
 }
 function er_afmeld_link(int $id): string { global $K; return $K['site_url'] . "api/erhverv-afmeld.php?id=$id&t=" . signatur("erhverv-afmeld:$id"); }
 function er_liste(string $s): array { return array_values(array_filter(array_map('trim', explode(',', $s)), fn($x) => $x !== '')); }
+
+// ---------- Dækningen: kommuner, en region eller hele landet ----------
+// kommuner i erhverv_kunder kan ud over kommunernes slugs have "region:<slug>" (alle regionens åbne kommuner) og "alle"
+// (hele landet). De foldes ud til de åbne kommuner, hver gang de læses, så en kommune, robotten åbner, kommer med af sig
+// selv (Asger 28/12-2026, loop #5). Regionerne og kommunernes region står i assets/niveauer.json, som Pro bruger.
+const ER_ALLE = 'alle';
+function er_regioner(): array {
+    static $r = null;
+    if ($r !== null) return $r;
+    $n = json_decode((string)@file_get_contents(__DIR__ . '/../assets/niveauer.json'), true) ?: [];
+    $r = [];
+    foreach ($n['regioner'] ?? [] as $x) $r[(string)$x['slug']] = ['navn' => (string)$x['navn'], 'kommuner' => []];
+    foreach (er_indeks()['kommuner'] ?? [] as $k) {
+        $reg = $n['kommuner'][(string)$k['slug']] ?? null;
+        if ($reg !== null && isset($r[$reg])) $r[$reg]['kommuner'][] = (string)$k['slug'];
+    }
+    return $r = array_filter($r, fn($x) => $x['kommuner']);
+}
+// Kundens kommuner som slugs, med regioner og hele landet foldet ud
+function er_kunde_kommuner(array $kunde): array {
+    $ud = [];
+    foreach (er_liste((string)($kunde['kommuner'] ?? '')) as $x) {
+        if ($x === ER_ALLE) foreach (er_indeks()['kommuner'] ?? [] as $k) $ud[] = (string)$k['slug'];
+        elseif (str_starts_with($x, 'region:')) foreach (er_regioner()[substr($x, 7)]['kommuner'] ?? [] as $k) $ud[] = $k;
+        else $ud[] = $x;
+    }
+    return array_values(array_unique($ud));
+}
+// Dækningen i ord til mails, admin og hjernen: ["Hele landet"], ["Region Midtjylland"] eller kommunernes navne
+function er_daekning_navne(array $kunde): array {
+    $navne = array_column(er_indeks()['kommuner'] ?? [], 'navn', 'slug');
+    return array_map(fn($x) => $x === ER_ALLE ? 'Hele landet' : (str_starts_with($x, 'region:') ? (er_regioner()[substr($x, 7)]['navn'] ?? $x) : ($navne[$x] ?? $x)),
+        er_liste((string)($kunde['kommuner'] ?? '')));
+}
+// Det, admin og prøven gemmer: "alle", én region eller åbne kommuner (højst $max). Tom liste = ugyldigt valg
+function er_rens_daekning($v, int $max = 0): array {
+    $v = array_values(array_unique(array_map('strval', (array)$v)));
+    if (in_array(ER_ALLE, $v, true)) return [ER_ALLE];
+    foreach ($v as $x) if (str_starts_with($x, 'region:') && isset(er_regioner()[substr($x, 7)])) return [$x];
+    $k = array_values(array_intersect($v, array_column(er_indeks()['kommuner'] ?? [], 'slug')));
+    return $max > 0 ? array_slice($k, 0, $max) : $k;
+}
 function er_brancher(array $kunde): array { return array_values(array_intersect(er_liste((string)($kunde['brancher'] ?? '')), ER_BRANCHER)); }
 function er_rens_brancher($v): string { return implode(',', array_values(array_intersect(array_map('strval', is_array($v) ? $v : explode(',', (string)$v)), ER_BRANCHER))); }
 // "Til jer": projektkortet siger, at kundens branche kan få forretning ud af signalet
@@ -123,7 +165,7 @@ function er_idag(): string { return (new DateTimeImmutable('now', new DateTimeZo
 // Kundens signaler: indeksets signaler i kundens kommuner og segmenter, plus sager med kundens egne ord ("ord" i ty)
 function er_signaler_til(array $kunde): array {
     $i = er_indeks();
-    $kommuner = array_flip(er_liste((string)$kunde['kommuner']));
+    $kommuner = array_flip(er_kunde_kommuner($kunde));
     $seg = er_segmenter((string)$kunde['produkt']);
     $ud = [];
     foreach ($i['signaler'] as $s) {
@@ -182,7 +224,7 @@ function er_signaler_til(array $kunde): array {
 // Kommunernes EU-udbud (TED) i kundens kommuner, nyeste først. "grupper" er de udbudsgrupper, der passer til produktet,
 // så siden og mailen kan vise dem først (Tidlige signaler: bygge, rådgivning og ejendomme; Energiradar: energi).
 function er_udbud_til(array $kunde): array {
-    $kommuner = array_flip(er_liste((string)$kunde['kommuner']));
+    $kommuner = array_flip(er_kunde_kommuner($kunde));
     return array_values(array_filter(er_indeks()['udbud'] ?? [], fn($u) => (bool)array_intersect_key(array_flip($u['k']), $kommuner)));
 }
 function er_udbud_grupper(string $produkt): array {
@@ -289,7 +331,7 @@ function er_daekning(array $kunde, array $signaler): array {
     $idag = er_idag();
     $navne = array_column(er_indeks()['kommuner'] ?? [], 'navn', 'slug');
     $ud = [];
-    foreach (er_liste((string)$kunde['kommuner']) as $slug) {
+    foreach (er_kunde_kommuner($kunde) as $slug) {
         $laest = null; $naeste = null;
         if (isset($navne[$slug])) {
             $m = mm_hent_kommune($slug);
@@ -642,7 +684,7 @@ function er_bestillinger(PDO $db): array {
         if (!in_array($r['status'], ['proeve', 'aktiv'], true)) continue;
         $ud[] = ['kunde_id' => (int)$r['kunde_id'], 'firma' => $r['firma'], 'cvr' => $r['cvr'], 'fakturamail' => $r['fakturamail'], 'ean' => $r['ean'],
             'reference' => $r['reference'], 'kontakt' => $r['kontakt'], 'betaling' => $r['betaling'], 'kommentar' => $r['kommentar'], 'oprettet' => $r['oprettet'],
-            'produkt' => $r['produkt'], 'kommuner' => array_map(fn($s) => $navne[$s] ?? $s, er_liste((string)$r['kommuner'])),
+            'produkt' => $r['produkt'], 'kommuner' => er_daekning_navne($r),
             'status' => $r['status'], 'proeve_slut' => $r['proeve_slut']];
     }
     return $ud;

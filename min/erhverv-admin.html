@@ -99,7 +99,8 @@
         <label>CVR<input id="k-cvr" inputmode="numeric" maxlength="8" placeholder="8 cifre"></label>
         <label>Flere modtagere af mailen<input id="k-modtagere" placeholder="kollega@firma.dk, ..."></label>
         <label>Mails<select id="k-mail"><option value="straks">Når der er nyt (efter hver robotkørsel)</option><option value="mandag">Én samlet mail mandag kl. 7</option><option value="ingen">Ingen mails</option></select></label>
-        <div class="bred"><label for="k-soeg">Kommuner</label>
+        <label>Dækning<select id="k-daekning"><option value="">De kommuner, der er valgt nedenfor</option></select></label>
+        <div class="bred" id="k-kommunefelt"><label for="k-soeg">Kommuner</label>
           <div class="kommunevalg"><input type="search" id="k-soeg" placeholder="Find kommune"><div class="kommuneliste" id="k-kommuner"></div><p class="valgte" id="k-valgte"></p></div></div>
         <div class="bred"><label>Brancher (giver "Til jer" og "Det vigtigste for jer" i mailen og rapporten)</label><div class="branchevalg" id="k-brancher"></div></div>
         <label class="bred">Egne søgeord (adskilt med komma, mindst 3 tegn), fx en vej, et projekt eller et firmanavn<input id="k-ord" maxlength="1000"></label>
@@ -153,7 +154,13 @@
         ["Bruger pipelinen", k.filter(function (x) { return x.pipeline > 0; }).length], ["Betalende", k.filter(function (x) { return x.status === "aktiv"; }).length]];
       $("#tragt").innerHTML = "<b>Fra prøve til kunde:</b> " + tragt.map(function (t) { return esc(t[0]) + " <b>" + t[1] + "</b>"; }).join(" → ");
       $("#indeks").textContent = j.genereret ? "Signalindekset er bygget " + tid(j.genereret) + " af robotten (" + j.kommuner.length + " åbne kommuner)." : "Signalindekset findes ikke endnu på serveren. Det bygges ved robottens næste kørsel.";
-      var navn = {}; j.kommuner.forEach(function (x) { navn[x.slug] = x.navn; });
+      var navn = { alle: "Hele landet" }; j.kommuner.forEach(function (x) { navn[x.slug] = x.navn; });
+      // Region og hele landet (loop #5): kommuner kan være "region:<slug>" eller "alle", som serveren folder ud
+      var reg = j.regioner || {}, dk = $("#k-daekning"), vd = dk.value;
+      dk.innerHTML = '<option value="">De kommuner, der er valgt nedenfor</option>' + Object.keys(reg).map(function (s) {
+        navn["region:" + s] = reg[s].navn; return '<option value="region:' + esc(s) + '">' + esc(reg[s].navn) + " (" + reg[s].antal + " kommuner)</option>"; }).join("")
+        + '<option value="alle">Hele landet (' + j.kommuner.length + " kommuner)</option>";
+      dk.value = vd;
       var idag = new Date().toISOString().slice(0, 10), om14 = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
       $("#raekker").innerHTML = k.length ? k.map(function (x) {
         var km = String(x.kommuner).split(",").filter(Boolean).map(function (s) { return navn[s] || s; });
@@ -182,6 +189,7 @@
     $("#k-valgte").textContent = n.length ? "Valgt (" + n.length + "): " + n.join(", ") : "Ingen kommuner valgt.";
   }
   $("#k-soeg").addEventListener("input", tegnKommuner);
+  $("#k-daekning").addEventListener("change", function () { $("#k-kommunefelt").hidden = !!this.value; });
   $("#k-kommuner").addEventListener("change", function (e) { if (e.target.checked) valgte[e.target.value] = 1; else delete valgte[e.target.value]; tegnKommuner(); });
 
   function aabnForm(x) {
@@ -197,7 +205,9 @@
     var kb = (x.brancher || "").split(",");
     $("#k-brancher").querySelectorAll("input").forEach(function (i) { i.checked = kb.indexOf(i.value) >= 0; });
     $("#k-ord").value = x.ord || ""; $("#k-noter").value = x.noter || ""; $("#k-cvr").value = x.cvr || "";
-    valgte = {}; String(x.kommuner || "").split(",").filter(Boolean).forEach(function (s) { valgte[s] = 1; });
+    valgte = {}; var dv = "";
+    String(x.kommuner || "").split(",").filter(Boolean).forEach(function (s) { if (s === "alle" || s.indexOf("region:") === 0) dv = s; else valgte[s] = 1; });
+    $("#k-daekning").value = dv; $("#k-kommunefelt").hidden = !!dv;
     $("#k-soeg").value = ""; tegnKommuner();
     $("#kunde-form").hidden = false; $("#k-firma").focus();
   }
@@ -208,7 +218,7 @@
     var ny = !$("#k-id").value;
     er({ handling: "gem", id: +$("#k-id").value || 0, firma: $("#k-firma").value, kontakt: $("#k-kontakt").value, email: $("#k-email").value,
       produkt: $("#k-produkt").value, status: $("#k-status").value, proeve_slut: $("#k-slut").value, pris: $("#k-pris").value,
-      modtagere: $("#k-modtagere").value, mail: $("#k-mail").value, kommuner: Object.keys(valgte), ord: $("#k-ord").value, brancher: Array.prototype.map.call($("#k-brancher").querySelectorAll("input:checked"), function (i) { return i.value; }), noter: $("#k-noter").value, cvr: $("#k-cvr").value.replace(/\D/g, "") })
+      modtagere: $("#k-modtagere").value, mail: $("#k-mail").value, kommuner: $("#k-daekning").value ? [$("#k-daekning").value] : Object.keys(valgte), ord: $("#k-ord").value, brancher: Array.prototype.map.call($("#k-brancher").querySelectorAll("input:checked"), function (i) { return i.value; }), noter: $("#k-noter").value, cvr: $("#k-cvr").value.replace(/\D/g, "") })
       .then(function (j) {
         $("#kunde-form").hidden = true;
         besked(ny ? "Kunden er oprettet. Send linket herunder til kunden (fx i din egen mail)." : "Kunden er gemt.", "ok");

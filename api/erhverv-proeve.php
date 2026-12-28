@@ -17,9 +17,9 @@ if ($firma === '') fejl(400, 'Skriv navnet på virksomheden.');
 if ($email === '') fejl(400, 'Skriv en gyldig e-mail.');
 if (empty($d['samtykke'])) fejl(400, 'Sæt kryds, så vi må sende rapporten og mails om nye sager i prøveperioden.');
 begraens('erhverv-proeve:' . $email, 3, 86400);
-$aabne = array_column(er_indeks()['kommuner'], 'slug');
-$kommuner = array_slice(array_values(array_unique(array_intersect(array_map('strval', (array)($d['kommuner'] ?? [])), $aabne))), 0, 5);
-if (!$kommuner) fejl(400, 'Vælg mindst én kommune (højst fem i prøven).');
+// Op til fem kommuner, én region eller hele landet (loop #5)
+$kommuner = er_rens_daekning($d['kommuner'] ?? [], 5);
+if (!$kommuner) fejl(400, 'Vælg mindst én kommune (højst fem), en region eller hele landet.');
 $produkt = array_key_exists($d['produkt'] ?? '', ER_PRODUKTER) ? $d['produkt'] : 'signaler';
 $ord = implode(', ', array_slice(array_values(array_filter(array_map(fn($o) => trim(mb_substr($o, 0, 60)), explode(',', (string)($d['ord'] ?? ''))), fn($o) => mb_strlen($o) >= 3)), 0, 10));
 

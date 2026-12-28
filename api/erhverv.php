@@ -107,9 +107,8 @@ if ($handling === 'fortsaet') {
     $foerste = !for_mange($n, 1, 86400);
     $ret = !$foerste && !empty($rettet) && !for_mange("erhverv-fortsaet-ret:$id", 3, 86400);
     if ($foerste || $ret) {
-        $navne = array_column(er_indeks()['kommuner'], 'navn', 'slug');
         $t = "{$kunde['firma']} vil gerne fortsætte efter prøven.\n\nKontakt: " . ($kunde['kontakt'] ?: '-') . " <{$kunde['email']}>\nProdukt: " . (ER_PRODUKTER[$kunde['produkt']] ?? $kunde['produkt'])
-           . "\nKommuner: " . implode(', ', array_map(fn($s) => $navne[$s] ?? $s, er_liste((string)$kunde['kommuner'])))
+           . "\nKommuner: " . implode(', ', er_daekning_navne($kunde))
            . "\nPrøven slutter: " . ($kunde['proeve_slut'] ? mm_dato((string)$kunde['proeve_slut']) : '-') . "\nBesøg på rapporten: " . (int)$kunde['besoeg']
            . ($b ? "\n\nFakturering\nFirma: {$b['firma']}\nCVR: {$b['cvr']}\nFakturamail: {$b['fakturamail']}\nEAN: " . ($b['ean'] ?: '-') . "\nReference: " . ($b['reference'] ?: '-')
                . "\nKontaktperson: " . ($b['kontakt'] ?: '-') . "\nBetaling: " . ($b['betaling'] === 'aar' ? 'pr. år' : 'pr. måned') . ($b['kommentar'] !== '' ? "\nBesked: {$b['kommentar']}" : '')
@@ -141,7 +140,8 @@ $signaler = er_signaler_til($kunde);
 $tilJer = er_til_jer_liste($kunde, $signaler);
 svar(200, [
     'kunde' => ['firma' => $kunde['firma'], 'produkt' => $kunde['produkt'], 'produktnavn' => ER_PRODUKTER[$kunde['produkt']] ?? '',
-        'kommuner' => array_map(fn($s) => ['slug' => $s, 'navn' => $navne[$s] ?? $s], er_liste((string)$kunde['kommuner'])),
+        'kommuner' => array_map(fn($s) => ['slug' => $s, 'navn' => $navne[$s] ?? $s], er_kunde_kommuner($kunde)),
+        'daekning' => er_daekning_navne($kunde),
         'kontakt' => (string)$kunde['kontakt'], 'email' => (string)$kunde['email'], 'cvr' => (string)($kunde['cvr'] ?? ''),
         'ord' => er_liste((string)$kunde['ord']), 'brancher' => er_brancher($kunde), 'status' => $kunde['status'], 'proeve_slut' => $kunde['proeve_slut'], 'mail' => (int)$kunde['mail'], 'varsel' => (int)($kunde['varsel'] ?? 1),
         'modtagere' => er_modtagere($kunde), 'forrige' => $forrige],

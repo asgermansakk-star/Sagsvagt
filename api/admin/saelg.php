@@ -92,7 +92,7 @@ if ($handling === 'send') {
     $q = $db->prepare('SELECT * FROM erhverv_kunder WHERE id = ?'); $q->execute([(int)$k['id']]); $k = $q->fetch();
     if ($bestil && $k['status'] !== 'proeve') fejl(400, "{$k['firma']} er allerede kunde. Send rapporten i stedet.");
     $link = er_link($k) . ($bestil ? '&bestil' : '');
-    $navne = array_map(fn($s) => $aabne[$s] ?? $s, er_liste((string)$k['kommuner']));
+    $navne = er_daekning_navne($k);
     $steder = count($navne) > 1 ? implode(', ', array_slice($navne, 0, -1)) . ' og ' . end($navne) : ($navne[0] ?? '');
     $hej = 'Hej' . ($k['kontakt'] !== '' ? ' ' . explode(' ', $k['kontakt'])[0] : '');
     $gratis = $k['status'] === 'proeve' && $k['proeve_slut'] ? ' Den er gratis til ' . $dato((string)$k['proeve_slut']) . ' og stopper af sig selv.' : '';
