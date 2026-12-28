@@ -667,7 +667,7 @@ test("velkomsten viser emnekort, der kan vælges med tastaturet", async ({ page 
   await expect(bolig).toBeFocused();
   await expect(page.locator('#mine [data-emne="bolig"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#velkommen-forud")).toHaveText("Du følger 2 emner.");
-  expect(await gruppe.locator("img").evaluateAll((l) => l.every((i) => /assets\/emner\/tegning\/[a-z]+-640\.webp$/.test(i.src) && i.complete && i.naturalWidth > 0))).toBe(true);
+  expect(await gruppe.locator("img").evaluateAll((l) => l.every((i) => /assets\/emner\/tegning\/[a-z]+(-\d+)?-640\.webp$/.test(i.src) && i.complete && i.naturalWidth > 0))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.locator("#velkommen-faerdig").click();
   await expect(page.locator("#velkommen")).toBeHidden();

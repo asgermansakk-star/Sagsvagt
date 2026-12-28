@@ -39,7 +39,7 @@
 .pc .bar{display:flex;align-items:center;gap:9px;height:46px;padding:0 20px;border-bottom:1px solid var(--streg);background:var(--flade)}.pc .bar i{width:12px;height:12px;border-radius:50%;background:color-mix(in srgb,var(--blaek) 18%,transparent)}.pc .bar span{margin:0 auto;translate:-30px 0;padding:5px 90px;border-radius:99px;background:var(--bund);font-size:14px;font-weight:600}
 .pc .in{padding:20px 60px}.pc .nav{display:flex;align-items:center;gap:26px;margin-bottom:22px;font-size:15px;font-weight:600}.pc .nav img{height:27px;width:auto;margin-right:auto}
 .pc .t1{font-size:46px}.pc .piller{margin:16px -60px 22px 0}.a-side .pc .piller .a-pille{min-height:42px;padding:0 18px;font-size:15px}
-.pc .av-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:start}.pc .av-top .a-forside{font-size:38px;line-height:1.1}.pc .av-top .a-sager .a-sag:first-child{padding-top:0}
+.pc .av-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:start}.pc .av-top .a-forside{font-size:38px;line-height:1.1}.pc .av-top .a-sager>li:first-child>.a-sag{padding-top:0}
 
 /* Løftet kommer op af skærmen, og telefonen drejer på plads, når man ruller. Kun hvor browseren selv kan, og aldrig når man har bedt om ro */
 @media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
