@@ -36,6 +36,7 @@ import { bygKommunekassen, medSkat } from "./kommunekassen.mjs";
 import { moedeListe } from "./moedeliste.mjs";
 import { bygKommuner } from "./kommuner.mjs";
 import { ERHVERV_AABEN, naarAaben, skrivErhverv } from "./erhverv-kontakt.mjs";
+import { erhvervHenvis } from "./erhverv-henvis.mjs";
 import { soegIndhold, unikTitel, findKommuneSteder } from "./udgave.mjs";
 import { laesForenklet } from "./forenklet.mjs";
 import { laesResume, medResume, resumeBoks } from "./resume.mjs";
@@ -969,7 +970,8 @@ async function main() {
       esc, idag: IDAG, link: partiLink(s), natkort: natkort(s), forenklet: FORENKLET[s.id]?.type === s.type ? FORENKLET[s.id] : null,
       vej: vej.get(s.id), udfaldOrd: H.udfaldOrd,
       status: statusDel(s), hvor: erKK(s) ? hvorNavn(s.udvalg) : s.udvalg, sted: kommunensNavn(s), kildeNavn: "kommunens", ugedag, datoTekst,
-      overblik: hverdagBoks(s, PERSPEKTIV, esc) + hvadKanDuGoere(s) + vejBoks(s, vej, H) + kortNede(s, "../") + medieBoks(s, MEDIER) + fejlLink(s),
+      overblik: hverdagBoks(s, PERSPEKTIV, esc) + hvadKanDuGoere(s) + vejBoks(s, vej, H) + kortNede(s, "../") + medieBoks(s, MEDIER)
+        + erhvervHenvis(s, { rod: "../", kommune: erKK(s) ? "koebenhavn" : KOMMUNE[s.kommune]?.slug, navn: s.kommune || "København", esc }) + fejlLink(s),
       partier: forImodBoks(s, PERSPEKTIV, esc),
       hel: forklar(krop.map((a) => `<h2>${esc(a.titel)}</h2>\n${afsnitTilHtml(a.tekst)}`).join("\n") + (s.status === "besluttet" ? `<h2 id="beslutning">Beslutning</h2>\n${afsnitTilHtml(s.beslutning)}` : ""), esc)
         + (s.bilag.length ? `<h2>Bilag</h2><ul class="files">${s.bilag.map((b) => `<li>${/^https?:\/\//i.test(b.url || "") ? `<a href="${esc(b.url)}" rel="nofollow">${esc(b.navn)}</a>` : esc(b.navn)}</li>`).join("")}</ul>` : ""),

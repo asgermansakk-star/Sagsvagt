@@ -199,7 +199,7 @@
 .laes-indhold .ss-e .kf-forkortet { display: block; margin-top: 8px; font-size: .9375rem; }
 .laes-indhold .ss-e a { color: var(--nat); font-weight: 600; text-underline-offset: 3px; }
 .laes-indhold .ss-h { font-variant-numeric: tabular-nums; } .laes-indhold .ss-h .ss-e { font-size: .9375rem; margin: 0; }
-.laes-indhold .ss-sek > .kf, .laes-indhold .ss-sek > .medier, .laes-indhold .ss-sek > .vej, .laes-indhold .ss-sek > .ret-fejl { margin-top: 24px; }
+.laes-indhold .ss-sek > .kf, .laes-indhold .ss-sek > .medier, .laes-indhold .ss-sek > .vej, .laes-indhold .ss-sek > .ret-fejl, .laes-indhold .ss-sek > .erhverv-henvis { margin-top: 24px; }
 
 .laes-indhold .ss-sek > .vej { margin-top: 48px; }
 .laes-indhold main > .wrap > .article .ss-sek > .vej h2 { font: 700 1.375rem/1.2 var(--serif); letter-spacing: -.018em; margin: 0 0 16px; }

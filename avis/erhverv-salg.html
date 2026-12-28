@@ -207,7 +207,12 @@
   const valgte = new Map(), $p = (id) => document.getElementById(id), $ = (s, el = document) => el.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let aabne = [];
-  fetch("kommune/aabne.json").then((r) => r.json()).then((l) => { aabne = l; $p("p-kommuner").innerHTML = l.map((k) => `<option value="${k.navn}">`).join(""); }).catch(() => {});
+  fetch("kommune/aabne.json").then((r) => r.json()).then((l) => {
+    aabne = l; $p("p-kommuner").innerHTML = l.map((k) => `<option value="${k.navn}">`).join("");
+    // Fra en sagsside (avis/erhverv-henvis.mjs): ?kommune=<slug> lægger kommunen i prøven på forhånd (loop #6)
+    const fra = aabne.find((k) => k.slug === new URLSearchParams(location.search).get("kommune"));
+    if (fra && !valgte.size) { valgte.set(fra.slug, fra.navn); visValgte(); }
+  }).catch(() => {});
   const visValgte = () => { $p("p-valgte").innerHTML = [...valgte].map(([slug, navn]) => `<button type="button" data-slug="${slug}" aria-label="Fjern ${navn}">${navn} ×</button>`).join("") + (valgte.size ? `<span class="valgte-navne" aria-hidden="true">${[...valgte.values()].join(", ")}</span>` : ""); };
   // "Lyngby", "Vejle Kommune" og "Vejle, Kolding" er også svar (som i vagt.html): hele navnet vinder, ellers skal kun én kommune
   // begynde sådan. Før kom man ikke videre uden det præcise navn, og feltet rystede uden at sige hvorfor.

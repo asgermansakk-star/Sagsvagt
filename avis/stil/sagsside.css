@@ -62,7 +62,7 @@
 .ss-e .kf-forkortet { display: block; margin-top: 8px; font-size: .9375rem; }
 .ss-e a { color: var(--nat); font-weight: 600; text-underline-offset: 3px; }
 .ss-h { font-variant-numeric: tabular-nums; } .ss-h .ss-e { font-size: .9375rem; margin: 0; }
-.ss-sek > .kf, .ss-sek > .medier, .ss-sek > .vej, .ss-sek > .ret-fejl { margin-top: 24px; }
+.ss-sek > .kf, .ss-sek > .medier, .ss-sek > .vej, .ss-sek > .ret-fejl, .ss-sek > .erhverv-henvis { margin-top: 24px; }
 /* Sagens vej (23/12-2026 også i de andre kommuner og regionerne): samme overskrift og luft som de andre afsnit, og datoen på én linje */
 .ss-sek > .vej { margin-top: 48px; }
 main > .wrap > .article .ss-sek > .vej h2 { font: 700 1.375rem/1.2 var(--serif); letter-spacing: -.018em; margin: 0 0 16px; }

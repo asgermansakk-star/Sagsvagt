@@ -244,6 +244,8 @@ p { margin: 0; }
 .kf-mere { margin: 6px 0 0; font-size: var(--fodnote); color: var(--muted); }
 .ret-fejl { margin: 10px 0 0; font-size: var(--fodnote); color: var(--muted); }
 .ret-fejl a { color: var(--nat); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.erhverv-henvis { margin: 10px 0 0; font-size: var(--fodnote); color: var(--muted); }
+.erhverv-henvis a { color: var(--nat); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .medier { margin: 24px 0 0; }
 .medier h2 { font-size: var(--t3); margin: 0 0 8px; }
 .medier ul { list-style: none; margin: 0; padding: 0; }

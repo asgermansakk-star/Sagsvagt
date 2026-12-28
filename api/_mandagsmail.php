@@ -28,6 +28,8 @@ function mm_send_en(PDO $db, int $id, string $email, string $uge, string $emne, 
     if (send_mail($email, $emne, $html, $tekst, '', $hoveder)) {
         // Havde mailen spørgeskemaet med, tælles det, så hver kun får det et par gange (api/_spoergeskema.php)
         if (str_contains($html, 'spoergeskema.html?id=')) { require_once __DIR__ . '/_spoergeskema.php'; spoerg_noter_vist($db, $id); }
+        // Linjen om Erhverv kommer kun med én gang (loop #6)
+        if (str_contains($html, 'erhverv.html?kommune=')) { try { $db->prepare('INSERT INTO erhverv_henvist (abonnent_id, tid) VALUES (?, ?)')->execute([$id, nu()]); } catch (PDOException $e) {} }
         return 'sendt';
     }
     $db->prepare('DELETE FROM mandagsmail_sendt WHERE abonnent_id = ? AND uge = ?')->execute([$id, $uge]);
@@ -112,7 +114,12 @@ function mm_ugens_mails(PDO $db, string $uge): array {
     spoerg_tabeller($db);
     pakker_tabeller($db); // kolonnen pakke findes først, når _pakker.php har lavet den
     $spoergAktiv = spoerg_aktiv($db);
+    // Linjen om Erhverv (loop #6): kun når Erhverv tager nye kunder, til læsere med rollen erhverv i spørgeskemaet, én gang
+    $db->exec('CREATE TABLE IF NOT EXISTS erhverv_henvist (abonnent_id INT NOT NULL PRIMARY KEY, tid VARCHAR(25) NOT NULL)');
+    $erhvervAaben = (json_decode((string)@file_get_contents(__DIR__ . '/_erhverv-aaben.json'), true)['aaben'] ?? false) === true;
     $q = $db->prepare('SELECT a.id, a.email, a.kommuner, a.emner, a.status, a.profil, a.pakke, a.bekraeftet, m.sendt, k.send_efter AS planlagt,
+        (SELECT sv2.svar FROM spoergeskema_svar sv2 WHERE sv2.abonnent_id = a.id ORDER BY sv2.opdateret DESC LIMIT 1) AS spoerg_seneste,
+        (SELECT COUNT(*) FROM erhverv_henvist eh WHERE eh.abonnent_id = a.id) AS erhverv_vist,
         (SELECT MAX(s.sendt) FROM mandagsmail_sendt s WHERE s.abonnent_id = a.id) AS sidst,
         (SELECT COUNT(*) FROM spoergeskema_sendt ss WHERE ss.abonnent_id = a.id AND ss.runde = ?) AS spoerg_vist,
         (SELECT COUNT(*) FROM spoergeskema_svar sv WHERE sv.abonnent_id = a.id AND sv.runde = ?) AS spoerg_svar
@@ -122,7 +129,9 @@ function mm_ugens_mails(PDO $db, string $uge): array {
     $ud = [];
     $fireUger = gmdate('Y-m-d\TH:i:s\Z', strtotime("$uge 00:00:00 UTC") - 27 * 86400);
     foreach ($q->fetchAll() as $a) {
-        $m = mm_mail_til($a, $uge, $aabne, 'mm_hent_kommune', afmeld_link((int)$a['id']), $spoergAktiv && spoerg_med($a) ? spoerg_link((int)$a['id']) : '', $niveauer);
+        $erhverv = $erhvervAaben && (int)$a['erhverv_vist'] === 0 && (json_decode((string)($a['spoerg_seneste'] ?? ''), true)['rolle'] ?? '') === 'erhverv';
+        $m = mm_mail_til($a, $uge, $aabne, 'mm_hent_kommune', afmeld_link((int)$a['id']), $spoergAktiv && spoerg_med($a) ? spoerg_link((int)$a['id']) : '', $niveauer,
+            $erhverv ? MM_SITE . 'erhverv.html' : '');
         $n = $m['mail']['antal'];
         $m['spring'] = $a['sendt'] ? 'har fået ugens mail' : ($a['planlagt'] ? 'er allerede planlagt'
             : ($m['type'] === 'Venteliste' && mm_pause() !== null ? 'kommunen er lukket for en tid' : ($m['type'] === 'Venteliste' ? (($a['sidst'] ?? '') >= $fireUger ? 'ventelistemail inden for 4 uger' : '')

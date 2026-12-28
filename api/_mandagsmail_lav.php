@@ -314,6 +314,18 @@ function mm_spoerg_boks(string $link): string {
 function mm_spoerg_tekst(string $link): string {
     return $link === '' ? '' : "\n\nHVAD SYNES DU OM SAGSVAGT?\n\nDu har været med i over en måned. Fortæl os, hvad der virker, og hvad der mangler. 9 korte spørgsmål, ca. 3 minutter:\n{$link}";
 }
+// ---------- Linjen om Erhverv (loop #6, Asger 28/12-2026) ----------
+// Læsere, der i spørgeskemaet har svaret, at de arbejder i erhverv, får én gang en kort linje om Sagsvagt Erhverv nederst i
+// mandagsmailen, med deres første kommune udfyldt i prøven. Kun når Erhverv tager nye kunder (api/_erhverv-aaben.json).
+// api/_mandagsmail.php vælger læserne og husker, hvem der har fået linjen (erhverv_henvist).
+function mm_erhverv_boks(string $link): string {
+    $C = MM_C; $S = MM_SANS; $N = MM_N;
+    return "<tr><td style=\"padding:18px 32px 0;\"><p style=\"margin:0;font:15px/1.55 {$S};color:{$N['tx2']};\">Bruger du Sagsvagt i dit arbejde med byggeri eller energi? "
+      . '<a href="' . mm_esc($link) . "\" style=\"color:{$C['rosen']};font-weight:700;\">Prøv Sagsvagt Erhverv gratis i 30 dage</a></p></td></tr>\n";
+}
+function mm_erhverv_tekst(string $link): string {
+    return $link === '' ? '' : "\n\nBruger du Sagsvagt i dit arbejde med byggeri eller energi? Prøv Sagsvagt Erhverv gratis i 30 dage:\n{$link}";
+}
 // ---------- Lanceringen af den færdige Sagsvagt (Asger 6/12-2026) ----------
 // "Jeg vil gerne have at der i mandagsmailen lanceres den nye side, lancering af det endelige produkt og et feedback boks."
 // Mails til mandagene i vinduet får en lanceringsblok øverst (efter hilsenen) og en feedbackboks i stedet for spørgeskemaet.
@@ -467,7 +479,7 @@ function mm_nat_bund(string $modtager, string $afmeld = ''): string {
 }
 
 // ---------- Mailen (lavMandagsmail) ----------
-function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $modtager = '', string $afmeld = '', string $logo = MM_MAIL . 'logo.png', string $spoerg = ''): array {
+function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $modtager = '', string $afmeld = '', string $logo = MM_MAIL . 'logo.png', string $spoerg = '', string $erhverv = ''): array {
     $C = MM_C; $S = MM_SANS; $N = MM_N;
     $v = mm_vaelg_sager($data, $profil, $idag);
     $uge = mm_ugenr($idag);
@@ -590,6 +602,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
       . $sektion(false, 'Fra ' . $bydelNavn, $v['bydel'], [], false, '', '', MM_MAIL . 'bydel-moerk.png')
       . implode('', array_map(fn($n) => $sektion(false, $n['navn'], $n['sager'], [], false), $niveauer))
       . ($lancer ? mm_feedback_boks() : ($spoerg !== '' ? mm_spoerg_boks($spoerg) : ''))
+      . ($erhverv !== '' ? mm_erhverv_boks($erhverv) : '')
       . mm_nat_bund($modtager, $afmeld);
 
     // Ren tekst til mailprogrammer, der ikke viser HTML
@@ -604,7 +617,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $tekst = "Sagsvagt, uge {$uge}\n\nGod morgen" . ($navn !== '' ? ", {$navn}" : '') . '.' . ($ingen ? ' Der er ingen nye sager om dine emner i denne uge.' : '')
       . ($lancer ? mm_lancering_tekst() : '') . $del('Besluttet', $v['besluttet']) . $del('På dagsordenen de næste to uger', $v['kommer']) . $del('Fra ' . $bydelNavn, $v['bydel'])
       . implode('', array_map(fn($n) => $del($n['navn'], $n['sager']), $niveauer))
-      . ($lancer ? mm_feedback_tekst() : mm_spoerg_tekst($spoerg)) . mm_tekst_bund($afmeld);
+      . ($lancer ? mm_feedback_tekst() : mm_spoerg_tekst($spoerg)) . mm_erhverv_tekst($erhverv) . mm_tekst_bund($afmeld);
 
     return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst,
         'antal' => ['besluttet' => $nB, 'kommer' => $nK, 'bydel' => count($v['bydel']), 'niveauer' => array_sum(array_map(fn($n) => count($n['sager']), $niveauer))]];
@@ -675,7 +688,8 @@ function mm_lav_pausemail(array $kommuner, string $idag, string $navn = '', stri
 
 // ---------- Ugens mail til én tilmeldt (som forbered() på admin-siden) ----------
 // $hent: fn(slug) → kommunens sager-fil som array. $niveauer: assets/niveauer.json (Folketinget og regionerne), eller []. Giver ['type' => 'Sager' | 'Sager (alle emner)' | 'Venteliste', 'mail' => …, 'profil' => …].
-function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string $afmeld = '', string $spoerg = '', array $niveauer = []): array {
+// $erhverv: adressen på Erhvervs salgsside (erhverv.html), når læseren skal have linjen om Erhverv; kommunen lægges på her
+function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string $afmeld = '', string $spoerg = '', array $niveauer = [], string $erhverv = ''): array {
     $slugs = array_column($aabne, 'slug'); $navnPaa = array_column($aabne, 'navn', 'slug');
     $EMNER = $hent('koebenhavn')['emner'];
     $p = mm_profil($a, $EMNER, $slugs);
@@ -691,7 +705,8 @@ function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string
         // Søgeordene findes også inde i sagsteksten (ordindekset), ikke kun i overskrift og resumé
         foreach (ord_fund($slug, $p['ord'], $x['sager']) as $o => $ids) $fund[$o] = ($fund[$o] ?? []) + $ids;
     }
-    $mail = mm_lav_mandagsmail(['emner' => $emner, 'sager' => $sager, 'fund' => $fund, 'niveauer' => $niveauer], $udenEmner ? ['emner' => array_keys($EMNER)] + $p : $p, $uge, (string)$a['email'], $afmeld, MM_MAIL . 'logo.png', $spoerg);
+    $mail = mm_lav_mandagsmail(['emner' => $emner, 'sager' => $sager, 'fund' => $fund, 'niveauer' => $niveauer], $udenEmner ? ['emner' => array_keys($EMNER)] + $p : $p, $uge, (string)$a['email'], $afmeld, MM_MAIL . 'logo.png', $spoerg,
+        $erhverv !== '' ? $erhverv . '?kommune=' . rawurlencode((string)$p['kommuner'][0]) . '#proeve' : '');
     if ($udenEmner) $mail['emne'] = preg_replace('/ om dine emner$/u', ' i din kommune', $mail['emne']);
     return ['type' => $udenEmner ? 'Sager (alle emner)' : 'Sager', 'profil' => $p, 'mail' => $mail];
 }
