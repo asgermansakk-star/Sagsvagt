@@ -214,7 +214,8 @@
 .laes-indhold .ss-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .laes-indhold .ss-tal { padding: 20px 22px; min-height: 104px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 12px; font: inherit; color: var(--nat); text-align: left; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s, box-shadow .2s, transform .12s; }
 .laes-indhold .ss-tal.bred { grid-column: 1 / -1; }
-.laes-indhold .ss-tal .ss-e { margin: 0; padding-right: 18px; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
+.laes-indhold .ss-l { color: var(--muted); } .laes-indhold .ss-tal .ss-l .ss-e { display: inline; padding: 0; }
+.laes-indhold .ss-tal .ss-l, .laes-indhold .ss-tal .ss-e { margin: 0; padding-right: 18px; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
 .laes-indhold .ss-tal strong { grid-column: 1; align-self: end; font: 700 1.375rem/1.2 var(--rund); letter-spacing: -.01em; margin-top: 8px; text-wrap: balance; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .laes-indhold .ss-tal:hover { border-color: color-mix(in srgb, var(--nat) 24%, transparent); }
 .laes-indhold .ss-tal:active { transform: scale(.98); }

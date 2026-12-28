@@ -8,6 +8,7 @@
 // Alt kommer fra kommunens referat og de tekster, der allerede står på sagen (AI-resumé, forenklet forklaring, perspektiv).
 // Intet opdigtes: mangler et tal, vises kortet ikke; har et parti ikke sagt noget i referatet, står der det.
 // Der laves ingen nye AI-tekster her. Stilen står i avis/stil/sagsside.css, og fanerne og kortene styres af assets/sagsside.js.
+import { erNej } from "./nejsag.mjs";
 import { PARTIER } from "./beriget.mjs";
 import { partiUdtalelser } from "./partiudtalelser.mjs";
 import { vælg } from "./stemmegrafik.mjs";
@@ -99,6 +100,8 @@ export function sagsside(s, o) {
   const hoved = kandidat && (!total(kandidat.tal) || kandidat.partier || passerTal(udfald, kandidat.tal)) ? kandidat : null;
   const aendring = v ? [v.hoved, ...v.andre].filter((a) => a && a !== hoved && a.aendring) : [];
   const tal = hoved && !hoved.partier && total(hoved.tal) > 0 ? hoved.tal : null;
+  // Er indstillingen et nej, står der, hvad der blev stemt for: "43 for at afvise" (avis/nejsag.mjs)
+  const nej = !!hoved && !hoved.aendring && erNej(s), forOrd = nej ? "for at afvise" : "for";
   const navnAf = (x) => x.navn || PARTIER[x.b] || x.b;
   // Partierne i hovedafstemningen; et parti kan stå i to grupper, når medlemmerne stemte forskelligt
   const partier = [];
@@ -139,7 +142,7 @@ export function sagsside(s, o) {
   const raekker = [];
   if (s.status === "kommer") raekker.push({ ikon: "kalender", vaerdi: "På dagsordenen", etiket: `${esc(o.hvor)} tager stilling til sagen ${esc(naar)}.` });
   else if (s.status !== "besluttet") raekker.push({ ikon: "kalender", vaerdi: "Behandlet", etiket: `${esc(o.hvor)} havde sagen på mødet ${esc(naar)}. ${udenSvar}${kilde ? ` ${linkUd(s.type === "referat" ? `Se den hos ${kildeHos}` : `Se efter det hos ${kildeHos}`)}` : ""}` });
-  else raekker.push({ ikon: "stemme", vaerdi: udfald, etiket: statusTekst ? `${esc(udenOptalt)}${o.status?.link || ""}` : `${o.kildeNavn === "regionens" ? "Regionens" : "Kommunens"} referat har ingen tekst om beslutningen.`, hoejre: tal ? `${tal.for} for, ${tal.imod} imod` : "", hoejreEt: tal?.undlod ? `${tal.undlod} undlod` : "" });
+  else raekker.push({ ikon: "stemme", vaerdi: udfald, etiket: statusTekst ? `${esc(udenOptalt)}${o.status?.link || ""}` : `${o.kildeNavn === "regionens" ? "Regionens" : "Kommunens"} referat har ingen tekst om beslutningen.`, hoejre: tal ? `${tal.for} ${forOrd}, ${tal.imod} imod` : "", hoejreEt: tal?.undlod ? `${tal.undlod} undlod` : "" });
   const frist = s.frist && s.frist >= idag ? s.frist : "";
   const nu = s.status === "besluttet" ? naesteEfterMoedet(s.naeste, { byraad: erByraad(s.udvalg), udfald }) : s.naeste;
   const naeste = senere ? (senere.status === "besluttet" ? { ikon: "stemme", vaerdi: slut, etiket: `${senereNaar.replace(/^./, (c) => c.toUpperCase())}. ${seDen("Læs beslutningen")}` }
@@ -153,15 +156,15 @@ export function sagsside(s, o) {
   // Kun tal, sagen selv giver. Hvert kort kan trykkes på og folder mere ud (Asger 14/12-2026).
   const kort = [];
   const bjaelke = (f, i) => `<span class="g-bjaelke" aria-hidden="true"><i style="flex:${f}"></i><b style="flex:${i}"></b></span>`;
-  if (tal) kort.push({ etiket: "Politikere for", tal: `${tal.for} af ${total(tal)}`, graf: bjaelke(tal.for, tal.imod), sr: `${tal.for} for, ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}`,
-    mere: `<p>${total(tal)} ${total(tal) === 1 ? "politiker" : "politikere"} stemte: ${tal.for} for og ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}.</p>${stemmeListe(hoved)}${partier.length ? tilPartier : ""}` });
+  if (tal) kort.push({ etiket: "Politikere for", efter: nej ? "at afvise" : "", tal: `${tal.for} af ${total(tal)}`, graf: bjaelke(tal.for, tal.imod), sr: `${tal.for} for, ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}`,
+    mere: `<p>${total(tal)} ${total(tal) === 1 ? "politiker" : "politikere"} stemte: ${tal.for} ${forOrd} og ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}.</p>${stemmeListe(hoved)}${partier.length ? tilPartier : ""}` });
   const unikke = [...new Map(partier.map((p) => [p.b, p])).values()];
   // Kun når referatet nævner partierne på begge sider: "22 for, 7 imod (SF, Enhedslisten …)" er ikke "0 af 3 partier for"
   const beggeSider = ["for", "imod"].every((k) => !hoved?.tal[k] || partier.some((p) => p.stemme === k));
   if (unikke.length > 1 && beggeSider && hoved) {
     const f = unikke.filter((p) => p.stemme === "for").length;
-    kort.push({ etiket: "Partier for", tal: `${f} af ${unikke.length}`, graf: `<span class="g-prikker" aria-hidden="true">${unikke.map((p) => `<i class="${p.stemme}"></i>`).join("")}</span>`,
-      mere: `<p>${f} af ${unikke.length} partier stemte for. Hver prik er et parti: fyldt stemte for, åben imod${unikke.some((p) => p.stemme === "undlod") ? ", grå undlod" : ""}.</p>${stemmeListe(hoved)}${tilPartier}` });
+    kort.push({ etiket: "Partier for", efter: nej ? "at afvise" : "", tal: `${f} af ${unikke.length}`, graf: `<span class="g-prikker" aria-hidden="true">${unikke.map((p) => `<i class="${p.stemme}"></i>`).join("")}</span>`,
+      mere: `<p>${f} af ${unikke.length} partier stemte ${forOrd}. Hver prik er et parti: fyldt stemte for, åben imod${unikke.some((p) => p.stemme === "undlod") ? ", grå undlod" : ""}.</p>${stemmeListe(hoved)}${tilPartier}` });
   }
   if (delt) kort.push({ etiket: "Afstemninger", tal: String(punktvis.length), ikon: "stemme",
     mere: punktvis.map((a) => `<p>${esc(a.om)}${/\d+\s+(?:stemmer?|for|i?mod)\b/i.test(a.om) ? "" : ` ${a.tal.for} stemte for, ${a.tal.imod} imod.`}</p>${stemmeListe(a)}`).join("<hr>") });
@@ -190,7 +193,7 @@ export function sagsside(s, o) {
     mere: `<ul class="m-bilag">${bilag.map((b) => `<li><a href="${esc(b.url)}" rel="nofollow">${ikon("bilag")}<span>${esc(b.navn.replace(/^Bilag\s*\d+[a-z]?\s*[-–:.]\s*/i, ""))}</span>${ikon("ud")}</a></li>`).join("")}</ul>` });
   if (udt.length) {
     const hvem = [...new Set(udt.flatMap((u) => u.partier))].map((b) => PARTIER[b] || b);
-    kort.push({ etiket: "Partiernes ord i referatet", tal: String(udt.length), ikon: "citat",
+    kort.push({ etiket: "Partier med ord i referatet", tal: String(hvem.length), ikon: "citat",
       mere: `<p>${esc(liste(hvem))} har ${udt.length === 1 ? "en bemærkning" : "bemærkninger og forslag"} i referatet.</p><a href="#partier">Læs dem under Partier</a>` });
   }
 
@@ -211,13 +214,13 @@ export function sagsside(s, o) {
   const gruppe = (l, titel) => (l.length ? `<h3 class="ss-gruppe">${titel} <span>${l.length}</span></h3><ul class="ss-partier">${l.map(partiRaekke).join("")}</ul>` : "");
   const tomParti = s.status === "kommer" ? "Sagen er ikke behandlet endnu. Partiernes stemmer står her, når referatet er ude."
     : s.status !== "besluttet" ? (s.type === "referat" ? "Vi kunne ikke læse i referatet, hvordan partierne stemte." : "Vi har ikke fået referatet endnu. Partiernes stemmer står her, når vi har det.")
-    : tal ? `Referatet viser ikke, hvordan de enkelte partier stemte, kun at ${tal.for} stemte for og ${tal.imod} imod.`
+    : tal ? `Referatet viser ikke, hvordan de enkelte partier stemte, kun at ${tal.for} stemte ${forOrd} og ${tal.imod} imod.`
     : "Referatet viser ikke, hvordan partierne stemte. Mange sager vedtages uden afstemning.";
   // Kommunens referat kan nævne de forkerte partier ved en afstemning (avis/stemmetjek.mjs)
   const tvivl = hoved?.tvivl ? "Kommunens referat nævner partier, der ikke passer med stemmetallet. Derfor viser vi ikke, hvordan de enkelte partier stemte."
     : (s.afstemninger || []).some((a) => a.tvivl) ? "Ved en af de andre afstemninger nævner kommunens referat partier, der ikke passer med stemmetallet. Den er ikke med her." : "";
   const partiHtml = (tvivl && (partier.length || kunOrd.length) ? `<p class="p-tom ss-kort ss-tomkort">${ikon("citat")}${esc(tvivl)}</p>` : "") + (partier.length || kunOrd.length
-    ? gruppe(partier.filter((p) => p.stemme === "for"), punktStemmer.size ? "Stemte for alle punkter" : "Stemte for") + gruppe(partier.filter((p) => p.stemme === "imod"), punktStemmer.size ? "Stemte imod alle punkter" : "Stemte imod")
+    ? gruppe(partier.filter((p) => p.stemme === "for"), punktStemmer.size ? "Stemte for alle punkter" : `Stemte ${forOrd}`) + gruppe(partier.filter((p) => p.stemme === "imod"), punktStemmer.size ? "Stemte imod alle punkter" : "Stemte imod")
       + gruppe(partier.filter((p) => p.stemme === "undlod"), "Undlod at stemme") + gruppe(partier.filter((p) => p.stemme === "delt"), "Stemte forskelligt fra punkt til punkt") + gruppe(kunOrd, partier.length ? "Har ord i referatet" : "Partiernes ord i referatet")
     : `<p class="p-tom ss-kort ss-tomkort">${ikon("citat")}${esc(tvivl || tomParti)}</p>`);
 
@@ -249,7 +252,8 @@ ${ai ? "" : `<p class="ss-ai-kilde">Fra ${o.kildeNavn || "kommunens"} egen tekst
   // Nøgletallene står to og to; et ulige sidste kort fylder hele rækken. Panelet med "mere" står under rækken.
   const gitter = kort.map((k, i) => {
     const sidst = i === kort.length - 1, bred = sidst && i % 2 === 0;
-    const knap = `<button class="ss-kort ss-tal${bred ? " bred" : ""}" type="button" aria-expanded="false" aria-controls="m-${i}"><span class="ss-e">${esc(k.etiket)}${ikon("pil", "k-pil")}</span><strong${k.sr ? ` aria-label="${esc(k.sr)}"` : ""}>${esc(k.tal)}</strong><span class="g">${k.graf || (k.ikon ? ikon(k.ikon) : "")}</span></button>`;
+    // Appen læser etiketten i .ss-e ("Politikere for"), så tilføjelsen står ved siden af den
+    const knap = `<button class="ss-kort ss-tal${bred ? " bred" : ""}" type="button" aria-expanded="false" aria-controls="m-${i}">${k.efter ? `<span class="ss-l"><span class="ss-e">${esc(k.etiket)}</span> ${esc(k.efter)}${ikon("pil", "k-pil")}</span>` : `<span class="ss-e">${esc(k.etiket)}${ikon("pil", "k-pil")}</span>`}<strong${k.sr ? ` aria-label="${esc(k.sr)}"` : ""}>${esc(k.tal)}</strong><span class="g">${k.graf || (k.ikon ? ikon(k.ikon) : "")}</span></button>`;
     const paneler = i % 2 || sidst ? [...new Set([i % 2 ? i - 1 : i, i])].map((j) => `<div class="ss-kort ss-mere" id="m-${j}" role="region" aria-label="${esc(kort[j].etiket)}" hidden>${kort[j].mere || ""}</div>`).join("") : "";
     return knap + paneler;
   }).join("");

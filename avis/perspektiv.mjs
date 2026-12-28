@@ -48,7 +48,7 @@ export function perspektivBokse(s, P, esc, kun = "") {
           ${p.berorer?.length ? `<p class="hverdag-hvem"><span>Berører især</span> ${p.berorer.map((b) => `<span class="hvem-tag">${esc(b)}</span>`).join(" ")}</p>` : ""}
         </section>` : "";
   const forImod = (p.for?.length || p.imod?.length) ? `<section class="kf for-imod" aria-labelledby="fi-h">
-          <h2 id="fi-h">For og imod</h2>
+          <h2 id="fi-h">For og imod${p.emne ? ` ${esc(p.emne)}` : ""}</h2>
           <div class="fi-grid">
             <div class="fi-for"><h3>For</h3>${liste(p.for, "Sagen nævner ingen argumenter for.")}</div>
             <div class="fi-imod"><h3>Imod</h3>${liste(p.imod, "Sagen nævner ingen argumenter imod.")}</div>
@@ -91,10 +91,11 @@ const sagsTekst = (s) => `Kommune: ${s.kommune || "København"}\nUdvalg: ${s.udv
 // ---------- Claude API ----------
 const SYSTEM = `Du skriver for Sagsvagt, en partineutral, gratis avis om kommunalpolitik for almindelige borgere, også unge.
 Du får én sag fra en kommunes dagsorden eller referat. Svar KUN med JSON i dette format:
-{"hverdag": "...", "berorer": ["..."], "for": [{"tekst": "...", "grundlag": "sagen|partier|debatten", "kilde": "...", "daekning": "..."}], "imod": [...]}
+{"hverdag": "...", "berorer": ["..."], "emne": "...", "for": [{"tekst": "...", "grundlag": "sagen|partier|debatten", "kilde": "...", "daekning": "..."}], "imod": [...]}
 
 hverdag: 2-3 korte sætninger til borgeren i du-form om, hvad sagen konkret betyder i hverdagen: hvad ændrer sig, for hvem, hvornår, og hvad koster det, hvis sagen siger det. Brug tal og steder fra sagen. Skriv betinget, når det kun gælder nogle ("Bor du i …", "Har du børn i …"). Ændrer sagen intet, man mærker, så sig det ligeud og forklar med én sætning, hvad den handler om. Ingen gætterier om tal, der ikke står i sagen.
 berorer: 1-4 korte grupper, der især berøres (fx "Børnefamilier i Vanløse", "Cyklister på Amagerbrogade"). Tom liste, hvis ingen særlige.
+emne: kun når indstillingen er at sige nej til noget ("ikke genindføres", "afslag"): skriv på 1-4 ord med småt, hvad for og imod handler om, fx "gratis søndagsparkering", så læseren ikke tror, det er selve afvisningen. Argumenterne for skal så være for emnet. Ellers en tom streng.
 for/imod: 2-4 argumenter hver vej, hver højst 35 ord, skrevet som en påstand ("Giver …", "Koster …"), ikke som et citat.
 Peger et argument på et alternativ, et andet forslag, en sammenligning eller en følge ("det alternative forslag", "billigere end", "giver bedre forhold"), så skriv konkret, hvad alternativet er, og hvad forskellen er, fx "Forslaget om cykelsti i begge sider af Langebro ville give cyklister mere plads". Kan sagen ikke sige, hvad alternativet er, så udelad argumentet.
 daekning: et ordret citat på højst 30 ord fra sagens tekst, som argumentet bygger på. Kopiér ordene præcis, som de står, uden at rette eller forkorte midt i. Ved grundlag "debatten" er daekning en tom streng. Findes der intet citat, der dækker påstanden, så udelad argumentet.
@@ -107,8 +108,8 @@ const ARGUMENT = {
   properties: { tekst: { type: "string" }, grundlag: { type: "string", enum: ["sagen", "partier", "debatten"] }, kilde: { type: "string" }, daekning: { type: "string" } },
 };
 const SKEMA = {
-  type: "object", additionalProperties: false, required: ["hverdag", "berorer", "for", "imod"],
-  properties: { hverdag: { type: "string" }, berorer: { type: "array", items: { type: "string" } }, for: { type: "array", items: ARGUMENT }, imod: { type: "array", items: ARGUMENT } },
+  type: "object", additionalProperties: false, required: ["hverdag", "berorer", "emne", "for", "imod"],
+  properties: { hverdag: { type: "string" }, berorer: { type: "array", items: { type: "string" } }, emne: { type: "string" }, for: { type: "array", items: ARGUMENT }, imod: { type: "array", items: ARGUMENT } },
 };
 
 async function spoerg(client, s, forbrug) {
@@ -127,7 +128,7 @@ async function spoerg(client, s, forbrug) {
   const norm = (x) => String(x || "").toLowerCase().replace(/[^a-zæøå0-9]+/g, " ").trim(), kilde = norm(sagsTekst(s));
   const daekket = (a) => a.grundlag === "debatten" || (norm(a.daekning).split(" ").length >= 4 && kilde.includes(norm(a.daekning)));
   const ren = (l) => (Array.isArray(l) ? l : []).filter((a) => a?.tekst && daekket(a)).slice(0, 4).map((a) => ({ tekst: String(a.tekst).trim(), grundlag: ["sagen", "partier", "debatten"].includes(a.grundlag) ? a.grundlag : "sagen", kilde: String(a.kilde || "").trim(), daekning: a.grundlag === "debatten" ? "" : String(a.daekning).trim() }));
-  return { hverdag: String(json.hverdag || "").trim(), berorer: (json.berorer || []).slice(0, 4).map(String), for: ren(json.for), imod: ren(json.imod) };
+  return { hverdag: String(json.hverdag || "").trim(), berorer: (json.berorer || []).slice(0, 4).map(String), ...(json.emne ? { emne: String(json.emne).trim().slice(0, 60) } : {}), for: ren(json.for), imod: ren(json.imod) };
 }
 
 async function gem(P) {
