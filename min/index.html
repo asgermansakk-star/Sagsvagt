@@ -904,7 +904,9 @@
     background: color-mix(in srgb, #fff 70%, transparent); box-shadow: inset 0 0 0 1.5px rgba(14,15,20,.22); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .ek[aria-pressed="true"] .ek-flueben { background: var(--nat); box-shadow: 0 2px 6px rgba(14,15,20,.3); }
   .ek[aria-pressed="true"] .ek-flueben::after { content: ""; position: absolute; left: 9px; top: 5px; width: 6px; height: 11px; border: solid var(--a-flade); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
-  .ek[aria-pressed="true"] { background: var(--a-flade); box-shadow: inset 0 0 0 2.5px var(--nat), 0 14px 26px -18px rgba(14,15,20,.55); }
+  .ek[aria-pressed="true"] { background: var(--a-flade); box-shadow: 0 14px 26px -18px rgba(14,15,20,.55); }
+  /* Kanten ligger oven på tegningen, så den går hele vejen rundt om det valgte kort */
+  .ek[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2.5px var(--nat); pointer-events: none; }
   .ek-tekst { display: grid; gap: 2px; padding: 10px 12px 12px; }
   .ek-tekst b { font: 650 .9375rem/1.25 var(--rund); color: var(--nat); }
   .ek-tekst small { font: 500 .8125rem/1.3 var(--rund); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -2864,7 +2866,7 @@ function kortHtml(o, s, esc, skjult, rod) {
      Billedet er emnets tegning, assets/emner/tegning/<id>-640.webp (avis/tegninger.mjs). En ny tegning skal have et nyt filnavn. Skal fotoet krediteres, så skriv
      kreditlinjen i EMNEFOTO_KREDIT, fx trafik: "Foto: Asger Mansa". Intet andet skal ændres. */
   const EMNEFOTO_KREDIT = {};
-  const EMNETEGNING = { skole: "skole-2" }; // rettede tegninger; også i avis/samlet.mjs
+  const EMNETEGNING = { skole: "skole-2" }; // rettede tegninger; også i avis/emnetegning.mjs
   const emnekortBillede = (id) => EMNEBILLEDER.has(id) ? `../assets/emner/tegning/${EMNETEGNING[id] || id}-640.webp` : "../assets/emner/kort/generel.webp";
   let forudValgt = [];
   function tegnEmnekort() {
