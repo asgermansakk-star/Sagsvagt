@@ -1,6 +1,7 @@
 // Billedet øverst på sagen (Asger 21/12-2026: "Hvis der er nyheder du føler du ikke kan benytte dig af nogle af disse
 // billeder, så søg først online om der er noget du kan bruge der er gratis at benytte sig af, ellers så skriv det på en
 // billede liste og tilføj et billede af et kort over stedet istedet"). Fast regel pr. sag:
+//   Først avisens egen tegning af netop den sag (avis/tegninger.mjs, Asger 28/12-2026).
 //   0. Plankortet (lokalplanens grænse) står først, som før: det er oplysning, ikke pynt.
 //   1. Et af Asgers fotos (Foto: Sagsvagt, identitet/fotos-sagsvagt.json): stedfotoet, hvis sagen handler om et sted, et
 //      af fotoene viser; ellers emnefotoet, når sagen ikke har et bestemt sted. Uden for København bruges fotos af
@@ -38,7 +39,7 @@ const hvadFor = (type = "") => (HVAD.find(([re]) => re.test(type)) || [null, "st
 /**
  * @returns {{ valg: Function, figur: Function, skrivListe: Function, fordeling: Function }}
  */
-export function lavBilledvalg({ ROD, plankort, stedKort, stederFor, erKK, KOMMUNE, emneId, emneFil, KORTKILDE = "Kort: © OpenStreetMap-bidragydere" }) {
+export function lavBilledvalg({ ROD, tegninger = new Map(), plankort, stedKort, stederFor, erKK, KOMMUNE, emneId, emneFil, KORTKILDE = "Kort: © OpenStreetMap-bidragydere" }) {
   const FOTOS = laes(join(ROD, "identitet", "fotos-sagsvagt.json"), { emner: {}, steder: {}, landemaerker: [] });
   const FRI = laes(join(ROD, "identitet", "billeder-sager.json"), { steder: {} });
   const KOORD = laes(join(ROD, "avis", "steder-koordinater.json"), {});
@@ -58,6 +59,8 @@ export function lavBilledvalg({ ROD, plankort, stedKort, stederFor, erKK, KOMMUN
     const v = vaelg(s); cache.set(s.id, v); return v;
   }
   function vaelg(s) {
+    const tg = tegninger.get(s.id);
+    if (tg) return { type: "tegning", fil: tg.fil, kredit: "Tegning: Sagsvagt" };
     const pk = plankort.get(s.id);
     if (pk?.fil) return { type: "plan", fil: pk.fil };
     const sk = stedKort.get(s.id), navne = [...(stederFor(s) || []), ...(sk?.sted ? [sk.sted] : [])];

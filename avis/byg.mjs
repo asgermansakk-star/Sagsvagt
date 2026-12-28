@@ -13,6 +13,7 @@ import { EMNER, emnerFor, deltagere, stemmetal, indstillingPunkter, videreTil, a
 import { bygDelebilleder } from "./delebilleder.mjs";
 import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
+import { laesTegninger, tegningFigur } from "./tegninger.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
 import { lavBilledvalg } from "./billedvalg.mjs";
 import { KORTKILDE } from "./kortbase.mjs";
@@ -832,7 +833,9 @@ async function main() {
   const stedKort = await bygStedkort(alleSager, H, KOMMUNE, (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []));
   // Billedet øverst på sagen og i listerne (avis/billedvalg.mjs, Asger 21/12-2026): plankortet, ellers et af Asgers fotos,
   // et tjekket frit billede (identitet/billeder-sager.json) eller kortet over stedet; de sidste kommer på billedlisten
-  const BV = lavBilledvalg({ ROD, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE });
+  // Har sagen en af avisens egne tegninger (avis/tegninger.json), står den øverst, og kortet rykker ned under Overblik
+  const tegninger = laesTegninger(ROD);
+  const BV = lavBilledvalg({ ROD, tegninger, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE });
   await BV.forbered(alleSager);
   const billedeSti = (s) => BV.valg(s).fil;
   H.billedeFil = billedeSti; // b i sager.json (Min avis)
@@ -843,8 +846,9 @@ async function main() {
   // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)
   // Slået fra (avis/samlet.json: sagsbilleder) står det samme billede som før det nye design, så sagssiderne ikke skal lægges op igen
   const topFoer = (s, rod) => stedkortFigur(s, stedKort, rod, esc) || `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`;
-  const topBillede = (s, rod) => (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || (!SAGSBILLEDER ? topFoer(s, rod) : H.stedkort(s) ? stedkortFigur(s, stedKort, rod, esc) : BV.figur(s, rod, esc)));
-  const flereBilleder = (s, rod) => luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) + laeserfotoFigur(s, laeserfotos, rod, esc);
+  const topBillede = (s, rod) => tegningFigur(s, tegninger, rod, esc) || (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || (!SAGSBILLEDER ? topFoer(s, rod) : H.stedkort(s) ? stedkortFigur(s, stedKort, rod, esc) : BV.figur(s, rod, esc)));
+  const kortNede = (s, rod) => (tegninger.has(s.id) ? luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) || plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) : "");
+  const flereBilleder = (s, rod) => (tegninger.has(s.id) ? "" : luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id))) + laeserfotoFigur(s, laeserfotos, rod, esc);
   // Listernes miniaturer bruger små udgaver af billedet (avis/smaabilleder.mjs); width/height holder pladsen, til billedet er hentet
   const smaa = await bygSmaa(ROD, sager.map(billedeSti));
   const lilleBillede = (s, rod) => `<a class="kort-billede" href="${rod}${s.url}" tabindex="-1" aria-hidden="true"><img class="emnebillede lille" ${smaaAttr(billedeSti(s), rod, smaa)} width="128" height="72" alt="" loading="lazy"></a>`;
@@ -944,7 +948,7 @@ async function main() {
       esc, idag: IDAG, link: partiLink(s), natkort: natkort(s), forenklet: FORENKLET[s.id]?.type === s.type ? FORENKLET[s.id] : null,
       vej: vej.get(s.id), udfaldOrd: H.udfaldOrd,
       status: statusDel(s), hvor: erKK(s) ? hvorNavn(s.udvalg) : s.udvalg, sted: kommunensNavn(s), kildeNavn: "kommunens", ugedag, datoTekst,
-      overblik: hverdagBoks(s, PERSPEKTIV, esc) + hvadKanDuGoere(s) + vejBoks(s, vej, H) + medieBoks(s, MEDIER) + fejlLink(s),
+      overblik: hverdagBoks(s, PERSPEKTIV, esc) + hvadKanDuGoere(s) + vejBoks(s, vej, H) + kortNede(s, "../") + medieBoks(s, MEDIER) + fejlLink(s),
       partier: forImodBoks(s, PERSPEKTIV, esc),
       hel: forklar(krop.map((a) => `<h2>${esc(a.titel)}</h2>\n${afsnitTilHtml(a.tekst)}`).join("\n") + (s.status === "besluttet" ? `<h2 id="beslutning">Beslutning</h2>\n${afsnitTilHtml(s.beslutning)}` : ""), esc)
         + (s.bilag.length ? `<h2>Bilag</h2><ul class="files">${s.bilag.map((b) => `<li>${/^https?:\/\//i.test(b.url || "") ? `<a href="${esc(b.url)}" rel="nofollow">${esc(b.navn)}</a>` : esc(b.navn)}</li>`).join("")}</ul>` : ""),

@@ -102,6 +102,11 @@
 .mh-erhverv:hover { opacity: 1; text-decoration: underline; }
 @media (max-width: 760px) { .mh-erhverv { display: none; } }
 .emne-figur { margin: 22px 0 18px; }
+/* Avisens egne tegninger (avis/tegninger.mjs). Papiret i tegningen er lyst, så i Nattilstand dæmpes den en anelse */
+.tegning { margin: 22px 0 18px; }
+.tegning img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: var(--kalk-mork); }
+.tegning figcaption { font-size: 13px; line-height: 1.45; color: var(--muted); margin-top: 8px; }
+[data-tema=nat] .tegning img { filter: brightness(.92); }
 
 /* Kort over sagerne (kort.html) og linket til det på forsiden */
 .kort-h { margin-top: 24px; }

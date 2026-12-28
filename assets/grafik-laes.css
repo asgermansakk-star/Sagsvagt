@@ -103,6 +103,11 @@
 @media (max-width: 760px) { .laes-indhold .mh-erhverv { display: none; } }
 .laes-indhold .emne-figur { margin: 22px 0 18px; }
 
+.laes-indhold .tegning { margin: 22px 0 18px; }
+.laes-indhold .tegning img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: var(--kalk-mork); }
+.laes-indhold .tegning figcaption { font-size: 13px; line-height: 1.45; color: var(--muted); margin-top: 8px; }
+.laes-indhold [data-tema=nat] .tegning img { filter: brightness(.92); }
+
 
 .laes-indhold .kort-h { margin-top: 24px; }
 .laes-indhold .sagskort { height: 70vh; min-height: 420px; border-radius: 14px; margin: 18px 0 10px; background: var(--kalk-mork); }
