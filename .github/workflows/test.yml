@@ -89,6 +89,7 @@ jobs:
             /assets/politikere/fotos.json
             /assets/stilren.css
             /assets/stedkort/nat
+            /assets/sagskort
             /min/index.html
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
