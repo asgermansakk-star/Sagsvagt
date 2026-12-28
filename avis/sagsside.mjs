@@ -213,10 +213,13 @@ export function sagsside(s, o) {
     : s.status !== "besluttet" ? (s.type === "referat" ? "Vi kunne ikke læse i referatet, hvordan partierne stemte." : "Vi har ikke fået referatet endnu. Partiernes stemmer står her, når vi har det.")
     : tal ? `Referatet viser ikke, hvordan de enkelte partier stemte, kun at ${tal.for} stemte for og ${tal.imod} imod.`
     : "Referatet viser ikke, hvordan partierne stemte. Mange sager vedtages uden afstemning.";
-  const partiHtml = partier.length || kunOrd.length
+  // Kommunens referat kan nævne de forkerte partier ved en afstemning (avis/stemmetjek.mjs)
+  const tvivl = hoved?.tvivl ? "Kommunens referat nævner partier, der ikke passer med stemmetallet. Derfor viser vi ikke, hvordan de enkelte partier stemte."
+    : (s.afstemninger || []).some((a) => a.tvivl) ? "Ved en af de andre afstemninger nævner kommunens referat partier, der ikke passer med stemmetallet. Den er ikke med her." : "";
+  const partiHtml = (tvivl && (partier.length || kunOrd.length) ? `<p class="p-tom ss-kort ss-tomkort">${ikon("citat")}${esc(tvivl)}</p>` : "") + (partier.length || kunOrd.length
     ? gruppe(partier.filter((p) => p.stemme === "for"), punktStemmer.size ? "Stemte for alle punkter" : "Stemte for") + gruppe(partier.filter((p) => p.stemme === "imod"), punktStemmer.size ? "Stemte imod alle punkter" : "Stemte imod")
       + gruppe(partier.filter((p) => p.stemme === "undlod"), "Undlod at stemme") + gruppe(partier.filter((p) => p.stemme === "delt"), "Stemte forskelligt fra punkt til punkt") + gruppe(kunOrd, partier.length ? "Har ord i referatet" : "Partiernes ord i referatet")
-    : `<p class="p-tom ss-kort ss-tomkort">${ikon("citat")}${esc(tomParti)}</p>`;
+    : `<p class="p-tom ss-kort ss-tomkort">${ikon("citat")}${esc(tvivl || tomParti)}</p>`);
 
   // ---------- Referatet ----------
   // AI-resuméet (avis/resume.json), ellers den forenklede forklaring (avis/forenklet.json), ellers kommunens egen tekst.

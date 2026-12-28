@@ -80,7 +80,7 @@ function læs(a, reserve) {
   if (tal.undlod == null && lister.undlod.length && !partier) tal.undlod = lister.undlod.length;
   const vandt = a.vandt || (tal.for > tal.imod ? "for" : tal.imod > tal.for ? "imod" : null);
   const m = (a.om || "").match(/\(?(ÆF\s*\d+)\)?/i);
-  return { om: a.om || "", tal, partier, vandt, lister, nr: m ? m[1].replace(/\s/g, "") : "", aendring: erAendring(a.om) };
+  return { om: a.om || "", tvivl: !!a.tvivl, tal, partier, vandt, lister, nr: m ? m[1].replace(/\s/g, "") : "", aendring: erAendring(a.om) };
 }
 const ord = (v) => (v.vandt === "for" ? "Vedtaget" : v.vandt === "imod" ? "Forkastet" : "Afstemning");
 // "50–3" (for–imod). Ved partitælling: "4 partier for, 2 imod"

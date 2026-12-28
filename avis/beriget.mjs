@@ -42,7 +42,9 @@ export const PARTIER = {
 };
 // "Ø, F, A og V." → [{ b: "Ø", navn: "Enhedslisten" }, …]. Lokaludvalg stemmer ofte med personnavne, som vises som de er.
 export const deltagere = (tekst = "") => tekst.replace(/\.\s*$/, "").split(/[,;]\s*(?:og\s+)?|\s+og\s+/).map((x) => x.trim().replace(/\.$/, "")).filter(Boolean)
-  .map((x) => (x === "0" ? "O" : x)).map((x) => (/^[A-ZÆØÅ]$/.test(x) ? { b: x, navn: PARTIER[x] || x } : { navn: x }));
+  .map((x) => (x === "0" ? "O" : x.replace(/^([A-ZÆØÅ])\s*\(\d+\)$/, "$1"))) // "Ø (13)" er partiet med dets mandater
+  .filter((x) => !/^[-–—]$/.test(x)) // "Imod stemte: -" er ingen
+  .map((x) => (/^[A-ZÆØÅ]$/.test(x) ? { b: x, navn: PARTIER[x] || x } : { navn: x }));
 // Stemmetal fra beslutningen: "med 37 stemmer mod 17. 1 undlod at stemme."
 // Rækkefølgen er ikke fast: Borgerrepræsentationen skriver "forkastet med 50 stemmer mod 3" (flertallet først),
 // udvalgene ofte "forkastet med 2 stemmer mod 9" (for først). Derfor afgør udfaldet det: et forkastet forslag har

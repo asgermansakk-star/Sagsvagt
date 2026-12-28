@@ -14,6 +14,7 @@ import { bygDelebilleder } from "./delebilleder.mjs";
 import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
 import { eneret, laesTegninger, tegningFigur } from "./tegninger.mjs";
+import { passerPartier, tjekkede } from "./stemmetjek.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
 import { lavBilledvalg } from "./billedvalg.mjs";
 import { KORTKILDE } from "./kortbase.mjs";
@@ -232,9 +233,12 @@ export function berig(s) {
   const kkTal = () => { const t = stemmetal(beslutning.slice(Math.max(0, beslutning.indexOf(udfaldTekst.slice(0, 60))))); return t && new Set(sagstal).size < 2 && passerTal(etiket, t) ? t : null; };
   // Partiernes stemmer står lige efter afgørelsen: "For: Ø, F og A\nImod: Å" eller "For stemte: …\nImod stemte: …"
   const hovedAfst = !erKK(s) ? taelt && { for: hovedstemme.for?.hvem || [], imod: hovedstemme.imod?.hvem || [], undlod: hovedstemme.undlod?.hvem || [] }
-    : udfaldTekst ? afstemninger(beslutning).find((a) => a.om && (udfaldTekst.includes(a.om.slice(0, 40)) || m?.[0].includes(a.om.slice(0, 40)) && udfaldTekst.slice(0, 40) === udenStemmer(m[0].trim()).slice(0, 40))) : null;
+    : udfaldTekst ? tjekkede(afstemninger(beslutning), stemmetal, s.udvalg).find((a) => a.om && (udfaldTekst.includes(a.om.slice(0, 40)) || m?.[0].includes(a.om.slice(0, 40)) && udfaldTekst.slice(0, 40) === udenStemmer(m[0].trim()).slice(0, 40))) : null;
   const navne = (l) => l.map((x) => x.b || x.navn).join(", ");
-  const stemmer = new Set(sagstal).size < 2 && hovedAfst && (hovedAfst.for.length || hovedAfst.imod.length)
+  // Stemmetallet hentes fra selve afgørelsen; tidligere afstemninger i referatet kan være om ændringsforslag
+  const tal = !erKK(s) ? taelt : status === "besluttet" && /stemmer i?mod/i.test(udfaldTekst) ? kkTal() : null;
+  // Tallet og partierne skal være fra samme afstemning: står der to i afgørelsen, kan tallet være fra den ene og partierne fra den anden
+  const stemmer = new Set(sagstal).size < 2 && hovedAfst && (hovedAfst.for.length || hovedAfst.imod.length) && (!erKK(s) || passerPartier(hovedAfst, tal, s.udvalg))
     ? { for: navne(hovedAfst.for), imod: navne(hovedAfst.imod), undlod: navne(hovedAfst.undlod) } : null;
   const laengde = s.afsnit.reduce((n, a) => n + a.tekst.length, 0);
   const vaegt = !erKK(s)
@@ -263,11 +267,10 @@ export function berig(s) {
       // viser hverken forslagets ordlyd eller et mindretals udtalelse, som var de beslutningen
       return sidsteUdfald(egen) || (laest.side === "nej" && !laest.klar && !laest.sideJa && !/\bbeslut(?:tede|ter|tet)\b/i.test(beslutning) ? "Ændringsforslaget faldt. Referatet siger ikke klart, hvad der så blev besluttet." : k);
     })() : "",
-    // Stemmetallet hentes fra selve afgørelsen; tidligere afstemninger i referatet kan være om ændringsforslag
-    tal: !erKK(s) ? taelt : status === "besluttet" && /stemmer i?mod/i.test(udfaldTekst) ? kkTal() : null,
+    tal,
     emner: emnerFor(`${titel} ${dek}`), emnerTitel: emnerFor(titel),
     punkter: indstillingPunkter(indst), videre: videreTil(indst), naeste: videre ? saetninger(videre.tekst, 260) : "",
-    afstemninger: s.type !== "referat" ? [] : erKK(s) ? afstemninger(beslutning)
+    afstemninger: s.type !== "referat" ? [] : erKK(s) ? tjekkede(afstemninger(beslutning), stemmetal, s.udvalg)
       : (laest?.stemmer || []).map((v) => ({ om: v.om, vandt: v.vandt, aendring: v.slags === "side", tal: v.tal, for: v.for?.hvem || [], imod: v.imod?.hvem || [], undlod: v.undlod?.hvem || [], hoved: v === hovedstemme })),
     laest, hovedstemme,
     frist: hoeringsfrist(s.afsnit.map((a) => a.tekst).join("\n")), hoering: iHoering(`${indst}\n${videre?.tekst || ""}\n${beslutning}`),
