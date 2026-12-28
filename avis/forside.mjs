@@ -101,6 +101,7 @@ export function forsideDele({ sager, gitter, top, idag, hoeringer = [], valg = {
   const opslag = (valg.opslag || []).find((o) => o.sag === leder.id);
   const indhold = opslag
     ? `<div class="strimmel-ydre"><div class="strimmel" tabindex="0" role="region" aria-label="Sagen i ${opslag.billeder.length} billeder"><div>${opslag.billeder.map((b, i) => `<img src="/${esc(b)}" width="640" height="800" alt="${esc(opslag.alt?.[i] || "")}"${i > 1 ? ' loading="lazy"' : ""} decoding="async">`).join("")}</div></div></div>`
+    : !H.billedeFil(leder) ? "" // sagen har ikke sit eget billede: så intet, aldrig et, andre også har (Asger 28/12-2026)
     : `<a class="dagens-billede" href="${href(leder)}" tabindex="-1" aria-hidden="true"><img class="riv-foto${KORT.test(billedeSti(leder)) ? " riv-kort" : ""}${sted(leder) ? " sted-kort" : ""}" src="/${esc(billedeSti(leder))}" width="${sted(leder) ? 800 : 1000}" height="${sted(leder) ? 450 : 656}" alt="" loading="lazy" decoding="async">${sted(leder) ? `<span class="kort-linje">${kortLinje(sted(leder), esc)}</span>` : ""}</a>`;
 
   // Seks sager, nyeste øverst: først de to nyeste (så der altid er noget nyt), derefter de vigtigste fra de sidste 14 dage,

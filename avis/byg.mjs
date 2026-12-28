@@ -854,7 +854,7 @@ async function main() {
   const billedeSti = (s) => BV.valg(s).fil;
   H.billedeFil = (s) => billedeSti(s) || undefined; // b i sager.json (Min avis og appen); udeladt, når sagen ikke har et billede
   const laeserfotos = await laesLaeserfotos(ROD);
-  H.billedeSti = (s) => billedeSti(s) || "assets/natkort/16x9/koebenhavn.jpg"; // de gamle forsider (avis/forside.mjs, nyforside.mjs) skal altid have et billede
+  H.billedeSti = (s) => billedeSti(s) || "assets/natkort/koebenhavn.jpg"; // de gamle forsider (avis/forside.mjs, nyforside.mjs) skal altid have et billede
   H.stedkort = (s) => (BV.valg(s).type === "kort" && stedKort.get(s.id)?.fil === BV.valg(s).fil ? stedKort.get(s.id) : null); // forsidens kortlinje (avis/forside.mjs)
   H.plankort = plankort; // kommunernes forsider (avis/kommuner.mjs → nyForside)
   // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)

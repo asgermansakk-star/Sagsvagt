@@ -667,7 +667,7 @@ test("velkomsten viser emnekort, der kan vælges med tastaturet", async ({ page 
   await expect(bolig).toBeFocused();
   await expect(page.locator('#mine [data-emne="bolig"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#velkommen-forud")).toHaveText("Du følger 2 emner.");
-  expect(await gruppe.locator("img").evaluateAll((l) => l.every((i) => /assets\/emner\/kort\/[a-z]+\.webp$/.test(i.src)))).toBe(true);
+  expect(await gruppe.locator("img").evaluateAll((l) => l.every((i) => /assets\/emner\/tegning\/[a-z]+-640\.webp$/.test(i.src) && i.complete && i.naturalWidth > 0))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.locator("#velkommen-faerdig").click();
   await expect(page.locator("#velkommen")).toBeHidden();
@@ -1303,7 +1303,10 @@ test("logget ind: Fra din bydel, Det blev besluttet, Afstemninger og et bånd pr
   await expect(bydel.locator("[data-inde-bydel-navn]")).toHaveAttribute("href", "bydel/christianshavn.html");
   expect(await bydel.locator(".inde-kort").count()).toBeGreaterThanOrEqual(2);
   for (const h of await bydel.locator(".inde-kort").evaluateAll((l) => l.map((a) => a.getAttribute("href")))) expect(h).toMatch(/christianshavns-lokaludvalg/);
-  expect(await bydel.locator("img").first().evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  // En sag uden sit eget billede står uden; intet billede må være i stykker eller gå igen (Asger 28/12-2026)
+  const billeder = await bydel.locator("img").evaluateAll((l) => Promise.all(l.map(async (i) => { i.loading = "eager"; await i.decode().catch(() => {}); return [i.getAttribute("src"), i.naturalWidth > 0]; })));
+  expect(billeder.filter(([src, ok]) => !src || !ok)).toEqual([]);
+  expect(new Set(billeder.map(([src]) => src)).size).toBe(billeder.length);
   // Citaterne: tre kort med udfaldet i anførselstegn og sagen nedenunder
   const citat = inde.locator("[data-inde-besluttet] .inde-kort");
   await expect(citat).toHaveCount(3);
@@ -1370,7 +1373,9 @@ test("logget ind: venstrekanterne flugter, og ingen kant står 1-4 px fra en and
   }, tekst);
   const mobil = page.viewportSize().width < 600;
   // Teksten under et billede flugter med billedet, og mærket på den store nyhed med dens overskrift
-  expect(await x("#p-kommunal .gitter.to .kort b", true)).toBe(await x("#p-kommunal .gitter.to .kort-b"));
+  expect(await x("#p-kommunal .gitter .kort:has(.kort-b) b", true)).toBe(await x("#p-kommunal .gitter .kort-b"));
+  // … og et kort uden billede med sin egen kant
+  if (await page.locator("#p-kommunal .kort.uden").count()) expect(await x("#p-kommunal .kort.uden b", true)).toBe(await x("#p-kommunal .kort.uden"));
   expect(await x("#p-kommunal .stor-top .emne")).toBe(await x("#p-kommunal .stor h2", true));
   expect(await x("#p-kommunal .stor-kf li", true)).toBe(await x("#p-kommunal .stor-kort"));
   // De store korts indre kant er den samme i hilsenen og den store nyhed, og kommunefeltets tekst står på den på mobil
