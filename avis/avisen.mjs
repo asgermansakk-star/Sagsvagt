@@ -9,6 +9,7 @@ import { EMNER } from "./beriget.mjs";
 import { IKONER } from "./ikoner.mjs";
 import { minikasse, VIRKSOMHEDERNE } from "./kommunekassen.mjs";
 import { glasMenu } from "./nyforside.mjs";
+import { VIS_PRESSE } from "./samlet-valg.mjs";
 import { hovedstemmer } from "./udfaldlaes.mjs";
 import { hoeringstitel } from "./soegesider.mjs";
 import { esc, forside, fristTekst, langDag, overskrift, plus, resten, sat, toppen } from "../assets/avisen.js";
@@ -72,7 +73,7 @@ ${glasMenu({ rod: "", aktiv: "forside", esc })}
 <div id="av-dine"></div><div id="av-top">${toppen(f, D)}</div>
 <div id="av-fast">${fast}</div>
 <div id="av-rest">${resten(f, D)}</div></main>
-<footer class="a-w a-fod"><nav aria-label="Om Sagsvagt"><a href="oversigt.html">Alle sider</a><a href="priser.html">Priser</a><a href="om.html">Om Sagsvagt</a><a href="kommune/">Kommuner</a><a href="privatliv.html">Privatliv</a></nav><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI. Læs altid den originale sag.<br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</p></footer></body></html>
+<footer class="a-w a-fod"><nav aria-label="Om Sagsvagt"><a href="oversigt.html">Alle sider</a>${VIS_PRESSE ? `<a href="presse.html">Presse</a>` : ""}<a href="priser.html">Priser</a><a href="om.html">Om Sagsvagt</a><a href="kommune/">Kommuner</a><a href="privatliv.html">Privatliv</a></nav><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI. Læs altid den originale sag.<br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</p></footer></body></html>
 `;
   await writeFile(join(ROD, "index.html"), side);
   await writeFile(join(ROD, "assets", "avis.json"), JSON.stringify({ idag, emner, videre: IKONER.videre, moeder: m, sager: lidt }));
