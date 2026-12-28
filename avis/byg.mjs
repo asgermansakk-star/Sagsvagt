@@ -13,7 +13,7 @@ import { EMNER, emnerFor, deltagere, stemmetal, indstillingPunkter, videreTil, a
 import { bygDelebilleder } from "./delebilleder.mjs";
 import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
-import { emneFigur, laesTegninger, tegningFigur } from "./tegninger.mjs";
+import { eneret, laesTegninger, tegningFigur } from "./tegninger.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
 import { lavBilledvalg } from "./billedvalg.mjs";
 import { KORTKILDE } from "./kortbase.mjs";
@@ -835,20 +835,30 @@ async function main() {
   // et tjekket frit billede (identitet/billeder-sager.json) eller kortet over stedet; de sidste kommer på billedlisten
   // Har sagen en af avisens egne tegninger (avis/tegninger.json), står den øverst, og kortet rykker ned under Overblik
   const tegninger = laesTegninger(ROD);
+  // To sager har aldrig det samme billede: kortene gives til den vigtigste sag om stedet eller planen. Sager med egen tegning får dem kun,
+  // når ingen andre skal bruge dem
   const karakter = (s) => aktualitet({ t: s.titel, u: s.udvalg, dato: s.dato, st: s.status, tal: s.tal, e: s.emner, v: s.vaegt, r: s.rutine ? 1 : 0 }, IDAG);
+  const luftfotos = await bygLuftfotos(plankort, H), vaegtning = (s) => karakter(s) - (tegninger.has(s.id) ? 10 : 0), kbh = alleSager.filter(erKK);
+  const planejer = eneret(kbh, (s) => plankort.get(s.id)?.fil, vaegtning), luftejer = eneret(kbh, (s) => luftfotos.get(s.id)?.fil, vaegtning);
+  for (const s of kbh) {
+    if (plankort.has(s.id) && !planejer.has(s)) plankort.set(s.id, { ...plankort.get(s.id), fil: "" });
+    if (luftfotos.has(s.id) && !luftejer.has(s)) luftfotos.delete(s.id);
+  }
+  const stedejer = eneret(kbh.filter((s) => !plankort.get(s.id)?.fil && !luftfotos.has(s.id)), (s) => stedKort.get(s.id)?.fil, vaegtning);
+  for (const s of kbh) if (stedKort.has(s.id) && !stedejer.has(s)) stedKort.set(s.id, { ...stedKort.get(s.id), fil: "" });
   const BV = lavBilledvalg({ ROD, tegninger, karakter, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE });
   await BV.forbered(alleSager);
   const billedeSti = (s) => BV.valg(s).fil;
   H.billedeFil = (s) => billedeSti(s) || undefined; // b i sager.json (Min avis og appen); udeladt, når sagen ikke har et billede
-  const luftfotos = await bygLuftfotos(plankort, H), laeserfotos = await laesLaeserfotos(ROD);
+  const laeserfotos = await laesLaeserfotos(ROD);
   H.billedeSti = (s) => billedeSti(s) || "assets/natkort/16x9/koebenhavn.jpg"; // de gamle forsider (avis/forside.mjs, nyforside.mjs) skal altid have et billede
   H.stedkort = (s) => (BV.valg(s).type === "kort" && stedKort.get(s.id)?.fil === BV.valg(s).fil ? stedKort.get(s.id) : null); // forsidens kortlinje (avis/forside.mjs)
   H.plankort = plankort; // kommunernes forsider (avis/kommuner.mjs → nyForside)
   // Har sagen et luftfoto med planens grænse, er det sagens eneste kort (Asger 6/12-2026: ikke to kort af samme område)
   // Slået fra (avis/samlet.json: sagsbilleder) står det samme billede som før det nye design, så sagssiderne ikke skal lægges op igen
-  // København: kortet over stedet, ellers emnets tegning ved 3 eller mere, ellers intet (Asger 28/12-2026)
-  const emnetop = (s, rod) => { const v = BV.valg(s); return v.type === "emne" ? emneFigur(v.emne, EMNER[v.emne].navn, rod, esc) : v.type === "intet" ? "" : erKK(s) ? "" : `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`; };
-  const topFoer = (s, rod) => stedkortFigur(s, stedKort, rod, esc) || emnetop(s, rod);
+  // København: egen tegning, ellers et foto fra stedet, ellers kortet, ellers intet (Asger 28/12-2026). De lukkede kommuner er uændrede
+  const emnetop = (s, rod) => (erKK(s) ? "" : `<figure class="emne-figur">${emneBillede(s, rod, { lazy: false })}</figure>`);
+  const topFoer = (s, rod) => (erKK(s) && ["asger", "fri"].includes(BV.valg(s).type) ? BV.figur(s, rod, esc) : "") || stedkortFigur(s, stedKort, rod, esc) || emnetop(s, rod);
   const topBillede = (s, rod) => tegningFigur(s, tegninger, rod, esc) || (luftfotos.has(s.id) ? "" : plankortFigur(s, plankort, rod, esc) || (!SAGSBILLEDER ? topFoer(s, rod) : H.stedkort(s) ? stedkortFigur(s, stedKort, rod, esc) : BV.figur(s, rod, esc)));
   const kortNede = (s, rod) => (tegninger.has(s.id) ? luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id)) || plankortFigur(s, plankort, rod, esc) || stedkortFigur(s, stedKort, rod, esc) : "");
   const flereBilleder = (s, rod) => (tegninger.has(s.id) ? "" : luftfotoFigur(s, luftfotos, rod, esc, plankort.get(s.id))) + laeserfotoFigur(s, laeserfotos, rod, esc);

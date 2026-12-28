@@ -75,7 +75,7 @@ const pil = (D) => `<svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><
 export const overskrift = (t, href, D, id = "") => `<h2 class="a-afsnit"${id ? ` id="${id}"` : ""}>${href ? `<a href="${href}">${esc(t)}${pil(D)}</a>` : esc(t)}</h2>`;
 const ny = (s, nye) => (nye?.has(s.i) ? "Ny" : "");
 /** Avisens egne tegninger findes også i 1920, så de er skarpe på skærme med dobbelt opløsning (avis/tegninger.mjs) */
-const stor = (b) => (/\/(?:tegninger|tegning)\/.*-960\.jpg$/.test(b) ? ` srcset="${esc(b)} 960w, ${esc(b.replace("-960.", "-1920."))} 1920w" sizes="(max-width:899px) calc(100vw - 40px), 612px"` : "");
+const stor = (b) => (/\/tegninger\/.*-960\.jpg$/.test(b) ? ` srcset="${esc(b)} 960w, ${esc(b.replace("-960.", "-1920."))} 1920w" sizes="(max-width:899px) calc(100vw - 40px), 612px"` : "");
 const raekke = (s, D, { nye, status = false } = {}) => `<li><a class="a-sag" href="${esc(s.w)}"><span>${emnet(s, D)}<span class="a-raekke">${esc(sat(s.t))}</span>${linje(s, [ny(s, nye), status || (s.o !== "Besluttet" && s.o !== "På vej") ? `${s.o} ${kortDag(s.d, D.idag)}` : kortDag(s.d, D.idag), s.u])}</span>${s.b ? `<img src="${esc(s.b)}" width="76" height="76" loading="lazy" alt="">` : ""}</a></li>`;
 const liste = (l, D, v) => `<ul class="a-sager">${l.map((s) => raekke(s, D, v)).join("")}</ul>`;
 const prikker = (n, k) => `<i class="${k}" style="--r:${Math.ceil(n / 10)}">${"<b></b>".repeat(n)}</i>`;

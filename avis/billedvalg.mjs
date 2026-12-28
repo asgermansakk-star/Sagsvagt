@@ -9,7 +9,7 @@
 //   2. Har sagen et bestemt sted, som Asgers fotos ikke viser: et frit billede fra Wikimedia Commons, hvis det er fundet
 //      og tjekket (identitet/billeder-sager.json, status "godkendt", laves af avis/hent-frie-billeder.mjs; robotten søger
 //      aldrig selv online).
-//   Fra 28/12-2026 er emnefotoet i punkt 1 ude: har sagen 3 eller mere (avis/aktualitet.mjs), får den emnets tegning, ellers intet billede.
+//   Fra 28/12-2026 er emnefotoet i punkt 1 ude i København, og to sager har aldrig det samme billede (eneret i avis/tegninger.mjs).
 //   3. Ellers kortet over stedet (stedkortet, eller kommunens natkort, når der intet sted er), og sagen kommer på
 //      billedlisten (identitet/billedliste.md), så Asger kan fotografere stedet på næste fototur.
 import { readFileSync, existsSync } from "node:fs";
@@ -17,7 +17,7 @@ import { writeFile, mkdir } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import jpeg from "jpeg-js";
 import { skalerNed } from "./smaabilleder.mjs";
-import { emneTegning, tegnetEmne } from "./tegninger.mjs";
+import { eneret } from "./tegninger.mjs";
 
 const slugFoto = (n) => n.toLowerCase().replace(/æ/g, "ae").replace(/ø/g, "oe").replace(/å/g, "aa").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const laes = (sti, std) => { try { return JSON.parse(readFileSync(sti, "utf8")); } catch { return std; } };
@@ -56,6 +56,7 @@ export function lavBilledvalg({ ROD, tegninger = new Map(), karakter = () => 1, 
   const tilListe = (noegle, l, s) => { if (!liste.has(noegle)) liste.set(noegle, { noegle, ...l, sager: [] }); liste.get(noegle).sager.push(s); };
   const cache = new Map(), natkort = new Set();
 
+  const INTET = { type: "intet", fil: "" };
   function valg(s) {
     if (cache.has(s.id)) return cache.get(s.id);
     const v = vaelg(s); cache.set(s.id, v); return v;
@@ -77,11 +78,8 @@ export function lavBilledvalg({ ROD, tegninger = new Map(), karakter = () => 1, 
       tilListe(n, { sted: sk.sted, kommune: kommuneNavn(s), adresse: fri?.adresse || "", lat: sk.lat, lon: sk.lon, osm: k.type || "", soeg: "sted", hvad: hvadFor(k.type) }, s);
       if (sk.fil) return { type: "kort", fil: sk.fil, sted: sk.sted, kredit: `${sk.sted} på kortet. ${KORTKILDE} · Sagsvagt` };
     }
-    // 1b. København: emnets tegning, når sagen har 3 eller mere. Ellers intet. De lukkede kommuner beholder deres emnefotos, til de åbner
-    if (erKK(s)) {
-      const e = tegnetEmne([...(s.emnerTitel || []), ...(s.emner || [])], karakter(s));
-      return e ? { type: "emne", fil: emneTegning(e), emne: e, kredit: "Tegning: Sagsvagt" } : { type: "intet", fil: "" };
-    }
+    // 1b. København: intet billede, til sagen har fået sin egen tegning. De lukkede kommuner beholder deres emnefotos, til de åbner
+    if (erKK(s)) return INTET;
     const id = emneId(s), fil = emneFil(s), m = fil.match(/\/([a-z]+)(?:-(\d))?\.jpg$/), l = FOTOS.emner?.[id] || [];
     const foto = l[(m?.[2] ? +m[2] : 1) - 1];
     if (erKK(s) || !LANDEMAERKE.has(foto)) return { type: "asger", fil, foto, kredit: "Foto: Sagsvagt" };
@@ -129,6 +127,8 @@ export function lavBilledvalg({ ROD, tegninger = new Map(), karakter = () => 1, 
   // Vælger billede til alle sager og laver de kommunekort i 16:9 (1200×674, fra assets/natkort/), som mangler
   async function forbered(sager) {
     for (const s of sager) valg(s);
+    const kbh = sager.filter(erKK), alene = eneret(kbh, (s) => valg(s).fil, karakter);
+    for (const s of kbh) if (!alene.has(s)) cache.set(s.id, INTET);
     let nye = 0;
     for (const ks of natkort) {
       const til = join(ROD, "assets", "natkort", "16x9", `${ks}.jpg`);

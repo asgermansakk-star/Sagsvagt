@@ -54,13 +54,19 @@ test("en sag om et sted, Asger har fotograferet, får hans foto af stedet", () =
   assert.deepEqual([v.type, v.fil, v.kredit], ["asger", "assets/fotos/sted/marmormolen.jpg", "Foto: Sagsvagt"]);
 });
 
-// Asger 28/12-2026: "Den skal endten erstattes af de nye tegninger vi har hvis den har en rating på 3 eller derover. Ellers skal den ikke have noget."
-test("en sag uden et bestemt sted får emnets tegning ved 3 eller mere og ellers intet billede", () => {
-  for (const k of [3, 4, 5]) { const v = valg(proeveRod(), () => k).valg(sag("kk-1")); assert.deepEqual([v.type, v.fil], ["emne", "assets/emner/tegning/trafik-960.jpg"]); }
-  for (const k of [1, 2]) { const v = valg(proeveRod(), () => k).valg(sag("kk-1")); assert.deepEqual([v.type, v.fil], ["intet", ""]); }
-  assert.equal(valg(proeveRod(), () => 5).valg(sag("kk-1", { emner: [] })).type, "intet", "uden et emne er der intet at tegne");
+// Asger 28/12-2026: de gamle emnebilleder "skal fjernes helt", og "En artikel må aldrig have det samme billede som et andet"
+test("en sag i København uden et bestemt sted har intet billede, før den har sin egen tegning", () => {
+  for (const k of [1, 3, 5]) { const v = valg(proeveRod(), () => k).valg(sag("kk-1")); assert.deepEqual([v.type, v.fil], ["intet", ""]); }
   assert.equal(valg(proeveRod(), () => 1).valg(sag("sted-langebro")).type, "kort", "kortet over stedet bliver, også under 3");
   assert.equal(valg(proeveRod(), () => 5).valg(sag("viborg-1", { kommune: "Viborg" })).type, "asger", "de lukkede kommuner er uændrede");
+});
+
+test("to sager har aldrig det samme billede: den vigtigste får det, ellers den nyeste", async () => {
+  const a = sag("kk-a", { titel: "Nyt på Marmormolen", dato: "2026-12-01" }), b = sag("kk-b", { titel: "Mere om Marmormolen", dato: "2026-12-17" }), c = sag("kk-c", { titel: "Marmormolen igen", dato: "2026-11-01" });
+  const B = valg(proeveRod()); await B.forbered([a, b, c]);
+  assert.deepEqual([a, b, c].map((s) => B.valg(s).type), ["intet", "asger", "intet"]);
+  const V = valg(proeveRod(), (s) => (s.id === "kk-c" ? 5 : 2)); await V.forbered([a, b, c]);
+  assert.deepEqual([a, b, c].map((s) => V.valg(s).type), ["intet", "intet", "asger"]);
 });
 
 test("et sted uden Asgers foto får det godkendte frie billede med fotograf, licens og kilde", () => {

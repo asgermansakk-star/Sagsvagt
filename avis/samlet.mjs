@@ -13,7 +13,6 @@ import { TEMA, TEMA_KNAP } from "./tema.mjs";
 import { readFile, writeFile, mkdir, access, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { aktualitet, point, ranger, medNaerhed, slaaSammen } from "./aktualitet.mjs";
-import { emneTegning, tegnetEmne } from "./tegninger.mjs";
 import { sektorKort as etKort, note as sektorNote, kortFarver } from "./sektorkort.mjs";
 import { kortFortalt, sektorerFor, trae, naesteMoede } from "./ideer.mjs";
 import { VIS_FOTOS } from "./politikere.mjs";
@@ -59,13 +58,12 @@ const SEKFINDES = new Set(SEKTORER.map((x) => x.slug)), SEKNAVNE = Object.fromEn
 const sagSektorer = (s) => (VIS_AKTIER ? sektorerFor(s.e, SAGSEK, SEKFINDES) : []);
 const EMNER = SAGER.emner;
 
-// Billeder: de små webp-udgaver, hvis de findes (avis/smaabilleder.mjs). Har sagen intet billede (b), får den emnets tegning ved 3 eller mere,
-// ellers intet (Asger 28/12-2026, avis/tegninger.mjs)
+// Billeder: de små webp-udgaver, hvis de findes (avis/smaabilleder.mjs). Har sagen intet billede (b), står kortet uden
+// (Asger 28/12-2026: "En artikel må aldrig have det samme billede som et andet")
 const lille = async (fil, w) => { const s = fil.replace(/^assets\//, "assets/smaa/").replace(/\.jpg$/, `-${w}.webp`); return (await findes(s)) ? s : fil; };
 async function billede(s, w = 480) {
   if (s.b) return lille(s.b, w);
-  const e = tegnetEmne([...(s.et || []), ...(s.e || [])], AKT(s));
-  return e ? emneTegning(e) : "";
+  return "";
 }
 const emneNavn = (s) => EMNER[(s.e || [])[0]]?.navn || s.u;
 const farve = (s) => EMNER[(s.e || [])[0]]?.f || "b";
@@ -142,14 +140,10 @@ function kortHtml(o, s, esc, skjult, rod) {
 // Pladserne i en fane: Stor Nyhed, 2 kort, 3 kort og resten under "Vis flere" (skitsen)
 function fordel(l) { return { stor: l[0], to: l.slice(1, 3), tre: l.slice(3, 6), flere: l.slice(6) }; }
 
-// Samme emnetegning må ikke gå igen blandt fire kort i træk: så står det næste kort uden (det samme sker i min/index.html). Plankort, stedkort og en sags egen tegning rører vi ikke.
-// (Før 28/12-2026 fik kortet et andet emnefoto i stedet; emnefotosene er taget ud.)
+// To kort har aldrig det samme billede (Folketinget og regionerne kan dele et foto): den første sag får det
 async function varier(l) {
-  const set = [];
-  for (const o of l) {
-    if (/\/emner\//.test(o.b4) && set.slice(-3).includes(o.b4)) { o.b4 = ""; delete o.b9; }
-    set.push(o.b4);
-  }
+  const set = new Set();
+  for (const o of l) if (o.b4) { if (set.has(o.b4)) { o.b4 = ""; o.kb = 0; delete o.b9; delete o.bk; } else set.add(o.b4); }
   return l;
 }
 

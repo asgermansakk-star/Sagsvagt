@@ -46,3 +46,8 @@ test("tegningerne på listen er hele: filer, korte billedtekster, alt-tekst og e
     assert.match(t.godkendt, /^(\d{4}-\d\d-\d\d)?$/); assert.match(id, /^[a-zæøå-]+-?\d{4}-\d\d-\d\d-/);
   }
 });
+
+test("ingen sag i Københavns avis har det samme billede som en anden", () => {
+  const { sager } = JSON.parse(readFileSync(join(ROD, "assets/sager.json"), "utf8")), set = new Map();
+  for (const s of sager) if (s.b) { assert.ok(!set.has(s.b), `${s.b} står på både ${set.get(s.b)} og ${s.id}`); set.set(s.b, s.id); assert.ok(!s.b.startsWith("assets/emner/"), `${s.id} har et gammelt emnebillede`); }
+});

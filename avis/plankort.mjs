@@ -207,7 +207,7 @@ export async function natPlankort(s, kort, h) {
 // Figuren på sagssiden (rod: "../" fra sag/ og min/)
 export function plankortFigur(s, kort, rod, esc) {
   const k = kort.get(s.id);
-  if (!k) return "";
+  if (!k?.fil) return "";
   const hvad = k.status === "F" ? "lokalplanforslaget" : "lokalplanen";
   return `<figure class="plankort">
           <a href="${esc(k.doklink || "https://www.plandata.dk/")}" target="_blank" rel="noopener nofollow">
