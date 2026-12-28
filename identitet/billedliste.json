@@ -359,7 +359,7 @@
   "osm": "quarter",
   "soeg": "sted",
   "hvad": "kvarteret set fra en typisk gade eller plads, uden tydelige ansigter og nummerplader",
-  "sager": 16,
+  "sager": 15,
   "nyeste": "2026-12-17"
  },
  {
@@ -426,19 +426,6 @@
   "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
   "sager": 7,
   "nyeste": "2026-12-08"
- },
- {
-  "noegle": "101|Bellahøjvej",
-  "sted": "Bellahøjvej",
-  "kommune": "København",
-  "adresse": "",
-  "lat": 55.69719,
-  "lon": 12.50657,
-  "osm": "vej",
-  "soeg": "sted",
-  "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
-  "sager": 7,
-  "nyeste": "2026-11-23"
  },
  {
   "noegle": "173|Rævehøjparken",
@@ -517,6 +504,19 @@
   "hvad": "skolen eller institutionen udefra, fra fortovet, uden tydelige ansigter og nummerplader",
   "sager": 6,
   "nyeste": "2026-10-08"
+ },
+ {
+  "noegle": "101|Bellahøjvej",
+  "sted": "Bellahøjvej",
+  "kommune": "København",
+  "adresse": "",
+  "lat": 55.69719,
+  "lon": 12.50657,
+  "osm": "vej",
+  "soeg": "sted",
+  "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
+  "sager": 6,
+  "nyeste": "2026-09-24"
  },
  {
   "noegle": "173|Lejerbo",
@@ -616,19 +616,6 @@
   "adresse": "",
   "lat": 54.77728,
   "lon": 11.88798,
-  "osm": "sports_centre",
-  "soeg": "sted",
-  "hvad": "anlægget set udefra, uden tydelige ansigter og nummerplader",
-  "sager": 4,
-  "nyeste": "2026-12-10"
- },
- {
-  "noegle": "101|Valby Idrætspark",
-  "sted": "Valby Idrætspark",
-  "kommune": "København",
-  "adresse": "",
-  "lat": 55.64712,
-  "lon": 12.51453,
   "osm": "sports_centre",
   "soeg": "sted",
   "hvad": "anlægget set udefra, uden tydelige ansigter og nummerplader",
@@ -762,19 +749,6 @@
   "osm": "platform",
   "soeg": "sted",
   "hvad": "stationen eller banen set fra offentlig vej, uden tydelige ansigter og nummerplader",
-  "sager": 3,
-  "nyeste": "2026-12-17"
- },
- {
-  "noegle": "101|Kirkemosen",
-  "sted": "Kirkemosen",
-  "kommune": "København",
-  "adresse": "",
-  "lat": 55.71059,
-  "lon": 12.50405,
-  "osm": "water",
-  "soeg": "sted",
-  "hvad": "et bredt billede af området, gerne med en sti eller kant, der viser stedet, uden tydelige ansigter og nummerplader",
   "sager": 3,
   "nyeste": "2026-12-17"
  },
@@ -1182,6 +1156,19 @@
   "nyeste": "2026-09-17"
  },
  {
+  "noegle": "101|Valby Idrætspark",
+  "sted": "Valby Idrætspark",
+  "kommune": "København",
+  "adresse": "",
+  "lat": 55.64712,
+  "lon": 12.51453,
+  "osm": "sports_centre",
+  "soeg": "sted",
+  "hvad": "anlægget set udefra, uden tydelige ansigter og nummerplader",
+  "sager": 3,
+  "nyeste": "2026-09-10"
+ },
+ {
   "noegle": "173|Trongårdsskolen",
   "sted": "Trongårdsskolen",
   "kommune": "Lyngby-Taarbæk",
@@ -1240,19 +1227,6 @@
   "adresse": "",
   "lat": 54.76667,
   "lon": 11.86807,
-  "osm": "vej",
-  "soeg": "sted",
-  "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
-  "sager": 2,
-  "nyeste": "2026-12-17"
- },
- {
-  "noegle": "101|Frederikssundsvej",
-  "sted": "Frederikssundsvej",
-  "kommune": "København",
-  "adresse": "",
-  "lat": 55.70533,
-  "lon": 12.49293,
   "osm": "vej",
   "soeg": "sted",
   "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
@@ -1364,6 +1338,19 @@
   "nyeste": "2026-12-09"
  },
  {
+  "noegle": "101|Kirkemosen",
+  "sted": "Kirkemosen",
+  "kommune": "København",
+  "adresse": "",
+  "lat": 55.71059,
+  "lon": 12.50405,
+  "osm": "water",
+  "soeg": "sted",
+  "hvad": "et bredt billede af området, gerne med en sti eller kant, der viser stedet, uden tydelige ansigter og nummerplader",
+  "sager": 2,
+  "nyeste": "2026-12-08"
+ },
+ {
   "noegle": "173|Skovvej",
   "sted": "Skovvej",
   "kommune": "Lyngby-Taarbæk",
@@ -1435,19 +1422,6 @@
   "adresse": "",
   "lat": 57.21384,
   "lon": 10.23244,
-  "osm": "vej",
-  "soeg": "sted",
-  "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
-  "sager": 2,
-  "nyeste": "2026-11-30"
- },
- {
-  "noegle": "101|Badstuestræde",
-  "sted": "Badstuestræde",
-  "kommune": "København",
-  "adresse": "",
-  "lat": 55.67865,
-  "lon": 12.57463,
   "osm": "vej",
   "soeg": "sted",
   "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
@@ -1596,19 +1570,6 @@
   "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
   "sager": 2,
   "nyeste": "2026-11-03"
- },
- {
-  "noegle": "101|Poppelstykket",
-  "sted": "Poppelstykket",
-  "kommune": "København",
-  "adresse": "",
-  "lat": 55.65202,
-  "lon": 12.51149,
-  "osm": "vej",
-  "soeg": "sted",
-  "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
-  "sager": 2,
-  "nyeste": "2026-10-27"
  },
  {
   "noegle": "615|Ternevej",
@@ -2053,6 +2014,19 @@
   "nyeste": "2026-11-26"
  },
  {
+  "noegle": "101|Badstuestræde",
+  "sted": "Badstuestræde",
+  "kommune": "København",
+  "adresse": "",
+  "lat": 55.67865,
+  "lon": 12.57463,
+  "osm": "vej",
+  "soeg": "sted",
+  "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
+  "sager": 1,
+  "nyeste": "2026-10-05"
+ },
+ {
   "noegle": "101|Elefantens Bastion",
   "sted": "Elefantens Bastion",
   "kommune": "København",
@@ -2116,6 +2090,19 @@
   "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
   "sager": 1,
   "nyeste": "2026-08-27"
+ },
+ {
+  "noegle": "101|Poppelstykket",
+  "sted": "Poppelstykket",
+  "kommune": "København",
+  "adresse": "",
+  "lat": 55.65202,
+  "lon": 12.51149,
+  "osm": "vej",
+  "soeg": "sted",
+  "hvad": "stedet set fra gaden, uden tydelige ansigter og nummerplader",
+  "sager": 1,
+  "nyeste": "2026-08-18"
  },
  {
   "noegle": "101|Kulturstationen Vanløse",

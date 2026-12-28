@@ -13,8 +13,9 @@ import { EMNER, emnerFor, deltagere, stemmetal, indstillingPunkter, videreTil, a
 import { bygDelebilleder } from "./delebilleder.mjs";
 import { bygPlankort, plankortFigur } from "./plankort.mjs";
 import { bygStedkort, stedkortFigur } from "./stedkort.mjs";
-import { eneret, laesTegninger, tegningFigur } from "./tegninger.mjs";
+import { MINDST, eneret, laesTegninger, tegningFigur } from "./tegninger.mjs";
 import { passerPartier, tjekkede } from "./stemmetjek.mjs";
+import { bygSagskort } from "./sagskort.mjs";
 import { emneBillede, emneId, emneFil } from "./emnebilleder.mjs";
 import { lavBilledvalg } from "./billedvalg.mjs";
 import { KORTKILDE } from "./kortbase.mjs";
@@ -847,9 +848,13 @@ async function main() {
     if (plankort.has(s.id) && !planejer.has(s)) plankort.set(s.id, { ...plankort.get(s.id), fil: "" });
     if (luftfotos.has(s.id) && !luftejer.has(s)) luftfotos.delete(s.id);
   }
-  const stedejer = eneret(kbh.filter((s) => !plankort.get(s.id)?.fil && !luftfotos.has(s.id)), (s) => stedKort.get(s.id)?.fil, vaegtning);
-  for (const s of kbh) if (stedKort.has(s.id) && !stedejer.has(s)) stedKort.set(s.id, { ...stedKort.get(s.id), fil: "" });
-  const BV = lavBilledvalg({ ROD, tegninger, karakter, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE });
+  const bvValg = { ROD, tegninger, karakter, plankort, stedKort, stederFor: (s) => (erKK(s) ? stederFor(s) : KSTED.get(s.kommune)?.stederFor(s) || []), erKK, KOMMUNE, emneId, emneFil, KORTKILDE };
+  const fotos = lavBilledvalg(bvValg); await fotos.forbered(kbh); // hvem har et foto, som ingen andre har
+  // København: sagen får sit eget tegnede kort (avis/sagskort.mjs) i stedet for stedets mørke kort. Har den allerede et billede, får den ikke noget kort
+  const sagskort = await bygSagskort(ROD, kbh.filter((s) => stedKort.has(s.id) && !tegninger.has(s.id) && !plankort.get(s.id)?.fil && !luftfotos.has(s.id) && !["asger", "fri"].includes(fotos.valg(s).type) && !s.rutine && karakter(s) >= MINDST)
+    .sort((a, b) => karakter(b) - karakter(a) || b.dato.localeCompare(a.dato) || a.id.localeCompare(b.id)).map((s) => ({ s, noegle: `101|${stedKort.get(s.id).sted}` })));
+  for (const s of kbh) if (stedKort.has(s.id)) stedKort.set(s.id, { ...stedKort.get(s.id), ...(sagskort.get(s.id) || { fil: "" }) });
+  const BV = lavBilledvalg(bvValg);
   await BV.forbered(alleSager);
   const billedeSti = (s) => BV.valg(s).fil;
   H.billedeFil = (s) => billedeSti(s) || undefined; // b i sager.json (Min avis og appen); udeladt, når sagen ikke har et billede

@@ -67,6 +67,7 @@ export function lavBilledvalg({ ROD, tegninger = new Map(), karakter = () => 1, 
     const pk = plankort.get(s.id);
     if (pk?.fil) return { type: "plan", fil: pk.fil };
     const sk = stedKort.get(s.id), navne = [...(stederFor(s) || []), ...(sk?.sted ? [sk.sted] : [])];
+    if (sk?.stor && sk.fil) return { type: "kort", fil: sk.fil, sted: sk.sted, kredit: `${sk.sted}. Tegning: Sagsvagt. ${KORTKILDE}` }; // sagens eget tegnede kort
     // 1a. Asgers foto af netop det sted (stednavnet i sagens steder eller i titlen)
     const tekst = [...navne, s.titel || "", s.kommunensTitel || ""].join(" | ");
     const sf = stedFotos.find((x) => x.re.test(tekst));

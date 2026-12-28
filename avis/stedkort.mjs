@@ -177,6 +177,11 @@ export async function bygStedkort(sager, h, KOMMUNE, stederFor) {
 export function stedkortFigur(s, kort, rod, esc) {
   const k = kort.get(s.id);
   if (!k?.fil) return "";
+  // Københavns tegnede kort (avis/sagskort.mjs) har også en stor udgave
+  if (k.stor) return `<figure class="tegning">
+          <img src="${rod}${k.fil}" srcset="${rod}${k.fil} 960w, ${rod}${k.stor} 1600w" sizes="(max-width:760px) calc(100vw - 40px), 500px" width="1600" height="900" fetchpriority="high" alt="Tegnet kort over ${esc(k.sted)}">
+          <figcaption>${esc(k.sted)}. Tegning: Sagsvagt. ${esc(KORTKILDE)}</figcaption>
+        </figure>`;
   return `<figure class="stedkort">
           <img src="${rod}${k.fil}" width="800" height="450" loading="lazy" alt="Kort over ${esc(k.sted)}">
           <figcaption>${esc(k.sted)} på kortet. ${esc(KORTKILDE)} · Sagsvagt</figcaption>
