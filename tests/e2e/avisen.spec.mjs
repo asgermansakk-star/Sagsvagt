@@ -1735,6 +1735,7 @@ test("Alle sider og Presse: hvert link virker, tallene er dem på partisiden, og
   for (const a of await page.locator("main a[href]:not([href^='mailto'])").evaluateAll((l) => l.map((x) => x.href))) expect((await request.get(a)).status(), a).toBe(200);
   const parti = await (await request.get("/partier.html")).text(), procent = tal.filter((t) => t.endsWith("%")).map((t) => parseInt(t, 10));
   for (const p of procent) expect(parti).toMatch(new RegExp(`>${p}<`));
+  if (APPAVIS) { await page.goto("/index.html"); await page.locator(".a-fod").getByRole("link", { name: "Presse" }).click(); await expect(page).toHaveURL(/\/presse\.html$/); } // Asger 28/12-2026: også fra avisens bund
 });
 
 test("Skolesiden: klassen stemmer, og facit er byrådets egne tal", async ({ page }) => {
