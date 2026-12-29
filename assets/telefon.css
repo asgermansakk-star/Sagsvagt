@@ -3,13 +3,14 @@
    Skærmen er 390 bred, som på telefonen. .loeft er det, der er løftet ud af skærmen. HTML'en skrives af avis/telefon.mjs. */
 .tel,.pc{position:relative;flex:none;width:calc(var(--w)*var(--s)*1px);height:calc(var(--h)*var(--s)*1px);perspective:1500px;-webkit-user-select:none;user-select:none}
 .tel{--w:414;--h:872;--r:67px;--s:.84}.pc{--w:1204;--h:784;--r:30px;--s:.8;perspective:2400px}
-.tel .z,.pc .z,.tel .k,.pc .k{position:absolute;left:0;top:0;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform-style:preserve-3d}
-.tel .z,.pc .z{transform-origin:0 0;transform:scale3d(var(--s),var(--s),var(--s))}
-.tel .k,.pc .k{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotateZ(var(--rz,0deg))}
-.k>.lag3{position:absolute;inset:0;border-radius:var(--r);background:#3B3B44}.k>.lag3:nth-child(1){transform:translateZ(-34px);background:#24242B;box-shadow:0 60px 90px 10px #0e0f1445}.k>.lag3:nth-child(2){transform:translateZ(-28px);background:#5C5C68}.k>.lag3:nth-child(3){transform:translateZ(-22px);background:#83838F}.k>.lag3:nth-child(4){transform:translateZ(-16px);background:#8E8E9B}.k>.lag3:nth-child(5){transform:translateZ(-10px);background:#74747F}.k>.lag3:nth-child(6){transform:translateZ(-5px);background:#4A4A54}
-.k>.lag3:nth-child(7){transform:none;background:#050507;box-shadow:inset 0 0 0 1.5px #9A9AA6,inset 0 0 0 3px #3A3A42}
-.pc .lag3:nth-child(-n+2){display:none}.pc .lag3:nth-child(3){box-shadow:0 60px 110px 0 #0e0f1440}
-.k>.sk{position:absolute;inset:12px;border-radius:55px;overflow:hidden;background:var(--bund);color:var(--blaek);transform:translateZ(1px);font:400 17px/1.5 var(--a-sans)}.pc .k>.sk{border-radius:20px}
+/* Hver telefon er ét lag. Før var hver af de syv flader i tykkelsen og skærmen sit eget 3D-lag i fuld opløsning: over 1 GB på en iPhone, og så
+   lukkede browseren siden (Asger 29/12-2026). Nu drejes .z samlet, .k skaleres indeni, og tykkelsen er skygger. --dx og --dy er, hvor langt
+   et punkt 1 px bag (minus) eller foran (plus) skærmen flytter sig, når telefonen er drejet. Brug ikke preserve-3d eller translateZ her. */
+.tel .z,.pc .z{position:absolute;inset:0;--tx:tan(var(--ry,0deg));--ty:calc(-1*tan(var(--rx,0deg))/cos(var(--ry,0deg)));--dx:calc(var(--tx)*cos(var(--rz,0deg)) + var(--ty)*sin(var(--rz,0deg)));--dy:calc(var(--ty)*cos(var(--rz,0deg)) - var(--tx)*sin(var(--rz,0deg)));transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotateZ(var(--rz,0deg))}
+.tel .k,.pc .k{position:absolute;left:0;top:0;width:calc(var(--w)*1px);height:calc(var(--h)*1px);transform-origin:0 0;transform:scale(var(--s))}
+.k>.lag3{display:none}.k>.lag3:nth-child(7){--kant:inset 0 0 0 1.5px #9A9AA6,inset 0 0 0 3px #3A3A42,calc(var(--dx)*-5px) calc(var(--dy)*-5px) 0 -.6px #4A4A54,calc(var(--dx)*-10px) calc(var(--dy)*-10px) 0 -1.2px #74747F,calc(var(--dx)*-16px) calc(var(--dy)*-16px) 0 -1.9px #8E8E9B,calc(var(--dx)*-22px) calc(var(--dy)*-22px) 0 -2.6px #83838F;display:block;position:absolute;inset:0;border-radius:var(--r);background:#050507;box-shadow:var(--kant),calc(var(--dx)*-28px) calc(var(--dy)*-28px) 0 -3.4px #5C5C68,calc(var(--dx)*-34px) calc(var(--dy)*-34px) 0 -4px #24242B,calc(var(--dx)*-34px) calc(var(--dy)*-34px + 60px) 90px 10px #0e0f1445}
+.pc .k>.lag3:nth-child(7){box-shadow:var(--kant),calc(var(--dx)*-22px) calc(var(--dy)*-22px + 60px) 110px 0 #0e0f1440}
+.k>.sk{position:absolute;inset:12px;isolation:isolate;border-radius:55px;overflow:hidden;background:var(--bund);color:var(--blaek);font:400 17px/1.5 var(--a-sans)}.pc .k>.sk{border-radius:20px}
 .tel,.pc,.tel.lys{--bund:#F4F0E9;--flade:#E9E2D6;--blaek:#0E0F14;--daempet:#5A565B;--streg:#CFC7B9}.tel.moerk{--bund:#0E0F14;--flade:#1C1D25;--blaek:#EEE8DE;--daempet:#B3ADA4;--streg:#34353F}
 .sk>.oe{position:absolute;z-index:4;left:50%;top:11px;width:110px;height:32px;margin-left:-55px;border-radius:99px;background:#000}
 .sk>.stat{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;padding:17px 27px 0 42px;font:600 16px/1.25 var(--a-sans)}.sk>.stat svg{width:72px;height:20px;fill:currentColor}
@@ -20,7 +21,7 @@
 .tel .a-top-sag{padding-bottom:14px}.tel .a-forside{font-size:25px;text-wrap:wrap}.tel .a-sager{border-top:1px solid var(--streg);padding-top:22px}
 .sk .faner{inset:auto 14px 16px;-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bund) 94%,transparent)}
 /* Løftet ud af skærmen */
-.k>.loeft{position:absolute;left:12px;right:12px;background:var(--bund);color:var(--blaek);border-radius:28px 28px 28px 7px;box-shadow:0 26px 50px #0e0f1452,0 0 0 .75px #80808c38;transform:translateZ(var(--lz,64px)) scale(var(--ls,1.05));font:400 17px/1.5 var(--a-sans)}
+.k>.loeft{position:absolute;left:12px;right:12px;background:var(--bund);color:var(--blaek);border-radius:28px 28px 28px 7px;box-shadow:0 26px 50px #0e0f1452,0 0 0 .75px #80808c38;transform:translate(calc(var(--dx)*var(--lz,64px)),calc(var(--dy)*var(--lz,64px))) scale(calc(var(--ls,1.05)*1.03));font:400 17px/1.5 var(--a-sans)}
 .k>.loeft.lyst{--bund:#FBF8F2;--flade:#E9E2D6;--blaek:#0E0F14;--daempet:#5A565B;--streg:#CFC7B9}
 
 /* De enkelte sider i appen */
@@ -42,8 +43,9 @@
 .pc .av-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:start}.pc .av-top .a-forside{font-size:38px;line-height:1.1}.pc .av-top .a-sager>li:first-child>.a-sag{padding-top:0}
 
 /* Løftet kommer op af skærmen, og telefonen drejer på plads, når man ruller. Kun hvor browseren selv kan, og aldrig når man har bedt om ro */
-@media (prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
-  .stop .tel{view-timeline:--tel block}.stop .tel .k{animation:tel-drej linear both;animation-timeline:--tel;animation-range:entry 0% cover 50%}.stop .tel .loeft{animation:tel-loeft linear both;animation-timeline:--tel;animation-range:cover 26% cover 48%}
+/* Kun med mus: på en telefon holder drejningen alle telefonerne i hukommelsen på én gang */
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){@supports (animation-timeline:view()){
+  .stop .tel{view-timeline:--tel block}.stop .tel .z{animation:tel-drej linear both;animation-timeline:--tel;animation-range:entry 0% cover 50%}.stop .tel .loeft{animation:tel-loeft linear both;animation-timeline:--tel;animation-range:cover 26% cover 48%}
   @keyframes tel-drej{from{transform:rotateX(calc(var(--rx) + 14deg)) rotateY(calc(var(--ry)*1.7)) rotateZ(calc(var(--rz)*1.25))}}
-  @keyframes tel-loeft{from{transform:translateZ(2px) scale(1);box-shadow:0 0 0 #0e0f1400}}
+  @keyframes tel-loeft{from{transform:translate(calc(var(--dx)*2px),calc(var(--dy)*2px)) scale(1)}}
 }}
