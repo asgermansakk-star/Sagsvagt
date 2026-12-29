@@ -46,6 +46,10 @@ function byg(aabne, ...valgte) {
 // Eksemplet og natkortet, som udsnittet på erhverv.html viser (stort og lille)
 const eksempel = () => JSON.parse(laes(SITE, "erhverv/overblik-eksempel.json"));
 const kortene = (rod) => [...laes(rod, "erhverv.html").matchAll(/url\((assets\/erhverv\/kort-[^)]+)\)/g)].map((m) => m[1]);
+// Mens Erhverv er lukket for nye kunder, siger erhverv.html kun det og har intet kort (Asger 29/12-2026: spring kortet over så længe). Kendes på
+// sidens titel og ikke på, at kortet mangler: forsvinder kortet fra den åbne side, fejler testen stadig
+// Når siden åbnes igen, skal den bygges på udgaven i a5c27e38d53: den fra før lukningen (9fcadd86aca^) har ikke #u-kort-stil, og så fejler de tre test
+const lukket = /<title>Sagsvagt Erhverv er lukket for nu<\/title>/.test(laes(ROD, "erhverv.html"));
 const filer = (kort) => { const f = kort.fil.replace("../", ""); return [f, f.replace(".jpg", "-1200.webp")]; };
 
 test("under en pause er eksemplet København med Københavns natkort, og en anden sags projektkort er ikke med", () => {
@@ -54,7 +58,7 @@ test("under en pause er eksemplet København med Københavns natkort, og en ande
   const d = eksempel(), kort = EKSEMPLER[1].kort;
   assert.deepEqual(d.kunde.kommuner, [{ slug: "koebenhavn", navn: "København" }]);
   assert.deepEqual(d.kort, kort);
-  assert.deepEqual(kortene(SITE), filer(kort));
+  if (!lukket) assert.deepEqual(kortene(SITE), filer(kort));
   const [letbane, marmor] = [1, 2].map((n) => d.signaler.find((s) => s.id === id(n)));
   assert.ok(letbane && !letbane.f && !letbane.geo, "letbanen er med, men uden Marmormolens beløb, beskrivelse og sted");
   assert.equal(marmor.f.beloeb_kr, 119900000);
@@ -68,7 +72,7 @@ test("når kommunerne åbner igen, er eksemplet Trekantområdet som før", () =>
   const d = eksempel(), kort = EKSEMPLER[0].kort;
   assert.deepEqual(d.kunde.kommuner.map((k) => k.slug), Object.keys(TREKANT));
   assert.deepEqual(d.kort, kort);
-  assert.deepEqual(kortene(SITE), filer(kort));
+  if (!lukket) assert.deepEqual(kortene(SITE), filer(kort));
   // Kommuner valgt i hånden
   assert.equal(byg(Object.keys(navne), "vejle", "kolding").status, 0);
   assert.deepEqual(eksempel().kunde.kommuner.map((k) => k.slug), ["vejle", "kolding"]);
@@ -96,6 +100,6 @@ test("natkortene findes i begge udgaver, og det store har den størrelse, nålen
 });
 
 // De to filer skrives sammen af --eksempel. Springes over hos robotten (se tests/integration/site.test.mjs): den bygger selv eksemplet bagefter
-test("udsnittet på erhverv.html viser eksemplets natkort", { skip: process.env.SPRING_INDHOLD ? "robotten bygger selv eksemplet" : false }, () => {
+test("udsnittet på erhverv.html viser eksemplets natkort", { skip: lukket ? "Erhverv er lukket for nye kunder" : process.env.SPRING_INDHOLD ? "robotten bygger selv eksemplet" : false }, () => {
   assert.deepEqual(kortene(ROD), filer(JSON.parse(laes(ROD, "erhverv/overblik-eksempel.json")).kort), "kør node avis/signaler.mjs --eksempel");
 });
