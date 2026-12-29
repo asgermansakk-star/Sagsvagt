@@ -488,8 +488,8 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
     $intro = $dele ? mm_stor(preg_replace('/, ([^,]*)$/u', ' og $1', implode(', ', $dele))) . '.' : '';
     $udbudRk = '';
     foreach (array_slice($udbud, 0, 8) as $i => $u) {
-        $art = ['kommer' => 'Udbud på vej', 'aaben' => 'Åbent udbud', 'vundet' => 'Tildelt'][$u['art']];
-        $info = array_filter([$u['vaerdi'] ? er_kr((float)$u['vaerdi']) : '', $u['frist'] ? 'frist ' . mm_dato($u['frist']) : '', $u['vinder'] ? 'vundet af ' . implode(', ', $u['vinder']) : '']);
+        $art = !empty($u['uv']) ? 'Sluttede uden vinder' : ['kommer' => 'Udbud på vej', 'aaben' => 'Åbent udbud', 'vundet' => 'Tildelt'][$u['art']];
+        $info = array_filter([$u['vaerdi'] ? er_kr((float)$u['vaerdi']) : '', $u['frist'] ? (!empty($u['soeg']) ? 'søg om at byde senest ' : 'frist ') . mm_dato($u['frist']) : '', $u['vinder'] ? 'vundet af ' . implode(', ', $u['vinder']) : '']);
         $udbudRk .= ($i ? $skille : '') . '<tr><td align="center" style="padding:18px 36px;">'
             . '<p style="margin:0 0 6px;font:600 12px/1.45 ' . $F . ';color:' . $C['muted'] . ';"><b style="color:' . $C['indigo'] . ';">' . $art . '</b> · ' . $e(implode(', ', array_slice($u['ordregivere'], 0, 2))) . ' · ' . mm_dato($u['dato']) . '</p>'
             . '<a href="' . $e($u['url']) . '" style="font:700 17px/1.35 ' . $F . ';color:' . $C['nat'] . ';text-decoration:none;">' . $e($u['titel']) . '</a>'
@@ -530,7 +530,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
         . ($foelger ? "SAGER, I FØLGER\n" . implode("\n", array_map($linje, array_slice($foelger, 0, 10))) . "\n\n" : '')
         . ($udenVigtige($nye) ? ($varsel ? "NYE SIGNALER\n" : "NYT I UGEN\n") . implode("\n", array_map($linje, array_slice($udenVigtige($nye), 0, 12))) . "\n\n" : '')
         . ($udenVigtige($kommer) ? ($varsel ? "NYT PÅ DAGSORDENEN\n" : "PÅ KOMMENDE MØDER\n") . implode("\n", array_map($linje, array_slice($udenVigtige($kommer), 0, 10))) . "\n\n" : '')
-        . ($udbud ? "NYE UDBUD\n" . implode("\n", array_map(fn($u) => '• ' . $u['titel'] . ($u['frist'] ? ' (frist ' . mm_dato($u['frist']) . ')' : '') . "\n  " . $u['url'], array_slice($udbud, 0, 8))) . "\n\n" : '')
+        . ($udbud ? "NYE UDBUD\n" . implode("\n", array_map(fn($u) => '• ' . $u['titel'] . ($u['frist'] ? (!empty($u['soeg']) ? ' (søg om at byde senest ' : ' (frist ') . mm_dato($u['frist']) . ')' : '') . "\n  " . $u['url'], array_slice($udbud, 0, 8))) . "\n\n" : '')
         . "Hele rapporten: $rapport\n\n--\nTil {$kunde['firma']}. Stop mailene: $afmeld\nSagsvagt · CVR 46841514";
     return ['emne' => $emne, 'html' => mm_moerk($html), 'tekst' => $tekst, 'antal' => count($nye) + count($kommer) + count($udbud) + count($foelger)];
 }

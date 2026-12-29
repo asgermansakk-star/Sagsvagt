@@ -376,6 +376,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
   var TIDLIG = { ide: 1, forslag: 1, hoering: 1, endelig: 1 }; // før vedtagelse, som overblikket
   var ARTER = { kommer: "Udbud på vej", aaben: "Åbent udbud", vundet: "Tildelt" };
   var GRUPPENAVNE = { bygge: "Byggeri og anlæg", raadgivning: "Rådgivning", ejendom: "Ejendomme", energi: "Energi" };
+  var fristNavn = function (u) { return u.soeg ? "Ansøgningsfrist" : "Tilbudsfrist"; }, artNavn = function (u) { return u.uv ? "Sluttede uden vinder" : ARTER[u.art]; };
   var FANER = ["signaler", "pipeline", "udbud", "overblik"];
   var SIDE = 40;
   var rolig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -452,7 +453,8 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
     var m = D.meta || {}, k = D.kunde || {};
     if (m.genereret) idag = String(m.genereret).slice(0, 10); // som overblik.html: "i dag" er den dag, robotten lavede data
     alle = (D.signaler || []).filter(function (s) { s.ty = s.ty || {}; return s && s.id; });
-    udbud = (D.udbud || []).map(function (u) { u.g = u.g || []; u.k = u.k || []; u.vinder = u.vinder || []; u.ordregivere = u.ordregivere || []; return u; });
+    udbud = (D.udbud || []).map(function (u) { u.g = u.g || []; u.k = u.k || []; u.vinder = u.vinder || []; u.ordregivere = u.ordregivere || []; return u; })
+      .filter(function (u) { return !u.er || (D.pipeline || []).some(function (p) { return p.ref === "u:" + u.id; }); }); // et udbud på vej, der er udbudt nu
     vurd = D.vurderinger && !Array.isArray(D.vurderinger) ? D.vurderinger : {};
     (D.foelger || []).forEach(function (f) { foelg[f.noegle] = f; });
     (D.pipeline || []).forEach(function (p) { pipe[p.ref] = p; });
@@ -789,21 +791,22 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
     if (u.art === "aaben" && u.frist && u.frist >= idag && u.frist <= plus(idag, 14)) m.push('<span class="m m-frist">Frist om ' + Math.round((dt(u.frist) - dt(idag)) / 864e5) + " dage</span>");
     if (u.art === "kommer") m.push('<span class="m m-jer">På vej</span>');
     var og = u.ordregivere.slice(0, 2).join(", ") + (u.ordregivere.length > 2 ? " m.fl." : "");
-    var datoCelle = u.art === "aaben" && u.frist ? "<b>" + dato(u.frist) + "</b><small>" + (u.frist >= idag ? "Tilbudsfrist" : "Fristen er overskredet") + "</small>"
-      : u.art === "vundet" ? "<b>" + dato(u.dato) + "</b><small>Tildelt</small>" : "<b>" + dato(u.dato) + "</b><small>" + (u.art === "kommer" ? "Varslet" : "Offentliggjort") + "</small>";
+    var datoCelle = u.art === "aaben" && u.frist ? "<b>" + dato(u.frist) + "</b><small>" + (u.frist >= idag ? fristNavn(u) : "Fristen er overskredet") + "</small>"
+      : u.art === "vundet" ? "<b>" + dato(u.dato) + "</b><small>" + (u.uv ? "Afsluttet" : "Tildelt") + "</small>" : "<b>" + dato(u.dato) + "</b><small>" + (u.art === "kommer" ? "Varslet" : "Offentliggjort") + "</small>";
     var naeste = p ? plVaelger(ref, u.titel, "naeste|" + u.id) : '<button type="button" class="btn" data-h="udbfoelg" data-id="' + esc(u.id) + '" data-k="naeste|' + esc(u.id) + '" aria-describedby="t' + id + '" title="Lægges i pipelinen som Undersøger">' + ik("plus") + "Følg</button>";
     return '<article class="raekke' + (aaben ? " fremhaevet" : "") + '" id="' + id + '" data-id="' + esc(u.id) + '" data-slags="u">'
       + '<div class="c-sag"><i class="ini udb" aria-hidden="true">' + esc(ini(u.ordregivere[0] || "EU")) + "</i><div>"
       + (m.length ? '<p class="maerker">' + m.join("") + "</p>" : "")
       + '<h2><button type="button" class="titel" id="t' + id + '" data-h="aaben" data-k="titel|' + esc(u.id) + '" aria-expanded="' + aaben + '" aria-controls="d' + id + '"><span>' + esc(u.titel) + "</span>" + ik("ned") + "</button></h2>"
-      + '<p class="graa">' + esc(og) + " · " + ARTER[u.art] + (u.vinder.length ? " · vundet af " + esc(u.vinder.join(", ")) : "") + "</p></div></div>"
+      + '<p class="graa">' + esc(og) + " · " + artNavn(u) + (u.vinder.length ? " · vundet af " + esc(u.vinder.join(", ")) : "") + "</p></div></div>"
       + '<div class="c-tal">' + (u.vaerdi ? "<b>" + kr(u.vaerdi) + "</b>" : "") + "</div>"
       + '<div class="c-dato' + (u.art === "aaben" && u.frist >= idag ? " kommer" : "") + '">' + datoCelle + "</div>"
       + '<div class="c-naeste">' + naeste + "</div>"
       + '<div class="c-mere"><button type="button" class="prik" data-h="menu" data-id="' + esc(u.id) + '" data-k="menu|' + esc(u.id) + '" aria-haspopup="true" aria-expanded="false" aria-label="Flere handlinger: ' + esc(u.titel) + '">' + ik("mere") + "</button></div>"
       + (aaben ? '<div class="detaljer" id="d' + id + '">' + (u.d ? '<p class="dek">' + esc(u.d) + "</p>" : "")
-        + '<dl class="pk">' + [["Ordregiver", u.ordregivere.join(", ")], ["Kategori", u.kategori], ["Slags", ARTER[u.art]], ["Offentliggjort", datoL(u.dato)], ["Tilbudsfrist", u.frist ? datoL(u.frist) : ""], ["Værdi", u.vaerdi ? kr(u.vaerdi) : ""], ["Vinder", u.vinder.join(", ")]]
-          .filter(function (x) { return x[1]; }).map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>"
+        + '<dl class="pk">' + [["Ordregiver", u.ordregivere.join(", ")], ["Kategori", u.kategori], ["Slags", artNavn(u)], ["Offentliggjort", datoL(u.dato)], [fristNavn(u), u.frist ? datoL(u.frist) : ""], ["Værdi", u.vaerdi ? kr(u.vaerdi) : ""], ["Vinder", u.vinder.join(", ")],
+            ["Mail", u.ko && u.ko.mail, "mailto:"], ["Telefon", u.ko && u.ko.tlf, "tel:+45"]]
+          .filter(function (x) { return x[1]; }).map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + (x[2] ? '<a href="' + x[2] + esc(x[1].replace(/ /g, "")) + '">' + esc(x[1]) + "</a>" : esc(x[1])) + "</dd>"; }).join("") + "</dl>"
         + '<div class="handl">' + plVaelger(ref, u.titel, "d-pl|" + u.id) + '<span class="skil"></span><a class="btn" href="' + esc(u.url) + '" target="_blank" rel="noopener">' + ik("ud") + "Udbuddet i TED</a></div></div>" : "")
       + "</article>";
   }
@@ -844,7 +847,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
     var egne = GR.produkt, iEgne = function (u) { return !egne.length || u.g.some(function (g) { return egne.indexOf(g) > -1; }); };
     // Kommende frister de næste 45 dage: tilbudsfrister og frister fra sagerne
     var om45 = plus(idag, 45), fr = [];
-    udbud.forEach(function (u) { if (u.art === "aaben" && u.frist && u.frist >= idag && u.frist <= om45 && iEgne(u)) fr.push([u.frist, u.titel, "Tilbudsfrist · " + (u.ordregivere[0] || ""), lav("udbud", { art: "aaben" }, u.id)]); });
+    udbud.forEach(function (u) { if (u.art === "aaben" && u.frist && u.frist >= idag && u.frist <= om45 && iEgne(u)) fr.push([u.frist, u.titel, fristNavn(u) + " · " + (u.ordregivere[0] || ""), lav("udbud", { art: "aaben" }, u.id)]); });
     alle.forEach(function (s) { if (s.f && s.f.frist && s.f.frist >= idag && s.f.frist <= om45) fr.push([s.f.frist, s.t, "Frist i sagen · " + s.kn, lav("signaler", {}, s.id)]); });
     var medFrist = {}; alle.forEach(function (s) { if (s.f && s.f.frist) medFrist[s.id] = 1; });
     alle.filter(function (s) { return !medFrist[s.id] && erKommende(s) && s.dato <= plus(idag, 14) && s.rv >= 3 && tilJer(s); })
@@ -1075,7 +1078,7 @@ footer{background:var(--nat);color:rgba(230,223,211,.78);font-size:13px;padding:
     var rk, navn = S.fane;
     if (S.fane === "udbud") {
       rk = [["Ordregiver", "Slags", "Titel", "Kategori", "Offentliggjort", "Tilbudsfrist", "Værdi (kr.)", "Vinder", "Pipeline", "Beskrivelse", "Link"]];
-      udbListe().forEach(function (u) { var p = pipe["u:" + u.id]; rk.push([u.ordregivere.join(", "), ARTER[u.art], u.titel, u.kategori, u.dato, u.frist || "", u.vaerdi || "", u.vinder.join(", "), p ? PST[p.status] : "", u.d, u.url]); });
+      udbListe().forEach(function (u) { var p = pipe["u:" + u.id]; rk.push([u.ordregivere.join(", "), artNavn(u), u.titel, u.kategori, u.dato, u.frist || "", u.vaerdi || "", u.vinder.join(", "), p ? PST[p.status] : "", u.d, u.url]); });
     } else if (S.fane === "pipeline") {
       rk = [["Status", "Titel", "Slags", "Note", "Ansvarlig", "Opdateret", "Link"]];
       Object.keys(pipe).forEach(function (r) { var p = pipe[r], l = plLink(r); rk.push([PST[p.status] || p.status, p.titel, r.slice(0, 2) === "u:" ? "Udbud" : "Signal", p.note || "", p.ansvarlig || "", String(p.opdateret || "").slice(0, 10), l[0] ? new URL(l[0], location.href).href : ""]); });

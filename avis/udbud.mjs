@@ -5,7 +5,10 @@
 //   aaben   udbudsbekendtgørelser (cn-*), med tilbudsfrist, eller fristen for at søge om at byde (soeg: 1), når kun nogle udvælges.
 //           Totalrådgivning og andre arkitektopgaver udbydes næsten altid sådan
 //   vundet  tildelinger (can-*), med vinder og kontraktværdi
+//           uv: 1, når det sluttede uden en vinder
 // Skrives til data/udbud.json; avis/signaler.mjs --indeks lægger dem i signalindekset til kundernes rapport.
+// Ordregiverens mail og telefon er tit en medarbejders. De skrives for sig i api/_udbud-kontakt.json, som ikke er i det
+// offentlige repo, og kommer kun ud i kundernes rapport.
 //
 // Kør: node avis/udbud.mjs   (fejler aldrig robotten: ved fejl beholdes den gamle fil)
 import { readFile, writeFile } from "node:fs/promises";
@@ -15,7 +18,7 @@ const ROD = join(import.meta.dirname, "..");
 const DAGE = 150;
 const API = "https://api.ted.europa.eu/v3/notices/search";
 const FELTER = ["publication-number", "notice-title", "buyer-name", "publication-date", "deadline-receipt-tender-date-lot", "deadline-receipt-request-date-lot", "notice-type",
-  "estimated-value-lot", "total-value", "winner-name", "classification-cpv", "description-lot"];
+  "estimated-value-lot", "total-value", "winner-name", "winner-selection-status", "classification-cpv", "description-lot", "organisation-email-buyer", "organisation-tel-buyer"];
 
 // CPV-koderne grupperet, så kunden kan se de udbud, der angår deres branche
 const GRUPPER = [
@@ -34,6 +37,28 @@ export const naesteFrist = (l, idag = IDAG) => { const d = [l || []].flat().map(
 export function rensTitel(t) {
   const r = t.replace(/^\s*[-–]\s*/, "").replace(/^(offentligt udbud|udbud med forhandling|begrænset udbud|eu-udbud)\s*[-–:]\s*/i, "").replace(/^udbud af\s+/i, "").replace(/^\d{5,6}\s*[-–:]?\s*/, "").trim();
   return r.length > 3 ? r[0].toUpperCase() + r.slice(1) : t.trim();
+}
+// "Hovedentreprise" alene siger ikke, hvad der skal bygges. Så kommer det første fra beskrivelsen med
+export function heltNavn(titel, beskr) {
+  if (!/^(hoved|total|fag|storfag)?entreprise(n|r)?$|^(total)?rådgivning$/i.test(titel)) return titel;
+  const s = beskr.split(/(?<=[a-zæøå)])[.;:](?:\s|$)/)[0].trim(), kort = s.length > 90 ? s.slice(0, 88).replace(/(\s(på|ved|til|for|i|af|og|med|som|samme))*\s\S*$/i, "") : s;
+  return kort ? `${titel}: ${kort[0].toLowerCase()}${kort.slice(1)}` : titel;
+}
+// Rettes et udbud, kommer det igen med et nyt nummer og tit en ny frist, og et udbud på vej bliver til et åbent og så til en tildeling. Den
+// nyeste udgave gælder (samme navn og kommune; forvaltningen kan skifte navn undervejs); de andre får dens nummer i er og vises ikke. Tildelinger bliver: de kan have samme navn og hver sin vinder
+const NR = ({ dato, id }) => `${dato} ${id.padStart(12, "0")}`;
+export const sammeNavn = (t) => t.toLowerCase().replace(/[^a-zæøåéü0-9]+/g, " ").trim();
+export function maerkAfloest(ud) {
+  const navn = (u) => `${sammeNavn(u.titel)}|${u.k}`, n = new Map(), trin = { kommer: 0, aaben: 1, vundet: 2 };
+  for (const u of ud) if (!n.has(navn(u)) || NR(u) > NR(n.get(navn(u)))) n.set(navn(u), u);
+  for (const u of ud) { const x = n.get(navn(u)); if (u.art !== "vundet" && x !== u && trin[x.art] >= trin[u.art]) u.er = x.id; }
+  return ud;
+}
+export function kontakt(n) {
+  const en = (x) => String(foerste(x && typeof x === "object" && !Array.isArray(x) ? Object.values(x).flat() : x) || "").trim();
+  const mail = en(n["organisation-email-buyer"]).toLowerCase(), cifre = en(n["organisation-tel-buyer"]).replace(/\D/g, "").replace(/^(00)?45(?=\d{8}$)/, "");
+  const k = { ...(/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/.test(mail) && { mail }), ...(/^\d{8}$/.test(cifre) && { tlf: cifre.replace(/(..)(?=.)/g, "$1 ") }) };
+  return k.mail || k.tlf ? k : null;
 }
 const dansk = (o) => (o && typeof o === "object" ? foerste(o.dan) || foerste(Object.values(o)[0]) : o) || "";
 
@@ -60,7 +85,7 @@ async function main() {
     if (j.notices.length < 250) break;
     await new Promise((r) => setTimeout(r, 400));
   }
-  const ud = [];
+  const ud = [], kontakter = {};
   for (const n of alle) {
     const ordregivere = [n["buyer-name"]?.dan || Object.values(n["buyer-name"] || {})[0] || []].flat();
     const k = kommuner.filter((x) => ordregivere.some((o) => x.rx.test(o))).map((x) => x.slug);
@@ -74,17 +99,22 @@ async function main() {
     const vaerdi = Number(n["total-value"] || foerste(n["estimated-value-lot"]) || 0) || null;
     const tilbud = naesteFrist(n["deadline-receipt-tender-date-lot"]), soeg = naesteFrist(n["deadline-receipt-request-date-lot"]);
     const beskr = dansk(n["description-lot"]).replace(/\s+/g, " ").replace(/-{5,}/g, "").trim();
+    const titel = heltNavn(rensTitel(dele.length > 2 ? dele.slice(2).join(" – ") : dele.at(-1)), beskr), status = [n["winner-selection-status"] || []].flat(), ko = art !== "vundet" && kontakt(n);
+    if (ko) kontakter[n["publication-number"]] = ko;
     ud.push({
       id: n["publication-number"], art, k, ordregivere: ordregivere.slice(0, 6),
-      titel: rensTitel(dele.length > 2 ? dele.slice(2).join(" – ") : dele.at(-1)), kategori: dele.length > 2 ? dele[1] : "",
+      titel, kategori: dele.length > 2 ? dele[1] : "",
       dato: dag(n["publication-date"]), frist: tilbud || soeg, ...(!tilbud && soeg && { soeg: 1 }), vaerdi,
       vinder: [...new Set([n["winner-name"]?.dan || Object.values(n["winner-name"] || {})[0] || []].flat())].slice(0, 4),
+      ...(art === "vundet" && status.length && status.every((s) => s === "clos-nw") && { uv: 1 }),
       g: GRUPPER.filter(([, , rx]) => cpv.some((c) => rx.test(c))).map(([id]) => id),
       d: beskr.length > 400 ? `${beskr.slice(0, 397).replace(/\s\S*$/, "")} …` : beskr,
       url: `https://ted.europa.eu/da/notice/-/detail/${n["publication-number"]}`,
     });
   }
   ud.sort((a, b) => b.dato.localeCompare(a.dato));
+  maerkAfloest(ud);
+  await writeFile(join(ROD, "api", "_udbud-kontakt.json"), JSON.stringify(kontakter));
   await writeFile(join(ROD, "data", "udbud.json"), JSON.stringify({ hentet: new Date().toISOString(), dage: DAGE,
     grupper: GRUPPER.map(([id, navn]) => ({ id, navn })), udbud: ud }) + "\n");
   const t = (a) => ud.filter((u) => u.art === a).length;

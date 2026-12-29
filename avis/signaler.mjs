@@ -271,6 +271,41 @@ export function overstaaet(tekst, fra, idag) {
   return tider.length > 0 && tider.sort().at(-1) < idag;
 }
 
+// ---------- Hvor langt er det for den, der vil have arbejdet? ----------
+// Stadiet læses af titlen, og det er politikernes. "Anlægsbevilling til parkbroerne" hedder i gang, selv om arbejdet begynder i 2027, og
+// en lånegaranti hedder vedtaget, selv om huset er ved at blive bygget. Projektkortet er læst af hele sagen og ved bedre (en ny agent
+// prøvede appen som tegnestue 29/12-2026 og troede, at 112 plejeboliger var en ny mulighed)
+const BYGGES = /\b(byggeri(et)?|nybyggeri(et)?|renovering(en|erne)?|ombygning(en)?|anlægsarbejdet|arbejdet|huset|projektet)( på \S+)? (er|var) (nu |allerede )?(i gang|under opførelse|ved at blive (opført|bygget|renoveret))/i;
+const BEGYNDER = /(anlægsstart|byggestart|begynde|sættes i gang|udføres)/i;
+export function stadieForJer(sd, f, dato, idag) {
+  const t = [f?.tidsplan, f?.se_efter].filter(Boolean);
+  if (t.some((x) => BYGGES.test(x)) || BYGGES.test(f?.hvad || "")) return "igang";
+  if (sd !== "igang") return sd;
+  // "fra 2027 til 2029" begynder i 2027
+  const led = t.flatMap((x) => x.split(/[,;]\s|\.\s+(?=[A-ZÆØÅ])/)).filter((x) => BEGYNDER.test(x)).map((x) => x.replace(/(20\d\d)\s*(?:-|–|til)\s*20\d\d/g, "$1"));
+  return led.some((x) => /20\d\d/.test(x) && !overstaaet(x, dato, idag)) ? "vedtaget" : sd;
+}
+// "lån på 318,1 mio. kr. til renoveringen og 125,2 mio. kr. til de nye boliger" er et projekt til 443,3 mio. Kortets beløb er kun det
+// største af dem. Kun når hele teksten er sådan en liste; står der "heraf", "ellers" eller "ca.", er tallene ikke dele af det samme
+export function samletBeloeb(tekst) {
+  const t = String(tekst || "").replace(/^lån på /i, "").replace(/, afsat i [^,]*$/, ""), del = /^((?:\d[\d.]*(?:,\d+)?(?: og )?)+) (mio|mia)\. kr\. til (?!\d)[^,;]+?(?:,? og (?=\d)|, (?=\d)|$)/;
+  if (/heraf|ellers|\bca\.|inkl|samlet|\bfra\b|mere/i.test(t)) return null;
+  let rest = t, sum = 0, n = 0;
+  for (let m; rest && (m = rest.match(del)); rest = rest.slice(m[0].length)) for (const x of m[1].split(" og ")) { sum += Number(x.replace(/\./g, "").replace(",", ".")) * (m[2] === "mia" ? 1e9 : 1e6); n++; }
+  return !rest && n > 1 ? Math.round(sum) : null;
+}
+// Har nogen vundet udbuddet om projektet, siden sagen var på mødet, er det det nye. Kun byggearbejder, hvor udbuddet nævner projektet ved
+// navn, og hvor sagen selv venter på en entreprenør. ub: de udbud, der nævner projektet, nyeste først
+export function medUdbud(x, udbud) {
+  const ord = (t) => ` ${String(t || "").toLowerCase().replace(/[^a-zæøåéü0-9]+/g, " ").trim()} `, navn = ord(x.f?.projekt);
+  if (navn.length < 8) return x;
+  const l = udbud.filter((u) => u.k.includes(x.k) && !u.er && ord(u.titel).includes(navn)).sort((a, b) => b.dato.localeCompare(a.dato));
+  if (!l.length) return x;
+  const v = l.find((u) => u.art === "vundet" && u.vinder.length && u.g.includes("bygge") && u.dato >= x.dato);
+  const venter = /entrepren|udbud|licitation|kontrakt/i.test(`${x.f.se_efter || ""} ${x.f.naeste || ""}`);
+  return { ...x, ub: l.map((u) => u.id), ...(v && venter && { sd: "igang", f: { ...x.f, se_efter: `${v.vinder[0]}${v.vinder.length > 1 ? " og andre" : ""} har fået opgaven`, naeste: null } }) };
+}
+
 // ---------- Indekset til serveren ----------
 // Alle signaler fra alle åbne kommuner, begge segmenter, i én fil, som api/_erhverv.php filtrerer pr. kunde. Filen ligger i
 // api/ med _ foran, så den ikke kan hentes udefra (api/.htaccess), og er i .gitignore, så den ikke kommer i det offentlige repo.
@@ -286,6 +321,8 @@ async function bygIndeks(aabne, { gem = true } = {}) {
   let fakta = {}, udbud = { udbud: [], grupper: [] };
   try { fakta = JSON.parse(await readFile(join(import.meta.dirname, "erhverv-fakta.json"), "utf8")); } catch {}
   try { udbud = JSON.parse(await readFile(join(ROD, "data", "udbud.json"), "utf8")); } catch {}
+  let kontakter = {};
+  try { kontakter = JSON.parse(await readFile(join(ROD, "api", "_udbud-kontakt.json"), "utf8")); } catch {}
   let steder = {};
   try { steder = JSON.parse((await readFile(join(import.meta.dirname, "erhverv-steder.json"), "utf8")).replace(/\n/g, "")); } catch {}
   // Claude Haiku 5.5's bedømmelse af relevans 1–3 (avis/erhverv-relevans.mjs); mangler den, vises signalet som hidtil
@@ -321,7 +358,11 @@ async function bygIndeks(aabne, { gem = true } = {}) {
       signalerUd.set(id, x);
     }
   }
-  const samlet = samlProjekter([...signalerUd.values()]).filter((x) => x.f?.er_projekt !== false);
+  const samlet = samlProjekter([...signalerUd.values()]).filter((x) => x.f?.er_projekt !== false).map((x) => {
+    if (!x.f) return x;
+    const kr = samletBeloeb(x.f.beloeb_tekst);
+    return medUdbud({ ...x, sd: stadieForJer(x.sd, x.f, x.dato, IDAG), f: kr ? { ...x.f, beloeb_kr: kr } : x.f }, udbud.udbud);
+  });
   for (const x of samlet) { const p = !x.geo && x.f?.hvor && steder[`${x.k}|${x.f.hvor}`]; if (p) x.geo = [p.lat, p.lon]; } // stedet kan komme fra en anden af projektets sager
   if (forkastet.size) console.log(`Projektkort: ${forkastet.size} passer ikke til sagens egen tekst og vises ikke`);
   // Signaler, der er faldet ud af vinduet, glemmes efter et halvt år
@@ -331,7 +372,7 @@ async function bygIndeks(aabne, { gem = true } = {}) {
     genereret: new Date().toISOString(), dage: DAGE_TILBAGE, typer, raekke: RAEKKE,
     stadier: STADIER.map(({ id, navn, om }) => ({ id, navn, om })), kommuner: aabne.map(({ slug, navn }) => ({ slug, navn })),
     signaler: samlet.sort((a, b) => b.dato.localeCompare(a.dato)),
-    udbud: udbud.udbud, udbudGrupper: udbud.grupper, udbudHentet: udbud.hentet || null,
+    udbud: udbud.udbud.map((u) => (gem && kontakter[u.id] ? { ...u, ko: kontakter[u.id] } : u)), udbudGrupper: udbud.grupper, udbudHentet: udbud.hentet || null,
   };
   if (!gem) return indeks;
   await writeFile(join(ROD, "api", "_erhverv-signaler.json"), JSON.stringify(indeks));

@@ -2,7 +2,7 @@
 // avis/signaler.mjs), og et tal i overskriften skal stå i kommunens tekst (udenGaet i avis/erhverv-fakta.mjs). Ingen AI-kald.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { samlProjekter, overstaaet, stadiet } from "../../avis/signaler.mjs";
+import { samlProjekter, overstaaet, stadiet, stadieForJer, samletBeloeb, medUdbud } from "../../avis/signaler.mjs";
 import { udenGaet, forkort } from "../../avis/erhverv-fakta.mjs";
 
 const sag = (id, u, dato, f, mere = {}) => ({ id, k: "koebenhavn", kn: "København", t: `Titel ${id}`, u, dato, url: `sag/${id}.html`, n: `koebenhavn|titel ${id}`, ty: { signaler: "plan" }, vej: [], ...(f && { f }), ...mere });
@@ -80,4 +80,34 @@ test("et lokaludvalg vedtager ikke projektet, og en endelig vedtagelse, der er g
   assert.equal(paa("Byrådet", "forslag", ja, "besluttet", "Forslag til lokalplan Levantkaj I med kommuneplantillæg"), "hoering", "planforslaget sendes ud");
   assert.equal(paa("Teknisk Udvalg", "forslag", ja, "besluttet", "Projektforslag for seks bylivsgader"), "vedtaget");
   assert.equal(paa("Østerbro Lokaludvalg", "forslag", ja, "besluttet", "Projektforslag for seks bylivsgader"), "forslag"); assert.equal(paa("Byrådet", "forslag", "", "kommer", "Projektforslag for en plads"), "forslag");
+});
+
+test("stadiet er arbejdets og ikke kun politikernes (ny agent 29/12-2026)", () => {
+  const ved = (sd, tidsplan, se_efter, idag = "2026-12-29") => stadieForJer(sd, { tidsplan, se_efter }, "2026-12-17", idag);
+  for (const t of ["Det endelige projekt blev godkendt 15. april 2024; byggeriet er i gang", "renovering og nybyggeri var i gang i oktober 2026", "huset er ved at blive opført"]) assert.equal(ved("vedtaget", t), "igang", t);
+  assert.equal(ved("behandlet", "renovering og nybyggeri er i gang"), "igang");
+  // Pengene er givet, men arbejdet begynder senere: det er en mulighed
+  for (const [t, e] of [["Anlægsstart ventes i april 2027, i brug i juli 2027"], ["14,5 mio. kr. i 2027", "Arbejdet udføres i 2027 for 14,5 mio. kr. og fortsætter til 2029"], ["Arbejdet sættes i gang 2027-2029"]]) assert.equal(ved("igang", t, e), "vedtaget", t);
+  assert.equal(ved("igang", "Anlægsstart ventes i april 2027", null, "2027-05-02"), "igang", "nu er den begyndt");
+  assert.equal(ved("igang", "Miljøundersøgelsen løber til 2032", "anlæg besluttes senere"), "igang"); assert.equal(ved("igang"), "igang");
+  assert.equal(ved("hoering", "Arbejdet med planen er i gang"), "hoering", "en plan er ikke et byggeri"); assert.equal(stadieForJer("ide", undefined, "2026-12-17", "2026-12-29"), "ide");
+});
+
+test("beløb til hver sin del af projektet lægges sammen, andre gør ikke", () => {
+  for (const [t, kr] of [["lån på 318,1 mio. kr. til renoveringen og 125,2 mio. kr. til de nye boliger", 443300000], ["lån på 790,7 og 172 mio. kr. til renoveringen og 157,6 mio. kr. til de nye boliger", 1120300000],
+    ["5,1 mio. kr. til cykelgaden og 3,6 mio. kr. til broens landing, afsat i Budget 2025", 8700000]]) assert.equal(samletBeloeb(t), kr, t);
+  for (const t of ["anlægsbevilling på 119,9 mio. kr., heraf 53,0 mio. kr. til Vigerslev Allé", "400 til 417 mio. kr., hvis broen fortsat kan åbnes, ellers 150 til 200 mio. kr.", "samlet pris 34,5 mio. kr. inkl. 5 % regulering", "29,2 mio. kr. til ni indsatser i 2027-2029",
+    "26 mio. kr. fra Realdania til På Bjerget og ca. 55 mio. kr. til Bispebjerg Torv", "46.000 kr. til en rådgiver", null]) assert.equal(samletBeloeb(t), null, String(t));
+});
+
+test("vinderen af udbuddet står på projektet, når sagen venter på en entreprenør", () => {
+  const x = { k: "koebenhavn", sd: "vedtaget", dato: "2026-11-05", f: { projekt: "Lersøparken", se_efter: "Kommunen forhandler med en entreprenør om arbejdet", naeste: "Kontrakt" } };
+  const u = (id, art, dato, mere = {}) => ({ id, art, dato, k: ["koebenhavn"], titel: "Skybrudsprojekt i Lersøparken", g: ["bygge"], vinder: art === "vundet" ? ["Gravefirma A/S"] : [], ...mere });
+  const y = medUdbud(x, [u("1", "aaben", "2026-08-06"), u("2", "vundet", "2026-12-17")]);
+  assert.deepEqual(y.ub, ["2", "1"]); assert.equal(y.sd, "igang"); assert.equal(y.f.se_efter, "Gravefirma A/S har fået opgaven");
+  assert.equal(medUdbud(x, [u("2", "vundet", "2026-10-01")]).sd, "vedtaget", "en ældre tildeling er noget andet");
+  assert.equal(medUdbud(x, [u("2", "vundet", "2026-12-17", { g: ["raadgivning"] })]).sd, "vedtaget", "en rådgiver bygger ikke");
+  assert.equal(medUdbud({ ...x, f: { ...x.f, se_efter: "Planen kommer i høring", naeste: null } }, [u("2", "vundet", "2026-12-17")]).sd, "vedtaget");
+  assert.equal(medUdbud(x, [u("2", "vundet", "2026-12-17", { k: ["vejle"] })]), x); assert.equal(medUdbud(x, [u("2", "vundet", "2026-12-17", { titel: "Lersøparkens Allé" })]), x, "hele ordet");
+  assert.equal(medUdbud({ ...x, f: undefined }, [u("2", "vundet", "2026-12-17")]).ub, undefined);
 });
