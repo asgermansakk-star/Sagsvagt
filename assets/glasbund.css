@@ -34,7 +34,8 @@ html body { padding-left: 0; } aside.gm { display: none !important; }
 .tm-tilbage .ikon { margin-left: -6px; } .tm-tilbage:hover { color: var(--tm-tekst); }
 @media (max-width: 999px) { .tm nav, .tm-profil { display: none !important; } .tm .tm-log { padding: 0 10px; } .tm-ind { min-height: 60px; } html { scroll-padding-top: 72px; } }
 @media (max-width: 399px) { .tm.tm .tm-nat { display: none; } }
-@media (max-width: 359px) { .tm.tm .tm-log { padding: 0 6px; } .tm.tm .tm-op { margin-left: 0; padding: 0 12px; } .tm-logo.tm-logo img { height: 26px; } }
+@media (max-width: 379px) { .tm.tm :is(.tm-log, .tm-op) { font-size: 14px; } .tm.tm .tm-log { padding: 0 6px; } .tm.tm .tm-op { margin-left: 0; padding: 0 12px; } } /* bredere skrifter end iPhonens (Android, Linux) skal også kunne være der */
+@media (max-width: 359px) { .tm-ind { gap: 0; } .tm.tm .tm-op { padding: 0 10px; } .tm-logo.tm-logo img { height: 24px; } }
 @media print { .tm, .tm-tilbage { display: none !important; } }
 .gm-bund, .gm-slor, .gm-mig[hidden] { display: none; }
 .gm-bund .ikon, .gm-mig .ikon { display: block; background: none !important; border-radius: 0; }
