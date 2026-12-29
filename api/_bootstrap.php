@@ -273,17 +273,21 @@ function signatur_ok(string $hvad, string $t): bool { return preg_match('/^[a-f0
 function afmeld_link(int $id): string { global $K; return $K['site_url'] . "api/afmeld.php?id=$id&t=" . signatur("afmeld:$id"); }
 
 // En lille side i appens design (assets/app.css) til links fra mails (afmelding, bekræftelse, stop, "stadig"). $form: valgfri formular med knap.
+// Vores egen mailadresse i teksten kan trykkes på (læserens egen kan ikke). På en bred skærm står teksten midt på siden og er større.
 function vis_side(string $titel, string $tekst, string $form = ''): never {
     $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex');
     echo '<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
-       . '<title>' . $e($titel) . ' – Sagsvagt</title><link rel="stylesheet" href="../assets/app.css?v=' . (int)@filemtime(dirname(__DIR__) . '/assets/app.css') . '"></head>'
+       . '<title>' . $e($titel) . ' – Sagsvagt</title><link rel="stylesheet" href="../assets/app.css?v=' . (int)@filemtime(dirname(__DIR__) . '/assets/app.css') . '">'
+       . '<style>.v{display:flex;flex-direction:column;padding-block:40px 64px}.v>div{max-width:560px}.v p{margin:16px 0 28px;overflow-wrap:anywhere;text-wrap:pretty}.v p a{text-decoration:underline;text-underline-offset:.18em}'
+       . '.v-k{display:flex;flex-wrap:wrap;gap:12px}.v-k p{margin:0}.v-k p a{text-decoration:none}'
+       . '@media(min-width:760px){.v{min-height:calc(100vh - 72px);justify-content:center;align-items:center;padding-block:0 120px}.v>div{width:100%;max-width:640px}.v p{font-size:20px}}</style></head>'
        . '<body class="a-side"><header class="a-w a-top"><a class="a-ord" href="../" aria-label="Sagsvagt"><img src="../assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""></a></header>'
-       . '<main class="a-w" style="padding-block:40px 64px"><div style="max-width:560px">'
-       . '<h1 class="a-titel">' . $e($titel) . '</h1><p style="margin:16px 0 28px;overflow-wrap:anywhere">' . nl2br($e($tekst)) . '</p>' . $form
-       . '</div></main></body></html>';
+       . '<main class="a-w v"><div><h1 class="a-titel">' . $e($titel) . '</h1><p>'
+       . preg_replace('/\bmansa@sagsvagt\.dk\b/', '<a href="mailto:$0">$0</a>', nl2br($e($tekst))) . '</p>'
+       . '<div class="v-k">' . $form . '<a class="a-knap' . ($form !== '' ? ' stille' : '') . '" href="../">Til forsiden</a></div></div></main></body></html>';
     exit;
 }
 function knap_form(string $tekst): string {

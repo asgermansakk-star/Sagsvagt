@@ -76,7 +76,9 @@ test("ja, login og en ny tilmelding starter mailen igen", async () => {
   // Svarene kommer dagen efter spørgsmålet
   koer(`UPDATE abonnenter SET mail_spurgt = '${tid(-1)}' WHERE mail_spurgt IS NOT NULL`);
   const link = linkI(dele(mails().find((m) => m.startsWith("To: stille@"))).join(""));
-  assert.equal((await fetch(link.replace(/t=.{4}/, "t=0000"))).status, 400);
+  const forkert = await fetch(link.replace(/t=.{4}/, "t=0000")), side = await forkert.text();
+  assert.equal(forkert.status, 400);
+  assert.match(side, /href="mailto:mansa@sagsvagt\.dk"/, "vores adresse kan trykkes på"); assert.match(side, /href="\.\.\/">Til forsiden/);
   assert.equal((await fetch(link.replace(/id=\d+/, "id=" + id("uden")))).status, 400, "linket gælder kun ens egen adresse");
   assert.equal((await fetch(API + "stadig.php?proeve=spoerg")).status, 200);
   assert.equal(sql("SELECT COUNT(*) n FROM abonnenter WHERE mail_ja IS NOT NULL")[0].n, 0);
