@@ -28,7 +28,7 @@
 <script>try{if(!/^(localhost|127[.])/.test(location.hostname)&&navigator.doNotTrack!=="1"){var f=new URLSearchParams(location.search).get("fra"),r=document.referrer&&new URL(document.referrer).hostname;fetch("/api/besoeg.php",{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({s:location.pathname,k:(f||(r&&r!==location.hostname?r:"")).slice(0,60)})}).catch(function(){})}}catch(e){}</script>
 <link rel="alternate" type="application/rss+xml" title="Sagsvagt: København" href="https://sagsvagt.dk/feed/alle.xml">
 </head>
-<body data-aktiv="soeg">
+<body data-aktiv="gade">
 <a class="spring" href="#indhold">Spring til indholdet</a>
 <!--#include virtual="/del/hoved-koebenhavn.html" -->
 <main id="indhold">
@@ -37,11 +37,13 @@
   <form class="soeg-felt gade-felt" data-gadesoeg data-rod="" data-kbh="index.html" role="search" novalidate><div class="gade-rad"><input id="gade-q" type="text" placeholder="Gade, by eller emne" aria-label="Gade, by, kommune eller emne" enterkeyhint="search" autocapitalize="words"><button type="submit">Find</button></div></form>
   <div class="gade-top"><p class="gade-antal" id="gade-antal" role="status"></p><div class="gade-foelg" id="gade-foelg" hidden><div class="foelg"><button class="foelg-knap" type="button" aria-expanded="false" aria-controls="foelg-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Følg gaden</button><form class="foelg-form" id="foelg-form" data-kommune="København" data-sted="gaden" hidden novalidate><label class="foelg-h" for="foelg-email">Få besked, når gaden er på dagsordenen</label><div class="foelg-rad"><input id="foelg-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Din e-mail" required><button type="submit">Følg</button></div><input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label class="foelg-ja"><input type="checkbox" name="samtykke"><span>Ja tak, Sagsvagt må sende mig mandagsmailen og andre informationer på mail om nye funktioner, Plus, Pro og arrangementer. Jeg kan sige nej igen når som helst.</span></label><p class="foelg-svar" role="status" aria-live="polite"></p></form></div><button class="foelg-knap" id="gade-foelg-inde" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span></span></button></div></div>
   <div id="gade-sager"></div>
+  <section class="naer" id="naer" aria-label="Nær dig" hidden></section>
   <section class="gade-flere" id="gade-flere" aria-labelledby="gade-flere-h" hidden><h2 class="rubrik" id="gade-flere-h"></h2><ul class="gade-chips" id="gade-flere-l"></ul></section>
 </div></div>
 <link rel="stylesheet" href="assets/gadesoeg.css">
 <script src="assets/gadesoeg.js"></script>
 <script src="assets/gade.js"></script>
+<script src="assets/naer.js"></script>
 </main>
 <!--#include virtual="/del/fod.html" -->
 <script>/* Menuen kommer fra den fælles fil: tænd den fane, siden hører til */

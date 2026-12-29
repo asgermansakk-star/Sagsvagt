@@ -13,7 +13,8 @@
   const lag = document.getElementById("login-lag");
   const lukket = !!lag;
   const hent = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-  const glem = () => { try { localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch {} };
+  // Menuen skifter med det samme, når sessionen viser sig at være udløbet
+  const glem = () => { try { localStorage.removeItem("sv-inde"); localStorage.removeItem("sv-hvem"); sessionStorage.removeItem("sv-konto"); } catch {} document.querySelectorAll(".tm, .gm-faner").forEach((e) => e.classList.add("ude")); };
   const H = document.documentElement;
   // Koden fra det opslag eller den mail, læseren kom fra (?fra=stregen1), følger med til tilmeldingen, også når den sker flere sider
   // senere. Den står i adressen som ?via= og sættes først på linket, når man trykker. Intet gemmes i browseren (cookiebekendtgørelsen),
@@ -140,6 +141,8 @@
     })
     .then((mig) => {
       if (!mig) return;
+      // Forbogstav, navn og e-mail i menuen (svHvem i avis/nyforside.mjs)
+      try { localStorage.setItem("sv-hvem", JSON.stringify({ n: String(mig.profil?.navn || "").trim(), m: mig.email || "" })); window.svHvem?.(); } catch {}
       const kommune = String(mig.tilmelding?.kommuner || "").split(",")[0].trim().slice(0, 40);
       try { sessionStorage.setItem("sv-konto", JSON.stringify({ t: Date.now(), bekraeftet: mig.bekraeftet !== false, kommune })); } catch {}
       meld(kommune);

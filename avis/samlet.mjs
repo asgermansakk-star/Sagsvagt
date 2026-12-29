@@ -223,7 +223,7 @@ const DELE = (rod) => [
 const forsideUrl = (rod) => (FORSIDE_LIVE ? rod || "/" : `${rod}${LIVE ? "index.html" : FORSIDE_FIL}`);
 // Hovedet er den fælles menu fra avis/nyforside.mjs (Asger 27/12-2026: én rød tråd gennem hele avisen). Det, der kun hører til her, står i arket.
 // Bjælken og fanerne fører til læserens egen kommunes møder og søgning, når kommunen har dem (svVeje i FAELLES_JS).
-const hoved = (rod, aktiv = "") => glasMenu({ rod, aktiv, esc, mere: DELE(rod).map((d) => `<a class="gm-p" href="${esc(d.url)}" data-del="${d.id}"${aktiv === d.id ? ' aria-current="page"' : ""}><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[d.id]}</svg>${esc(d.navn)}</a>`).join("") + '<div class="gm-streg"></div>' });
+const hoved = (rod, aktiv = "") => glasMenu({ rod, aktiv, esc, mere: DELE(rod).map((d) => `<a class="gm-p" href="${esc(d.url)}" data-del="${d.id}"${aktiv === d.id ? ' aria-current="page"' : ""}><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[d.id]}</svg>${esc(d.navn)}</a>`).join("") });
 // Sidefoden: samme tekst og links som på resten af siden (sidefod i avis/byg.mjs); CVR og adresse skal kunne findes på alle sider
 const fod = (rod, aktiv = "") => `<footer class="fod"><p>Sagsvagt bygger på kommunernes offentlige dagsordener og referater. Læs altid den originale sag.</p>
 <nav aria-label="Om Sagsvagt">${[["om.html", "Om Sagsvagt"], ["priser.html", "Priser"], ...(ERHVERV_AABEN ? [["erhverv.html", "Erhverv"]] : []), ["boks.html", "Sæt Sagsvagt på din hjemmeside"], ["salgsbetingelser.html", "Salgsbetingelser"], ["privatliv.html", "Privatliv"]].map(([h, t]) => `<a href="${rod}${h}">${t}</a>`).join("")}</nav>

@@ -1087,7 +1087,7 @@ async function main() {
   // "Søg din gade": én side til alle gader i alle kommuner (avis/gader.mjs). Forslagene og sagerne bygges til sidst, når
   // kommunernes sager.json er skrevet.
   await writeFile(join(ROD, "gade.html"), side({
-    titel: "Søg din gade – Sagsvagt", beskrivelse: "Skriv din gade, og se de sager, politikerne har behandlet om den. Alle kommuner, vi læser, er med.", sti: "gade.html", rod: "", aktiv: "soeg",
+    titel: "Søg din gade – Sagsvagt", beskrivelse: "Skriv din gade, og se de sager, politikerne har behandlet om den. Alle kommuner, vi læser, er med.", sti: "gade.html", rod: "", aktiv: "gade",
     indhold: gadeIndhold({ foelg: foelgKnap("gaden", "København") }),
   }));
 

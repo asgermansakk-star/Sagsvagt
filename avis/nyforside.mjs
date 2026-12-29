@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { TEMA, TEMA_KNAP } from "./tema.mjs";
 import { IKONER } from "./ikoner.mjs";
 import { naarAaben } from "./erhverv-kontakt.mjs";
+import { AABNING } from "./aabning.mjs";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -56,6 +57,8 @@ export const IKON = {
   udvalg: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   mere: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   ned: '<path d="m6 9 6 6 6-6"/>',
+  juster: '<path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/>',
+  logud: '<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
 };
 // Appens egne ikoner til fanerne (avis/ikoner.mjs): a-avis, a-naer, a-foelger, a-profil og a-soeg
@@ -69,6 +72,10 @@ const GLASBUND_V = createHash("sha256").update(readFileSync(new URL("../assets/g
 // appens navne og ikoner (avis/ikoner.mjs). Profil åbner arket med det, der er ens eget. Undersiderne tænder den fane, de hører til (ids
 // nedenfor), og har "Tilbage" under bjælken. rod: sti til roden. aktiv: sidens id. k: kommunen (null = København). did(ids) giver data-id i
 // de fælles filer, hvor siden selv tænder sin fane (se side() i avis/byg.mjs). top: false på vagt.html, som har sit eget hoved.
+// Asger 29/12-2026: "for lang når man er logget ind. Det er for svært at se forskel på om man er logget ind eller ej." Derfor:
+//   logget ud: ingen Profil og intet ark. Bjælken har Nattilstand, Log ind og Skriv dig op, og Følger er væk (Møder på telefonen)
+//   logget ind: Følger og en rund knap med ens eget forbogstav. Arket er det samme på alle sider: en selv, Indstillinger, Nattilstand og Log ud
+// Mine sager, Gemte og Debat er faner under Følger. Høringer, udvalg og politikere er piller på Møder. Resten bor på Indstillinger (min/).
 // mere: ekstra punkter i arket.
 export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc = (x) => x, nat = true, top = true, mere = "" }) {
   const r = k ? `${rod}kommune/${k.slug}` : "";
@@ -77,21 +84,27 @@ export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc =
     [k ? `${r}/soeg.html` : `${rod}soeg.html`, "Søg", "a-soeg", k ? "k-soeg k-emne" : "soeg emne"]];
   const tændt = (ids) => ids.split(" ").includes(aktiv) ? ' aria-current="page"' : "";
   const fane = ([href, navn, ik, ids]) => `<a href="${href}"${did(ids)}${tændt(ids)}>${ikon(ik)}<span>${navn}</span></a>`;
+  // Forbogstavet og navnet sættes af scriptet under bjælken, før siden tegnes
+  const AV = '<span class="mig-av" data-hvem-av aria-hidden="true"></span>';
   const migKnap = (klasse, indre) => `<button class="${klasse}" type="button" data-mig aria-controls="mig" aria-expanded="false"${aktiv === "min" ? ' aria-current="page"' : ""}>${indre}</button>`;
   const m = (href, navn, ik, ekstra = "", klasse = "") => `<a class="gm-p${klasse}" href="${rod}${href}">${ikon(ik)}${navn}${ekstra ? `<small>${ekstra}</small>` : ""}</a>`;
   // Bjælken: Møder har sin egen plads her, så den fane lyser for møder, høringer, udvalg og politikere
-  const oeverst = [[faner[0][0], "Avisen", k ? "k-forside" : "forside avis ugen"], [faner[1][0], "Nær dig", faner[1][3]], [faner[2][0], "Følger", faner[2][3]],
-    [faner[3][0], "Søg", faner[3][3]], [k ? `${r}/moeder.html` : `${rod}moeder.html`, "Møder", k ? "k-moeder k-udvalg k-top k-partier k-hoeringer" : "moeder udvalg br partier hoeringer"]];
+  const moeder = [k ? `${r}/moeder.html` : `${rod}moeder.html`, "Møder", "moeder", k ? "k-moeder k-udvalg k-top k-partier k-hoeringer" : "moeder udvalg br partier hoeringer"];
+  const oeverst = [[faner[0][0], "Avisen", k ? "k-forside" : "forside avis ugen"], [faner[1][0], "Nær dig", faner[1][3]], [moeder[0], "Møder", moeder[3]], [faner[3][0], "Søg", faner[3][3]], [faner[2][0], "Følger", faner[2][3], "kun-ind"]];
   const bjaelke = `<header class="tm" id="tm"><div class="tm-ind">
   <a class="tm-logo" href="${rod || "./"}" aria-label="Sagsvagt, forsiden"><img class="tm-l" src="${rod}assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""><img class="tm-m" src="${rod}assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a>
-  <nav aria-label="Hovedmenu">${oeverst.map(([href, navn, ids]) => `<a href="${href}"${did(ids)}${tændt(ids)}>${navn}</a>`).join("")}</nav>
-  <a class="tm-op" href="${rod}vagt.html?fra=forside#tilmeld">Skriv dig op</a><a class="tm-log" href="${rod}min/">Log ind</a>
-  ${migKnap("tm-profil", `${ikon("a-profil")}<span>Profil</span>`)}
+  <nav aria-label="Hovedmenu">${oeverst.map(([href, navn, ids, kl]) => `<a${kl ? ` class="${kl}"` : ""} href="${href}"${did(ids)}${tændt(ids)}>${navn}</a>`).join("")}</nav>
+  ${nat ? `<button class="tm-nat" type="button" data-nat aria-label="Nattilstand" aria-pressed="false">${ikon("maane")}</button>` : ""}<a class="tm-log" href="${rod}min/">Log ind</a><a class="tm-op" href="${rod}vagt.html?fra=forside#tilmeld">Skriv dig op</a>
+  ${migKnap("tm-profil", `${AV}<span data-hvem-navn>Profil</span>`)}
 </div></header>
 <a class="tm-tilbage" id="tm-tilbage" href="${rod}index.html" hidden><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Tilbage</a>
 <script>/* Tilbage: findes på alle undersider. Kom man fra en side på Sagsvagt, går den dertil, hvor man slap; ellers til listen, siden hører til.
    Faner inde på siden (#partier) lægger trin i historikken; de tælles med i history.state, så ét tryk er nok. */
-(function(){try{document.getElementById("tm").classList.toggle("ude",!localStorage.getItem("sv-inde"))}catch(e){}
+(function(){try{document.getElementById("tm").classList.toggle("ude",!localStorage.getItem("sv-inde"))}catch(e){document.getElementById("tm").classList.add("ude")}
+/* Hvem er logget ind: navn og e-mail står i browseren (sv-hvem fra min/ og assets/konto.js; før 29/12-2026 kun i profilens kopi) */
+window.svHvem=function(){try{var h=JSON.parse(localStorage.getItem("sv-hvem")||"null");if(!h)for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sv-profil:")===0)h={m:k.slice(10),n:(JSON.parse(localStorage.getItem(k))||{}).navn||""}}
+h=h||{};var n=String(h.n||"").trim().split(" ")[0],b=(n||h.m||"").charAt(0).toUpperCase(),s=function(q,t){document.querySelectorAll(q).forEach(function(e){e.textContent=t})};
+document.querySelectorAll("[data-hvem-av]").forEach(function(e){if(b)e.textContent=b;e.classList.toggle("tom",!b)});s("[data-hvem-navn]",n||"Profil");s("[data-hvem-mail]",h.m||"")}catch(e){}};svHvem();
 var t=document.getElementById("tm-tilbage"),p=location.pathname.replace(/\\.html$/,"").replace(/\\/index$/,"/"),rod=${JSON.stringify(rod || "./")};
 if(/^\\/(gade|soeg|moeder|min\\/)?$/.test(p))return; /* fanerne selv */
 var m=p.match(/^\\/(emne|sted|bydel|udvalg|politikere|folketinget|region)\\/./);t.href=rod+(m?m[1]+"/":/^\\/(hoeringer|partier|udvalg\\/)$/.test(p)?"moeder.html":/^\\/(emne|sted|bydel)\\/$|^\\/kort$/.test(p)?"soeg.html":"index.html");t.hidden=false;
@@ -104,40 +117,40 @@ t.addEventListener("click",function(e){if(hjemme&&history.length>1+n()&&!e.metaK
   return `<link rel="stylesheet" href="${rod}assets/glasbund.css?v=${GLASBUND_V}">
 ${top ? bjaelke : ""}<div class="gm-bund">
   <nav class="gm-faner" aria-label="Faner">
-    ${faner.slice(0, 3).map(fane).join("\n    ")}
-    ${migKnap("gm-menu", `${ikon("a-profil")}<span>Profil</span>`)}
+    ${faner.slice(0, 2).map(fane).join("\n    ")}
+    ${fane(faner[2]).replace("<a ", '<a class="kun-ind" ')}
+    ${fane(moeder).replace("<a ", '<a class="kun-ud" ')}
+    ${migKnap("gm-menu kun-ind", `${AV}<span>Profil</span>`)}
     ${fane(faner[3])}
   </nav>
 </div>
+<script>/* Logget ud er der fire faner: Møder i stedet for Følger og Profil. Møder lyser så selv, og ikke også Avisen */
+(function(){var g=document.querySelector(".gm-faner"),u=!0;try{u=!localStorage.getItem("sv-inde")}catch(e){}g.classList.toggle("ude",u);
+if(u)document.addEventListener("DOMContentLoaded",function(){var m=g.querySelector(".kun-ud[aria-current]");if(m)g.firstElementChild.removeAttribute("aria-current")});if(window.svHvem)svHvem()})();</script>
 <aside class="gm-mig" id="mig" aria-label="Profil" hidden>
-  <!-- Kommune: ens logget ind og ud. Alle kan læse alle kommuners avis; oversigten (kommune/) viser dine kommuner øverst.
-       At følge flere kommuner sker stadig i Min avis (Plus og Pro) (Asger 14/12-2026: lettere at vælge kommune) -->
-  ${m("min/#forside", "Min avis", "konto", "", " mig-ind")}
-  ${m("min/#sager", "Mine sager", "liste", "Følger", " mig-ind")}
-  ${m("min/#gemte", "Gemte", "stjerne", "", " mig-ind")}
-  ${m("min/#debat", "Debat", "debat", "", " mig-ind")}
-  ${m("min/#mandagsmail", "Mandagsmail og indstillinger", "mail", "", " mig-ind")}
-  ${m("min/", "Log ind", "konto", "", " mig-ud")}
-  ${m("vagt.html?fra=menu#tilmeld", "Skriv dig op", "mail", "", " mig-ud")}
+  <a class="mig-hvem" href="${rod}min/#forside">${AV}<span><b data-hvem-navn>Min avis</b><small data-hvem-mail></small></span></a>
   <div class="gm-streg"></div>
-  ${m(k ? `kommune/${k.slug}/moeder.html` : "moeder.html", "Møder", "moeder")}
-  ${m(k ? `kommune/${k.slug}/hoeringer.html` : "hoeringer.html", "Høringer", "hoeringer")}
-  ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`)}
-  ${m("politikere/", "Politikere", "udvalg")}${nat ? `
-  <button class="gm-p" id="nat" type="button" aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
+  ${m(k ? `kommune/${k.slug}/moeder.html` : "moeder.html", "Møder", "moeder", "", " mig-mob")}
+  ${m("min/#indstillinger", "Indstillinger", "juster")}${AABNING.aabne === "alle" || AABNING.aabne.length > 1 ? `
+  ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`)}` : ""}${nat ? `
+  <button class="gm-p" id="nat" type="button" data-nat aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
+  ${mere}<button class="gm-p" id="logud" type="button">${ikon("logud")}Log ud</button>
   <div class="gm-streg"></div>
-  ${mere}<p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}privatliv.html">Privatliv</a></p>
+  <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}privatliv.html">Privatliv</a></p>
 </aside>
 <div class="gm-slor" aria-hidden="true"></div>
 <script>/* Profil: arket åbner fra fanen (telefon) eller panelet (computer) og lukker ved klik udenfor, på et link eller med Escape.
    Siden er lys, indtil man selv vælger Nattilstand; valget huskes i sv-tema (avis/tema.mjs). */
 (function(){var r=document.documentElement,a=document.getElementById("mig"),k=document.querySelectorAll("[data-mig]"),sid=null;if(!a)return;
-var ude=!0;try{ude=!localStorage.getItem("sv-inde")}catch(e){}a.classList.toggle("ude",ude);
+if(window.svHvem)svHvem();
 function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b){b.setAttribute("aria-expanded",o)});if(o){sid=f;var l=[].find.call(a.querySelectorAll("a,button"),function(x){return x.getClientRects().length});l&&l.focus({preventScroll:true})}else if(sid){sid.focus({preventScroll:true});sid=null}}
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});a.luk=function(){sid=null;s(false)};
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-var n=document.getElementById("nat");if(n){${TEMA_KNAP}}
+document.querySelectorAll("[data-nat]").forEach(function(n){${TEMA_KNAP}});
+/* Log ud: browseren glemmer det med det samme, så menuen skifter, også hvis nettet er væk */
+var ud=document.getElementById("logud");if(ud)ud.onclick=function(){try{localStorage.removeItem("sv-inde");localStorage.removeItem("sv-hvem");sessionStorage.removeItem("sv-konto")}catch(e){}
+fetch(${JSON.stringify(rod || "./")}+"api/logud.php",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-Sagsvagt":"api"},body:"{}"}).catch(function(){}).then(function(){location.href=${JSON.stringify(rod || "./")}+"index.html"})};
 /* Min avis er både Følger (#sager og #gemte) og Profil (resten): tænd den, der passer */
 if(/^\\/min\\/(index(\\.html)?)?$/.test(location.pathname)){var f=function(){var x=/^#(sager|gemte)/.test(location.hash);document.querySelectorAll('.tm nav a[href*="#sager"],.gm-faner a[href*="#sager"]').forEach(function(e){x?e.setAttribute("aria-current","page"):e.removeAttribute("aria-current")});k.forEach(function(e){x?e.removeAttribute("aria-current"):e.setAttribute("aria-current","page")})};f();addEventListener("hashchange",f)}})();</script>
 `;

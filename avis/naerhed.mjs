@@ -1,4 +1,4 @@
-// Nær dig: det, der sker omkring en adresse i København, til radaren under "Mine sager" i Min avis.
+// Nær dig: det, der sker omkring en adresse i København, til Nær dig (assets/naer.js og appen).
 // Skriver assets/naerhed.json med tre slags punkter, hver med koordinater:
 //   1. Byggesager: Klima-, Miljø- og Teknikudvalgets "Oversigt over naboorienteringer og lokalplandispensationer"
 //      (bilag til næsten hvert møde, hentet via data/kk.json). Én post pr. sagsnummer med adresse, lokalplan, indhold og frist.

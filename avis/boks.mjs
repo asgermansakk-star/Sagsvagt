@@ -115,7 +115,19 @@ export async function bygBokse({ sager, udvalg, lokal, prUdvalg, prEmne }, h) {
     titel: "Sæt Sagsvagt på din hjemmeside – Sagsvagt",
     beskrivelse: "Vis de nyeste sager fra din bydel, dit udvalg eller dit emne på din egen hjemmeside. Gratis, og den opdaterer sig selv.",
     sti: "boks.html", rod: "", aktiv: "boks",
-    indhold: `<div class="wrap"><div class="listing boks-side">
+    indhold: `<style>
+  .boks-gitter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 40px; align-items: start; margin-top: 28px; }
+  .boks-valg { display: grid; gap: 8px; }
+  .boks-valg label { font-size: .8125rem; font-weight: 700; margin-top: 12px; }
+  .boks-valg label:first-child { margin-top: 0; }
+  .boks-valg select, .boks-valg textarea { font: inherit; font-size: 1rem; width: 100%; }
+  .boks-valg textarea { font: 500 .8125rem/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
+  .boks-valg .btn { justify-self: start; margin-top: 12px; }
+  .boks-note { font-size: .8125rem; color: var(--muted); margin: 6px 0 0; }
+  .boks-vis iframe { width: 100%; height: 580px; border: 0; display: block; margin-top: 8px; }
+  @media (max-width: 860px) { .boks-gitter { grid-template-columns: 1fr; } }
+</style>
+<div class="wrap"><div class="listing boks-side">
   <h1>Sæt Sagsvagt på din hjemmeside</h1>
   <div class="boks-gitter">
     <form class="boks-valg" onsubmit="return false">
@@ -134,18 +146,6 @@ export async function bygBokse({ sager, udvalg, lokal, prUdvalg, prEmne }, h) {
     <div class="boks-vis"><p class="boks-note">Sådan ser den ud</p><iframe id="bv-vis" title="Eksempel på boksen" loading="lazy"></iframe></div>
   </div>
 </div></div>
-<style>
-  .boks-gitter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 40px; align-items: start; margin-top: 28px; }
-  .boks-valg { display: grid; gap: 8px; }
-  .boks-valg label { font-size: .8125rem; font-weight: 700; margin-top: 12px; }
-  .boks-valg label:first-child { margin-top: 0; }
-  .boks-valg select, .boks-valg textarea { font: inherit; font-size: 1rem; width: 100%; }
-  .boks-valg textarea { font: 500 .8125rem/1.5 ui-monospace, Consolas, monospace; resize: vertical; }
-  .boks-valg .btn { justify-self: start; margin-top: 12px; }
-  .boks-note { font-size: .8125rem; color: var(--muted); margin: 6px 0 0; }
-  .boks-vis iframe { width: 100%; border: 0; display: block; margin-top: 8px; }
-  @media (max-width: 860px) { .boks-gitter { grid-template-columns: 1fr; } }
-</style>
 <script>
 (function () {
   // Boksen viser selv så mange sager, der er plads til i den valgte højde

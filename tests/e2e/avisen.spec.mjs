@@ -68,7 +68,7 @@ test("logget ind er forsiden selve avisen, og den samme menu står også på avi
   if (info.project.name === "computer") {
     await expect(page.locator(".tm nav")).toBeVisible();
     await expect(page.locator(".tm nav a[aria-current]")).toHaveText("Søg");
-    await expect(page.locator(".tm-profil")).toHaveText("Profil");
+    await expect(page.locator(".tm-profil")).toBeVisible();
   } else await expect(page.locator(".tm nav")).toBeHidden();
   await expect(page.locator("header.masthead, aside.gm")).toHaveCount(0);
 });
@@ -213,49 +213,85 @@ test("forsidens menu har de samme faner som avisen, og på telefonen står de ku
   await expect(page.locator("header nav[aria-label=Hovedmenu] a")).toHaveText(["Avisen", "Nær dig", "Søg"]);
   await page.setViewportSize({ width: 375, height: 800 });
   await expect(page.locator("header nav[aria-label=Hovedmenu]")).toBeHidden();
-  await expect(page.locator(".gm-faner")).toBeVisible();
+  await expect(page.locator(".gm-faner > :visible")).toHaveText(["Avisen", "Nær dig", "Møder", "Søg"]);
 });
 
-// Én menu (Asger 7/12-2026): de samme fire faner logget ind og ud; Mig åbner et ark med det, der er ens eget
-test("sagsvagt.dk's forside har appens fem faner på telefonen, og Profil har Log ind og Skriv dig op (uden login)", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobil", "glasbjælken står kun på telefonen");
-  await page.goto(TILMELD);
-  await expect(page.locator(".gm-faner > *")).toHaveText(["Avisen", "Nær dig", "Følger", "Profil", "Søg"]);
-  await page.locator(".gm-faner [data-mig]").click();
-  await expect(page.locator("#mig")).toBeVisible();
-  await expect(page.locator("#mig a", { hasText: "Log ind" })).toBeVisible();
-  await expect(page.locator("#mig a", { hasText: "Skriv dig op" })).toBeVisible();
-  await expect(page.locator("#mig a", { hasText: "Mine sager" })).toBeHidden();
-  // Fokus flytter ind i arket (første synlige link), og forsiden har ingen nattilstand, så knappen er der ikke
-  await expect(page.locator("#mig a", { hasText: "Log ind" })).toBeFocused();
-  await expect(page.locator("#mig #nat")).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#mig")).toBeHidden();
-});
-
-for (const inde of [false, true]) test(`avisens sider har én menu med appens fem faner (${inde ? "logget ind" : "uden login"})`, async ({ page }, info) => {
+// Man skal kunne se, om man er logget ind (Asger 29/12-2026: "De er ikke ens, og for lang når man er logget ind. Det er for svært at se
+// forskel på om man er logget ind eller ej."). Logget ud: Log ind og en mørk Skriv dig op, intet ark. Logget ind: ens forbogstav og et kort ark
+const KARLA = { email: "karla@example.test", bekraeftet: true, admin: false, pakke: "gratis", mails: { mandag: true, andre: false }, tilmelding: { kommuner: "København", emner: "" }, profil: { navn: "Karla Test", emner: ["trafik"], ord: [], bydel: "", gemte: [], velkommen: true } };
+test("logget ud har menuen Log ind og Skriv dig op, men hverken Følger, Profil eller ark (uden login)", async ({ page }, info) => {
+  const pc = info.project.name === "computer";
+  for (const s of ["/moeder.html", "/index.html", "/emne/trafik.html", "/kommunekassen.html"]) {
+    await page.goto(s);
+    await expect(page.locator(pc ? ".tm nav a:visible" : ".gm-faner > :visible"), s).toHaveText(["Avisen", "Nær dig", "Møder", "Søg"]);
+    await expect(page.locator(".tm-log"), s).toBeVisible(); await expect(page.locator(".tm-op"), s).toBeVisible();
+    await expect(page.locator("[data-mig]:visible"), s).toHaveCount(0); await expect(page.locator("#mig"), s).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), s).toBeLessThanOrEqual(0);
+  }
+  // På Møder lyser kun Møder, også på telefonen
   await page.goto("/moeder.html");
-  if (inde) { await page.evaluate(() => localStorage.setItem("sv-inde", "1")); await page.reload(); }
-  await expect(page.locator(".tabbar, .bundmenu, .mh-nav")).toHaveCount(0);
-  const faner = info.project.name === "computer" ? page.locator(".tm nav a, .tm-profil") : page.locator(".gm-faner > *");
-  const pc = info.project.name === "computer", profil = faner.nth(pc ? 5 : 3);
-  await expect(faner).toHaveText(pc ? ["Avisen", "Nær dig", "Følger", "Søg", "Møder", "Profil"] : ["Avisen", "Nær dig", "Følger", "Profil", "Søg"]); // på computeren har Møder sin egen plads; på telefonen står de under Profil
-  await expect(faner.nth(pc ? 4 : 0)).toHaveAttribute("aria-current", "page"); // på telefonen hører møder, udvalg og høringer til Avisen
-  await expect(page.locator(pc ? ".gm-bund" : ".tm nav")).toBeHidden();
-  // Udvalg, politikerne og høringer ligger på siden Møder
+  await expect(page.locator((pc ? ".tm nav" : ".gm-faner") + ' [aria-current="page"]:visible')).toHaveText("Møder");
+  // Nattilstand kan vælges uden konto og huskes
+  if (!pc) await page.setViewportSize({ width: 412, height: 839 });
+  await page.locator(".tm-nat").click(); await expect(page.locator("html")).toHaveAttribute("data-tema", "nat"); await expect(page.locator(".tm-nat")).toHaveAttribute("aria-pressed", "true");
+  await page.reload(); await expect(page.locator("html")).toHaveAttribute("data-tema", "nat");
+  // De to knapper kan være der på den smalleste telefon
+  await page.setViewportSize({ width: 320, height: 640 }); await expect(page.locator(".tm-log")).toBeVisible(); await expect(page.locator(".tm-op")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test("logget ind er arket kort og ens på alle sider, og det viser, hvem man er", async ({ page }, info) => {
+  const pc = info.project.name === "computer"; let foerste = null;
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ json: KARLA }));
+  for (const s of ["/min/", "/index.html", "/moeder.html", "/emne/trafik.html", "/kommunekassen.html", "/min/#sager"]) {
+    await page.goto(s); const profil = page.locator("[data-mig]:visible");
+    await expect(profil, s).toHaveCount(1); await expect(profil.locator(".mig-av"), s).toHaveText("K"); if (pc) await expect(profil.locator("[data-hvem-navn]"), s).toHaveText("Karla");
+    await expect(page.locator(".tm-log"), s).toBeHidden(); await expect(page.locator(".tm-op"), s).toBeHidden();
+    await expect(page.locator(pc ? ".tm nav a:visible" : ".gm-faner > a:visible"), s).toHaveText(pc ? ["Avisen", "Nær dig", "Møder", "Søg", "Følger"] : ["Avisen", "Nær dig", "Følger", "Søg"]);
+    await profil.click(); await expect(profil, s).toHaveAttribute("aria-expanded", "true"); await expect(page.locator(".mig-hvem"), s).toBeFocused();
+    const ark = await page.locator("#mig .mig-hvem b, #mig .mig-hvem small, #mig .gm-p:visible, #mig .mig-fod a").allTextContents();
+    expect(ark, s).toEqual(["Karla", "karla@example.test", ...(pc ? [] : ["Møder"]), "Indstillinger", "Nattilstand", "Log ud", "Om Sagsvagt", "Priser", ...(ERHVERV ? ["Erhverv"] : []), "Privatliv"]);
+    expect(await page.locator("#mig").evaluate((e) => e.scrollHeight - e.clientHeight), `${s}: hele arket kan ses uden at rulle`).toBeLessThanOrEqual(1);
+    const b = await page.locator("#mig").boundingBox(); foerste ||= b; expect(Math.abs(b.height - foerste.height), s).toBeLessThanOrEqual(1);
+    await page.keyboard.press("Escape"); await expect(page.locator("#mig"), s).toBeHidden();
+  }
+  // Log ud virker fra alle sider, og menuen skifter
+  await page.goto("/moeder.html"); let kald = 0; await page.route("**/api/logud.php", (r) => { kald++; return r.fulfill({ json: { ok: true } }); });
+  await page.locator("[data-mig]:visible").click(); const inde = await page.evaluate(() => localStorage.getItem("sv-inde")); expect(inde).toBe("1");
+  await page.locator("#logud").click(); await expect(page).toHaveURL(/\/index\.html$/); expect(kald).toBe(1);
+});
+
+test("Høringer, udvalg og politikere står på Møder, og Søg har emner, kort og steder (uden login)", async ({ page }) => {
+  await page.goto("/moeder.html");
   for (const n of ["Udvalg", "Politikerne", "Høringer"]) await expect(page.locator(".mo-vaelg a", { hasText: n }).first()).toBeVisible();
-  // Profil: logget ind står ens egne sider, logget ud Log ind
-  await profil.click();
-  await expect(page.locator("#mig")).toBeVisible();
-  await expect(profil).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#mig a", { hasText: inde ? "Mine sager" : "Log ind" })).toBeVisible();
-  await expect(page.locator("#mig a", { hasText: inde ? "Min avis" : "Log ind" })).toBeFocused();
-  for (const n of ["Møder", "Høringer"]) await expect(page.locator("#mig a", { hasText: n })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#mig")).toBeHidden();
-  // Søg har emner, kort og steder som piller
   await page.goto("/soeg.html");
   for (const n of ["Emner", "Kort", "Steder", "Bydele"]) await expect(page.locator(".find-veje a", { hasText: n })).toBeVisible();
+});
+
+test("Indstillinger samler profilen, mandagsmailen, beskeder, lyde og feedback", async ({ page }) => {
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ json: KARLA }));
+  await page.goto("/min/"); await page.locator("[data-mig]:visible").click(); await page.locator("#mig a", { hasText: "Indstillinger" }).click();
+  await expect(page).toHaveURL(/\/min\/#indstillinger$/); await expect(page.locator("h1:visible")).toHaveText("Indstillinger");
+  for (const n of ["Din mandagsmail", "Få besked om nye sager", "Slå lyde fra", "Giv feedback"]) await expect(page.locator(".indst-l > *", { hasText: n })).toBeVisible();
+  await expect(page.locator("#p-navn")).toHaveValue("Karla Test"); await expect(page.locator("#adr-panel")).toBeVisible();
+  await page.goto("/min/"); await page.locator("#tilpas").click(); await expect(page).toHaveURL(/#indstillinger$/); await expect(page.locator("#panel")).toBeVisible();
+});
+
+test("Nær dig viser det nærmeste først ud fra adressen, og radaren under Mine sager er væk", async ({ page }) => {
+  const med = (adresse) => page.route("**/api/mig.php*", (r) => r.fulfill({ json: { ...KARLA, profil: { ...KARLA.profil, adresse } } }));
+  await med({ tekst: "Islands Brygge 20, 2300 København S", lat: 55.6655, lon: 12.5745, radius: 1000 });
+  await page.goto("/gade.html"); await expect(page.locator("#naer-h")).toHaveText("Nær Islands Brygge 20");
+  await expect(page.locator('header nav a[aria-current="page"]')).toHaveText("Nær dig");
+  const m = (await page.locator("#naer .kicker").allTextContents()).map((t) => { const [, tal, e] = t.match(/, ([\d,]+)\s(m|km)$/); return parseFloat(tal.replace(",", ".")) * (e === "km" ? 1000 : 1); });
+  expect(m.length).toBeGreaterThan(0); expect(m).toEqual([...m].sort((a, b) => a - b)); expect(Math.max(...m)).toBeLessThanOrEqual(1000);
+  await page.goto("/min/#sager"); await expect(page.locator("h1:visible")).toHaveText("Mine sager"); await expect(page.locator("#radar, .radar")).toHaveCount(0);
+  await page.unroute("**/api/mig.php*"); await med(null); await page.goto("/gade.html"); await expect(page.locator(".naer-tilfoej")).toHaveAttribute("href", "min/#indstillinger");
+});
+
+test("sager fra Folketinget og regionen uden billede viser intet knækket billede", async ({ page }) => {
+  await page.route("**/api/mig.php*", (r) => r.fulfill({ json: { ...KARLA, profil: { ...KARLA.profil, emner: ["trafik", "klima", "byggeri", "budget"] } } }));
+  await page.goto("/min/"); await expect(page.locator("#niveauer article").first()).toBeVisible();
+  await expect(page.locator('#niveauer img[src=""], #avis img[src=""]')).toHaveCount(0);
 });
 
 test("menuen øverst bliver stående, når man ruller, og Profil åbner arket lige under den", async ({ page }, info) => {
@@ -340,28 +376,6 @@ test("tilmeldingen åbner som dialog fra forsidens knap (uden login)", async ({ 
   await expect(page.locator("#tilmeld #fornavn")).toBeVisible();
 });
 
-// Radaren lå 22/11-2026 oven på bundmenuen på telefonen. Testbrugeren er opdigtet, og kortet svarer ikke.
-test("radaren i Min avis ligger under bundmenuen på telefonen", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobil", "bundmenuen findes kun på telefonen");
-  const profil = { navn: "Test", emner: ["trafik", "klima"], ord: [], bydel: "", gemte: [], velkommen: true, adresse: { tekst: "Testvej 1", lat: 55.63, lon: 12.579, bydel: "", radius: 2000 } };
-  await page.route("**/api/mig.php*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ email: "test@example.com", profil, admin: false }) }));
-  await page.goto("/min/#sager");
-  const skaerm = page.locator(".radar-skaerm");
-  await expect(skaerm).toBeVisible();
-  // Rul, så midten af radaren er bag bundmenuen
-  await skaerm.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY + e.clientHeight / 2 - innerHeight + 40));
-  const daekket = await page.evaluate(() => {
-    // Bundmenuen er den fælles glasbjælke fra glaspanelet (assets/glasbund.css)
-    const n = document.querySelector(".gm-faner").getBoundingClientRect(), ramt = [];
-    for (let x = n.left + 16; x < n.right - 16; x += 12) for (let y = n.top + 8; y < Math.min(n.bottom, innerHeight) - 8; y += 12) {
-      const e = document.elementFromPoint(x, y);
-      if (!e?.closest(".gm-faner")) ramt.push(e?.className?.baseVal ?? e?.className ?? "intet");
-    }
-    return ramt;
-  });
-  expect(daekket).toEqual([]);
-});
-
 // Samtykket til mails (22/11-2026): ét valgfrit flueben, der aldrig er sat på forhånd, og ingen kobling til Sæt Dagsordenen
 for (const ja of [true, false]) test(`tilmeldingen sender samtykket, når fluebenet ${ja ? "er sat" : "ikke er sat"}`, async ({ page }) => {
   let sendt;
@@ -423,10 +437,11 @@ test("Plus kan let tilføje flere kommuner", async ({ page }) => {
   // Kun første gang
   await page.reload();
   await expect(page.locator("#ed-h")).not.toBeEmpty();
-  await expect(panel).toBeHidden();
+  await page.goto("/min/"); // kommunevalget står på Indstillinger og åbner ikke af sig selv igen
+  await expect(page.locator("#ed-h")).toBeVisible(); await expect(panel).toBeHidden();
   await knap.click({ force: true }); // aria-disabled: Playwright venter ellers på, at knappen bliver aktiv
   await expect(panel).toBeVisible();
-  await expect(page).toHaveURL(/\/min\/$/);
+  await expect(page).toHaveURL(/\/min\/#indstillinger$/);
   // Direkte link
   await page.goto("/min/#kommuner");
   await expect(panel).toBeVisible();
@@ -473,7 +488,7 @@ test("Gratis kan let komme til en anden kommunes avis", async ({ page }) => {
   await expect(page.locator("#vis-k")).toContainText("København");
   await expect(page.locator("#vis-k-valg option")).toHaveText(["København", "Andre kommuner …"]);
   await page.goto("/index.html");
-  await expect(page.locator('#mig a[href$="kommune/"]')).toHaveCount(1);
+  await expect(page.locator('#mig a[href$="kommune/"]')).toHaveCount(LUKKET ? 0 : 1); // er kun København åben, er der intet at skifte til
   await expect(page.locator('#mig a[href^="mailto:"]')).toHaveCount(0);
 });
 
@@ -845,11 +860,11 @@ test("vejene og menuen følger profil.dele: alle uden login, ingen uden valg, ku
     await page.goto(NY);
     await page.waitForLoadState("networkidle");
     const veje = await page.locator(".veje [data-del]:visible").evaluateAll((l) => l.map((a) => a.dataset.del));
-    await page.locator("[data-mig]:visible").click();
+    if (svar) await page.locator("[data-mig]:visible").click(); // logget ud er der intet ark
     const menu = await page.locator("#mig [data-del]:visible").evaluateAll((l) => l.map((a) => a.dataset.del));
     await ctx.close(); return { veje, menu };
   };
-  expect(await vis(null)).toEqual({ veje: DELE, menu: DELE });
+  expect(await vis(null)).toEqual({ veje: DELE, menu: [] });
   expect(await vis({ email: "a@example.test", profil: { navn: "A" }, admin: false })).toEqual({ veje: [], menu: [] });
   if (ERHVERV) expect(await vis({ email: "b@example.test", profil: { navn: "B", dele: ["erhverv"] }, admin: false })).toEqual({ veje: ["erhverv"], menu: ["erhverv"] });
 });

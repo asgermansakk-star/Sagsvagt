@@ -159,17 +159,17 @@ function pakke_mails(array $b, string $nu, string $ny, string $kommuner, string 
           . ($skift && !$fristLoeber ? "Det, du har betalt for {$F['navn']}, gælder resten af perioden, og {$P['pris']} kr. trækkes fra næste betalingsdag." : "Første gang trækkes beløbet " . pakke_dato($foersteTraek) . ", når fortrydelsesfristen er udløbet, og derefter hver måned.")
         : ($skift ? "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail fra næste faktura." : "Du får en faktura på {$P['pris']} kr. pr. måned inkl. moms på mail.");
     // Fortrydelsesretten nævnes kun, mens den løber (ved et skift er det den fra den første bestilling)
-    $fortryd = $fristLoeber ? "\n\nDu har 14 dages fortrydelsesret. Fortryder du senest " . pakke_dato($fristTil) . ", betaler du ingenting: tryk Opsig under Tilpas i Min avis, eller svar på denne mail." : '';
+    $fortryd = $fristLoeber ? "\n\nDu har 14 dages fortrydelsesret. Fortryder du senest " . pakke_dato($fristTil) . ", betaler du ingenting: tryk Opsig under Indstillinger, eller svar på denne mail." : '';
     [$html, $tekst] = $fortrudt
-        ? mail_skabelon('Du har fortrudt ' . $F['navn'], "Du har fortrudt inden for de 14 dage, så du betaler ingenting. Du følger nu {$kommuner} gratis.\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
+        ? mail_skabelon('Du har fortrudt ' . $F['navn'], "Du har fortrudt inden for de 14 dage, så du betaler ingenting. Du følger nu {$kommuner} gratis.\n\nVil du have flere kommuner igen, kan du bestille under Indstillinger.",
             'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har fortrudt {$F['navn']} på Sagsvagt.")
         : ($ny === 'gratis' && $slut
-        ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du har {$F['navn']} til og med " . pakke_dato($slut) . ", fordi den periode er betalt. Derefter følger du {$kommuner} gratis. " . ($kort ? 'Vi har stoppet din betalingsaftale, så der trækkes ikke flere penge.' : 'Du får ikke flere fakturaer.') . "\n\nFortryder du opsigelsen, kan du fortsætte {$F['navn']} under Tilpas i Min avis.",
+        ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du har {$F['navn']} til og med " . pakke_dato($slut) . ", fordi den periode er betalt. Derefter følger du {$kommuner} gratis. " . ($kort ? 'Vi har stoppet din betalingsaftale, så der trækkes ikke flere penge.' : 'Du får ikke flere fakturaer.') . "\n\nFortryder du opsigelsen, kan du fortsætte {$F['navn']} under Indstillinger.",
             'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har opsagt {$F['navn']} på Sagsvagt.")
         : ($ny === 'gratis'
-        ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du følger nu {$kommuner} gratis. " . ($kort ? 'Vi har stoppet din betalingsaftale, så der trækkes ikke flere penge.' : 'Du betaler ikke mere fra næste måned.') . "\n\nVil du have flere kommuner igen, kan du bestille under Tilpas i Min avis.",
+        ? mail_skabelon('Du har opsagt ' . $F['navn'], "Du følger nu {$kommuner} gratis. " . ($kort ? 'Vi har stoppet din betalingsaftale, så der trækkes ikke flere penge.' : 'Du betaler ikke mere fra næste måned.') . "\n\nVil du have flere kommuner igen, kan du bestille under Indstillinger.",
             'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har opsagt {$F['navn']} på Sagsvagt.")
-        : mail_skabelon('Tak for din bestilling', "Du har nu Sagsvagt {$P['navn']} med {$kommuner}. $betaling\n\nDu kan skifte kommuner og opsige når som helst under Tilpas i Min avis.$fortryd",
+        : mail_skabelon('Tak for din bestilling', "Du har nu Sagsvagt {$P['navn']} med {$kommuner}. $betaling\n\nDu kan skifte kommuner og opsige når som helst under Indstillinger.$fortryd",
             'Vælg dine kommuner', $K['site_url'] . 'min/#kommuner', "Du får denne mail, fordi du har bestilt {$P['navn']} på Sagsvagt.")));
     @send_mail($b['email'], $fortrudt ? "Du har fortrudt Sagsvagt {$F['navn']}" : ($ny === 'gratis' ? "Du har opsagt Sagsvagt {$F['navn']}" : "Tak for din bestilling af Sagsvagt {$P['navn']}"), $html, $tekst);
 }

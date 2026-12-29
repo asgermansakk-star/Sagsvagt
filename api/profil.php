@@ -20,7 +20,7 @@ $profil = [
     // Kommunerne gemmes ikke her: de står i tilmeldingen og ændres kun af redaktionen (Plus og Pro, se priser.html).
     // Profilikonet (id i Min avis): kun bogstaver, tal og bindestreg
     'ikon' => substr(preg_replace('/[^a-z0-9-]/', '', (string)($d['ikon'] ?? '')), 0, 20),
-    // Adressen til radaren under Mine sager (fundet med api/adresse.php). Kun en adresse i Danmark; ellers ingen.
+    // Adressen til Nær dig (assets/naer.js og appen) (fundet med api/adresse.php). Kun en adresse i Danmark; ellers ingen.
     'adresse' => (function ($a) {
         if (!is_array($a)) return null;
         $lat = (float)($a['lat'] ?? 0); $lon = (float)($a['lon'] ?? 0); $tekst = mb_substr(trim((string)($a['tekst'] ?? '')), 0, 120);

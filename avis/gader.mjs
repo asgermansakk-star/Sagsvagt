@@ -155,11 +155,13 @@ export const gadeIndhold = ({ foelg }) => `<div class="wrap"><div class="listing
   <form class="soeg-felt gade-felt" data-gadesoeg data-rod="" data-kbh="index.html" role="search" novalidate><div class="gade-rad"><input id="gade-q" type="text" placeholder="Gade, by eller emne" aria-label="Gade, by, kommune eller emne" enterkeyhint="search" autocapitalize="words"><button type="submit">Find</button></div></form>
   <div class="gade-top"><p class="gade-antal" id="gade-antal" role="status"></p><div class="gade-foelg" id="gade-foelg" hidden>${foelg}<button class="foelg-knap" id="gade-foelg-inde" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span></span></button></div></div>
   <div id="gade-sager"></div>
+  <section class="naer" id="naer" aria-label="Nær dig" hidden></section>
   <section class="gade-flere" id="gade-flere" aria-labelledby="gade-flere-h" hidden><h2 class="rubrik" id="gade-flere-h"></h2><ul class="gade-chips" id="gade-flere-l"></ul></section>
 </div></div>
 <link rel="stylesheet" href="assets/gadesoeg.css">
 <script src="assets/gadesoeg.js"></script>
-<script src="assets/gade.js"></script>`;
+<script src="assets/gade.js"></script>
+<script src="assets/naer.js"></script>`;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const t = Date.now(), r = await bygGader(join(import.meta.dirname, ".."));

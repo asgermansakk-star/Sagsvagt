@@ -52,6 +52,7 @@ const STIL = `
 .a-sager+.em-hoer{margin-top:0}.em-flere summary{list-style:none;margin-top:10px}.em-flere summary::-webkit-details-marker{display:none}.em-flere[open] summary{display:none}.em-flere[open] .a-sager{border-top:1px solid var(--streg)}
 /* På emnets egen side siger emnet over hver sag ikke noget nyt */
 .em-ens .a-sag .a-emne{display:none}.em-andre{padding-top:56px}.em-piller{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}.em-raekker{padding-top:20px}.em-gruppe{padding-top:34px}.em-gruppe .em-flere .em-piller{padding-top:8px}
+/* før siden tegnes, så den ikke hopper, når knappen tages væk (inde herunder) */.inde .em-mail{display:none!important}
 @media(hover:hover){.em-hoer a:hover .a-raekke,.em-kort .em-op:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}}
 @media(min-width:900px){.em{padding-top:20px}.em-kort{padding:32px 36px 36px}.em-to.to{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;padding-top:48px}.em-to.to>div+div{margin-top:-8px}.em-to:not(.to){max-width:720px}.em-raekker .a-raekker{columns:2;column-gap:72px}.em-raekker .a-raekker>li{break-inside:avoid;border-top:1px solid var(--streg)}}`;
 
@@ -60,7 +61,7 @@ export const hovedet = ({ titel, beskrivelse, sti, jsonld, rod = "../", stil = "
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titel)}</title><meta name="description" content="${esc(beskrivelse)}">
 <link rel="canonical" href="${SITE}${sti}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(beskrivelse)}"><meta property="og:url" content="${SITE}${sti}"><meta property="og:image" content="${SITE}assets/og-billede.jpg"><meta property="og:locale" content="da_DK">
-${TEMA}
+${TEMA}<script>try{localStorage.getItem("sv-inde")&&document.documentElement.classList.add("inde")}catch(e){}</script>
 <link rel="icon" href="${rod}assets/landing/maerke.svg"><link rel="stylesheet" href="${rod}assets/app.css"><style>${STIL}${stil}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>

@@ -17,7 +17,7 @@ test("alle avisens sider har den samme menu på det samme sted, og logoet fører
     await page.goto(s); await expect(page.locator("header.tm"), s).toHaveCount(1); await expect(page.locator(".tm-logo"), s).toBeVisible();
     const m = await page.evaluate(() => { const r = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && b.width ? [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)] : null; };
       return { logo: r(".tm-logo img.tm-l"), menu: [...document.querySelectorAll(".tm nav a")].map((a) => a.textContent), foerst: r(".tm nav a"), profil: r(".tm-profil"), faner: r(".gm-faner"), til: new URL(document.querySelector(".tm-logo").href).pathname, bredt: document.documentElement.scrollWidth - innerWidth, gamle: document.querySelectorAll("aside.gm, .masthead, .sh, .a-top").length }; });
-    expect(m.til, s).toBe("/"); expect(m.menu, s).toEqual(["Avisen", "Nær dig", "Følger", "Søg", "Møder"]); expect(m.bredt, s).toBeLessThanOrEqual(1); expect(m.gamle, s).toBe(0);
+    expect(m.til, s).toBe("/"); expect(m.menu, s).toEqual(["Avisen", "Nær dig", "Møder", "Søg", "Følger"]); expect(m.bredt, s).toBeLessThanOrEqual(1); expect(m.gamle, s).toBe(0);
     if (computer(info)) { expect(m.foerst, s).not.toBeNull(); expect(m.faner, s).toBeNull(); } else { expect(m.foerst, s).toBeNull(); expect(m.faner, s).not.toBeNull(); }
     foerste ||= m; for (const k of ["logo", "foerst", "profil"]) expect(m[k], `${s}: ${k} står et andet sted`).toEqual(foerste[k]);
     if (UNDER.includes(s)) await expect(page.locator(".tm-tilbage"), s).toBeVisible(); else await expect(page.locator(".tm-tilbage"), s).toBeHidden();

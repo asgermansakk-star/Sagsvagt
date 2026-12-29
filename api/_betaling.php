@@ -330,14 +330,14 @@ function betal_traek_afvist(PDO $db, array $t, string $besked): string {
         betal_opsig_aftale($db, $a);
         $foerste = trim((string)(preg_split('/,/', (string)$a['b_kommuner'])[0] ?? ''));
         $db->prepare('UPDATE abonnenter SET pakke = NULL, pakke_fra = NULL, faktura_til = NULL, kommuner = ? WHERE id = ?')->execute([$foerste, $a['abonnent_id']]);
-        $tekst = "Vi har prøvet at trække betalingen for Sagsvagt {$P['navn']} " . BETAL_FORSOEG . " gange, men den blev afvist. Derfor er din aftale stoppet, og du følger nu {$foerste} gratis.\n\nVil du have {$P['navn']} igen, kan du bestille under Tilpas i Min avis.";
+        $tekst = "Vi har prøvet at trække betalingen for Sagsvagt {$P['navn']} " . BETAL_FORSOEG . " gange, men den blev afvist. Derfor er din aftale stoppet, og du følger nu {$foerste} gratis.\n\nVil du have {$P['navn']} igen, kan du bestille under Indstillinger.";
         [$html, $txt] = mail_skabelon("Sagsvagt {$P['navn']} er stoppet", $tekst, 'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du havde Sagsvagt {$P['navn']}.");
         @send_mail($a['email'], "Sagsvagt {$P['navn']} er stoppet", $html, $txt);
         $l = "{$a['email']} er sat tilbage til Gratis efter " . BETAL_FORSOEG . " afviste træk. Seneste svar fra MobilePay: $besked\n";
         @send_mail(TILMELDINGER_TIL, "Betaling stoppet: {$P['navn']} til {$a['email']}", '<pre style="font:14px/1.5 Arial,sans-serif">' . htmlspecialchars($l, ENT_QUOTES, 'UTF-8') . '</pre>', $l);
         return 'stoppet';
     }
-    $tekst = "Vi kunne ikke trække betalingen for Sagsvagt {$P['navn']} ({$P['pris']} kr.) med MobilePay. Vi prøver igen om " . BETAL_PAUSE_DAGE . " dage.\n\nTjek, at det kort, du betaler med i MobilePay, virker, eller tryk Skift betaling under Tilpas i Min avis. Afvises betalingen " . BETAL_FORSOEG . " gange, stopper aftalen, og du går tilbage til Gratis.";
+    $tekst = "Vi kunne ikke trække betalingen for Sagsvagt {$P['navn']} ({$P['pris']} kr.) med MobilePay. Vi prøver igen om " . BETAL_PAUSE_DAGE . " dage.\n\nTjek, at det kort, du betaler med i MobilePay, virker, eller tryk Skift betaling under Indstillinger. Afvises betalingen " . BETAL_FORSOEG . " gange, stopper aftalen, og du går tilbage til Gratis.";
     [$html, $txt] = mail_skabelon('Betalingen blev afvist', $tekst, 'Gå til Min avis', $K['site_url'] . 'min/', "Du får denne mail, fordi du har Sagsvagt {$P['navn']}.");
     @send_mail($a['email'], 'Betalingen for Sagsvagt blev afvist', $html, $txt);
     return 'afvist';

@@ -14,7 +14,7 @@
   if (!inde || !venter.length) return;
   for (const del of venter.slice()) {
     fetch("/api/dele.php", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Sagsvagt": "api" }, body: JSON.stringify({ del, til: true }) })
-      .then((r) => { if (r.status === 401) { try { localStorage.removeItem("sv-inde"); } catch {} return; } if (r.ok || r.status === 400) { venter = venter.filter((d) => d !== del); gem(); }
+      .then((r) => { if (r.status === 401) { try { localStorage.removeItem("sv-inde"); localStorage.removeItem("sv-hvem"); } catch {} return; } if (r.ok || r.status === 400) { venter = venter.filter((d) => d !== del); gem(); }
         // Siden er måske allerede tegnet med den gamle liste (Min avis): den får den nye
         if (r.ok) r.json().then((j) => document.dispatchEvent(new CustomEvent("sv-dele", { detail: j.dele }))).catch(() => {}); })
       .catch(() => {});

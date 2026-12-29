@@ -1,5 +1,5 @@
 <?php
-// Finder en adresse til radaren i Min avis ("Nær dig" under Mine sager), også som forslag, mens læseren skriver (Asger 6/12-2026).
+// Finder en adresse til Nær dig (Indstillinger i Min avis), også som forslag, mens læseren skriver (Asger 6/12-2026).
 // Opslaget sker her på serveren hos Photon (komoot, bygget på OpenStreetMap og lavet til søgning mens man skriver), så
 // læserens browser ikke selv kontakter en tredjepart. Photon modtager kun den skrevne tekst, ikke hvem der spørger.
 // Nominatim, som vi brugte før, forbyder forslag mens man skriver, og Danmarks Adresser (DAWA) kræver nu en nøgle.

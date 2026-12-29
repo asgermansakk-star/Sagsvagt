@@ -35,10 +35,11 @@ test("Min avis bruger forsidens stilark, sidehoved, natkort, piller og kort, og 
 });
 
 test("alle veje fra det gamle glaspanel og Konto findes stadig", () => {
-  for (const id of ["konto-menu", "push-knap", "lyd-knap", "app-knap", "feedback-knap", "logud", "admin-link", "min-nav"]) assert.match(html, new RegExp(`id="${id}"`), id);
+  for (const id of ["push-knap", "lyd-knap", "app-knap", "feedback-knap", "logud", "admin-link", "min-nav"]) assert.match(html, new RegExp(`id="${id}"`), id);
   for (const side of ["forside", "sager", "debat", "gemte"]) assert.match(html, new RegExp(`<a href="#${side}" data-side="${side}"`), side);
   assert.match(html, /<a href="#mandagsmail">Din mandagsmail<\/a>/);
-  assert.match(html, /class="gm-p mig-ind" href="\.\.\/min\/#mandagsmail">.*Mandagsmail og indstillinger<\/a>/);
-  for (const vej of ["index.html", "gade.html", "soeg.html", "moeder.html", "hoeringer.html", "politikere/", "kommune/"]) assert.match(html, new RegExp(`href="\\.\\./${vej.replace(".", "\\.")}"`), vej); // før i ≡
-  assert.match(html, /<button type="button" data-tilpas>Rediger profil<\/button>/);
+  assert.match(html, /class="gm-p" href="\.\.\/min\/#indstillinger">.*Indstillinger<\/a>/); // 29/12-2026: punkterne om en selv ligger på Indstillinger
+  for (const vej of ["index.html", "gade.html", "soeg.html", "moeder.html"]) assert.match(html, new RegExp(`href="\\.\\./${vej.replace(".", "\\.")}"`), vej); // før i ≡
+  assert.match(html, /data-visning="indstillinger"[\s\S]*<form class="panel" id="panel"/);
+  const moeder = readFileSync(new URL("../../moeder.html", import.meta.url), "utf8"); for (const vej of ["hoeringer.html", "partier.html", "udvalg/"]) assert.ok(moeder.includes(`href="${vej}"`), vej); // høringer og politikere står på Møder
 });

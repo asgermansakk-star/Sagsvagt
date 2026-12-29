@@ -3,7 +3,9 @@
    - øverst: bjælken .tm med ordmærket (til landingssiden), avisens dele og Profil. Den bliver stående, når man ruller
    - telefon og tablet (under 1000 px): fanerne står i en svævende glasbjælke nederst, og bjælken har kun ordmærket og Log ind
    - .tm-tilbage under bjælken på alle undersider
-   Profil åbner arket: øverst til højre på computeren, nedefra på telefonen.
+   Logget ud er der intet ark: Nattilstand, Log ind og den mørke Skriv dig op står i bjælken, og Følger er væk (Asger 29/12-2026: "for
+   svært at se forskel på om man er logget ind eller ej"). Logget ind står ens eget forbogstav i en mørk cirkel, og den åbner arket:
+   øverst til højre på computeren, nedefra på telefonen.
    Farverne virker med avis.css (--a-flade, --nat, --muted, --a-kant), app.css (--flade, --blaek, --daempet, --streg) og sagsvagt.dk's
    forside (stilren.css); resten har faste reserver. */
 :root { --tm-kant: 20px; --tm-tekst: var(--nat, var(--blaek, var(--tekst, #0E0F14))); --tm-svag: var(--muted, var(--daempet, var(--graa, #5A565B))); --tm-flade: var(--a-flade, var(--flade, #E9E2D6)); /* --nat først: --blaek er marineblå i avis.css */ --tm-bund: var(--a-bund, var(--bund, #F4F0E9)); --tm-skrift: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif; }
@@ -17,23 +19,31 @@ html body { padding-left: 0; } aside.gm { display: none !important; }
 .tm-logo img { display: block; flex: none; width: auto; max-width: none; height: 30px; margin-left: -5px; }
 .tm-logo .tm-m, [data-tema="nat"] .tm-logo .tm-l { display: none; } [data-tema="nat"] .tm-logo .tm-m { display: block; }
 .tm nav { display: flex; gap: 4px; }
-.tm nav a, .tm .tm-op, .tm .tm-log, .tm .tm-profil { box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 99px; background: none; color: var(--tm-tekst); font: 600 15px/1 var(--tm-skrift); letter-spacing: normal; text-decoration: none; white-space: nowrap; cursor: pointer; }
-.tm nav a[aria-current], .tm .tm-profil[aria-current], .tm .tm-profil[aria-expanded="true"], .tm .tm-log { background: var(--tm-flade); }
-@media (hover: hover) { .tm nav a:hover, .tm .tm-op:hover, .tm .tm-profil:hover { background: var(--tm-flade); } }
+.tm nav a, .tm .tm-op, .tm .tm-log, .tm .tm-nat, .tm .tm-profil { box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 99px; background: none; color: var(--tm-tekst); font: 600 15px/1 var(--tm-skrift); letter-spacing: normal; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.tm nav a[aria-current], .tm .tm-profil[aria-current], .tm .tm-profil[aria-expanded="true"] { background: var(--tm-flade); }
+.tm .tm-op { margin-left: 4px; background: var(--tm-tekst); color: var(--tm-bund); }
+@media (hover: hover) { .tm nav a:hover, .tm .tm-log:hover, .tm .tm-nat:hover, .tm .tm-profil:hover { background: var(--tm-flade); } .tm .tm-op:hover { opacity: .86; } }
 .tm a:focus-visible, .tm button:focus-visible, .tm-tilbage:focus-visible { outline: 3px solid var(--tm-tekst); outline-offset: 2px; }
-.tm-profil .ikon, .tm-tilbage .ikon { display: block; flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tm:not(.ude) :is(.tm-op, .tm-log) { display: none; }
-/* Logget ud er Log ind det vigtige; Profil er så kun ikonet, og navnet læses stadig op */
-.tm.ude .tm-profil.tm-profil { justify-content: center; width: 44px; padding: 0; } .tm.ude .tm-profil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tm-nat .ikon, .tm-tilbage .ikon { display: block; flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tm:not(.ude) :is(.tm-op, .tm-log, .tm-nat), .tm.tm.ude :is(.tm-profil, .kun-ind) { display: none; }
+.tm .tm-nat { justify-content: center; width: 44px; padding: 0; } .tm nav { margin-right: 8px; } .tm .tm-profil { padding: 0 14px 0 6px; }
+/* Forbogstavet: det samme i bjælken, i telefonens faner og i arket */
+.mig-av { box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--tm-tekst); color: var(--tm-bund); font: 700 14px/1 var(--tm-skrift); }
+.mig-av.tom::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
 .tm-tilbage:not([hidden]) { box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; max-width: calc(1120px + 2 * var(--tm-kant)); min-height: 44px; margin: 0 auto; padding: 0 var(--tm-kant); color: var(--tm-svag); font: 600 15px/1 var(--tm-skrift); text-decoration: none; }
 .tm-tilbage .ikon { margin-left: -6px; } .tm-tilbage:hover { color: var(--tm-tekst); }
-@media (max-width: 999px) { .tm nav, .tm-profil { display: none !important; } .tm-ind { min-height: 60px; } html { scroll-padding-top: 72px; } }
-@media (min-width: 1000px) and (max-width: 1099px), (max-width: 379px) { .tm.tm .tm-op.tm-op { display: none; } }
+@media (max-width: 999px) { .tm nav, .tm-profil { display: none !important; } .tm .tm-log { padding: 0 10px; } .tm-ind { min-height: 60px; } html { scroll-padding-top: 72px; } }
+@media (max-width: 399px) { .tm.tm .tm-nat { display: none; } }
+@media (max-width: 359px) { .tm.tm .tm-log { padding: 0 6px; } .tm.tm .tm-op { margin-left: 0; padding: 0 12px; } .tm-logo.tm-logo img { height: 26px; } }
 @media print { .tm, .tm-tilbage { display: none !important; } }
 .gm-bund, .gm-slor, .gm-mig[hidden] { display: none; }
 .gm-bund .ikon, .gm-mig .ikon { display: block; background: none !important; border-radius: 0; }
-/* Logget ud (klassen "ude" sættes af menuens script ud fra sv-inde) står Log ind og Skriv dig op øverst i Mig */
-.gm-mig:not(.ude) .mig-ud, .gm-mig.ude .mig-ind { display: none !important; }
+/* Øverst i arket: hvem man er logget ind som. Fører til Min avis */
+.gm-mig .mig-hvem { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 12px; border-radius: 18px; color: inherit; text-decoration: none; }
+.gm-mig .mig-hvem:hover { background: color-mix(in srgb, var(--tm-tekst) 5%, transparent); } .gm-mig .mig-hvem:focus-visible { outline: 2px solid var(--tm-tekst); outline-offset: -2px; }
+.mig-hvem .mig-av { width: 40px; height: 40px; font-size: 17px; } .mig-hvem > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mig-hvem b { font: 700 17px/1.25 var(--tm-skrift); } .mig-hvem small { overflow: hidden; font: 500 13px/1.3 var(--tm-skrift); color: var(--tm-svag); text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 1000px) { .gm-mig.gm-mig .mig-mob { display: none; } } /* på computeren står Møder i bjælken */
 
 /* Mig-arket: samme punkter på telefon og computer */
 .gm-mig { display: flex; flex-direction: column; gap: 2px; position: fixed; z-index: 60; padding: 10px; border-radius: 28px; font-family: var(--rund, system-ui, sans-serif);
@@ -52,7 +62,7 @@ html body { padding-left: 0; } aside.gm { display: none !important; }
 .gm-mig .vippe::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #FCFBF8; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s; }
 .gm-mig [aria-pressed="true"] .vippe { background: var(--vin, #8A2430); }
 .gm-mig [aria-pressed="true"] .vippe::after { transform: translateX(16px); }
-.mig-fod { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 12px 6px; font: 600 13px var(--rund, system-ui, sans-serif); }
+.gm-mig .mig-fod { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 12px 6px; font: 600 13px var(--rund, system-ui, sans-serif); }
 .mig-fod a { color: var(--muted, var(--graa, #56535A)); text-decoration: none; padding: 6px 0; }
 .mig-fod a:hover { color: var(--nat, var(--tekst, #0E0F14)); }
 html.gm-ark .gm-slor { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(14,15,20,.38); }
@@ -76,12 +86,14 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: 520px; margin-inline: auto;
     display: flex; align-items: flex-end; pointer-events: none; font-family: var(--rund, system-ui, sans-serif); }
   .gm-faner { pointer-events: auto; }
-  .gm-faner { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 5px; border-radius: 999px;
+  .gm-faner { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 5px; border-radius: 999px;
     background: color-mix(in srgb, var(--a-flade, var(--flade, #FCFBF8)) 84%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
     box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant, rgba(14,15,20,.08))), inset 0 1px 0 rgba(255,255,255,.3), 0 12px 34px rgba(14,15,20,.18); }
   .gm-faner a, .gm-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; margin: 0; padding: 6px 0 5px; border: 0; border-radius: 999px;
     background: none; color: var(--muted, var(--graa, #56535A)); font: 600 12px/1.2 var(--rund, system-ui, sans-serif); letter-spacing: 0; text-decoration: none; cursor: pointer; transition: background .2s, color .2s; }
   .gm-bund .gm-faner .gm-menu.gm-menu { font: 600 12px/1.2 var(--rund, var(--tm-skrift)); } .gm-bund .gm-faner .gm-menu:not([aria-current], [aria-expanded="true"]) { color: var(--tm-svag); } /* også hvor app.css lader knapper arve skriften */
+  .gm-faner.gm-faner.ude .kun-ind, .gm-faner.gm-faner:not(.ude) .kun-ud { display: none; }
+  .gm-menu .mig-av { width: 24px; height: 24px; margin: 0 0 -1px; font-size: 12px; }
   .gm-bund .ikon { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .gm-faner a[aria-current], .gm-menu[aria-current], .gm-menu[aria-expanded="true"] { background: color-mix(in srgb, var(--nat, var(--tekst, #0E0F14)) 9%, transparent); color: var(--nat, var(--tekst, #0E0F14)); }
   .gm-faner a:focus-visible, .gm-menu:focus-visible { outline: 2px solid var(--vin, #8A2430); outline-offset: 2px; }

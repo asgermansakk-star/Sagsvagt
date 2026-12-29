@@ -38,8 +38,9 @@ test("logget ind: hilsen med fornavn, Til dig med egne emner først og Nyt i din
   await expect(page.locator(".tm-log")).toBeHidden(); await expect(page.locator('.tm a[href*="tilmeld"]')).toBeHidden();
 });
 test("telefonen har appens faner, og Profil åbner arket", async ({ page }, info) => {
-  test.skip(info.project.name !== "mobil", "fanerne står kun på telefonen"); await page.goto("/index.html");
-  await expect(page.locator(".gm-faner > *")).toHaveText(["Avisen", "Nær dig", "Følger", "Profil", "Søg"]); await expect(page.locator('.gm-faner [aria-current="page"]')).toHaveText("Avisen");
-  const h = await page.locator(".gm-faner > *").evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().height))); expect(new Set(h).size).toBe(1); expect(h[0]).toBeGreaterThanOrEqual(44);
+  test.skip(info.project.name !== "mobil", "fanerne står kun på telefonen"); await page.addInitScript(() => localStorage.setItem("sv-inde", "1")); await page.route("**/api/mig.php*", (r) => r.fulfill({ json: { email: "karla@example.test", profil: { navn: "Karla", emner: [] } } })); await page.goto("/index.html");
+  await expect(page.locator(".gm-faner .mig-av")).toHaveText("K"); await page.evaluate(() => document.querySelectorAll(".mig-av").forEach((e) => e.remove()));
+  await expect(page.locator(".gm-faner > :visible")).toHaveText(["Avisen", "Nær dig", "Følger", "Profil", "Søg"]); await expect(page.locator('.gm-faner [aria-current="page"]')).toHaveText("Avisen");
+  const h = await page.locator(".gm-faner > :visible").evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().height))); expect(new Set(h).size).toBe(1); expect(h[0]).toBeGreaterThanOrEqual(44);
   await page.locator(".gm-faner [data-mig]").click(); await expect(page.locator("#mig a", { hasText: "Møder" })).toBeVisible();
 });

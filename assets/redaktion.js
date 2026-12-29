@@ -280,7 +280,7 @@
     "gave-valg": (k) => { for (const b of k.parentNode.children) b.setAttribute("aria-pressed", b === k); },
     "gave-fjern": async (k) => { if (!(await ja(`Tag pakken fra ${k.dataset.v}?`, "De går tilbage til Gratis med deres første kommune.", "Tag den tilbage"))) return; await pakker({ handling: "gave_fjern", email: k.dataset.v }); await hentLaesere(); visGave(); },
     import: visImport,
-    logud: async () => { try { localStorage.removeItem("sv-inde"); sessionStorage.removeItem("sv-konto"); } catch { /* intet at glemme */ } await api("logud.php").catch(() => {}); visLogin(); },
+    logud: async () => { try { localStorage.removeItem("sv-inde"); localStorage.removeItem("sv-hvem"); sessionStorage.removeItem("sv-konto"); } catch { /* intet at glemme */ } await api("logud.php").catch(() => {}); visLogin(); },
   };
   const foto = async (k, s) => { await api("admin/fotos.php", { handling: "status", id: +k.dataset.id, status: s }); await Promise.all([visFotos(), hentOverblik()]); };
   document.addEventListener("click", async (e) => {

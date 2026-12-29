@@ -207,7 +207,7 @@ section.inde{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;margin-to
 .inde .f-h1,.kendt .f-h1{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Den store nyhed som i appen (24/12-2026): billedet i sine egne farver, teksten på fladen ved siden af (på telefonen under),
    aldrig oven på billedet */
-.stor-kort{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:1fr auto auto 1fr;min-height:400px;padding-left:clamp(24px,4vw,48px);overflow:hidden;
+.stor-kort{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:1fr auto auto 1fr;min-height:320px;padding-left:clamp(24px,4vw,48px);overflow:hidden;
   background:var(--flade);color:var(--tekst);text-decoration:none}
 /* iOS Safari klipper ikke altid børn med transform, filter eller mix-blend-mode af en forælders border-radius + overflow
    (Asger 21/12-2026: kun hjørnet øverst til venstre var rundt). Billedet og lyset ligger derfor i deres eget lag med clip-path,
@@ -216,8 +216,9 @@ section.inde{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;margin-to
 /* Overskriften på den store nyhed skal kunne læses på den første skærm. Telefonens menu dækker de nederste 72 px, og på 62vh
    lå overskriften præcis bag den. */
 @media (max-width:760px){.stor-kort{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-height:0;padding:0 24px 24px}}
-.stor-lag{grid-column:2;grid-row:1/-1;position:relative;overflow:hidden;background:var(--flade-2);-webkit-clip-path:inset(0 round 0 var(--r) var(--r) 0);clip-path:inset(0 round 0 var(--r) var(--r) 0)}
-@media (max-width:760px){.stor-lag{grid-column:1;grid-row:auto;aspect-ratio:9/4;margin:0 -24px;-webkit-clip-path:inset(0 round var(--r) var(--r) 0 0);clip-path:inset(0 round var(--r) var(--r) 0 0)}}
+/* 16:9 som tegningerne, så ingen figur bliver skåret midt over (29/12-2026) */
+.stor-lag{grid-column:2;grid-row:1/-1;aspect-ratio:16/9;min-height:100%;position:relative;overflow:hidden;background:var(--flade-2);-webkit-clip-path:inset(0 round 0 var(--r) var(--r) 0);clip-path:inset(0 round 0 var(--r) var(--r) 0)}
+@media (max-width:760px){.stor-lag{grid-column:1;grid-row:auto;min-height:0;aspect-ratio:16/9;margin:0 -24px;-webkit-clip-path:inset(0 round var(--r) var(--r) 0 0);clip-path:inset(0 round var(--r) var(--r) 0 0)}}
 .stor-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stor-lys{display:none}
 .stor-top{grid-column:1;align-self:end;padding:32px 24px 0 0}

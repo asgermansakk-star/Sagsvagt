@@ -334,7 +334,7 @@ function send_bekraeftelse(int $id, string $email, bool $konto = false, ?string 
          : ($konto ? "Bekræft din e-mail med knappen herunder. Så er din konto klar, og du bliver logget ind på Min avis med det samme."
                 : "Tryk på knappen for at bekræfte, at det er dig, der har skrevet dig op."))
         . ($mandag ? ($konto ? ' Du får også' : ' Derefter får du') . ' én mail hver mandag kl. 7 med de sager fra byråd, udvalg og lokaludvalg, der handler om dine emner.'
-                   : ' Du har ikke sagt ja til mandagsmailen.' . ($konto ? ' Den kan du slå til under Tilpas i Min avis.' : ''))
+                   : ' Du har ikke sagt ja til mandagsmailen.' . ($konto ? ' Den kan du slå til under Indstillinger.' : ''))
         . ($konto ? '' : ' Er din kommune ikke åben endnu, giver vi besked, når den er klar.') . "\n\n"
         . ($samtykke === 'ja' ? "Du har sagt ja til, at Sagsvagt må sende dig mandagsmailen og andre informationer på mail om nye funktioner, Plus, Pro og arrangementer. Du kan sige nej igen når som helst i Min avis, via afmeldingslinket i mailen eller ved at svare på en mail fra os.\n\n" : '')
         . "Har du ikke skrevet dig op, så gør ingenting. Så får du ingen mails fra os.",
