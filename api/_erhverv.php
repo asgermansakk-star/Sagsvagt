@@ -66,6 +66,8 @@ function er_tabeller(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS erhverv_bestillinger (kunde_id INT NOT NULL PRIMARY KEY, firma VARCHAR(120) NOT NULL, cvr VARCHAR(8) NOT NULL,
         fakturamail VARCHAR(254) NOT NULL, ean VARCHAR(13) NOT NULL DEFAULT '', reference VARCHAR(60) NOT NULL DEFAULT '', kontakt VARCHAR(100) NOT NULL DEFAULT '',
         betaling VARCHAR(3) NOT NULL DEFAULT 'md', kommentar VARCHAR(1000) NOT NULL DEFAULT '', oprettet VARCHAR(25) NOT NULL)");
+    // Kontakter på udbud, der har bedt om ikke at stå i rapporten (se er_uden_fjernede). Kun et aftryk af mailen eller nummeret gemmes
+    $db->exec('CREATE TABLE IF NOT EXISTS erhverv_kontakt_fjernet (aftryk VARCHAR(64) NOT NULL PRIMARY KEY, tid VARCHAR(25) NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS erhverv_uger (uge VARCHAR(10) NOT NULL PRIMARY KEY, planlagt VARCHAR(25) NOT NULL, antal INT NOT NULL DEFAULT 0, stoppet VARCHAR(25) NULL)');
 }
 
@@ -225,7 +227,25 @@ function er_signaler_til(array $kunde): array {
 // så siden og mailen kan vise dem først (Tidlige signaler: bygge, rådgivning og ejendomme; Energiradar: energi).
 function er_udbud_til(array $kunde): array {
     $kommuner = array_flip(er_kunde_kommuner($kunde));
-    return array_values(array_filter(er_indeks()['udbud'] ?? [], fn($u) => (bool)array_intersect_key(array_flip($u['k']), $kommuner)));
+    return er_uden_fjernede(array_values(array_filter(er_indeks()['udbud'] ?? [], fn($u) => (bool)array_intersect_key(array_flip($u['k']), $kommuner))));
+}
+// Kontakten på et udbud (ko: mail og tlf) kommer fra TED, og robotten henter den igen ved hver kørsel. Har en medarbejder bedt om ikke
+// at stå der, fjernes hele kontakten her, når rapporten sendes, både på mailen og på nummeret. Lovet i privatliv.html ("Når du står som
+// kontakt på et udbud"). Fjernes i Redaktionen (api/admin/erhverv.php, handling kontakt_fjern)
+function er_kontakt_aftryk(string $s): ?string {
+    // Samme krav til mailen som kontakt() i avis/udbud.mjs, så alt, der kan stå i rapporten, også kan fjernes
+    if (str_contains($s, '@')) { $m = mb_strtolower(trim($s)); return preg_match('/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/u', $m) ? hash('sha256', $m) : null; }
+    $n = preg_replace('/^(00)?45(?=\d{8}$)/', '', (string)preg_replace('/\D/', '', $s));
+    return preg_match('/^\d{8}$/', $n) ? hash('sha256', $n) : null;
+}
+function er_kontakt_ramt(array $u, array $aftryk): bool {
+    foreach ($u['ko'] ?? [] as $v) { $a = er_kontakt_aftryk((string)$v); if ($a !== null && isset($aftryk[$a])) return true; }
+    return false;
+}
+function er_uden_fjernede(array $udbud): array {
+    $v = array_flip(db()->query('SELECT aftryk FROM erhverv_kontakt_fjernet')->fetchAll(PDO::FETCH_COLUMN));
+    if ($v) foreach ($udbud as $i => $u) if (er_kontakt_ramt($u, $v)) unset($udbud[$i]['ko']);
+    return $udbud;
 }
 function er_udbud_grupper(string $produkt): array {
     return match ($produkt) { 'energi' => ['energi'], 'begge' => ['bygge', 'raadgivning', 'ejendom', 'energi'], default => ['bygge', 'raadgivning', 'ejendom'] };

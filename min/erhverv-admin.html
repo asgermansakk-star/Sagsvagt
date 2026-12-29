@@ -83,7 +83,7 @@
     <p class="lille" id="tragt" style="font-size:.9375rem;margin:-6px 0 18px"></p>
     <p class="besked" id="besked" role="status"></p>
     <div id="nyt-link" class="link-boks" hidden></div>
-    <p><button class="knap" type="button" id="ny-kunde">Ny kunde</button> <button class="knap sek" type="button" id="faktura">Fakturaliste for en måned</button></p>
+    <p><button class="knap" type="button" id="ny-kunde">Ny kunde</button> <button class="knap sek" type="button" id="faktura">Fakturaliste for en måned</button> <button class="knap sek" type="button" id="kontakt-fjern">Fjern kontakt på udbud</button></p>
 
     <form id="kunde-form" hidden novalidate>
       <h2 id="form-titel">Ny kunde</h2>
@@ -262,6 +262,14 @@
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
       a.download = "sagsvagt-erhverv-faktura-" + j.maaned + ".csv"; document.body.appendChild(a); a.click(); a.remove();
       besked(j.antal + " kunder, i alt " + j.sum.toLocaleString("da-DK") + " kr. ekskl. moms for " + j.maaned + ".", "ok");
+    }).catch(function (e) { besked(e.message, "fejl"); });
+  });
+
+  // En medarbejder i en kommune vil ikke stå som kontakt på et udbud (lovet i privatliv.html). Robotten kan ikke hente dem ind igen
+  $("#kontakt-fjern").addEventListener("click", function () {
+    var k = prompt("Mail eller telefonnummer, der skal fjernes fra alle udbud:"); if (!k) return;
+    er({ handling: "kontakt_fjern", kontakt: k }).then(function (j) {
+      besked(j.antal ? "Kontakten er fjernet fra " + j.antal + " udbud og kommer ikke igen." : "Kontakten står ikke på nogen udbud nu og kommer heller ikke med senere.", "ok");
     }).catch(function (e) { besked(e.message, "fejl"); });
   });
 

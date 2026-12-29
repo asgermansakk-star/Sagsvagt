@@ -8,6 +8,7 @@
 //   betalende: gør kunden til aktiv betalende kunde med pris og startdato
 //   faktura:  fakturagrundlag for en måned (CSV): aktive kunder med pris, CVR og periode
 //   slet:     sletter kunden og kundens vurderinger
+//   kontakt_fjern: en medarbejder vil ikke stå som kontakt på kommunens udbud (mail eller telefonnummer)
 declare(strict_types=1);
 require __DIR__ . '/../_bootstrap.php';
 require __DIR__ . '/../_erhverv.php';
@@ -121,6 +122,13 @@ if ($handling === 'faktura') {
         $linjer[] = [$r['firma'], $r['cvr'] ?? '', $r['kontakt'], $r['email'], ER_PRODUKTER[$r['produkt']] ?? $r['produkt'], $m, $p, round($p * 0.25, 2), round($p * 1.25, 2)];
     }
     svar(200, ['maaned' => $m, 'antal' => count($linjer) - 1, 'sum' => $sum, 'linjer' => $linjer]);
+}
+if ($handling === 'kontakt_fjern') {
+    $a = er_kontakt_aftryk(trim((string)($d['kontakt'] ?? '')));
+    if ($a === null) fejl(400, 'Skriv en gyldig e-mail eller et dansk telefonnummer på 8 cifre.');
+    $q = $db->prepare('SELECT 1 FROM erhverv_kontakt_fjernet WHERE aftryk = ?'); $q->execute([$a]);
+    if (!$q->fetchColumn()) $db->prepare('INSERT INTO erhverv_kontakt_fjernet (aftryk, tid) VALUES (?, ?)')->execute([$a, nu()]);
+    svar(200, ['ok' => true, 'antal' => count(array_filter(er_indeks()['udbud'] ?? [], fn($u) => er_kontakt_ramt($u, [$a => 1])))]);
 }
 if ($handling === 'slet') {
     $hent($id);
