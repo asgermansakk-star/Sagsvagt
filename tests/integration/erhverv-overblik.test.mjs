@@ -155,6 +155,35 @@ test("kommuner: én række pr. kommune med læst, næste møde og stadier; ukend
   assert.deepEqual(laesoe, { slug: "laesoe", navn: "laesoe", laest: null, naesteMoede: null, antal: 0, tidlige: 0, besluttet: 0, behandlet: 0, kommer: 0, tilJer: 0 });
 });
 
+test("bliver to fulgte sager til ét projekt, følges projektet, og et søgeord på en af dem giver ikke en linje mere", async () => {
+  const fil = join(SITE, "api", "_erhverv-signaler.json"), foer = readFileSync(fil, "utf8"), rapport = async () => (await post({ k: noegle, handling: "rapport" })).json();
+  const kald = async (d) => assert.equal((await post({ k: noegle, ...d })).status, 200, JSON.stringify(d));
+  const m5 = (id, t, dato, mere = {}) => signal(id, "vejle", t, dato, { sd: "", ty: { signaler: "anlaeg" }, ...mere });
+  try {
+    // Før: to sager med hver sin nøgle. Den ene følges, den anden er i pipelinen
+    writeFileSync(fil, JSON.stringify({ ...INDEKS, signaler: [m5("bro-1", "Program for broen", dag(-20)), m5("bro-2", "Skema A og helhedsplan for havnebadet", dag(-6))] }));
+    await kald({ handling: "foelg", id: "bro-1", til: true });
+    await kald({ handling: "pipeline", ref: "s:vejle|program for broen", status: "byder", titel: "Program for broen", note: "Ring" });
+    await kald({ handling: "pipeline", ref: "s:vejle|skema a og helhedsplan for havnebadet", status: "kontakt", titel: "Havnebadet", note: "" });
+    assert.equal((await rapport()).foelger.length, 2, "det i pipelinen følges selv");
+    // Efter: robotten har samlet dem
+    writeFileSync(fil, JSON.stringify({ ...INDEKS, signaler: [m5("bro-2", "Skema A og helhedsplan for havnebadet", dag(-6), { n: "vejle|projekt:havnebadet",
+      gn: ["vejle|program for broen", "vejle|skema a og helhedsplan for havnebadet"], f: kort({ projekt: "Havnebadet", overskrift: "Nyt havnebad i Vejle" }) })] }));
+    let r = await rapport();
+    assert.deepEqual(r.foelger.map((f) => [f.noegle, f.id]), [["vejle|projekt:havnebadet", "bro-2"]]);
+    assert.deepEqual(r.pipeline.map((p) => p.ref), ["s:vejle|projekt:havnebadet"]);
+    assert.equal(r.signaler.filter((x) => /havnebad/i.test(x.t)).length, 1, "søgeordet finder den samme sag i sager.json"); assert.equal(r.signaler.find((x) => x.id === "bro-2").ty.ord, "havnebad");
+    // Et nyt valg erstatter begge de gamle, og "følg ikke" fjerner dem
+    await kald({ handling: "pipeline", ref: "s:vejle|projekt:havnebadet", status: "vundet", titel: "Nyt havnebad i Vejle", note: "" });
+    assert.deepEqual((await rapport()).pipeline.map((p) => p.status), ["vundet"]);
+    await kald({ handling: "pipeline", ref: "s:vejle|projekt:havnebadet", status: "" });
+    await kald({ handling: "foelg", id: "bro-2", til: false });
+    r = await rapport(); assert.deepEqual([r.foelger, r.pipeline], [[], []]);
+    await kald({ handling: "foelg", id: "bro-2", til: true });
+    r = await rapport(); assert.equal(r.foelger[0].titel, "Nyt havnebad i Vejle", "overskriften, kunden så"); await kald({ handling: "foelg", id: "bro-2", til: false });
+  } finally { writeFileSync(fil, foer); }
+});
+
 test("er_til_jer_liste: højst tre, kommende møder først og nærmest først, ikke efter 21 dage", () => {
   const s = (id, dato, sd) => signal(id, "vejle", "Sag " + id, dato, { rv: 3, sd, f: kort({}) });
   const liste = [s("om25", dag(25), "vedtaget"), s("om10", dag(10), "vedtaget"), s("tidlig", dag(-4), "forslag"), s("om3", dag(3), "vedtaget"),
@@ -323,6 +352,12 @@ test("salgssiden: brancher gemmes, QR-koden opretter prøven uden at sende noget
   assert.ok(s.brancher.includes("rådgiver"));
   const x = s.seneste.find((y) => +y.id === q.id);
   assert.equal(+x.besoeg, 1); assert.ok(x.sidst_set);
+  // Telefonen kigger selv efter nyt (stille): svaret er det samme, men det er ikke et besøg, heller ikke når det forrige er længe siden
+  kaldPhp(`${PHP} db()->exec("UPDATE erhverv_kunder SET sidst_set = '2026-01-02T08:00:00Z', forrige_set = '2026-01-01T08:00:00Z' WHERE id = ${+q.id}");`);
+  const foerStille = raek(q.id), stille = await (await post({ k, handling: "rapport", stille: true })).json();
+  assert.deepEqual(stille.signaler, rap.signaler); assert.equal(stille.kunde.forrige, "2026-01-02T08:00:00Z");
+  assert.deepEqual(raek(q.id), foerStille);
+  await post({ k, handling: "rapport" }); assert.equal(+raek(q.id).besoeg, 2, "et rigtigt besøg tæller stadig");
 });
 
 test("salgssiden: en prøve, der findes i forvejen, får de nye valg; en betalende kunde beholder sin aftale", async () => {

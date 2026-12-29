@@ -2,7 +2,8 @@
 // Henter alle danske bekendtgørelser de seneste DAGE dage og beholder dem, hvor en åben kommune er ordregiver (også fælles
 // udbud, hvor flere kommuner står som ordregivere). Tre slags er med:
 //   kommer  forhåndsmeddelelser og markedsdialog (pin-*): udbud, der er på vej
-//   aaben   udbudsbekendtgørelser (cn-*), med tilbudsfrist
+//   aaben   udbudsbekendtgørelser (cn-*), med tilbudsfrist, eller fristen for at søge om at byde (soeg: 1), når kun nogle udvælges.
+//           Totalrådgivning og andre arkitektopgaver udbydes næsten altid sådan
 //   vundet  tildelinger (can-*), med vinder og kontraktværdi
 // Skrives til data/udbud.json; avis/signaler.mjs --indeks lægger dem i signalindekset til kundernes rapport.
 //
@@ -13,7 +14,7 @@ import { join } from "node:path";
 const ROD = join(import.meta.dirname, "..");
 const DAGE = 150;
 const API = "https://api.ted.europa.eu/v3/notices/search";
-const FELTER = ["publication-number", "notice-title", "buyer-name", "publication-date", "deadline-receipt-tender-date-lot", "notice-type",
+const FELTER = ["publication-number", "notice-title", "buyer-name", "publication-date", "deadline-receipt-tender-date-lot", "deadline-receipt-request-date-lot", "notice-type",
   "estimated-value-lot", "total-value", "winner-name", "classification-cpv", "description-lot"];
 
 // CPV-koderne grupperet, så kunden kan se de udbud, der angår deres branche
@@ -26,6 +27,14 @@ const GRUPPER = [
 
 const dag = (d) => String(d || "").slice(0, 10);
 const foerste = (x) => (Array.isArray(x) ? x[0] : x);
+const IDAG = new Date().toISOString().slice(0, 10);
+// Et udbud i flere dele kan have flere frister: den næste, eller den sidste, når alle er gået
+export const naesteFrist = (l, idag = IDAG) => { const d = [l || []].flat().map(dag).filter(Boolean).sort(); return d.find((x) => x >= idag) || d.at(-1) || null; };
+// "Udbud med forhandling: 100268 – Tuborgvej, udskiftning af vejbro" hedder "Tuborgvej, udskiftning af vejbro"
+export function rensTitel(t) {
+  const r = t.replace(/^\s*[-–]\s*/, "").replace(/^(offentligt udbud|udbud med forhandling|begrænset udbud|eu-udbud)\s*[-–:]\s*/i, "").replace(/^udbud af\s+/i, "").replace(/^\d{5,6}\s*[-–:]?\s*/, "").trim();
+  return r.length > 3 ? r[0].toUpperCase() + r.slice(1) : t.trim();
+}
 const dansk = (o) => (o && typeof o === "object" ? foerste(o.dan) || foerste(Object.values(o)[0]) : o) || "";
 
 async function hent(side, fra) {
@@ -63,11 +72,12 @@ async function main() {
     const dele = dansk(n["notice-title"]).split(" – ");
     const cpv = [...new Set([n["classification-cpv"] || []].flat())];
     const vaerdi = Number(n["total-value"] || foerste(n["estimated-value-lot"]) || 0) || null;
+    const tilbud = naesteFrist(n["deadline-receipt-tender-date-lot"]), soeg = naesteFrist(n["deadline-receipt-request-date-lot"]);
     const beskr = dansk(n["description-lot"]).replace(/\s+/g, " ").replace(/-{5,}/g, "").trim();
     ud.push({
       id: n["publication-number"], art, k, ordregivere: ordregivere.slice(0, 6),
-      titel: dele.length > 2 ? dele.slice(2).join(" – ") : dele.at(-1), kategori: dele.length > 2 ? dele[1] : "",
-      dato: dag(n["publication-date"]), frist: dag(foerste(n["deadline-receipt-tender-date-lot"])) || null, vaerdi,
+      titel: rensTitel(dele.length > 2 ? dele.slice(2).join(" – ") : dele.at(-1)), kategori: dele.length > 2 ? dele[1] : "",
+      dato: dag(n["publication-date"]), frist: tilbud || soeg, ...(!tilbud && soeg && { soeg: 1 }), vaerdi,
       vinder: [...new Set([n["winner-name"]?.dan || Object.values(n["winner-name"] || {})[0] || []].flat())].slice(0, 4),
       g: GRUPPER.filter(([, , rx]) => cpv.some((c) => rx.test(c))).map(([id]) => id),
       d: beskr.length > 400 ? `${beskr.slice(0, 397).replace(/\s\S*$/, "")} …` : beskr,
@@ -81,4 +91,4 @@ async function main() {
   console.log(`Udbud: ${alle.length} danske bekendtgørelser, ${ud.length} fra åbne kommuner (${t("kommer")} på vej, ${t("aaben")} åbne, ${t("vundet")} tildelt)`);
 }
 
-main().catch((e) => { console.error(`Udbud: ${e.message} (den gamle data/udbud.json beholdes)`); });
+if (import.meta.filename === process.argv[1]) main().catch((e) => { console.error(`Udbud: ${e.message} (den gamle data/udbud.json beholdes)`); });
