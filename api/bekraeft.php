@@ -61,8 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     vis_side('Tak, du er skrevet op', ($mandag ? 'Du får Sagsvagts mail hver mandag kl. 7 med de sager, der handler om dine emner.' : 'Din e-mail er bekræftet. Du får ikke mandagsmailen.')
         . ($nulstillet ? "\n\nVælg en adgangskode, før du logger ind på Min avis." : ($konto ? '' : ' Er din kommune ikke åben endnu, giver vi besked, når den er klar.'))
         . ($mandag ? "\n\nKan du ikke finde mailen mandag, så kig i mappen med uønsket mail, og markér den som \"Ikke uønsket\"." : ''),
-        $nulstillet ? '<p><a href="../min/adgang.html" style="color:#28377A;font-weight:600;">Vælg adgangskode</a></p>'
-        : ($konto ? '<p><a href="' . $min . '" style="color:#28377A;font-weight:600;">Log ind på Min avis</a></p>' : ''));
+        $nulstillet ? '<p><a class="a-knap" href="../min/adgang.html">Vælg adgangskode</a></p>'
+        : ($konto ? '<p><a class="a-knap" href="' . $min . '">Log ind på Min avis</a></p>' : ''));
 }
 $q = db()->prepare('SELECT samtykke FROM abonnenter WHERE id = ?'); $q->execute([$t['abonnent_id']]);
 $samtykke = $q->fetchColumn();

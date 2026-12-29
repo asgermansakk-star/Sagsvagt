@@ -11,7 +11,7 @@ $db = db(); er_tabeller($db);
 $q = $db->prepare('SELECT * FROM erhverv_kunder WHERE id = ?'); $q->execute([$id]);
 $k = $q->fetch();
 if (!$k || !signatur_ok("erhverv-bekraeft:$id:{$k['version']}", (string)($_GET['t'] ?? ''))) { http_response_code(400); vis_side('Linket virker ikke', 'Linket er ugyldigt eller brugt. Bed om en ny prøve på sagsvagt.dk/erhverv.html, eller skriv til mansa@sagsvagt.dk.'); }
-$aabn = fn(array $k) => '<p><a href="' . htmlspecialchars(er_link($k), ENT_QUOTES, 'UTF-8') . '" style="display:inline-block;background:#0E0F14;color:#E6DFD3;font:700 15px Montserrat,Arial,sans-serif;text-decoration:none;padding:13px 24px;border-radius:8px;">Åbn rapporten</a></p>';
+$aabn = fn(array $k) => '<p><a class="a-knap" href="' . htmlspecialchars(er_link($k), ENT_QUOTES, 'UTF-8') . '">Åbn rapporten</a></p>';
 if ($k['status'] !== 'venter') vis_side('Prøven er allerede i gang', "Rapporten for {$k['firma']} er klar. Linket står også i jeres mail.", $aabn($k));
 
 if (!er_tager_nye()) { http_response_code(403); vis_side('Erhverv er lukket for nu', 'Prøven kan ikke startes lige nu. Skriv til mansa@sagsvagt.dk.'); }

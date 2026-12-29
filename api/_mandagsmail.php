@@ -16,7 +16,36 @@ function mm_tabeller(PDO $db): void {
     $db->exec('CREATE TABLE IF NOT EXISTS mandagsmail_uger (uge VARCHAR(10) NOT NULL PRIMARY KEY, planlagt VARCHAR(25) NOT NULL, antal INT NOT NULL DEFAULT 0, stoppet VARCHAR(25) NULL)');
     // faerdig: hvornår planlægningen blev færdig. Mangler den, døde planlægningen undervejs (kolonnen kom til senere)
     try { $db->query('SELECT faerdig FROM mandagsmail_uger LIMIT 1'); } catch (PDOException $e) { $db->exec('ALTER TABLE mandagsmail_uger ADD COLUMN faerdig VARCHAR(25) NULL'); }
+    // mail_spurgt: hvornår læseren sidst blev spurgt, om mailen stadig ønskes. mail_ja: hvornår der blev svaret ja (api/stadig.php)
+    foreach (['mail_spurgt', 'mail_ja'] as $kol) {
+        try { $db->query("SELECT $kol FROM abonnenter LIMIT 1"); } catch (PDOException $e) { $db->exec("ALTER TABLE abonnenter ADD COLUMN $kol VARCHAR(25) NULL"); }
+    }
 }
+
+// ---------- "Vil du stadig have mandagsmailen?" (Asger 29/12-2026) ----------
+// Mails, som ingen læser, får Gmail og Outlook til at sende alle vores mails i spam. Har en læser ikke logget ind i tre måneder
+// og fået mindst MM_STILLE_MAILS mails imens, får læseren ét spørgsmål i stedet for ugens mail. De næste tre uger kommer den
+// almindelige mail med en påmindelse øverst, og uden svar holder mailen derefter pause. Et ja gælder et år. Et login, en ny
+// bekræftelse eller et ja (også fra en gammel mail) starter mailen igen. Plus og Pro betaler for mailen og spørges ikke.
+// Vi gemmer ikke, om mailen åbnes, eller hvilke links der trykkes på: det kræver samtykke (EDPB's retningslinjer 2/2023, afsnit 3.1).
+const MM_STILLE_DAGE = 90;
+const MM_STILLE_MAILS = 8;
+const MM_SVARFRIST = 28;   // dage fra spørgsmålet til pausen
+const MM_JA_DAGE = 365;
+// '' = almindelig mail, 'spoerg' = spørgsmålet, 'minde' = almindelig mail med påmindelse, 'pause' = ingen mail
+// $a: rækken fra abonnenter med mails_siden (antal mandagsmails efter sidste login)
+function mm_stadig(array $a, string $uge): string {
+    if (in_array($a['pakke'] ?? '', ['plus', 'pro'], true)) return '';
+    $dag = fn(string $k): string => substr((string)($a[$k] ?? ''), 0, 10);
+    $siden = fn(string $d): float => $d === '' ? INF : (strtotime("$uge UTC") - strtotime("$d UTC")) / 86400;
+    $ja = $dag('mail_ja'); $brugt = max($dag('sidst_inde'), $dag('bekraeftet')); $spurgt = $dag('mail_spurgt');
+    if ($spurgt !== '' && $spurgt > max($ja, $brugt)) return $siden($spurgt) >= MM_SVARFRIST ? 'pause' : 'minde';
+    if ($siden($ja) < MM_JA_DAGE || $siden($brugt) < MM_STILLE_DAGE || (int)($a['mails_siden'] ?? 0) < MM_STILLE_MAILS) return '';
+    return 'spoerg';
+}
+function mm_stadig_link(int $id): string { global $K; return $K['site_url'] . "api/stadig.php?id=$id&t=" . signatur("stadig:$id"); }
+// Linket, som mailen har, til den sendes. Så kan redaktionens forhåndsvisning og prøvemail ikke svare for læseren.
+function mm_stadig_proeve(string $hvad): string { global $K; return $K['site_url'] . "api/stadig.php?proeve=$hvad"; }
 
 // Sender én mail og husker det. Markerer først, så to samtidige kørsler ikke sender samme mail to gange.
 // Svarer 'sendt', 'allerede' eller 'fejl' (så er markeringen fjernet igen).
@@ -24,10 +53,14 @@ function mm_send_en(PDO $db, int $id, string $email, string $uge, string $emne, 
     try { $db->prepare('INSERT INTO mandagsmail_sendt (abonnent_id, uge, sendt) VALUES (?, ?, ?)')->execute([$id, $uge, nu()]); }
     catch (PDOException $e) { return 'allerede'; }
     // Afmeldingsknappen i Gmail, Apple Mail og Outlook (RFC 8058: ét klik sender en POST til linket)
+    $spoerger = str_contains($html, mm_stadig_proeve('spoerg'));
+    $link = mm_stadig_link($id);
+    foreach (['spoerg', 'minde'] as $h) { $html = str_replace(mm_stadig_proeve($h), htmlspecialchars($link, ENT_COMPAT, 'UTF-8'), $html); $tekst = str_replace(mm_stadig_proeve($h), $link, $tekst); }
     $hoveder = ['List-Unsubscribe' => '<' . afmeld_link($id) . '>, <mailto:' . TILMELDINGER_TIL . '?subject=Afmeld%20Sagsvagt>', 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click'];
     if (send_mail($email, $emne, $html, $tekst, '', $hoveder)) {
         // Havde mailen spørgeskemaet med, tælles det, så hver kun får det et par gange (api/_spoergeskema.php)
         if (str_contains($html, 'spoergeskema.html?id=')) { require_once __DIR__ . '/_spoergeskema.php'; spoerg_noter_vist($db, $id); }
+        if ($spoerger) $db->prepare('UPDATE abonnenter SET mail_spurgt = ? WHERE id = ?')->execute([nu(), $id]);
         // Linjen om Erhverv kommer kun med én gang (loop #6)
         if (str_contains($html, 'erhverv.html?kommune=')) { try { $db->prepare('INSERT INTO erhverv_henvist (abonnent_id, tid) VALUES (?, ?)')->execute([$id, nu()]); } catch (PDOException $e) {} }
         return 'sendt';
@@ -117,10 +150,11 @@ function mm_ugens_mails(PDO $db, string $uge): array {
     // Linjen om Erhverv (loop #6): kun når Erhverv tager nye kunder, til læsere med rollen erhverv i spørgeskemaet, én gang
     $db->exec('CREATE TABLE IF NOT EXISTS erhverv_henvist (abonnent_id INT NOT NULL PRIMARY KEY, tid VARCHAR(25) NOT NULL)');
     $erhvervAaben = (json_decode((string)@file_get_contents(__DIR__ . '/_erhverv-aaben.json'), true)['aaben'] ?? false) === true;
-    $q = $db->prepare('SELECT a.id, a.email, a.kommuner, a.emner, a.status, a.profil, a.pakke, a.bekraeftet, m.sendt, k.send_efter AS planlagt,
+    $q = $db->prepare('SELECT a.id, a.email, a.kommuner, a.emner, a.status, a.profil, a.pakke, a.bekraeftet, a.sidst_inde, a.mail_spurgt, a.mail_ja, m.sendt, k.send_efter AS planlagt,
         (SELECT sv2.svar FROM spoergeskema_svar sv2 WHERE sv2.abonnent_id = a.id ORDER BY sv2.opdateret DESC LIMIT 1) AS spoerg_seneste,
         (SELECT COUNT(*) FROM erhverv_henvist eh WHERE eh.abonnent_id = a.id) AS erhverv_vist,
         (SELECT MAX(s.sendt) FROM mandagsmail_sendt s WHERE s.abonnent_id = a.id) AS sidst,
+        (SELECT COUNT(*) FROM mandagsmail_sendt st WHERE st.abonnent_id = a.id AND st.sendt > COALESCE(a.sidst_inde, a.bekraeftet)) AS mails_siden,
         (SELECT COUNT(*) FROM spoergeskema_sendt ss WHERE ss.abonnent_id = a.id AND ss.runde = ?) AS spoerg_vist,
         (SELECT COUNT(*) FROM spoergeskema_svar sv WHERE sv.abonnent_id = a.id AND sv.runde = ?) AS spoerg_svar
         FROM abonnenter a LEFT JOIN mandagsmail_sendt m ON m.abonnent_id = a.id AND m.uge = ?
@@ -130,12 +164,19 @@ function mm_ugens_mails(PDO $db, string $uge): array {
     $fireUger = gmdate('Y-m-d\TH:i:s\Z', strtotime("$uge 00:00:00 UTC") - 27 * 86400);
     foreach ($q->fetchAll() as $a) {
         $erhverv = $erhvervAaben && (int)$a['erhverv_vist'] === 0 && (json_decode((string)($a['spoerg_seneste'] ?? ''), true)['rolle'] ?? '') === 'erhverv';
-        $m = mm_mail_til($a, $uge, $aabne, 'mm_hent_kommune', afmeld_link((int)$a['id']), $spoergAktiv && spoerg_med($a) ? spoerg_link((int)$a['id']) : '', $niveauer,
-            $erhverv ? MM_SITE . 'erhverv.html' : '');
+        $stadig = mm_stadig($a, $uge);
+        // Påmindelsen tager spørgeskemaets plads, så der kun er ét spørgsmål i mailen
+        $m = mm_mail_til($a, $uge, $aabne, 'mm_hent_kommune', afmeld_link((int)$a['id']), $spoergAktiv && $stadig === '' && spoerg_med($a) ? spoerg_link((int)$a['id']) : '', $niveauer,
+            $erhverv ? MM_SITE . 'erhverv.html' : '', $stadig === 'minde' ? mm_stadig_proeve('minde') : '');
+        // Spørgsmålet erstatter ugens mail. Ventelisten får kun en mail hver fjerde uge og spørges ikke
+        if ($stadig === 'spoerg' && $m['type'] !== 'Venteliste') {
+            $m = ['type' => MM_TYPE_SPOERG, 'mail' => mm_lav_stadigmail($uge, mm_dato(gmdate('Y-m-d', strtotime("$uge UTC") + (MM_SVARFRIST - 2) * 86400), true), $m['profil']['navn'], (string)$a['email'], afmeld_link((int)$a['id']), mm_stadig_proeve('spoerg'), $a['status'] === 'aktiv')] + $m;
+        }
         $n = $m['mail']['antal'];
         $m['spring'] = $a['sendt'] ? 'har fået ugens mail' : ($a['planlagt'] ? 'er allerede planlagt'
+            : ($stadig === 'pause' ? 'på pause, har ikke svaret på, om mailen stadig ønskes' : ($m['type'] === MM_TYPE_SPOERG ? ''
             : ($m['type'] === 'Venteliste' && mm_pause() !== null ? 'kommunen er lukket for en tid' : ($m['type'] === 'Venteliste' ? (($a['sidst'] ?? '') >= $fireUger ? 'ventelistemail inden for 4 uger' : '')
-            : ($n['besluttet'] + $n['kommer'] + $n['bydel'] === 0 ? 'ingen sager i ugen' : ''))));
+            : ($n['besluttet'] + $n['kommer'] + $n['bydel'] === 0 ? 'ingen sager i ugen' : ''))))));
         $ud[] = ['a' => $a] + $m;
     }
     return $ud;
@@ -168,7 +209,7 @@ function mm_maaske_planlaeg(?DateTimeImmutable $nu = null): void {
         // Prøvemailen er redaktionens egen udgave, hvis redaktionen er skrevet op; ellers den første med flest sager
         $n = $m['mail']['antal']['besluttet'] + $m['mail']['antal']['kommer'];
         if (in_array($m['a']['email'], $K['admins'], true)) $proeve = $m + ['egen' => true];
-        elseif (!($proeve['egen'] ?? false) && $m['type'] !== 'Venteliste' && $n > ($proeve['n'] ?? -1)) $proeve = $m + ['n' => $n];
+        elseif (!($proeve['egen'] ?? false) && !in_array($m['type'], ['Venteliste', MM_TYPE_SPOERG], true) && $n > ($proeve['n'] ?? -1)) $proeve = $m + ['n' => $n];
     }
     // Færdig, før prøvemailen sendes, så en fejl derefter ikke giver en ny planlægning og en prøvemail mere
     $db->prepare('UPDATE mandagsmail_uger SET antal = ?, faerdig = ? WHERE uge = ?')->execute([$antal, nu(), $uge]);

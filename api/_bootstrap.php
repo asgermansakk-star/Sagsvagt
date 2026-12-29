@@ -272,24 +272,22 @@ function signatur(string $hvad): string { return substr(hash_hmac('sha256', $hva
 function signatur_ok(string $hvad, string $t): bool { return preg_match('/^[a-f0-9]{32}$/', $t) === 1 && hash_equals(signatur($hvad), $t); }
 function afmeld_link(int $id): string { global $K; return $K['site_url'] . "api/afmeld.php?id=$id&t=" . signatur("afmeld:$id"); }
 
-// En lille side i Sagsvagts udseende til links fra mails (afmelding, bekræftelse, stop). $form: valgfri formular med knap.
+// En lille side i appens design (assets/app.css) til links fra mails (afmelding, bekræftelse, stop, "stadig"). $form: valgfri formular med knap.
 function vis_side(string $titel, string $tekst, string $form = ''): never {
     $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex');
     echo '<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
-       . '<title>' . $e($titel) . ' – Sagsvagt</title><link rel="stylesheet" href="../assets/fonts/montserrat.css"></head>'
-       . '<body style="margin:0;background:#E6DFD3;font:16px/1.6 Montserrat,Arial,sans-serif;color:#0E0F14;">'
-       . '<main style="max-width:520px;margin:48px auto;padding:28px 24px;background:#EEE8DE;border-radius:10px;">'
-       . '<p style="margin:0 0 18px;font-weight:700;letter-spacing:.04em;"><a href="../" style="color:#0E0F14;text-decoration:none;">Sagsvagt</a></p>'
-       . '<h1 style="margin:0 0 10px;font-size:24px;line-height:1.25;">' . $e($titel) . '</h1><p style="margin:0 0 20px;color:#3E3B40;">' . nl2br($e($tekst)) . '</p>' . $form
-       . '</main></body></html>';
+       . '<title>' . $e($titel) . ' – Sagsvagt</title><link rel="stylesheet" href="../assets/app.css?v=' . (int)@filemtime(dirname(__DIR__) . '/assets/app.css') . '"></head>'
+       . '<body class="a-side"><header class="a-w a-top"><a class="a-ord" href="../" aria-label="Sagsvagt"><img src="../assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""></a></header>'
+       . '<main class="a-w" style="padding-block:40px 64px"><div style="max-width:560px">'
+       . '<h1 class="a-titel">' . $e($titel) . '</h1><p style="margin:16px 0 28px;overflow-wrap:anywhere">' . nl2br($e($tekst)) . '</p>' . $form
+       . '</div></main></body></html>';
     exit;
 }
 function knap_form(string $tekst): string {
-    return '<form method="post"><button type="submit" style="font:700 15px Montserrat,Arial,sans-serif;background:#0E0F14;color:#E6DFD3;border:0;border-radius:99px;padding:13px 24px;cursor:pointer;">'
-         . htmlspecialchars($tekst, ENT_QUOTES, 'UTF-8') . '</button></form>';
+    return '<form method="post"><button class="a-knap" type="submit">' . htmlspecialchars($tekst, ENT_QUOTES, 'UTF-8') . '</button></form>';
 }
 
 // ---------- Samtykke til mails ----------

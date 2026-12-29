@@ -71,7 +71,8 @@ $ny = !$fandtes || $fandtes['status'] === 'medlem';
 $laast = $fandtes && $fandtes['bekraeftet'] !== null && $fandtes['mail_afmeldt'] === null && !in_array($fandtes['status'], ['afmeldt', 'medlem'], true);
 if ($fandtes && $erAdmin) $laast = true;
 if ($laast) {
-    // Intet ændres
+    // Intet ændres. Holder mandagsmailen pause, fordi læseren ikke svarede (mm_stadig), starter den igen: vedkommende vil jo have den
+    if ($samtykke !== 'nej') try { $db->prepare('UPDATE abonnenter SET mail_ja = ? WHERE id = ? AND mail_spurgt IS NOT NULL')->execute([nu(), $fandtes['id']]); } catch (PDOException $e) {} // kolonnerne findes først, når mandagsmailen har været brugt
 } elseif ($fandtes && $kunMail) {
     // Kun mandagsmailen fra en, der er skrevet op i forvejen uden at have bekræftet: de valg, der står, bliver stående
     $db->prepare("UPDATE abonnenter SET bekraeftet = CASE WHEN status IN ('afmeldt', 'medlem') OR mail_afmeldt IS NOT NULL THEN NULL ELSE bekraeftet END, mail_afmeldt = NULL,

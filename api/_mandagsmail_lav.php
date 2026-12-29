@@ -479,7 +479,7 @@ function mm_nat_bund(string $modtager, string $afmeld = ''): string {
 }
 
 // ---------- Mailen (lavMandagsmail) ----------
-function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $modtager = '', string $afmeld = '', string $logo = MM_MAIL . 'logo.png', string $spoerg = '', string $erhverv = ''): array {
+function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $modtager = '', string $afmeld = '', string $logo = MM_MAIL . 'logo.png', string $spoerg = '', string $erhverv = '', string $stadig = ''): array {
     $C = MM_C; $S = MM_SANS; $N = MM_N;
     $v = mm_vaelg_sager($data, $profil, $idag);
     $uge = mm_ugenr($idag);
@@ -596,6 +596,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     $kort = (string)($profil['kommuner'][0] ?? '');
     if ($kort === '') foreach ($data['sager'] as $s) if (!empty($s['ks'])) { $kort = (string)$s['ks']; break; }
     $html = mm_nat_top($emne, $preheader, $uge, $idag, $kort) . mm_nat_hoved('God morgen' . ($navn !== '' ? ', ' . $navn : '') . '.', $ugensTal !== '' ? '' : $titel, $under)
+      . ($stadig !== '' ? mm_stadig_boks($stadig) : '')
       . ($lancer ? mm_lancering_blok($kort) : '')
       . $sektion(true, $v['dage'] === 7 ? 'Besluttet i ugen der gik' : 'Besluttet de seneste to uger', $v['besluttet'], array_slice($v['alleSket'], MM_VIS), true, '', '', MM_MAIL . 'besluttet.png')
       . $sektion(false, 'Det skal de tage stilling til', $v['kommer'], array_slice($v['alleKommer'], MM_VIS), true, $kalender, 'De næste to uger')
@@ -615,7 +616,7 @@ function mm_lav_mandagsmail(array $data, array $profil, string $idag, string $mo
     };
     $del = fn(string $t, array $l) => $l ? "\n\n" . mb_strtoupper($t) . "\n\n" . implode("\n\n", array_map($linje, $l)) : '';
     $tekst = "Sagsvagt, uge {$uge}\n\nGod morgen" . ($navn !== '' ? ", {$navn}" : '') . '.' . ($ingen ? ' Der er ingen nye sager om dine emner i denne uge.' : '')
-      . ($lancer ? mm_lancering_tekst() : '') . $del('Besluttet', $v['besluttet']) . $del('På dagsordenen de næste to uger', $v['kommer']) . $del('Fra ' . $bydelNavn, $v['bydel'])
+      . mm_stadig_tekst($stadig) . ($lancer ? mm_lancering_tekst() : '') . $del('Besluttet', $v['besluttet']) . $del('På dagsordenen de næste to uger', $v['kommer']) . $del('Fra ' . $bydelNavn, $v['bydel'])
       . implode('', array_map(fn($n) => $del($n['navn'], $n['sager']), $niveauer))
       . ($lancer ? mm_feedback_tekst() : mm_spoerg_tekst($spoerg)) . mm_erhverv_tekst($erhverv) . mm_tekst_bund($afmeld);
 
@@ -686,10 +687,43 @@ function mm_lav_pausemail(array $kommuner, string $idag, string $navn = '', stri
     return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst];
 }
 
+// ---------- "Vil du stadig have mandagsmailen?" (Asger 29/12-2026, se mm_stadig i api/_mandagsmail.php) ----------
+const MM_TYPE_SPOERG = 'Spørgsmål, om mailen stadig ønskes';
+const MM_JA_TEKST = 'Ja, jeg vil stadig have den';
+// Spørgsmålet i stedet for ugens mail. $frist: sidste dag at svare ("lørdag 24. april"). $konto: læseren har en konto at logge ind på
+function mm_lav_stadigmail(string $idag, string $frist, string $navn, string $modtager, string $afmeld, string $ja, bool $konto = true): array {
+    $C = MM_C; $S = MM_SANS;
+    $emne = 'Vil du stadig have mandagsmailen?';
+    $preheader = 'Ét tryk er nok.';
+    $hilsen = 'Hej' . ($navn !== '' ? ' ' . $navn : '') . '.';
+    $foer = [$konto ? 'Du har ikke været logget ind på Sagsvagt i tre måneder. Læser du mandagsmailen i din indbakke, så tryk på knappen, og den bliver ved med at komme.'
+        : 'Du har fået mandagsmailen i over tre måneder, og vi kan ikke se, om du læser den. Gør du det, så tryk på knappen, og den bliver ved med at komme.'];
+    $efter = ["Svarer du ikke senest {$frist}, holder mailen pause. Du kan altid få den igen med den samme knap" . ($konto ? ' eller ved at logge ind.' : '.')];
+    $p = fn(string $t) => "<p style=\"margin:12px 0 0;font:15px/1.6 {$S};color:{$C['brod']};\">" . mm_esc($t) . '</p>';
+    $html = mm_nat_top($emne, $preheader, mm_ugenr($idag), $idag) . mm_nat_hoved($hilsen, $emne)
+      . "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalkLys']}\" style=\"background:{$C['kalkLys']};border-radius:22px 6px;\"><tr><td style=\"padding:16px 28px 30px;\">\n"
+      . implode("\n", array_map($p, $foer)) . "\n"
+      . '<p style="margin:22px 0 0;"><a href="' . mm_esc($ja) . "\" style=\"display:inline-block;padding:14px 22px;border-radius:8px;background:{$C['nat']};color:{$C['kalk']};font:700 15px/1.2 {$S};text-decoration:none;\">" . MM_JA_TEKST . "</a></p>\n"
+      . ($afmeld !== '' ? '<p style="margin:10px 0 0;"><a href="' . mm_esc($afmeld) . "\" style=\"display:inline-block;padding:12px 0;font:600 15px/1.2 {$S};color:{$C['indigo']};\">Nej tak, afmeld mig</a></p>\n" : '')
+      . implode("\n", array_map($p, $efter)) . "\n"
+      . '</td></tr></table></td></tr>' . mm_nat_bund($modtager, $afmeld);
+    $tekst = "{$hilsen}\n\n{$emne}\n\n" . implode("\n\n", $foer) . "\n\n" . MM_JA_TEKST . ":\n{$ja}\n\n" . implode("\n\n", $efter) . mm_tekst_bund($afmeld, false);
+    return ['emne' => $emne, 'preheader' => $preheader, 'html' => mm_nat($html), 'tekst' => $tekst, 'antal' => ['besluttet' => 0, 'kommer' => 0, 'bydel' => 0]];
+}
+// Påmindelsen øverst i de næste ugers almindelige mail, indtil læseren svarer
+function mm_stadig_boks(string $ja): string {
+    $C = MM_C; $S = MM_SANS;
+    return "<tr><td style=\"padding:16px 0 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background:{$C['lyng']};border-radius:16px;\"><tr><td style=\"padding:22px 24px 24px;\">\n"
+      . "  <p style=\"margin:0 0 16px;font:800 20px/1.25 {$S};color:{$C['blaek']};\">Vil du stadig have mandagsmailen?</p>\n"
+      . '  <a href="' . mm_esc($ja) . "\" style=\"display:inline-block;padding:12px 20px;border-radius:8px;background:{$C['blaek']};color:{$C['kalk']};font:700 15px/1.2 {$S};text-decoration:none;\">" . MM_JA_TEKST . "</a>\n"
+      . "</td></tr></table></td></tr>\n";
+}
+function mm_stadig_tekst(string $ja): string { return $ja === '' ? '' : "\n\nVIL DU STADIG HAVE MANDAGSMAILEN?\n\n" . MM_JA_TEKST . ":\n{$ja}"; }
+
 // ---------- Ugens mail til én tilmeldt (som forbered() på admin-siden) ----------
 // $hent: fn(slug) → kommunens sager-fil som array. $niveauer: assets/niveauer.json (Folketinget og regionerne), eller []. Giver ['type' => 'Sager' | 'Sager (alle emner)' | 'Venteliste', 'mail' => …, 'profil' => …].
 // $erhverv: adressen på Erhvervs salgsside (erhverv.html), når læseren skal have linjen om Erhverv; kommunen lægges på her
-function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string $afmeld = '', string $spoerg = '', array $niveauer = [], string $erhverv = ''): array {
+function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string $afmeld = '', string $spoerg = '', array $niveauer = [], string $erhverv = '', string $stadig = ''): array {
     $slugs = array_column($aabne, 'slug'); $navnPaa = array_column($aabne, 'navn', 'slug');
     $EMNER = $hent('koebenhavn')['emner'];
     $p = mm_profil($a, $EMNER, $slugs);
@@ -706,7 +740,7 @@ function mm_mail_til(array $a, string $uge, array $aabne, callable $hent, string
         foreach (ord_fund($slug, $p['ord'], $x['sager']) as $o => $ids) $fund[$o] = ($fund[$o] ?? []) + $ids;
     }
     $mail = mm_lav_mandagsmail(['emner' => $emner, 'sager' => $sager, 'fund' => $fund, 'niveauer' => $niveauer], $udenEmner ? ['emner' => array_keys($EMNER)] + $p : $p, $uge, (string)$a['email'], $afmeld, MM_MAIL . 'logo.png', $spoerg,
-        $erhverv !== '' ? $erhverv . '?kommune=' . rawurlencode((string)$p['kommuner'][0]) . '#proeve' : '');
+        $erhverv !== '' ? $erhverv . '?kommune=' . rawurlencode((string)$p['kommuner'][0]) . '#proeve' : '', $stadig);
     if ($udenEmner) $mail['emne'] = preg_replace('/ om dine emner$/u', ' i din kommune', $mail['emne']);
     return ['type' => $udenEmner ? 'Sager (alle emner)' : 'Sager', 'profil' => $p, 'mail' => $mail];
 }
