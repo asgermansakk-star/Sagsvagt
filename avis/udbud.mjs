@@ -54,6 +54,8 @@ export function maerkAfloest(ud) {
   for (const u of ud) { const x = n.get(navn(u)); if (u.art !== "vundet" && x !== u && trin[x.art] >= trin[u.art]) u.er = x.id; }
   return ud;
 }
+// "KØBENHAVNS KOMMUNE" hedder "Københavns Kommune"; forkortelser som HOFOR og KEJD bliver
+export const udenRaab = (t) => t.replace(/\b[A-ZÆØÅ]{2,}(?: [A-ZÆØÅ]{2,})* KOMMUNE(?![A-ZÆØÅ])|[ÆØÅ][A-ZÆØÅ]+S? KOMMUNE/g, (m) => m.toLowerCase().replace(/(^|\s)\S/g, (b) => b.toUpperCase()));
 export function kontakt(n) {
   const en = (x) => String(foerste(x && typeof x === "object" && !Array.isArray(x) ? Object.values(x).flat() : x) || "").trim();
   const mail = en(n["organisation-email-buyer"]).toLowerCase(), cifre = en(n["organisation-tel-buyer"]).replace(/\D/g, "").replace(/^(00)?45(?=\d{8}$)/, "");
@@ -87,7 +89,7 @@ async function main() {
   }
   const ud = [], kontakter = {};
   for (const n of alle) {
-    const ordregivere = [n["buyer-name"]?.dan || Object.values(n["buyer-name"] || {})[0] || []].flat();
+    const ordregivere = [n["buyer-name"]?.dan || Object.values(n["buyer-name"] || {})[0] || []].flat().map(udenRaab);
     const k = kommuner.filter((x) => ordregivere.some((o) => x.rx.test(o))).map((x) => x.slug);
     if (!k.length) continue;
     const type = String(n["notice-type"] || "");

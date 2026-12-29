@@ -1,7 +1,7 @@
 // Kommunernes udbud fra TED (avis/udbud.mjs): fristen og navnet. Intet hentes
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { naesteFrist, rensTitel, heltNavn, maerkAfloest, kontakt } from "../../avis/udbud.mjs";
+import { naesteFrist, rensTitel, heltNavn, maerkAfloest, kontakt, udenRaab } from "../../avis/udbud.mjs";
 
 test("fristen er den næste, også når udbuddet er delt op", () => {
   assert.equal(naesteFrist(["2027-01-25+01:00"], "2026-12-25"), "2027-01-25");
@@ -37,4 +37,10 @@ test("mail og telefon, som TED skriver dem", () => {
   assert.deepEqual(kontakt({ "organisation-email-buyer": ["Udbud@example.test"], "organisation-tel-buyer": ["+45 33665600"] }), { mail: "udbud@example.test", tlf: "33 66 56 00" });
   assert.deepEqual(kontakt({ "organisation-tel-buyer": ["3366 5600", "+45 11 22 33 44"] }), { tlf: "33 66 56 00" });
   assert.equal(kontakt({ "organisation-email-buyer": ["<script>@x"], "organisation-tel-buyer": ["112"] }), null); assert.equal(kontakt({}), null);
+});
+
+test("kommunens navn uden store bogstaver", () => {
+  assert.equal(udenRaab("KØBENHAVNS KOMMUNE, Klima-, Miljø- og Teknikforvaltningen"), "Københavns Kommune, Klima-, Miljø- og Teknikforvaltningen");
+  assert.equal(udenRaab("AARHUS KOMMUNE"), "Aarhus Kommune"); assert.equal(udenRaab("ÆRØ KOMMUNE"), "Ærø Kommune");
+  for (const t of ["Københavns Kommune - KEJD", "HOFOR A/S"]) assert.equal(udenRaab(t), t);
 });
