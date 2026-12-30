@@ -144,6 +144,10 @@ ${små ? `<div class="sg-smaa"><p class="sg-sh">${v.aendring ? "Andre afstemning
 export function stemmeMini(s, esc) {
   const r = vælg(s); if (!r?.hoved) return "";
   const v = r.hoved, { for: f, imod: i, undlod: u } = v.tal;
+  // Er der stemt om sagen punkt for punkt med forskellige tal, er ingen af dem sagens tal; samme regel som på sagssiden (30/12-2026:
+  // bydelssiden viste "Vedtaget 15–0" for en sag, hvor et af de fire forslag blev stemt ned)
+  const punkter = [...r.andre, v].filter((a) => !a.aendring && !a.partier && a.tal.for + a.tal.imod + (a.tal.undlod || 0) > 0);
+  if (new Set(punkter.map((a) => `${a.tal.for}-${a.tal.imod}`)).size > 1) return `<span class="sg-mini"><span class="sg-mini-tal">${punkter.length} afstemninger</span></span>`;
   if (f + i + (u || 0) === 0 || v.aendring) return ""; // kun ændringsforslag stemt: sagens udfald kendes ikke
   return `<span class="sg-mini sg-ud-${v.vandt || "x"}" role="img" aria-label="${esc(lang(v))}">${bar({ ...v }, "sg-bar-mini", esc).replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<span class="sg-mini-tal">${ord(v)} ${f}–${i}${v.partier ? " partier" : ""}</span></span>`;
 }

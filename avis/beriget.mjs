@@ -79,7 +79,7 @@ export function afstemninger(beslutning = "") {
       blok[k] = /^(?:ingen|0)\.?$/i.test(m[2].trim()) ? [] /* "Imod stemte: 0" er ingen; et 0 mellem bogstaver er partiet O, se deltagere() */ : deltagere(m[2]);
     } else if (TAL_LINJE.test(l) && !UDFALD_LINJE.test(l)) {
       const [, f, i] = l.match(TAL_LINJE), n = +f - (/ingen/i.test(i) ? 0 : +i);
-      blok = { om: l, vandt: n > 0 ? "for" : n < 0 ? "imod" : null, for: [], imod: [], undlod: [] }; ud.push(blok);
+      blok = { om: l.replace(/\(\s+/, "("), vandt: n > 0 ? "for" : n < 0 ? "imod" : null, for: [], imod: [], undlod: [] }; ud.push(blok);
     } else if (UDFALD_LINJE.test(l)) {
       blok = { om: l, vandt: TABT.test(l) ? "imod" : "for", for: [], imod: [], undlod: [] }; ud.push(blok);
     }

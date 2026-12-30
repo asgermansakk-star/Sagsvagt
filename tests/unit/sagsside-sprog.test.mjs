@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afstemninger, deltagere } from "../../avis/beriget.mjs";
 import { aendringTal, holdNavn, naesteEfterMoedet } from "../../avis/sagsside.mjs";
+import { stemmeMini } from "../../avis/stemmegrafik.mjs";
 import { udenModsigelse } from "../../avis/resume.mjs";
 
 test("et komma før og giver ikke partiet navnet 'og V'", () => {
@@ -53,6 +54,9 @@ test("står et parti både under for og imod uden navne, siger siden, at det er 
 });
 test("flere afstemninger i samme sag blandes ikke sammen til én", () => {
   const a = afstemninger("Lergravsvej: (13 for, 7 imod, ingen undlod)\nFor stemte: Anna Holm, Bo Lund\nImod stemte: Carl Bæk\nØresundsvej, trafik ( 7 for, 10 imod, 3 undlod)\nFor stemte: Carl Bæk\nImod stemte: Anna Holm\nUndlod: Bo Lund\nSkolen (15 for, ingen imod, 5 undlod)\nFor stemte: Bo Lund");
+  assert.equal(a[1].om, "Øresundsvej, trafik (7 for, 10 imod, 3 undlod)");
+  assert.equal(stemmeMini({ afstemninger: a }, (x) => x).replace(/<[^>]+>/g, ""), "3 afstemninger"); // listerne viser ikke kun den sidste afstemning
+  assert.match(stemmeMini({ afstemninger: a.slice(0, 1) }, (x) => x), /Vedtaget 13–7/);
   assert.deepEqual(a.map((x) => [x.vandt, x.for.length, x.imod.length, x.undlod.length]), [["for", 2, 1, 0], ["imod", 1, 1, 1], ["for", 1, 0, 0]]);
 });
 test("et ændringsforslag, der lå uden for sagen, står som afvist og ikke som vedtaget", () => {
