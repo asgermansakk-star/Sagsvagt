@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deltagere } from "../../avis/beriget.mjs";
-import { naesteEfterMoedet, stemtNed } from "../../avis/sagsside.mjs";
+import { aendringTal, holdNavn, naesteEfterMoedet } from "../../avis/sagsside.mjs";
 import { udenModsigelse } from "../../avis/resume.mjs";
 
 test("et komma før og giver ikke partiet navnet 'og V'", () => {
@@ -28,8 +28,32 @@ test("status siger ikke både, hvad der blev besluttet, og at det ikke fremgår"
   assert.equal(udenModsigelse(om), om);
 });
 
-test("forslag om ændringer: ingen, begge, alle 3 og 1 af 2", () => {
-  assert.deepEqual([[0, 2], [1, 2], [2, 2], [3, 3]].map(([n, alle]) => stemtNed(n, alle)), ["Ingen blev stemt ned", "1 af 2 blev stemt ned", "Begge blev stemt ned", "Alle 3 blev stemt ned"]);
+test("forslag om ændringer siger, hvad der skete med dem alle", () => {
+  assert.deepEqual([[2, 0, 2], [1, 1, 2], [0, 2, 2], [0, 3, 3], [3, 0, 3], [7, 5, 12], [1, 1, 3], [1, 0, 3, 2]].map((x) => aendringTal(...x)),
+    ["Begge blev vedtaget", "1 vedtaget, 1 stemt ned", "Begge blev stemt ned", "Alle 3 blev stemt ned", "Alle 3 blev vedtaget", "7 vedtaget, 5 stemt ned", "3 forslag", "1 vedtaget, 2 afvist"]);
+});
+
+test("Radikale Venstre står aldrig delt over to linjer, og kun teksten røres", () => {
+  assert.equal(holdNavn('<p title="Radikale Venstre">SF, Radikale Venstre og Venstre</p>'), '<p title="Radikale Venstre">SF, <span class="rv">Radikale Venstre</span> og Venstre</p>');
+  // Appen (Sidelaeser.udenSmaat) læser partiets navn som ren tekst i .p-navn; en <span> dér gav "Radikale Venstre5 medlemmer"
+  const navn = '<span class="p-navn">Radikale Venstre<small>5 medlemmer</small></span>'; assert.equal(holdNavn(navn), navn);
+});
+
+// Læser de byggede sider: sagen om kolonihaver (12 ændringsforslag) og sagen om lussinger (et forslag, der lå uden for sagen)
+const side = (f) => readFileSync(new URL(`../../sag/${f}.html`, import.meta.url), "utf8");
+test("et delt parti står med navne i begge grupper, og forslagets egne ord er med", () => {
+  const h = side("kk-2026-12-17-borgerrepraesentationen-56");
+  assert.match(h, /Liberal Alliance<\/span> \(Joanne Bywater\)/); assert.match(h, /Liberal Alliance<\/span> \(Alexander Ryle og Lasse Mandal\)/);
+  assert.match(h, /<strong>7 vedtaget, 5 stemt ned<\/strong>/); assert.match(h, /<blockquote>At lejekontrakten om nyttehaver er tidsubegrænset/);
+});
+test("et ændringsforslag, der lå uden for sagen, står som afvist og ikke som vedtaget", () => {
+  const h = side("kk-2026-06-18-borgerrepraesentationen-31"), boks = h.match(/Ændring fra Det Konservative Folkeparti<svg.*?<strong>([^<]*)/)?.[1];
+  assert.equal(boks, "Afvist"); assert.match(h, /stemte for at afvise forslaget/);
+});
+test("hver boks under Nøgletal har et udråbstegn med en forklaring", () => {
+  const h = side("kk-2026-12-17-borgerrepraesentationen-56"), id = [...h.matchAll(/class="ss-hvad"[^>]*aria-controls="(h-\d+)"/g)].map((m) => m[1]);
+  assert.equal(id.length, [...h.matchAll(/class="ss-kort ss-tal"/g)].length); assert.ok(id.length >= 5);
+  for (const x of id) assert.match(h, new RegExp(`id="${x}"[^>]*hidden><p>[^<]{20,}</p>`));
 });
 
 test("lange ord i sagens overskrift deles med bindestreg på alle skærme", () => {

@@ -24,11 +24,12 @@ test("alle avisens sider har den samme menu på det samme sted, og logoet fører
   }
 });
 
-test("bjælken bliver stående, når man ruller, og indholdet flugter med logoet", async ({ page }) => {
+// Telefonen: Asger 30/12-2026, "København gemmer sig". Dér dækkede bjælken overskriften, så snart man rullede lidt
+test("bjælken bliver stående på computeren og ruller med op på telefonen, og indholdet flugter med logoet", async ({ page }, info) => {
   for (const s of ["/index.html", SAG, "/moeder.html", "/emne/trafik.html", "/udvalg/borgerrepraesentationen.html", "/bjarvik.html"]) {
     await page.goto(s); const kant = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".tm-ind")).paddingLeft) + document.querySelector(".tm-ind").getBoundingClientRect().left, Math.min(...[...document.querySelectorAll("main h1, main .em-kort")].map((e) => e.getBoundingClientRect().left))]);
     expect(Math.abs(kant[0] - kant[1]), s).toBeLessThanOrEqual(3);
-    await page.evaluate(() => scrollTo(0, 900)); await expect.poll(() => page.locator(".tm").evaluate((e) => Math.round(e.getBoundingClientRect().top)), s).toBe(0);
+    await page.evaluate(() => scrollTo(0, 900)); await expect.poll(() => page.locator(".tm").evaluate((e) => Math.round(e.getBoundingClientRect().top)), s).toBe(info.project.name === "mobil" ? -900 : 0);
   }
 });
 

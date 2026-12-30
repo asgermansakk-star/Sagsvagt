@@ -10,7 +10,7 @@
 // Der laves ingen nye AI-tekster her. Stilen står i avis/stil/sagsside.css, og fanerne og kortene styres af assets/sagsside.js.
 import { erNej } from "./nejsag.mjs";
 import { PARTIER } from "./beriget.mjs";
-import { partiUdtalelser } from "./partiudtalelser.mjs";
+import { partiUdtalelser, partierI } from "./partiudtalelser.mjs";
 import { vælg } from "./stemmegrafik.mjs";
 import { udfaldEtiket, passerTal, erByraad } from "./udfald.mjs";
 import { erOeverst, forum, NYLIG } from "./ekstra.mjs";
@@ -31,6 +31,7 @@ const IKON = {
   nej: '<path d="M18 6 6 18M6 6l12 12"/>',
   aendring: '<path d="M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
   hoejre: '<path d="m9 18 6-6-6-6"/>',
+  hvad: '<circle cx="12" cy="12" r="10" stroke="currentColor"/><path d="M12 8v4M12 16h.01"/>',
 };
 
 const MAANED = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
@@ -51,7 +52,19 @@ export function naesteEfterMoedet(t = "", { byraad, udfald } = {}) {
   return m ? `Nu hvor Borgerrepræsentationen ${m[1] || (m[2] === "godkender" ? "har godkendt" : "har vedtaget")} ${m[3]}${t.slice(m[0].length - 1)}` : "";
 }
 
-export const stemtNed = (ned, alle) => `${ned === 0 ? "Ingen" : ned < alle ? `${ned} af ${alle}` : ned === 2 ? "Begge" : `Alle ${ned}`} blev stemt ned`;
+// Hvad der skete med alle ændringsforslagene. Før stod der "5 af 12 blev stemt ned", og så måtte man selv regne ud, hvad der skete
+// med de syv andre (Asger 30/12-2026: "Dette giver bare heller ikke mening")
+export function aendringTal(ja, ned, alle, afvist = 0) {
+  const samlet = (n) => (n === 2 ? "Begge" : `Alle ${n}`);
+  if (ned === alle) return `${samlet(alle)} blev stemt ned`;
+  if (ja === alle) return `${samlet(alle)} blev vedtaget`;
+  if (afvist === alle) return `${samlet(alle)} blev afvist`;
+  return ja + ned + afvist === alle ? [ja && `${ja} vedtaget`, ned && `${ned} stemt ned`, afvist && `${afvist} afvist`].filter(Boolean).join(", ") : `${alle} forslag`;
+}
+
+// "Radikale / Venstre" over to linjer ligner Venstre (Asger 30/12-2026), så navnet holdes samlet i al tekst på sagen.
+// Teksten er den samme; kun linjeskiftet er væk. Partilistens navne (.p-navn) og links røres ikke: appen læser dem kun som ren tekst.
+export const holdNavn = (html) => html.replace(/(<[^<>]*>)([^<]*Radikale Venstre[^<]*)/g, (hele, tag, t) => (/^<a |class="p-navn"/.test(tag) ? hele : tag + t.replaceAll("Radikale Venstre", '<span class="rv">Radikale Venstre</span>')));
 
 // Udfaldet i et ord, som man siger det, læst af kommunens egen beslutning (avis/udfald.mjs). tekst er sagens statuslinje
 // (AI-resuméets status, udfaldet eller beslutningen forkortet).
@@ -115,12 +128,21 @@ export function sagsside(s, o) {
   const udt = s.status === "besluttet" ? partiUdtalelser(s) : [];
   // Partier, der har ord i referatet uden at stå i afstemningen
   const kunOrd = [...new Set(udt.flatMap((u) => u.partier))].filter((b) => !partier.some((p) => p.b === b)).map((b) => ({ b, navn: PARTIER[b] || b, stemme: "" }));
-  const fra = (a) => (a.om.match(/af (.+?) (?:fremsatte|stillede)/i) || [])[1] || "";
+  const fra = (a) => (a.om.match(/.*\baf (.+?) (?:(?:gen)?fremsatte|stillede)/i) || [])[1] || "";
   // "Forslag om udvalgshenvisning" er et forslag om at sende sagen i udvalg og ikke en ændring af den
   const iUdvalg = (a) => /udvalgshenvisning/i.test(a.om);
   const navnA = (a) => (iUdvalg(a) ? "Forslag om at sende sagen i udvalg" : fra(a) ? `Ændring fra ${fra(a)}` : a.nr ? `Ændringsforslag ${a.nr}` : "Forslag om ændring");
-  const udfaldA = (a) => (a.vandt === "imod" ? "Stemt ned" : a.vandt === "for" ? "Vedtaget" : "Stemt om");
-  const stemmeListe = (a) => `<dl class="m-stemmer">${["for", "imod", "undlod"].filter((k) => a.lister[k].length).map((k) => `<div><dt>${STEMME[k]}</dt><dd>${esc(liste(a.lister[k].map(navnAf)))}</dd></div>`).join("")}</dl>`;
+  // "Borgerrepræsentationen traf efter afstemning beslutning om, at … ændringsforslag var uden for rammen": et ja er et nej til forslaget,
+  // og der er ikke stemt om selve forslaget (stod som "Vedtaget" til 30/12-2026)
+  const udenfor = (a) => /uden\s?for (?:rammen|sagens rammer?)\b/i.test(a.om);
+  const udfaldA = (a) => (udenfor(a) ? (a.vandt === "for" ? "Afvist" : "Stemt om") : a.vandt === "imod" ? "Stemt ned" : a.vandt === "for" ? "Vedtaget" : "Stemt om");
+  // Hvert navn holdes på én linje. Delte et parti sig, står det i to grupper, og så skrives medlemmerne på
+  const stemmeListe = (a) => {
+    const grupper = ["for", "imod", "undlod"].filter((k) => a.lister[k].length), delte = (x) => x.b && x.medlemmer?.length && grupper.filter((k) => a.lister[k].some((y) => y.b === x.b)).length > 1;
+    const navne = (l) => l.map((x, i) => { const komma = i < l.length - 2 ? "," : "", folk = delte(x) ? ` (${esc(liste(x.medlemmer))})${komma}` : "";
+      return `${i && i === l.length - 1 ? "og " : ""}<span class="m-parti">${esc(navnAf(x))}${folk ? "" : komma}</span>${folk}`; }).join(" ");
+    return `<dl class="m-stemmer">${grupper.map((k) => `<div><dt>${STEMME[k]}</dt><dd>${navne(a.lister[k])}</dd></div>`).join("")}</dl>`;
+  };
   const tilPartier = `<a href="#partier">Se, hvad partierne sagde</a>`;
 
   // ---------- Status og næste skridt ----------
@@ -156,44 +178,62 @@ export function sagsside(s, o) {
   // Kun tal, sagen selv giver. Hvert kort kan trykkes på og folder mere ud (Asger 14/12-2026).
   const kort = [];
   const bjaelke = (f, i) => `<span class="g-bjaelke" aria-hidden="true"><i style="flex:${f}"></i><b style="flex:${i}"></b></span>`;
-  if (tal) kort.push({ etiket: "Politikere for", efter: nej ? "at afvise" : "", tal: `${tal.for} af ${total(tal)}`, graf: bjaelke(tal.for, tal.imod), sr: `${tal.for} for, ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}`,
+  // hvad: forklaringen bag udråbstegnet i boksens hjørne (Asger 30/12-2026: "for hver informations boks lave et udråbstegn som en etikette")
+  if (tal) kort.push({ hvad: `${tal.for} af de ${total(tal)} politikere, der var med i afstemningen, stemte ${forOrd}.${tal.undlod ? " De, der undlod at stemme, er talt med i det samlede tal." : ""}`, etiket: "Politikere for", efter: nej ? "at afvise" : "", tal: `${tal.for} af ${total(tal)}`, graf: bjaelke(tal.for, tal.imod), sr: `${tal.for} for, ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}`,
     mere: `<p>${total(tal)} ${total(tal) === 1 ? "politiker" : "politikere"} stemte: ${tal.for} ${forOrd} og ${tal.imod} imod${tal.undlod ? `, ${tal.undlod} undlod` : ""}.</p>${stemmeListe(hoved)}${partier.length ? tilPartier : ""}` });
   const unikke = [...new Map(partier.map((p) => [p.b, p])).values()];
   // Kun når referatet nævner partierne på begge sider: "22 for, 7 imod (SF, Enhedslisten …)" er ikke "0 af 3 partier for"
   const beggeSider = ["for", "imod"].every((k) => !hoved?.tal[k] || partier.some((p) => p.stemme === k));
   if (unikke.length > 1 && beggeSider && hoved) {
     const f = unikke.filter((p) => p.stemme === "for").length;
-    kort.push({ etiket: "Partier for", efter: nej ? "at afvise" : "", tal: `${f} af ${unikke.length}`, graf: `<span class="g-prikker" aria-hidden="true">${unikke.map((p) => `<i class="${p.stemme}"></i>`).join("")}</span>`,
+    kort.push({ hvad: `${f} af de ${unikke.length} partier stemte ${forOrd}. Hvert parti tæller som ét, uanset hvor mange politikere det har.`, etiket: "Partier for", efter: nej ? "at afvise" : "", tal: `${f} af ${unikke.length}`, graf: `<span class="g-prikker" aria-hidden="true">${unikke.map((p) => `<i class="${p.stemme}"></i>`).join("")}</span>`,
       mere: `<p>${f} af ${unikke.length} partier stemte ${forOrd}. Hver prik er et parti: fyldt stemte for, åben imod${unikke.some((p) => p.stemme === "undlod") ? ", grå undlod" : ""}.</p>${stemmeListe(hoved)}${tilPartier}` });
   }
-  if (delt) kort.push({ etiket: "Afstemninger", tal: String(punktvis.length), ikon: "stemme",
+  if (delt) kort.push({ hvad: `Politikerne stemte ${punktvis.length} gange, fordi sagen har flere punkter. Derfor er der ikke ét samlet stemmetal.`, etiket: "Afstemninger", tal: String(punktvis.length), ikon: "stemme",
     mere: punktvis.map((a) => `<p>${esc(a.om)}${/\d+\s+(?:stemmer?|for|i?mod)\b/i.test(a.om) ? "" : ` ${a.tal.for} stemte for, ${a.tal.imod} imod.`}</p>${stemmeListe(a)}`).join("<hr>") });
-  kort.push({ etiket: "Mødedato", tal: kortDato(s.dato), ikon: "kalender",
+  kort.push({ hvad: s.status === "kommer" ? "Den dag, politikerne tager sagen op på et møde." : "Den dag, politikerne havde sagen på et møde.", etiket: "Mødedato", tal: kortDato(s.dato), ikon: "kalender",
     mere: `<p>${esc(o.hvor)} ${s.status === "kommer" ? "holder møde" : "holdt møde"} ${esc(naar)}. Sagen ${s.status === "kommer" ? "er" : "var"} punkt ${esc(String(s.nr))} på dagsordenen.</p>${linkUd("Se sagen hos " + (o.kildeNavn === "regionens" ? "regionen" : "kommunen"))}` });
-  if (s.frist) kort.push({ etiket: "Høringsfrist", tal: kortDato(s.frist), ikon: "hoering",
+  if (s.frist) kort.push({ hvad: offentlig ? `Den sidste dag, du kan sende din mening om sagen til ${kildeHos}.` : "Den sidste dag, der kan sendes svar i høringen.", etiket: "Høringsfrist", tal: kortDato(s.frist), ikon: "hoering",
     mere: `<p>${offentlig ? "Alle kan sende et høringssvar til kommunen" : "Sagen nævner en høring. Læs i sagen, hvem den er for. Fristen er"} ${offentlig ? "senest " : ""}${esc(o.ugedag(s.frist))} ${esc(o.datoTekst(s.frist))}.</p>${citat(saetn(tekstAlt).filter((x) => /høringsfrist/i.test(x)).slice(0, 1).join(" "))}` });
-  else if (uger) kort.push({ etiket: offentlig ? "Alle kan sige deres mening i" : "Høring", tal: uger === 1 ? "1 uge" : `${uger} uger`, ikon: "hoering",
+  else if (uger) kort.push({ hvad: `Så længe er der til at sende svar til ${kildeHos}, når høringen er åben.`, etiket: offentlig ? "Alle kan sige deres mening i" : "Høring", tal: uger === 1 ? "1 uge" : `${uger} uger`, ikon: "hoering",
     mere: `<p>${offentlig ? "I en offentlig høring kan alle sende deres mening til kommunen. Politikerne får svarene, før de beslutter endeligt." : "Sagen sendes i høring. Læs i sagen, hvem høringen er for."}</p>${citat(saetn(tekstAlt).filter((x) => /høring i/i.test(x)).slice(0, 1).join(" "))}` });
-  if (endelig) kort.push({ etiket: "Endelig beslutning", tal: endelig, ikon: "timeglas",
+  if (endelig) kort.push({ hvad: `Det tidspunkt, hvor ${kildeHos} regner med, at sagen bliver helt afgjort. Det kan blive ændret.`, etiket: "Endelig beslutning", tal: endelig, ikon: "timeglas",
     mere: `<p>Kommunen regner med at træffe den endelige beslutning ${esc(endelig)}.</p>${citat(saetn(videre).find((x) => /kvartal/i.test(x)) || "")}` });
   const beloeb = oekonomi.match(/(\d[\d.,]*)\s*mio\.\s*kr/i);
   const ingenUdgift = /(ikke|ingen) (?:i sig selv )?(?:har )?(?:direkte )?økonomiske konsekvenser/i.test(oekonomi);
-  if (beloeb || ingenUdgift) kort.push({ etiket: "Økonomi", tal: beloeb ? `${beloeb[1]} mio. kr.` : "Ingen udgift nu", ikon: "penge",
+  if (beloeb || ingenUdgift) kort.push({ hvad: beloeb ? `Et beløb, ${kildeHos} nævner i sagens afsnit om økonomi. Det er ikke altid den samlede pris.` : "Selve beslutningen koster ikke noget nu. Det, den fører til, kan godt koste penge senere.", etiket: "Økonomi", tal: beloeb ? `${beloeb[1]} mio. kr.` : "Ingen udgift nu", ikon: "penge",
     mere: citat((beloeb ? saetn(oekonomi).find((x) => x.includes(beloeb[0])) : saetn(oekonomi)[0]) || "") + (beloeb ? "" : "<p>Beslutningen koster ikke noget i sig selv. Projektet kan godt koste penge senere.</p>") || `<p>${linkUd("Se økonomien i sagen")}</p>` });
-  const aendringMere = (a) => `${fra(a) ? `<p>${esc(fra(a))} foreslog at ${iUdvalg(a) ? "sende sagen i udvalg" : "ændre indstillingen"}.</p>` : ""}<p>${udfaldA(a)}${a.partier || !total(a.tal) ? "" : ` med ${a.tal.for} for og ${a.tal.imod} imod`}.</p>${stemmeListe(a)}`;
+  // Hvert ændringsforslag: hvem, hvad de foreslog med deres egne ord, og hvordan det gik
+  const undernr = (a) => (/U\s*ÆF/i.test(a.om) ? a.nr.replace(/\D/g, "") || "?" : ""); // "UÆF til ÆF3" er en tilføjelse til forslag 3, ikke forslag 3
+  const ordlyd = (a) => {
+    const u = undernr(a); if (!a.nr || !fra(a) || u === "?") return "";
+    const hvem = partierI(fra(a)), x = udt.filter((u) => u.nr === a.nr && hvem.every((b) => u.partier.includes(b)) && u.moeder.some((m) => m.forum === s.udvalg)).at(-1);
+    // En tilføjelse står kun i beslutningen: "… fremsatte følgende underændringsforslag (UÆF) som tilføjelse til ÆF3: ”dog således …”"
+    const raa = u ? (s.beslutning || "").match(new RegExp(`UÆF[^\\n]*ÆF ?${u}\\b[^\\n]*:\\s*["”“]([^"”“]+)`))?.[1] : x?.tekst;
+    const t = (raa || "").split(/erstattes med:?/i).at(-1).replace(/["”“]/g, "").replace(/\s+/g, " ").trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+    if (!/^(?:At|Dog) /.test(t) || /:$/.test(t)) return ""; // ikke selve forslaget, eller klippet midt i et citat
+    return t.length > 240 ? `${t.slice(0, 240).replace(/[\s,.;:]*\S*$/, "")} …` : t;
+  };
+  const aendringMere = (a) => {
+    const hvem = fra(a), under = undernr(a), t = ordlyd(a), egne = hvem ? partierI(hvem) : [], stemteSelv = (k) => egne.every((b) => a.lister[k].some((x) => x.b === b));
+    const indled = !hvem ? "" : iUdvalg(a) ? "foreslog at sende sagen i udvalg." : under ? `foreslog en tilføjelse${t ? ":" : "."}` : t ? "foreslog:" : "foreslog at ændre indstillingen.";
+    return `${indled ? `<p>${esc(hvem)} ${indled}</p>` : ""}${t ? `<blockquote>${esc(t)}</blockquote>` : ""}<p><strong>${udfaldA(a)}</strong>${a.partier || !total(a.tal) ? "" : ` med ${a.tal.for} for og ${a.tal.imod} imod`}.${udenfor(a) ? " Der blev kun stemt om, hvorvidt forslaget lå uden for sagen. For betyder her, at det gjorde." : ""}</p>${stemmeListe(a)}`
+      + (!udenfor(a) && egne.length && stemteSelv("imod") && !egne.some((b) => a.lister.for.some((x) => x.b === b)) ? `<p class="m-note">${o.kildeNavn === "regionens" ? "Regionens" : "Kommunens"} referat skriver, at ${egne.length > 1 ? "partierne" : "partiet"} stemte imod ${egne.length > 1 ? "deres" : "sit"} eget forslag.</p>` : "");
+  };
   if (aendring.length === 1) {
     const a = aendring[0];
-    kort.push({ etiket: navnA(a), tal: udfaldA(a), ikon: "aendring", mere: aendringMere(a) });
+    kort.push({ etiket: navnA(a), tal: udfaldA(a), ikon: "aendring", hvad: iUdvalg(a) ? "Et forslag om at lade et udvalg se på sagen, før den bliver afgjort." : "Et forslag om at lave noget om i sagen, før den blev afgjort. Boksen viser, hvordan det gik med forslaget.", mere: aendringMere(a) });
   } else if (aendring.length > 1) {
-    const ned = aendring.filter((a) => a.vandt === "imod").length;
-    kort.push({ etiket: "Forslag om ændringer", tal: stemtNed(ned, aendring.length), ikon: "aendring", mere: aendring.map(aendringMere).join("<hr>") });
+    const ned = aendring.filter((a) => a.vandt === "imod" && !udenfor(a)).length, ja = aendring.filter((a) => a.vandt === "for" && !udenfor(a)).length, afvist = aendring.filter((a) => udfaldA(a) === "Afvist").length;
+    kort.push({ etiket: "Forslag om ændringer", tal: aendringTal(ja, ned, aendring.length, afvist), ikon: "aendring",
+      hvad: `Partierne kan foreslå at lave noget om i sagen, før den bliver afgjort. Her blev der stemt om ${aendring.length} forslag. ${afvist ? "Et forslag bliver afvist, når flertallet mener, at det ligger uden for sagen." : ja + ned === aendring.length ? `${ja || "Ingen"} blev vedtaget, og ${ned || "ingen"} blev stemt ned.` : ""}`.trim(), mere: aendring.map(aendringMere).join("<hr>") });
   }
   const bilag = (s.bilag || []).filter((b) => /^https?:\/\//i.test(b.url || ""));
-  if (bilag.length) kort.push({ etiket: "Dokumenter i sagen", tal: String(bilag.length), ikon: "bilag",
+  if (bilag.length) kort.push({ hvad: `Antallet af filer, ${kildeHos} har lagt ved sagen, fx kort, breve og beregninger.`, etiket: "Dokumenter i sagen", tal: String(bilag.length), ikon: "bilag",
     mere: `<ul class="m-bilag">${bilag.map((b) => `<li><a href="${esc(b.url)}" rel="nofollow">${ikon("bilag")}<span>${esc(b.navn.replace(/^Bilag\s*\d+[a-z]?\s*[-–:.]\s*/i, ""))}</span>${ikon("ud")}</a></li>`).join("")}</ul>` });
   if (udt.length) {
     const hvem = [...new Set(udt.flatMap((u) => u.partier))].map((b) => PARTIER[b] || b);
-    kort.push({ etiket: "Partier med ord i referatet", tal: String(hvem.length), ikon: "citat",
+    kort.push({ hvad: "Antallet af partier, der har fået en bemærkning eller et forslag skrevet ind i referatet.", etiket: "Partier med ord i referatet", tal: String(hvem.length), ikon: "citat",
       mere: `<p>${esc(liste(hvem))} har ${udt.length === 1 ? "en bemærkning" : "bemærkninger og forslag"} i referatet.</p><a href="#partier">Læs dem under Partier</a>` });
   }
 
@@ -201,7 +241,7 @@ export function sagsside(s, o) {
   const typeTekst = (u) => [u.type === "Ændringsforslag" && u.nr ? `Ændringsforslag ${u.nr}` : u.type, u.udfald].filter(Boolean).join(", ");
   const partiRaekke = (p) => {
     const egne = udt.filter((u) => u.partier.includes(p.b));
-    const ae = aendring.map((a) => { const k = ["for", "imod", "undlod"].find((x) => a.lister[x].some((d) => d.b === p.b)); return k ? `<li>${esc(iUdvalg(a) ? "Forslaget om at sende sagen i udvalg" : fra(a) ? `Ændringen fra ${fra(a)}` : a.nr ? `Ændringsforslag ${a.nr}` : "Forslaget om ændring")} (${udfaldA(a).toLowerCase()}): stemte ${k === "undlod" ? "hverken for eller imod" : k}</li>` : ""; }).join("");
+    const ae = aendring.map((a) => { const k = ["for", "imod", "undlod"].find((x) => a.lister[x].some((d) => d.b === p.b)); return k ? `<li>${esc(iUdvalg(a) ? "Forslaget om at sende sagen i udvalg" : fra(a) ? `Ændringen fra ${fra(a)}` : a.nr ? `Ændringsforslag ${a.nr}` : "Forslaget om ændring")} (${udfaldA(a).toLowerCase()}): stemte ${k === "undlod" ? "hverken for eller imod" : udenfor(a) ? `${k} at afvise forslaget` : k}</li>` : ""; }).join("");
     const ord = egne.length ? egne.map((u) => {
       const andre = u.partier.filter((x) => x !== p.b).map((b) => PARTIER[b] || b);
       return `<figure class="p-citat"><blockquote>${u.tekst.split(/\n{2,}/).map((t) => `<p>${esc(t)}</p>`).join("")}</blockquote><figcaption>${esc(typeTekst(u))}${andre.length ? ` sammen med ${esc(liste(andre))}` : ""}</figcaption></figure>`;
@@ -253,8 +293,8 @@ ${ai ? "" : `<p class="ss-ai-kilde">Fra ${o.kildeNavn || "kommunens"} egen tekst
   const gitter = kort.map((k, i) => {
     const sidst = i === kort.length - 1, bred = sidst && i % 2 === 0;
     // Appen læser etiketten i .ss-e ("Politikere for"), så tilføjelsen står ved siden af den
-    const knap = `<button class="ss-kort ss-tal${bred ? " bred" : ""}" type="button" aria-expanded="false" aria-controls="m-${i}">${k.efter ? `<span class="ss-l"><span class="ss-e">${esc(k.etiket)}</span> ${esc(k.efter)}${ikon("pil", "k-pil")}</span>` : `<span class="ss-e">${esc(k.etiket)}${ikon("pil", "k-pil")}</span>`}<strong${k.sr ? ` aria-label="${esc(k.sr)}"` : ""}>${esc(k.tal)}</strong><span class="g">${k.graf || (k.ikon ? ikon(k.ikon) : "")}</span></button>`;
-    const paneler = i % 2 || sidst ? [...new Set([i % 2 ? i - 1 : i, i])].map((j) => `<div class="ss-kort ss-mere" id="m-${j}" role="region" aria-label="${esc(kort[j].etiket)}" hidden>${kort[j].mere || ""}</div>`).join("") : "";
+    const knap = `<div class="ss-boks${bred ? " bred" : ""}"><button class="ss-kort ss-tal" type="button" aria-expanded="false" aria-controls="m-${i}">${k.efter ? `<span class="ss-l"><span class="ss-e">${esc(k.etiket)}</span> ${esc(k.efter)}${ikon("pil", "k-pil")}</span>` : `<span class="ss-e">${esc(k.etiket)}${ikon("pil", "k-pil")}</span>`}<strong${k.sr ? ` aria-label="${esc(k.sr)}"` : ""}>${esc(k.tal)}</strong><span class="g">${k.graf || (k.ikon ? ikon(k.ikon) : "")}</span></button><button class="ss-hvad" type="button" aria-expanded="false" aria-controls="h-${i}" aria-label="${esc(`Hvad betyder ${k.etiket}?`)}">${ikon("hvad")}</button></div>`;
+    const paneler = i % 2 || sidst ? [...new Set([i % 2 ? i - 1 : i, i])].map((j) => `<div class="ss-kort ss-mere ss-forklar" id="h-${j}" role="region" aria-label="${esc(`Forklaring: ${kort[j].etiket}`)}" hidden><p>${esc(kort[j].hvad)}</p></div><div class="ss-kort ss-mere" id="m-${j}" role="region" aria-label="${esc(kort[j].etiket)}" hidden>${kort[j].mere || ""}</div>`).join("") : "";
     return knap + paneler;
   }).join("");
 
@@ -281,5 +321,5 @@ ${o.partier || ""}
 ${o.hel || ""}
 </details>`;
   const sprite = `<svg class="ss-sprite" aria-hidden="true" width="0" height="0">${[...brugt].map((n) => `<symbol id="ss-${n}" viewBox="0 0 24 24">${IKON[n]}</symbol>`).join("")}</svg>`;
-  return { krop: faner + sprite + krop, udfald };
+  return { krop: holdNavn(faner + sprite + krop), udfald };
 }

@@ -213,9 +213,15 @@
 
 .laes-indhold .ss-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .laes-indhold .ss-tal { padding: 20px 22px; min-height: 104px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 12px; font: inherit; color: var(--nat); text-align: left; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s, box-shadow .2s, transform .12s; }
-.laes-indhold .ss-tal.bred { grid-column: 1 / -1; }
+.laes-indhold .ss-boks { position: relative; display: grid; } .laes-indhold .ss-boks.bred { grid-column: 1 / -1; }
+
+.laes-indhold .ss-hvad { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.laes-indhold .ss-hvad .ik { width: 20px; height: 20px; } .laes-indhold .ss-hvad[aria-expanded="true"] { color: var(--nat); } .laes-indhold .ss-hvad[aria-expanded="true"] .ik { fill: var(--nat); stroke: var(--kalk); }
+.laes-indhold .ss-hvad:focus-visible { outline: 2px solid var(--nat); outline-offset: -4px; }
+@media (hover: hover) { .laes-indhold .ss-hvad:hover { color: var(--nat); } }
+.laes-indhold .rv { white-space: nowrap; }
 .laes-indhold .ss-l { color: var(--muted); } .laes-indhold .ss-tal .ss-l .ss-e { display: inline; padding: 0; }
-.laes-indhold .ss-tal .ss-l, .laes-indhold .ss-tal .ss-e { margin: 0; padding-right: 18px; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
+.laes-indhold .ss-tal .ss-l, .laes-indhold .ss-tal .ss-e { margin: 0; padding-right: 36px; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
 .laes-indhold .ss-tal strong { grid-column: 1; align-self: end; font: 700 1.375rem/1.2 var(--rund); letter-spacing: -.01em; margin-top: 8px; text-wrap: balance; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .laes-indhold .ss-tal:hover { border-color: color-mix(in srgb, var(--nat) 24%, transparent); }
 .laes-indhold .ss-tal:active { transform: scale(.98); }
@@ -223,7 +229,7 @@
 .laes-indhold .ss-tal:focus-visible { outline: 2px solid var(--nat); outline-offset: 3px; }
 .laes-indhold .ss-tal .k-pil { width: 14px; height: 14px; margin: 0 -18px 0 4px;  vertical-align: -2px; stroke-width: 2.25; transition: transform .2s; }
 .laes-indhold .ss-tal[aria-expanded="true"] .k-pil { transform: rotate(180deg); }
-.laes-indhold .ss-tal .g { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--skifer); }
+.laes-indhold .ss-tal .g { grid-column: 2; grid-row: 1 / 3; align-self: end; color: var(--skifer); }
 .laes-indhold .ss-tal .g:has(.ik) { display: none; } 
 .laes-indhold .g-bjaelke { display: flex; gap: 3px; width: 64px; height: 36px; align-items: stretch; }
 .laes-indhold .g-bjaelke i, .laes-indhold .g-bjaelke b { border-radius: 6px; min-width: 6px; }
@@ -232,7 +238,7 @@
 .laes-indhold .g-prikker i { width: 10px; height: 10px; border-radius: 50%; background: var(--indigo); }
 .laes-indhold .g-prikker i.imod { background: none; box-shadow: inset 0 0 0 1.5px var(--nat); } .laes-indhold .g-prikker i.undlod { background: var(--sten); }
 .laes-indhold .ss-mere { grid-column: 1 / -1; padding: 20px 22px; font-size: 1.0625rem; line-height: 1.5; }
-.laes-indhold .ss-mere p { margin: 0 0 12px; }
+.laes-indhold .ss-mere p { margin: 0 0 12px; } .laes-indhold .ss-mere blockquote + p { margin-top: 12px; } .laes-indhold .ss-forklar p, .laes-indhold .ss-mere > :last-child { margin-bottom: 0; } .laes-indhold .ss-mere .m-note { color: var(--muted); font-size: .9375rem; }
 .laes-indhold .ss-mere blockquote { margin: 0 0 4px; padding-left: 14px; border-left: 2px solid var(--felt-kant); font-family: var(--serif); font-size: 1.0625rem; }
 .laes-indhold .ss-mere cite { display: block; font: 500 .9375rem/1.4 var(--rund); color: var(--muted); font-style: normal; margin-bottom: 12px; }
 .laes-indhold .ss-mere a { color: var(--nat); font-weight: 600; text-underline-offset: 3px; }
@@ -240,7 +246,7 @@
 .laes-indhold .ss-mere hr { border: 0; border-top: 1px solid var(--a-kant); margin: 16px 0; }
 .laes-indhold .m-stemmer { margin: 0 0 12px; display: grid; gap: 6px; }
 .laes-indhold .m-stemmer div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 12px; }
-.laes-indhold .m-stemmer dt { color: var(--muted); } .laes-indhold .m-stemmer dd { margin: 0; font-weight: 600; }
+.laes-indhold .m-stemmer dt { color: var(--muted); } .laes-indhold .m-stemmer dd { margin: 0; font-weight: 600; } .laes-indhold .m-parti { display: inline-block; }
 .laes-indhold .m-bilag { list-style: none; margin: -8px 0; padding: 0; }
 .laes-indhold .m-bilag li + li { border-top: 1px solid var(--a-kant); }
 .laes-indhold .m-bilag a { display: flex; align-items: center; gap: 10px; padding: 12px 0; min-height: 44px; box-sizing: border-box; text-decoration: none; font-weight: 500; }
@@ -296,12 +302,15 @@
   .laes-indhold .ss-faner { gap: 6px; } .laes-indhold .ss-faner a { padding: 14px 8px; flex: 1 0 auto; text-align: center; }
   .laes-indhold .ss-gitter { gap: 10px; }
   .laes-indhold .ss-tal { padding: 16px; min-height: 96px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .laes-indhold .ss-hvad { top: 4px; right: 4px; } .laes-indhold .ss-mere { padding: 16px; }
   .laes-indhold .ss-tal .g { grid-column: 1; grid-row: 1; justify-self: start; height: 36px; display: flex; align-items: center; margin-bottom: 10px; }
   .laes-indhold .ss-info div { grid-template-columns: 6.25rem minmax(0, 1fr); gap: 12px; padding: 14px 0; }
   .laes-indhold .ss-parti summary { grid-template-columns: 36px minmax(0, 1fr) auto 18px; gap: 10px; padding: 12px 0; }
   .laes-indhold .p-bogstav { width: 36px; height: 36px; }
   .laes-indhold .p-ind { padding: 0 0 18px 46px; }
 }
+
+@media (max-width: 374px) { .laes-indhold .ss-hvad { top: auto; bottom: 2px; } .laes-indhold .ss-hvad { right: 0; } .laes-indhold .ss-tal { padding: 14px; } .laes-indhold .ss-tal .ss-l, .laes-indhold .ss-tal .ss-e { padding-right: 14px; } .laes-indhold .ss-tal strong { font-size: 1.125rem; padding-right: 22px; } }
 
 @supports (anchor-name: --ss-fane) and (left: anchor(left)) {
   .laes-indhold .ss-faner { position: relative; isolation: isolate; }

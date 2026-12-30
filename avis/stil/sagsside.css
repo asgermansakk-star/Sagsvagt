@@ -76,9 +76,15 @@ main > .wrap > .article .ss-sek > .kf h2 { font: 700 1.375rem/1.2 var(--serif); 
 /* Nøgletal: to kort pr. række, et tryk folder mere ud under rækken */
 .ss-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ss-tal { padding: 20px 22px; min-height: 104px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 12px; font: inherit; color: var(--nat); text-align: left; width: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .2s, box-shadow .2s, transform .12s; }
-.ss-tal.bred { grid-column: 1 / -1; }
+.ss-boks { position: relative; display: grid; } .ss-boks.bred { grid-column: 1 / -1; }
+/* Udråbstegnet i hjørnet: hvad betyder tallet? Trykfladen er 44 px, selv om tegnet er lille */
+.ss-hvad { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ss-hvad .ik { width: 20px; height: 20px; } .ss-hvad[aria-expanded="true"] { color: var(--nat); } .ss-hvad[aria-expanded="true"] .ik { fill: var(--nat); stroke: var(--kalk); }
+.ss-hvad:focus-visible { outline: 2px solid var(--nat); outline-offset: -4px; }
+@media (hover: hover) { .ss-hvad:hover { color: var(--nat); } }
+.rv { white-space: nowrap; }
 .ss-l { color: var(--muted); } .ss-tal .ss-l .ss-e { display: inline; padding: 0; }
-.ss-tal .ss-l, .ss-tal .ss-e { margin: 0; padding-right: 18px; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
+.ss-tal .ss-l, .ss-tal .ss-e { margin: 0; padding-right: 36px; grid-column: 1; font-size: .9375rem; line-height: 1.35; }
 .ss-tal strong { grid-column: 1; align-self: end; font: 700 1.375rem/1.2 var(--rund); letter-spacing: -.01em; margin-top: 8px; text-wrap: balance; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ss-tal:hover { border-color: color-mix(in srgb, var(--nat) 24%, transparent); }
 .ss-tal:active { transform: scale(.98); }
@@ -86,7 +92,7 @@ main > .wrap > .article .ss-sek > .kf h2 { font: 700 1.375rem/1.2 var(--serif); 
 .ss-tal:focus-visible { outline: 2px solid var(--nat); outline-offset: 3px; }
 .ss-tal .k-pil { width: 14px; height: 14px; margin: 0 -18px 0 4px; /* fylder ingenting, så pilen aldrig står alene på en linje */ vertical-align: -2px; stroke-width: 2.25; transition: transform .2s; }
 .ss-tal[aria-expanded="true"] .k-pil { transform: rotate(180deg); }
-.ss-tal .g { grid-column: 2; grid-row: 1 / 3; align-self: center; color: var(--skifer); }
+.ss-tal .g { grid-column: 2; grid-row: 1 / 3; align-self: end; color: var(--skifer); }
 .ss-tal .g:has(.ik) { display: none; } /* kun rigtige tegninger af tal, ingen pynteikoner */
 .g-bjaelke { display: flex; gap: 3px; width: 64px; height: 36px; align-items: stretch; }
 .g-bjaelke i, .g-bjaelke b { border-radius: 6px; min-width: 6px; }
@@ -95,7 +101,7 @@ main > .wrap > .article .ss-sek > .kf h2 { font: 700 1.375rem/1.2 var(--serif); 
 .g-prikker i { width: 10px; height: 10px; border-radius: 50%; background: var(--indigo); }
 .g-prikker i.imod { background: none; box-shadow: inset 0 0 0 1.5px var(--nat); } .g-prikker i.undlod { background: var(--sten); }
 .ss-mere { grid-column: 1 / -1; padding: 20px 22px; font-size: 1.0625rem; line-height: 1.5; }
-.ss-mere p { margin: 0 0 12px; }
+.ss-mere p { margin: 0 0 12px; } .ss-mere blockquote + p { margin-top: 12px; } .ss-forklar p, .ss-mere > :last-child { margin-bottom: 0; } .ss-mere .m-note { color: var(--muted); font-size: .9375rem; }
 .ss-mere blockquote { margin: 0 0 4px; padding-left: 14px; border-left: 2px solid var(--felt-kant); font-family: var(--serif); font-size: 1.0625rem; }
 .ss-mere cite { display: block; font: 500 .9375rem/1.4 var(--rund); color: var(--muted); font-style: normal; margin-bottom: 12px; }
 .ss-mere a { color: var(--nat); font-weight: 600; text-underline-offset: 3px; }
@@ -103,7 +109,7 @@ main > .wrap > .article .ss-sek > .kf h2 { font: 700 1.375rem/1.2 var(--serif); 
 .ss-mere hr { border: 0; border-top: 1px solid var(--a-kant); margin: 16px 0; }
 .m-stemmer { margin: 0 0 12px; display: grid; gap: 6px; }
 .m-stemmer div { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 12px; }
-.m-stemmer dt { color: var(--muted); } .m-stemmer dd { margin: 0; font-weight: 600; }
+.m-stemmer dt { color: var(--muted); } .m-stemmer dd { margin: 0; font-weight: 600; } .m-parti { display: inline-block; }
 .m-bilag { list-style: none; margin: -8px 0; padding: 0; }
 .m-bilag li + li { border-top: 1px solid var(--a-kant); }
 .m-bilag a { display: flex; align-items: center; gap: 10px; padding: 12px 0; min-height: 44px; box-sizing: border-box; text-decoration: none; font-weight: 500; }
@@ -159,12 +165,15 @@ details.hel-sag.ss-sek { margin-top: 48px; }
   .ss-faner { gap: 6px; } .ss-faner a { padding: 14px 8px; flex: 1 0 auto; text-align: center; }
   .ss-gitter { gap: 10px; }
   .ss-tal { padding: 16px; min-height: 96px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  .ss-hvad { top: 4px; right: 4px; } .ss-mere { padding: 16px; }
   .ss-tal .g { grid-column: 1; grid-row: 1; justify-self: start; height: 36px; display: flex; align-items: center; margin-bottom: 10px; }
   .ss-info div { grid-template-columns: 6.25rem minmax(0, 1fr); gap: 12px; padding: 14px 0; }
   .ss-parti summary { grid-template-columns: 36px minmax(0, 1fr) auto 18px; gap: 10px; padding: 12px 0; }
   .p-bogstav { width: 36px; height: 36px; }
   .p-ind { padding: 0 0 18px 46px; }
 }
+/* De smalleste telefoner: tegnet står nederst, så ordene i etiketten ikke deles midt i */
+@media (max-width: 374px) { .ss-hvad { top: auto; bottom: 2px; } .ss-hvad { right: 0; } .ss-tal { padding: 14px; } .ss-tal .ss-l, .ss-tal .ss-e { padding-right: 14px; } .ss-tal strong { font-size: 1.125rem; padding-right: 22px; } }
 /* Den valgte fane glider hen til den nye; uden anchor-positionering skifter den bare farve */
 @supports (anchor-name: --ss-fane) and (left: anchor(left)) {
   .ss-faner { position: relative; isolation: isolate; }
