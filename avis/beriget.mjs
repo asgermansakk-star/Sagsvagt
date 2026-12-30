@@ -65,6 +65,9 @@ export function stemmetal(beslutning = "") {
 // Giver [{ om, vandt: "for" | "imod" | null, for: [...], imod: [...], undlod: [...] }] med deltagere() som elementer.
 // vandt er null, når referatet ikke har en sætning om udfaldet lige før listerne.
 const UDFALD_LINJE = /\b(godkendt|vedtaget|anbefalet|tiltrådt|forkastet|nedstemt|faldt|bortfaldt|oversendt|tilbagesendt|stemmer? i?mod)\b/i;
+// Et lokaludvalg stemmer om flere forslag i samme sag og skriver kun navnet og tallene over listerne: "Lergravsvej: (13 for, 7 imod, ingen undlod)".
+// Uden den blev fire afstemninger til én, og en politiker stod både for, imod og undlod (rettet 30/12-2026)
+const TAL_LINJE = /^.{0,200}\(\s*(\d+) for, (\d+|ingen) imod\b[^()]*\)\.?$/i;
 const TABT = /\b(forkastet|nedstemt|faldt|bortfaldt|ikke (?:godkendt|vedtaget|anbefalet|tiltrådt))\b/i;
 export function afstemninger(beslutning = "") {
   const ud = []; let blok = null;
@@ -74,6 +77,9 @@ export function afstemninger(beslutning = "") {
       if (!blok) { blok = { om: "", vandt: null, for: [], imod: [], undlod: [] }; ud.push(blok); }
       const k = /^for/i.test(m[1]) ? "for" : /^imod/i.test(m[1]) ? "imod" : "undlod";
       blok[k] = /^(?:ingen|0)\.?$/i.test(m[2].trim()) ? [] /* "Imod stemte: 0" er ingen; et 0 mellem bogstaver er partiet O, se deltagere() */ : deltagere(m[2]);
+    } else if (TAL_LINJE.test(l) && !UDFALD_LINJE.test(l)) {
+      const [, f, i] = l.match(TAL_LINJE), n = +f - (/ingen/i.test(i) ? 0 : +i);
+      blok = { om: l, vandt: n > 0 ? "for" : n < 0 ? "imod" : null, for: [], imod: [], undlod: [] }; ud.push(blok);
     } else if (UDFALD_LINJE.test(l)) {
       blok = { om: l, vandt: TABT.test(l) ? "imod" : "for", for: [], imod: [], undlod: [] }; ud.push(blok);
     }

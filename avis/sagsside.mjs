@@ -141,7 +141,11 @@ export function sagsside(s, o) {
     const grupper = ["for", "imod", "undlod"].filter((k) => a.lister[k].length), delte = (x) => x.b && x.medlemmer?.length && grupper.filter((k) => a.lister[k].some((y) => y.b === x.b)).length > 1;
     const navne = (l) => l.map((x, i) => { const komma = i < l.length - 2 ? "," : "", folk = delte(x) ? ` (${esc(liste(x.medlemmer))})${komma}` : "";
       return `${i && i === l.length - 1 ? "og " : ""}<span class="m-parti">${esc(navnAf(x))}${folk ? "" : komma}</span>${folk}`; }).join(" ");
-    return `<dl class="m-stemmer">${grupper.map((k) => `<div><dt>${STEMME[k]}</dt><dd>${navne(a.lister[k])}</dd></div>`).join("")}</dl>`;
+    // Referatet skriver nogle gange et parti to steder uden navne. Vi ved ikke, om det delte sig, eller om det er en skrivefejl, så vi siger kun, hvad der står
+    const alle = grupper.flatMap((k) => a.lister[k]), hvor = (n) => grupper.filter((k) => a.lister[k].some((y) => navnAf(y) === n));
+    const uklare = [...new Set(alle.map(navnAf))].filter((n) => hvor(n).length > 1 && !alle.some((y) => navnAf(y) === n && y.medlemmer?.length));
+    const note = uklare.map((n) => `<p class="m-note">${o.kildeNavn === "regionens" ? "Regionens" : "Kommunens"} referat skriver ${esc(n)} under både ${liste(hvor(n).map((k) => STEMME[k]))} uden at forklare hvorfor.</p>`).join("");
+    return `<dl class="m-stemmer">${grupper.map((k) => `<div><dt>${STEMME[k]}</dt><dd>${navne(a.lister[k])}</dd></div>`).join("")}</dl>${note}`;
   };
   const tilPartier = `<a href="#partier">Se, hvad partierne sagde</a>`;
 

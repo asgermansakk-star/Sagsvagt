@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { deltagere } from "../../avis/beriget.mjs";
+import { afstemninger, deltagere } from "../../avis/beriget.mjs";
 import { aendringTal, holdNavn, naesteEfterMoedet } from "../../avis/sagsside.mjs";
 import { udenModsigelse } from "../../avis/resume.mjs";
 
@@ -45,6 +45,15 @@ test("et delt parti står med navne i begge grupper, og forslagets egne ord er m
   const h = side("kk-2026-12-17-borgerrepraesentationen-56");
   assert.match(h, /Liberal Alliance<\/span> \(Joanne Bywater\)/); assert.match(h, /Liberal Alliance<\/span> \(Alexander Ryle og Lasse Mandal\)/);
   assert.match(h, /<strong>7 vedtaget, 5 stemt ned<\/strong>/); assert.match(h, /<blockquote>At lejekontrakten om nyttehaver er tidsubegrænset/);
+});
+test("står et parti både under for og imod uden navne, siger siden, at det er referatet, der skriver det", () => {
+  const h = side("kk-2026-05-21-borgerrepraesentationen-52");
+  assert.match(h, /Kommunens referat skriver Socialdemokratiet under både For og Imod uden at forklare hvorfor\./);
+  assert.doesNotMatch(side("kk-2026-12-17-borgerrepraesentationen-71"), /uden at forklare hvorfor/); // dér står medlemmets navn
+});
+test("flere afstemninger i samme sag blandes ikke sammen til én", () => {
+  const a = afstemninger("Lergravsvej: (13 for, 7 imod, ingen undlod)\nFor stemte: Anna Holm, Bo Lund\nImod stemte: Carl Bæk\nØresundsvej, trafik ( 7 for, 10 imod, 3 undlod)\nFor stemte: Carl Bæk\nImod stemte: Anna Holm\nUndlod: Bo Lund\nSkolen (15 for, ingen imod, 5 undlod)\nFor stemte: Bo Lund");
+  assert.deepEqual(a.map((x) => [x.vandt, x.for.length, x.imod.length, x.undlod.length]), [["for", 2, 1, 0], ["imod", 1, 1, 1], ["for", 1, 0, 0]]);
 });
 test("et ændringsforslag, der lå uden for sagen, står som afvist og ikke som vedtaget", () => {
   const h = side("kk-2026-06-18-borgerrepraesentationen-31"), boks = h.match(/Ændring fra Det Konservative Folkeparti<svg.*?<strong>([^<]*)/)?.[1];

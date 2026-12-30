@@ -39,8 +39,8 @@ function taltFraTekst(om) {
   if (!om) return null;
   const a = stemmetal(om);
   if (a) return { for: a.for, imod: a.imod, undlod: a.undlod };
-  const m = om.match(/(\d+)\s*(?:stemmer\s*)?for\b[^\d]{0,14}(\d+)\s*(?:stemmer\s*)?imod/i);
-  return m ? { for: +m[1], imod: +m[2], undlod: undlodTal(om) } : null;
+  const m = om.match(/(\d+)\s*(?:stemmer\s*)?for\b[^\d]{0,14}?(\d+|ingen)\s*(?:stemmer\s*)?imod/i);
+  return m ? { for: +m[1], imod: +m[2] || 0, undlod: undlodTal(om) } : null;
 }
 const erAendring = (om = "") => /ændringsforslag|(?<![A-ZÆØÅ])U?ÆF(?![A-ZÆØÅ])|udvalgshenvisning|procedureforslag|stillet forslag om|forslag om at (?:ændre|tage|slette|tilføje)/i.test(om);
 
