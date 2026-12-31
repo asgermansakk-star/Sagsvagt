@@ -20,11 +20,11 @@
 </head>
 <body>
 <a class="spring" href="#indhold">Spring til indholdet</a>
-<link rel="stylesheet" href="../assets/glasbund.css?v=b80073a2">
+<link rel="stylesheet" href="../assets/glasbund.css?v=7458f9d8"><script src="../assets/doegn.js?v=ceb2e26e" defer></script>
 <header class="tm" id="tm"><div class="tm-ind">
   <a class="tm-logo" href="../" aria-label="Sagsvagt, forsiden"><img class="tm-l" src="../assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""><img class="tm-m" src="../assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a>
   <nav aria-label="Hovedmenu"><a href="../index.html">Avisen</a><a href="../gade.html">Nær dig</a><a href="../moeder.html">Møder</a><a href="../soeg.html">Søg</a><a class="kun-ind" href="../min/#sager">Følger</a></nav>
-  <button class="tm-nat" type="button" data-nat aria-label="Nattilstand" aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button><a class="tm-log" href="../min/">Log ind</a><a class="tm-op" href="../vagt.html?fra=forside#tilmeld">Skriv dig op</a>
+  <button class="tm-nat" type="button" data-nat aria-label="Nattilstand" aria-pressed="false"><span class="doegn"></span></button><a class="tm-log" href="../min/">Log ind</a><a class="tm-op" href="../vagt.html?fra=forside#tilmeld">Skriv dig op</a>
   <button class="tm-profil" type="button" data-mig aria-controls="mig" aria-expanded="false"><span class="mig-av" data-hvem-av aria-hidden="true"></span><span data-hvem-navn>Profil</span></button>
 </div></header>
 <a class="tm-tilbage" id="tm-tilbage" href="../index.html" hidden><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Tilbage</a>
@@ -61,7 +61,7 @@ if(u)document.addEventListener("DOMContentLoaded",function(){var m=g.querySelect
   <div class="gm-streg"></div>
   <a class="gm-p mig-mob" href="../moeder.html"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Møder</a>
   <a class="gm-p" href="../min/#indstillinger"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M18 8h2M4 16h2M11 16h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg>Indstillinger</a>
-  <button class="gm-p" id="nat" type="button" data-nat aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Nattilstand<span class="vippe" aria-hidden="true"></span></button>
+  <button class="gm-p" id="nat" type="button" data-nat aria-pressed="false"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Nattilstand<span class="doegn"></span></button>
   <a class="gm-p" href="https://saetdagsordenen.dk/?fra=sagsvagt&amp;del=sd" data-del="sd"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M12 5v6"/><path d="M4 11l2 9h12l2-9"/></svg>Sæt Dagsordenen</a><button class="gm-p" id="logud" type="button"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Log ud</button>
   <div class="gm-streg"></div>
   <p class="mig-fod"><a href="../om.html">Om Sagsvagt</a><a href="../priser.html">Priser</a><a href="../privatliv.html">Privatliv</a></p>
@@ -75,7 +75,7 @@ function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b)
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});a.luk=function(){sid=null;s(false)};
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-document.querySelectorAll("[data-nat]").forEach(function(n){var nat=function(){return r.dataset.tema==="nat"};n.setAttribute("aria-pressed",nat());n.onclick=function(){r.dataset.tema=nat()?"dag":"nat";n.setAttribute("aria-pressed",nat());var c=document.querySelector("meta[name=theme-color]");if(c)c.content=nat()?"#0E0F14":"#F4F0E9";try{localStorage.setItem("sv-tema",r.dataset.tema)}catch(e){}}});
+function nk(){document.querySelectorAll("[data-nat]").forEach(function(n){var nat=function(){return n.getAttribute("aria-pressed")==="true"},saet=function(x){r.dataset.tema=x?"nat":"dag";var c=document.querySelector("meta[name=theme-color]");if(c)c.content=x?"#0E0F14":"#F4F0E9"};n.setAttribute("aria-pressed",r.dataset.tema==="nat");n.onclick=function(){var x=!nat();n.setAttribute("aria-pressed",x);try{localStorage.setItem("sv-tema",x?"nat":"dag")}catch(e){}if(typeof svDoegn==="function")svDoegn(n,x,saet);else saet(x)}})}nk();document.addEventListener("DOMContentLoaded",nk);
 /* Log ud: browseren glemmer det med det samme, så menuen skifter, også hvis nettet er væk */
 var ud=document.getElementById("logud");if(ud)ud.onclick=function(){try{localStorage.removeItem("sv-inde");localStorage.removeItem("sv-hvem");sessionStorage.removeItem("sv-konto")}catch(e){}
 fetch("../"+"api/logud.php",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-Sagsvagt":"api"},body:"{}"}).catch(function(){}).then(function(){location.href="../"+"index.html"})};
