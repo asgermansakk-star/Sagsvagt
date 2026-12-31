@@ -11,6 +11,7 @@ const mange = (n = 100) => Array.from({ length: n }, (_, i) => sag(i)), laeg = (
 test("fire udgaver på en hverdag og tre på en stille dag", () => {
   assert.deepEqual(tider("2027-02-02").map((t) => t.fra.slice(11)), ["06:00", "11:00", "16:00", "20:00"]);
   assert.deepEqual(tider("2027-02-06").map((t) => t.fra.slice(11)), ["08:00", "13:00", "19:00"]);
+  assert.deepEqual(tider("2027-02-02").map((t) => t.navn), ["Morgenudgaven", "Middagsudgaven", "Eftermiddagsudgaven", "Aftenudgaven"]);
   for (const d of ["2026-12-31", "2027-01-01", "2027-03-25", "2027-03-26", "2027-03-29", "2027-05-06", "2027-05-17", "2027-02-07"]) assert.ok(stilleDag(d), d);
   for (const d of ["2027-01-04", "2027-03-24", "2027-05-18", "2026-12-23"]) assert.ok(!stilleDag(d), d);
 });

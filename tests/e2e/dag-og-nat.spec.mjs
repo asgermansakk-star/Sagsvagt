@@ -22,6 +22,9 @@ test("vil man have mindre bevægelse, skifter siden med det samme", async ({ pag
 for (const w of [320, 375, 390, 402, 412, 440, 479, 480, 768, 1000]) test(`kontakten fylder ikke siden ud over kanten på ${w} px (uden login)`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: 800 });
   for (const s of ["/index.html", "/moeder.html"]) { await page.goto(s); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), s).toBeLessThanOrEqual(0); if (s === "/index.html") await expect(page.locator("[data-nat]:visible")).toHaveCount(1); }
+  // Datoen og udgavens navn går ikke ind over kontakten, heller ikke den længste dag
+  await page.goto("/index.html"); await page.locator("#av-linje").evaluate((e) => { e.textContent = "Onsdag 30. september · Eftermiddagsudgaven"; });
+  const k = await page.locator("[data-nat]:visible .doegn").boundingBox(), l = await page.locator("#av-linje").evaluate((e) => { const o = document.createRange(); o.selectNodeContents(e); const b = o.getBoundingClientRect(); return { x: b.right, y: b.top }; }); expect(l.x <= k.x || l.y >= k.y + k.height).toBe(true);
 });
 
 test("avisen skifter efter klokken, og ingen sag står to gange", async ({ page }) => {

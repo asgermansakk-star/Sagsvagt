@@ -25,7 +25,7 @@ export function vaerdi(s, dag) {
   return point({ v: s.v, dato: s.d, e: s.E, st: s.s, tal: s.h && { imod: s.h[1] }, t: s.t }, dag) + ((s.T || []).length ? 0.5 : 0) - (TUNG.test(s.t) ? 1.5 : 0) - (HVEM.test(s.t) ? 0.25 : 0);
 }
 export const kanBruges = (s, dag) => { const n = dageFra(dag, s.d); return s.s !== "kommer" && n >= 0 && n <= 28 && (s.v || 0) >= 2 && !TYND.test(s.t); };
-const navn = (t) => (t < 10 ? "Morgen" : t < 15 ? "Middag" : t < 18 ? "Eftermiddag" : "Aften");
+const navn = (t) => (t < 10 ? "Morgen" : t < 15 ? "Middags" : t < 18 ? "Eftermiddags" : "Aften");
 export const tider = (dag, faa = false) => (faa || stilleDag(dag) ? TIDER.stille : TIDER.alle).map((t) => ({ fra: `${dag}T${String(t).padStart(2, "0")}:00`, navn: `${navn(t)}udgaven` }));
 
 /** sager: som i assets/avis.json. hoeringer: assets/naerhed.json. nu: dansk tid. foer: de udgaver, der ligger. Giver udgaverne, ældste først.
