@@ -278,6 +278,17 @@ jobs:
             git push
           fi
 
+      # Asgers bytte af kommende forsider (Forsiden i Redaktionen) ligger på serveren i api/_byttet.json, som kun kan hentes over FTPS.
+      # De gemmes i avis/byttet.json, så udgaverne lægges efter dem. Kan filen ikke hentes, bruges den forrige.
+      - name: Hent Asgers bytte af forsider
+        if: env.FTP_SERVER != ''
+        continue-on-error: true
+        run: node avis/hent-byttet.mjs
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+
       # Luftfoto af lokalplanernes område (avis/grafik.mjs) kræver en gratis nøgle fra dataforsyningen.dk.
       # Uden hemmeligheden DATAFORSYNINGEN_TOKEN springes de over.
       - name: Byg avisen

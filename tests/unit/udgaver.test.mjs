@@ -1,8 +1,9 @@
 // Avisens udgaver: 3-4 skift om dagen, valgt efter klokken i Danmark (Asger 31/12-2026)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { danskTid, forside, plus, skiftSiden, stilleDag, toppen, udgaveNu } from "../../assets/avisen.js";
-import { kanBruges, laegUdgaver, ligner, tider } from "../../avis/udgaver.mjs";
+import { danskTid, forside, medByt, plus, skiftSiden, stilleDag, toppen, udgaveNu } from "../../assets/avisen.js";
+import { kanBruges, kandidater, laegUdgaver, ligner, tider } from "../../avis/udgaver.mjs";
+import { opsaetning, ren } from "../../avis/hent-byttet.mjs";
 
 const NU = "2027-02-02T07:30", EMNER = ["trafik", "bolig", "skole", "klima", "kultur"];
 const sag = (n, m = {}) => ({ i: `s${n}`, w: `sag/s${n}.html`, t: `Nr${1000 + n}a og Nr${1000 + n}b`, u: `Udvalg ${n % 4}`, d: "2027-01-28", s: "besluttet", o: "Vedtaget", E: [EMNER[n % 5]], T: [EMNER[n % 5]], v: 3, n: `n${n}`, b: n % 3 ? `b${n}.jpg` : "", ...m });
@@ -61,3 +62,20 @@ test("Til dig går videre i sine egne sager ved hvert skift", () => {
   const f = (skift) => forside(mange(), [], { emner: ["trafik"] }, "2027-02-02", { skift }).top.i; assert.equal(new Set([0, 1, 2, 3].map(f)).size, 4); assert.equal(f(0), forside(mange(), [], { emner: ["trafik"] }, "2027-02-02").top.i);
 });
 test("klokken er dansk, sommer og vinter", () => { assert.equal(danskTid(new Date("2027-01-01T07:00:00Z")), "2027-01-01T08:00"); assert.equal(danskTid(new Date("2027-07-01T04:00:00Z")), "2027-07-01T06:00"); assert.equal(plus("2026-12-31", 1), "2027-01-01"); });
+test("et bytte flytter også de sager, der rykker ned i den næste udgave", () => {
+  const u = laeg().slice(0, 4), byt = { [u[1].fra]: { top: "x1", ny: "x2" } }, m = medByt(u, byt);
+  assert.deepEqual([m[1].top, m[1].ny, m[2].forrige, m[2].tredje, m[2].top], ["x1", "x2", "x1", "x2", u[2].top]); assert.deepEqual([m[0], m[3]], [u[0], u[3]]);
+  assert.deepEqual(medByt(u, byt, () => false), u, "en sag, der er væk, kan ikke byttes ind"); assert.deepEqual(medByt(u, {}), u); assert.deepEqual(medByt(undefined, byt), []);
+});
+test("et bytte bliver stående, når udgaven er begyndt, også hvis robotten først kører bagefter", () => {
+  const foer = laeg(), fra = "2027-02-02T11:00", ledig = mange().find((s) => s.b && !foer.some((u) => u.top === s.i || u.ny === s.i)).i, u = laeg({ foer, nu: "2027-02-02T13:00", rettet: { [fra]: { top: ledig } } });
+  assert.equal(u.find((x) => x.fra === fra).top, ledig); assert.equal(u.filter((x) => x.top === ledig || x.ny === ledig).length, 1); assert.equal(u.find((x) => x.fra === "2027-02-02T16:00").forrige, ledig);
+});
+test("sagerne, der kan byttes ind, er rigtige nyheder med de bedste først", () => {
+  const l = kandidater([sag(1), sag(2, { h: [30, 25, "for"], v: 5 }), sag(3, { s: "kommer" }), sag(4, { d: "2026-11-01" })], "2027-02-02"); assert.deepEqual(l, ["s2", "s1"]);
+});
+test("robotten tager kun kendte felter fra serverens bytte, og koden står rigtigt i opsætningen", () => {
+  assert.deepEqual(ren({ "2027-01-01T08:00": { top: "kk-æ_1", ny: "<b>", foer: { top: "kk-2" } }, "2027-01-01T13:00": { ny: 4 }, "x": { top: "kk-1" } }), { "2027-01-01T08:00": { top: "kk-æ_1" } });
+  for (const x of [null, [], "x", 4]) assert.deepEqual(ren(x), {});
+  assert.equal(opsaetning({ FTP_SERVER: "ftp.example.test", FTP_USERNAME: "u", FTP_PASSWORD: 'a"b\\c', FTP_SERVER_DIR: "./public_html/" }), 'user = "u:a\\"b\\\\c"\nurl = "ftp://ftp.example.test/public_html/api/_byttet.json"\n');
+});

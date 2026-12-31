@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Redaktionen"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="../assets/app.css">
 <style>
-/* Redaktionen (Asger 27/12-2026: "Det skal være lettere at være admin"). Fire faner som i appen: I dag, Læsere, Mails og Mere.
+/* Redaktionen (Asger 27/12-2026: "Det skal være lettere at være admin"). Faner som i appen: I dag, Forsiden, Læsere, Mails og Mere.
    I dag viser kun det, der venter, og tallene. Resten åbner i et ark, så der er én ting på skærmen ad gangen.
    Kræver login som redaktør (admins i api/_konfig.php). Udseendet er appens (assets/app.css). */
 [hidden]{display:none!important}
@@ -22,7 +22,7 @@
 .r-besked{position:fixed;z-index:60;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));translate:-50% 0;width:max-content;max-width:min(520px,calc(100vw - 40px));padding:14px 20px;border-radius:22px;background:var(--blaek);color:var(--bund);font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 18px 40px -18px #0008}
 
 /* Fanerne: nederst på telefonen, øverst på computeren */
-.r-faner{position:fixed;z-index:20;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:30px;background:color-mix(in srgb,var(--bund) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 0 0 1px var(--streg),0 16px 40px -18px #0006}
+.r-faner{position:fixed;z-index:20;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:30px;background:color-mix(in srgb,var(--bund) 88%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 0 0 1px var(--streg),0 16px 40px -18px #0006}
 .r-faner a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border-radius:24px;font-size:12px;font-weight:600;color:var(--daempet)}
 .r-faner .a-ikon{width:24px;height:24px}.r-faner a[aria-current]{background:var(--flade);color:var(--blaek)}
 .r-tael{position:absolute;top:5px;left:calc(50% + 6px);min-width:19px;padding:0 5px;border-radius:99px;background:var(--glidende);color:#fff;font-size:12px;line-height:19px;text-align:center}
@@ -47,6 +47,15 @@
 .r-tal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.r-tal b{display:block;font:700 clamp(34px,9vw,46px)/1.05 var(--a-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.r-tal span{font-size:14px;line-height:1.3;color:var(--daempet)}
 .r-soejler{display:flex;align-items:flex-end;gap:5px;height:84px;margin-top:24px}.r-soejler i{flex:1;min-height:3px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--blaek) 26%,var(--bund))}.r-soejler i:last-child{background:var(--blaek)}
 .r-akse{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--daempet)}
+
+/* Forsiden: de kommende udgaver. Hele rækken bytter sagen */
+.r-udg{padding:16px 20px 6px;border-radius:26px 26px 26px 5px;background:var(--flade)}.r-udg+.r-udg{margin-top:12px}
+.r-udg-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.r-udg-h h3{font:700 22px/1.2 var(--a-serif);letter-spacing:-.01em}.r-udg-h h3 small{margin-left:8px;font:500 14px/1.2 var(--a-sans);letter-spacing:0;color:var(--daempet)}
+.r-l>li>.r-fast{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 0}
+.r-sag img,.r-sag .r-uden{flex:none;width:76px;height:76px;border-radius:16px 16px 16px 4px;object-fit:cover;background:var(--streg)}.r-sag b{font:600 17px/1.3 var(--a-serif);text-wrap:pretty}.r-sag .r-merke{font-weight:600;color:var(--blaek)}
+.r-l>li>.r-sag{align-items:flex-start}.r-l .r-sag>.a-ikon{align-self:center;width:20px;height:20px}
+.r-l .r-sag:disabled{cursor:default;opacity:.5}
+.r-udg-h :is(h3,.r-link){white-space:nowrap}.r-udg-h .r-link{flex:none}.r-sag b{hyphens:auto;hyphenate-limit-chars:10 4 4}@media(max-width:359px){.r-udg-h h3 small{display:none}.r-sag :is(img,.r-uden){width:60px;height:60px}}
 
 /* Felter */
 .a-side .r-felt{display:block;margin-top:22px;font-size:15px;font-weight:600}
@@ -88,6 +97,7 @@ dialog{padding:0;border:0;color:var(--blaek);background:var(--bund)}dialog::back
   <div class="a-top" id="top-ord"><a class="a-ord" href="../" aria-label="Sagsvagt, forsiden"><img class="l" src="../assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""><img class="m" src="../assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a></div>
   <nav class="r-faner" id="faner" aria-label="Redaktionen" hidden>
     <a href="#idag"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9H7a3 3 0 0 1-3-3z"/></svg>I dag<b class="r-tael" id="tael" hidden></b></a>
+    <a href="#forsiden"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12.500v14H6.500A2.500 2.500 0 0 1 4 16.500zM16.500 9.500H20v7a2.500 2.500 0 0 1-2.500 2.500h-1M7.500 9h5.500M7.500 12.500h5.500M7.500 16h3"/></svg>Forsiden</a>
     <a href="#laesere"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.8-3.700 3.700-5.500 7.500-5.500s6.700 1.800 7.500 5.500"/></svg>Læsere</a>
     <a href="#mails"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2.500 2.500 0 0 1 2.500-2.500H20V16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM4.500 7.500 12 13l7.500-6.500"/></svg>Mails</a>
     <a href="#mere"><svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mere</a>
@@ -111,6 +121,11 @@ dialog{padding:0;border:0;color:var(--blaek);background:var(--bund)}dialog::back
     <div class="r-venter" id="venter" aria-live="polite"></div>
     <div class="r-afsnit"><h2 class="a-afsnit">Nye læsere</h2><div id="tal"></div></div>
     <div class="r-afsnit" id="kilder-boks" hidden><h2 class="a-afsnit">Her kom de fra, sidste 7 dage</h2><ul class="r-l" id="kilder"></ul></div>
+  </section>
+
+  <section id="v-forsiden" hidden>
+    <h1>Næste udgaver</h1>
+    <div id="udgaver" aria-live="polite"></div>
   </section>
 
   <section id="v-laesere" hidden>

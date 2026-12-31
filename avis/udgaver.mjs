@@ -4,9 +4,10 @@
 // robotten kører, så en stor ny beslutning tager den næste udgave. En sag er kun ny én gang. Beslutningens rigtige dato står altid på sagen.
 //   fra: dansk tid, "2027-01-01T08:00" · top: ny tophistorie med eget billede · ny: en ny mindre sag · tredje: noget med en frist eller dato,
 //   ellers den forrige mindre sag · forrige: den tophistorie, der rykker ned
-// Asger kan bytte i avis/redaktion.json: "udgaver": { "2027-01-01T08:00": { "top": "<sagens id>", "ny": "<sagens id>" } }
+// Asger bytter under Forsiden i Redaktionen (min/admin.html). Byttene ligger på serveren, og robotten henter dem til avis/byttet.json
+// (avis/hent-byttet.mjs): { "2027-01-01T08:00": { "top": "<sagens id>", "ny": "<sagens id>" } }. De samme felter kan stå i avis/redaktion.json under "udgaver"
 import { point } from "./aktualitet.mjs";
-import { dageFra, plus, stilleDag, TIDER } from "../assets/avisen.js";
+import { dageFra, medByt, plus, stilleDag, TIDER } from "../assets/avisen.js";
 
 export const FREM = 3;
 /** Sager, der hører til på siden, men ikke er en nyhed for læseren: penge, der flyttes mellem konti, hvem der skriver under, og en sag, der kun er sendt videre */
@@ -31,7 +32,7 @@ export const tider = (dag, faa = false) => (faa || stilleDag(dag) ? TIDER.stille
 /** sager: som i assets/avis.json. hoeringer: assets/naerhed.json. nu: dansk tid. foer: de udgaver, der ligger. Giver udgaverne, ældste først.
     kendte: sager, der allerede har stået øverst, første gang udgaverne lægges */
 export function laegUdgaver({ sager, hoeringer = [], nu, foer = [], rettet = {}, frem = FREM, kendte = [] }) {
-  const idag = nu.slice(0, 10), paa = new Map(sager.map((s) => [s.i, s])), ud = foer.filter((u) => u.fra <= nu && dageFra(idag, u.fra.slice(0, 10)) <= 28).sort((a, b) => (a.fra < b.fra ? -1 : 1));
+  const idag = nu.slice(0, 10), paa = new Map(sager.map((s) => [s.i, s])), ud = medByt(foer.filter((u) => u.fra <= nu && dageFra(idag, u.fra.slice(0, 10)) <= 28).sort((a, b) => (a.fra < b.fra ? -1 : 1)), rettet, (i) => paa.has(i)); // et bytte er lavet, før udgaven begyndte, og gælder også bagefter
   const brugt = new Map(); for (const u of ud) for (const i of [u.top, u.ny]) if (i) brugt.set(i, paa.get(i)?.t || "");
   for (const i of ud.length ? [] : kendte) brugt.set(i, paa.get(i)?.t || "");
   const reserveret = new Set(Object.entries(rettet).filter(([fra]) => fra > nu).flatMap(([, r]) => [r.top, r.ny]).filter(Boolean));
@@ -59,6 +60,8 @@ export function laegUdgaver({ sager, hoeringer = [], nu, foer = [], rettet = {},
   }
   return ud;
 }
+/** Sagerne, der kan byttes ind, de bedste først (Forsiden i Redaktionen) */
+export const kandidater = (sager, idag) => sager.filter((s) => kanBruges(s, idag)).map((s) => [s.i, vaerdi(s, idag)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([i]) => i);
 /** Noget med en dato: en høring, der slutter i dag eller i morgen, eller en sag, der afgøres i dag (om aftenen: i morgen). Højst én gang hver dag */
 function tredje({ sager, hoeringer, fra, ud, for1 }) {
   const dag = fra.slice(0, 10), vist = new Set(ud.filter((u) => u.fra.slice(0, 10) === dag).map((u) => u.tredje || u.hoering));

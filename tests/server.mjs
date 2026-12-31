@@ -59,6 +59,7 @@ export const server = createServer(async (req, res) => {
   try {
     const sti = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
     if (await lokalLogin(req, res, sti)) return; // kun med LOKAL_LOGIN=1, se tests/lokal-login.mjs
+    if (sti === "/api/byttet.php") return void res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end("{}"); // ingen forsider er byttet
     let fil = sti.split("/").some((d) => d.startsWith(".")) ? null : await find(join(ROD, sti));
     let kode = 200;
     if (!fil || extname(fil) === ".php") { fil = join(ROD, "404.html"); kode = 404; }

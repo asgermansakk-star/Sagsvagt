@@ -631,6 +631,42 @@ test("Redaktionen: mandagsmailen kan ses og stoppes, og intet sendes ved at se d
   await page.locator("#sporg button", { hasText: "Fortryd" }).click(); expect(mail()).toEqual(["forhaand"]);
   await page.locator("#ark .r-luk").click(); await page.locator('[data-g="stop"]').click(); await page.locator("#sporg button", { hasText: "Stop den" }).click(); await expect(page.locator("#besked")).toHaveText("Mandagsmailen er stoppet"); expect(mail()).toEqual(["forhaand", "fortryd"]);
 });
+// Forsiden (1/1-2027): de næste udgaver kan byttes, og avisen viser byttet med det samme
+const UDG = () => {
+  const s = (i, m = {}) => ({ i: `s${i}`, w: `sag/s${i}.html`, t: `Sag nummer ${i} på forsiden`, u: "Økonomiudvalget", d: "2027-03-01", s: "besluttet", o: "Vedtaget", E: ["trafik"], T: [], v: 3, n: `n${i}`, x: "", b: "favicon-32.png", B: "favicon-32.png", ...m });
+  const u = (fra, navn, top, ny, forrige) => ({ fra, navn, top, ny, ...(forrige ? { forrige } : {}) });
+  return { sager: [s(1), s(2, { b: "" }), s(3), s(4, { b: "" }), s(5), s(6, { b: "" }), s(7), s(8, { b: "" })], udgaver: [u("2027-03-02T06:00", "Morgenudgaven", "s1", "s2"), u("2027-03-02T11:00", "Middagsudgaven", "s3", "s4", "s1"), u("2027-03-03T06:00", "Morgenudgaven", "s5", "s6", "s3")] };
+};
+test("Redaktionen: Forsiden viser de næste udgaver, og en sag kan byttes og sættes tilbage", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-03-02T08:00:00Z"));
+  const { sager, udgaver } = UDG(), svar = { ...REDAKTION(), "admin/udgaver.php": { byt: {}, version: "a", valg: ["s7", "s3", "s5", "s1", "s8"], nu: "2027-03-02T09:00" } };
+  await page.route("**/assets/udgaver.json", (r) => r.fulfill({ json: { udgaver } })); await page.route("**/assets/avis.json", (r) => r.fulfill({ json: { idag: "2027-03-02", sager } }));
+  const kald = await redaktion(page, svar), gemt = () => kald.filter(([n, d]) => n === "admin/udgaver.php" && d.handling === "gem").map(([, d]) => d), svarMed = () => { const s = svar["admin/udgaver.php"], d = gemt().at(-1); if (d) s.byt = d.byt; };
+  await page.unroute("**/api/**"); await page.route("**/api/**", (r) => { const n = new URL(r.request().url()).pathname.replace(/^\/api\//, ""), d = r.request().postDataJSON() || {}; kald.push([n, d]); svarMed(); return svar[n] ? r.fulfill({ json: svar[n] }) : r.fulfill({ status: 409, json: { fejl: "Ikke i testen" } }); });
+  await page.locator('#faner a[href="#forsiden"]').click();
+  await expect(page.locator("#v-forsiden h1")).toHaveText("Næste udgaver"); await expect(page.locator("#udgaver h2")).toHaveText(["På forsiden nu", "I dag", "I morgen"]); await expect(page.locator("#udgaver .r-udg")).toHaveCount(3);
+  await expect(page.locator(".r-udg").first().locator("button.r-sag")).toHaveCount(0); // den, der er begyndt, ligger fast
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  const top = page.locator('[data-fra="2027-03-02T11:00"][data-f="top"]'), titler = page.locator("#byt-liste b");
+  await top.click(); await expect(page.locator("#ark-t")).toHaveText("Byt tophistorien"); await expect(titler).toHaveText(["Sag nummer 7 på forsiden", "Sag nummer 5 på forsiden"].map((t) => t.replace(/ (?=\S+$)/, " "))); await expect(page.locator("#byt-liste li").last()).toContainText("Bytter plads med i morgen kl. 6");
+  await page.fill("#byt-soeg", "nummer 1"); await expect(page.locator("#byt-liste button")).toBeDisabled(); await expect(page.locator("#byt-liste")).toContainText("Har været på forsiden");
+  await page.fill("#byt-soeg", "nummer 8"); await expect(page.locator("#byt-liste")).toContainText("Har intet billede");
+  // To sager bytter plads
+  await page.fill("#byt-soeg", ""); await titler.last().click(); await expect(page.locator("#besked")).toHaveText("Byttet. Den gamle sag står nu i morgen kl. 6"); await expect(page.locator("#ark")).toBeHidden();
+  expect(gemt()).toEqual([{ handling: "gem", version: "a", byt: { "2027-03-02T11:00": { top: "s5", foer: { top: "s3" } }, "2027-03-03T06:00": { top: "s3", foer: { top: "s5" } } } }]);
+  await expect(top).toContainText("Sag nummer 5"); await expect(top).toContainText("Byttet af dig");
+  // Og tilbage igen
+  await top.click(); await expect(page.locator("#ark-i h3")).toHaveText("Robottens valg"); await page.locator("#ark-i h3 + ul button").click(); await expect(top).toContainText("Sag nummer 3"); await expect(page.locator("#udgaver")).not.toContainText("Byttet af dig"); expect(gemt().at(-1).byt).toEqual({});
+  await page.locator('[data-g="forside"][data-fra="2027-03-02T11:00"]').click(); await expect(page.locator("#ark iframe")).toHaveAttribute("src", "../index.html?udgave=2027-03-02T11:00");
+});
+test("Avisen viser den forside, der er byttet ind, også før robotten har kørt", async ({ page }) => {
+  const d = await (await page.request.get("/assets/avis.json")).json(), u = d.udgaver[1], ny = d.sager.find((s) => s.b && s.s === "besluttet" && !d.udgaver.some((x) => [x.top, x.ny].includes(s.i)));
+  await page.route("**/api/byttet.php", (r) => r.fulfill({ json: { [u.fra]: { top: ny.i } } }));
+  await page.goto(`/index.html?udgave=${u.fra}`); await expect(page.locator("#av-top .a-top-sag")).toHaveAttribute("href", ny.w);
+  await page.goto(`/index.html?udgave=${d.udgaver[2].fra}`); await expect(page.locator(`#av-top .a-sager a[href="${ny.w}"]`)).toHaveCount(1); // rykker ned i den næste
+  const h = await page.locator("#av-top a, #av-rest li:not([hidden]) > a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))); expect(new Set(h).size).toBe(h.length);
+  await page.unroute("**/api/byttet.php"); await page.route("**/api/byttet.php", (r) => r.abort()); await page.goto(`/index.html?udgave=${u.fra}`); await expect(page.locator("#av-top .a-top-sag")).toHaveAttribute("href", d.sager.find((s) => s.i === u.top).w);
+});
 test("Redaktionen: uden login vises kun login", async ({ page }) => {
   await page.route("**/api/**", (r) => r.fulfill({ status: 403, json: { fejl: "Kun for redaktionen" } }));
   await page.goto("/min/admin.html"); await expect(page.locator("#login h1")).toBeVisible(); await expect(page.locator("#faner")).toBeHidden(); await expect(page.locator("#v-idag")).toBeHidden();

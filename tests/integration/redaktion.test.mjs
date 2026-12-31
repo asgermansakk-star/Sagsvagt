@@ -55,3 +55,25 @@ test("mandagsmailens tilstand følger med, når den stoppes", async () => {
   assert.equal((await post("admin/mandagsmail.php", { handling: "fortryd", uge: m.uge })).status, 200);
   const e = (await (await post("admin/overblik.php")).json()).mail; assert.ok(e.stoppet); assert.equal(e.lagt_klar, false); assert.equal(e.i_koe, 0);
 });
+
+// Forsiden: de kommende udgaver (api/admin/udgaver.php og api/byttet.php)
+const kl = (timer) => new Date(Date.now() + timer * 36e5).toLocaleString("sv-SE", { timeZone: "Europe/Copenhagen" }).replace(" ", "T").slice(0, 13) + ":00";
+const [FOER, NU, SENERE, SIDST] = [kl(-400), kl(-2), kl(5), kl(30)], offentlig = async () => (await fetch(API + "byttet.php")).json();
+const forsiden = async (d) => { const r = await post("admin/udgaver.php", d); return { kode: r.status, ...(await r.json()) }; };
+test("kommende forsider: kun redaktionen kan bytte, og alle kan se byttet", async () => {
+  mkdirSync(join(SITE, "assets")); writeFileSync(join(SITE, "assets", "udgaver.json"), JSON.stringify({ udgaver: [FOER, NU, SENERE, SIDST].map((fra, i) => ({ fra, navn: "U", top: `sag-${i}`, ny: `sag-${i + 10}` })) }));
+  writeFileSync(join(SITE, "assets", "avis.json"), JSON.stringify({ sager: [...Array(20)].map((_, i) => ({ i: `sag-${i}`, s: i === 19 ? "kommer" : "besluttet", ...(i < 10 ? { b: "b.jpg" } : {}) })) }));
+  writeFileSync(join(SITE, "api", "_udgavevalg.json"), '["sag-5"]');
+  assert.deepEqual(await offentlig(), {}); assert.equal((await post("admin/udgaver.php", {}, "x=1")).status, 403); assert.equal((await fetch(API + "byttet.php", { method: "POST" })).status, 405);
+  const a = await forsiden({}); assert.deepEqual([a.kode, a.byt, a.valg], [200, {}, ["sag-5"]]);
+  const b = await forsiden({ handling: "gem", version: a.version, byt: { [SENERE]: { top: "sag-5", foer: { top: "sag-2", x: "y" }, andet: 1 }, [NU]: { top: "sag-6" }, "1999-01-01T08:00": { top: "sag-7" } } });
+  assert.deepEqual(b.byt, { [SENERE]: { top: "sag-5", foer: { top: "sag-2" } } }, "den begyndte udgave og ukendte tider er ikke med"); assert.deepEqual(await offentlig(), { [SENERE]: { top: "sag-5" } });
+  assert.equal((await forsiden({ handling: "gem", version: a.version, byt: {} })).kode, 409, "ændret et andet sted"); assert.deepEqual(await offentlig(), { [SENERE]: { top: "sag-5" } });
+  for (const [byt, hvorfor] of [[{ [SIDST]: { top: "sag-12" } }, "intet billede"], [{ [SIDST]: { ny: "sag-19" } }, "ikke afgjort"], [{ [SIDST]: { ny: "findes-ikke" } }, "ukendt"], [{ [SIDST]: { top: "sag-5", ny: "sag-5" } }, "to steder"], [{ [SIDST]: { top: ["sag-5"] } }, "ikke tekst"], ["x", "ikke et sæt"]])
+    assert.equal((await forsiden({ handling: "gem", version: b.version, byt })).kode, 400, hvorfor);
+  assert.deepEqual((await forsiden({ handling: "gem", version: b.version, byt: {} })).byt, {}, "alt er sat tilbage"); assert.deepEqual(await offentlig(), {});
+});
+test("et bytte i en udgave, der er begyndt, bliver stående, til robotten har bygget det ind", async () => {
+  writeFileSync(join(SITE, "api", "_byttet.json"), JSON.stringify({ [FOER]: { top: "sag-7" }, [NU]: { top: "sag-8" } }));
+  const a = await forsiden({}), b = await forsiden({ handling: "gem", version: a.version, byt: { [SENERE]: { ny: "sag-15" } } }); assert.deepEqual(b.byt, { [NU]: { top: "sag-8" }, [SENERE]: { ny: "sag-15" } }, "det gamle på over 14 dage er ryddet");
+});

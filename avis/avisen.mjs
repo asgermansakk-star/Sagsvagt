@@ -13,7 +13,7 @@ import { VIS_PRESSE } from "./samlet-valg.mjs";
 import { hovedstemmer } from "./udfaldlaes.mjs";
 import { hoeringstitel } from "./soegesider.mjs";
 import { danskTid, esc, forside, fristTekst, langDag, overskrift, plus, resten, sat, toppen, udgaveNu } from "../assets/avisen.js";
-import { laegUdgaver } from "./udgaver.mjs";
+import { kandidater, laegUdgaver } from "./udgaver.mjs";
 
 const ROD = join(import.meta.dirname, ".."), json = async (f) => JSON.parse(await readFile(join(ROD, f), "utf8"));
 /** Den samme sag i flere udvalg har samme titel hos kommunen. Korte titler ("Budget 2027") er ikke nødvendigvis den samme sag */
@@ -46,9 +46,9 @@ const STIL = `
 const BESKRIVELSE = "Avisen for København: hvad politikerne har besluttet, hvad der er på vej, og hvilke høringer du kan svare på nu.";
 
 /** Udgaverne ligger færdige i siden som <template>, så den kan skifte efter klokken uden at hente noget. Scriptet kører, før toppen er malet.
-    ?udgave=2027-01-01T08:00 viser en kommende udgave på prøveserveren */
+    ?udgave=2027-01-01T08:00 viser en kommende udgave på prøveserveren og i Redaktionens "Se forsiden" (rammen hedder sv-proeve) */
 const SKIFT = `<script>/* Den udgave, der gælder nu (avis/udgaver.mjs) */
-(function(){var d=document,t=d.getElementById("av-top");window.svNu=function(){var q=/(^|\\.)sagsvagt\\.dk$/.test(location.hostname)?null:location.search.match(/[?&]udgave=([\\dT:-]+)/);return q?q[1]:new Date().toLocaleString("sv-SE",{timeZone:"Europe/Copenhagen"}).replace(" ","T").slice(0,16)};
+(function(){var d=document,t=d.getElementById("av-top");window.svNu=function(){var q=/(^|\\.)sagsvagt\\.dk$/.test(location.hostname)&&self.name!=="sv-proeve"?null:location.search.match(/[?&]udgave=([\\dT:-]+)/);return q?q[1]:new Date().toLocaleString("sv-SE",{timeZone:"Europe/Copenhagen"}).replace(" ","T").slice(0,16)};
 var find=function(){var n=svNu();return [].filter.call(d.querySelectorAll("template[data-fra]"),function(x){return x.dataset.fra<=n}).pop()};
 window.svUdg=function(){var x=find();return x?{fra:x.dataset.fra,navn:x.dataset.navn}:null};
 window.svRest=function(){var i=[].map.call(t.querySelectorAll("a"),function(a){return a.getAttribute("href")});d.querySelectorAll("#av-rest ul[data-n]").forEach(function(u){var n=+u.dataset.n;[].forEach.call(u.children,function(l){var s=n>0&&i.indexOf(l.firstElementChild.getAttribute("href"))<0;l.hidden=!s;if(s)n--});u.parentNode.hidden=n===+u.dataset.n})};
@@ -61,15 +61,15 @@ export async function bygAvisen(idag = process.env.IDAG || new Date().toISOStrin
   const taeller = {}, lidt = [...med].sort((a, b) => (a.d < b.d ? 1 : -1)).filter((s) => s.d >= fra || s.E.some((e) => (taeller[e] = (taeller[e] || 0) + 1) <= 40));
   const m = moeder.map((x) => ({ dato: x.dato, u: x.u, side: `udvalg/${slug(x.u)}.html` })), emner = Object.fromEntries(Object.entries(EMNER).map(([id, e]) => [id, e.navn])), D = { idag, emner, videre: IKONER.videre };
   // Er dagen sat i et tjek (IDAG), er klokken 12
-  const nu = process.env.IDAG ? `${idag}T12:00` : danskTid(), foer = await json("assets/udgaver.json").catch(() => ({ udgaver: [] })), { udgaver: rettet = {} } = await json("avis/redaktion.json");
+  const nu = process.env.IDAG ? `${idag}T12:00` : danskTid(), foer = await json("assets/udgaver.json").catch(() => ({ udgaver: [] })), rettet = { ...(await json("avis/redaktion.json")).udgaver, ...(await json("avis/byttet.json").catch(() => ({}))) };
   const hoeringer = naer.hoeringer.map((h) => ({ url: h.url, titel: hoeringstitel(h.titel), start: h.start, frist: h.frist })), udgaver = laegUdgaver({ sager: lidt, hoeringer, nu, foer: foer.udgaver, rettet, kendte: (({ top, naeste }) => [top, ...naeste].filter(Boolean).map((s) => s.i))(forside(lidt, m, null, idag)) }), udgave = udgaveNu(udgaver, nu);
   const f = forside(lidt, m, null, idag, { udgave, hoeringer }), kommende = udgaver.filter((u) => u.fra >= (udgave?.fra || nu));
-  const skabeloner = kommende.map((u) => `<template data-fra="${u.fra}" data-navn="${u.navn}">${toppen(forside(lidt, m, null, idag, { udgave: u, hoeringer }), { ...D, idag: u.fra.slice(0, 10) })}</template>`).join("\n");
+  const skabeloner = kommende.map((u) => `<template data-fra="${u.fra}" data-navn="${u.navn}" data-u="${esc(JSON.stringify(u))}">${toppen(forside(lidt, m, null, idag, { udgave: u, hoeringer }), { ...D, idag: u.fra.slice(0, 10) })}</template>`).join("\n");
   const hoer = naer.hoeringer.filter((h) => h.start <= idag && (!h.frist || h.frist >= idag)).sort((a, b) => (a.frist || "9").localeCompare(b.frist || "9")).slice(0, 8);
   const fast = [hoer.length ? `<section>${overskrift("Sig din mening", "hoeringer.html", D)}<ul class="av-rul">${hoer.map((h) => `<li><a href="${esc(h.url)}" rel="noopener"><span class="a-raekke">${esc(sat(hoeringstitel(h.titel)))}</span><small>${fristTekst(h.frist, idag)}</small></a></li>`).join("")}</ul></section>` : "",
     selskaber.length ? `<section id="bjarvik">${overskrift("Bjarvik: pengene bag byen", "bjarvik.html", D)}<ul class="av-rul av-bj">${selskaber.slice(0, 5).map((x) => `<li><a href="${esc(x.url)}"><b>${esc(x.navn)}</b><p>${esc(sat(x.tekst))}</p></a></li>`).join("")}</ul><a class="av-kasse" href="kommunekassen.html">${minikasse()}<span><b>Kommunekassen</b><p>Virksomhederne lagde ${VIRKSOMHEDERNE.tal} i kassen i ${VIRKSOMHEDERNE.aar}.</p></span></a></section>`.replace("<span><b>Kommunekassen</b><p>", "<div><b>Kommunekassen</b><p>").replace("</p></span></a></section>", "</p></div></a></section>") : ""].filter(Boolean).join("\n");
   const ld = { "@context": "https://schema.org", "@type": "CollectionPage", url: "https://sagsvagt.dk/index.html", name: "Avisen for København", description: BESKRIVELSE, inLanguage: "da", dateModified: idag, publisher: { "@id": "https://sagsvagt.dk/#organisation" }, mainEntity: { "@type": "ItemList", itemListElement: [f.top, ...f.naeste, ...f.besluttet].filter(Boolean).map((s, i) => ({ "@type": "ListItem", position: i + 1, url: `https://sagsvagt.dk/${s.w}`, name: s.t })) } };
-  const besoeg = (await readFile(join(ROD, "start.html"), "utf8")).match(/<script>try\{if\(!\/\^\(localhost.*?<\/script>/s)?.[0] || "";
+  const besoeg = (await readFile(join(ROD, "start.html"), "utf8")).match(/<script>try\{if\(!\/\^\(localhost.*?<\/script>/s)?.[0].replace("try{if(", 'try{if(self.name!=="sv-proeve"&&') || ""; // et kig fra Redaktionen er ikke et besøg
   const side = `<!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>(function t(e){if(location.hash==="#tilmeld")location.replace("/vagt.html"+location.search+location.hash);else if(!e)addEventListener("hashchange",t)})();</script>
@@ -94,6 +94,7 @@ ${kommende.length ? skabeloner + SKIFT : ""}
   await writeFile(join(ROD, "index.html"), side);
   await writeFile(join(ROD, "assets", "avis.json"), JSON.stringify({ idag, nyest: nyeste || idag, emner, videre: IKONER.videre, moeder: m, udgaver: kommende, hoeringer: hoeringer.filter((h) => kommende.some((u) => u.hoering === h.url)), sager: lidt }));
   await writeFile(join(ROD, "assets", "udgaver.json"), `{"lavet":"${nu}","udgaver":[\n${udgaver.map((u) => JSON.stringify(u)).join(",\n")}\n]}\n`);
+  await writeFile(join(ROD, "api", "_udgavevalg.json"), JSON.stringify(kandidater(lidt, idag)));
   // Til "Nyt i dine sager": en gemt sag kan være ældre end avisen, så her er alle, men kun id, dato og hvilken sag det er
   await writeFile(join(ROD, "assets", "avis-sager.json"), JSON.stringify(med.map(({ i, d, n }) => ({ i, d, n }))));
   console.log(`Avisen som i appen: ${f.top?.t}. ${lidt.length} sager i assets/avis.json (${Math.round(JSON.stringify(lidt).length / 1024)} KB), ${f.uenige.length} uenige, ${f.besluttet.length} besluttede, ${f.paaVej.length} møder på vej`);

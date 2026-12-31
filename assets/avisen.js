@@ -39,6 +39,16 @@ export function stilleDag(dag) {
 /** Klokken i Danmark, "2027-01-01T08:00" */
 export const danskTid = (d = new Date()) => d.toLocaleString("sv-SE", { timeZone: "Europe/Copenhagen" }).replace(" ", "T").slice(0, 16);
 export const udgaveNu = (udgaver, nu) => (udgaver || []).filter((u) => u.fra <= nu).at(-1) || null;
+/** Udgaverne med Asgers bytte fra Redaktionen (api/byttet.php): { "2027-01-01T08:00": { top, ny } }. Den næste udgave viser de historier, der rykker ned,
+    så de følger med. findes: er sagen her stadig? Et bytte til en sag, der er væk, gælder ikke */
+export function medByt(udgaver, byt, findes = () => true) {
+  let foer = null;
+  return (udgaver || []).map((u) => {
+    const r = byt?.[u.fra] || {}, ny = { ...u }; for (const f of ["top", "ny"]) if (r[f] && findes(r[f])) ny[f] = r[f];
+    if (foer) { if (u.forrige) ny.forrige = foer.ny.top; if (u.tredje && u.tredje === foer.u.ny) ny.tredje = foer.ny.ny; }
+    foer = { u, ny }; return ny;
+  });
+}
 /** Hvor mange skift, der har været siden dagen efter det nyeste møde. "Til dig" går videre i sine egne sager med det */
 export function skiftSiden(dag, nu) {
   let n = 0; for (let d = plus(dag, 1), i = 0; d <= nu.slice(0, 10) && i < 60; d = plus(d, 1), i++) n += (stilleDag(d) ? TIDER.stille : TIDER.alle).filter((t) => `${d}T${String(t).padStart(2, "0")}:00` <= nu).length;
@@ -133,9 +143,13 @@ export const hilsen = (time) => (time >= 5 && time < 10 ? "Godmorgen" : time >= 
 export async function start() {
   const $ = (s) => document.querySelector(s), nu = window.svNu || danskTid, piller = $("#av-emner"), H = document.documentElement; let data, profil = null, valg = null, nye = new Set(), filter = "alt";
   const hent = async () => (data ||= await fetch("assets/avis.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  // Asgers bytte gælder med det samme; robotten bygger dem først ind i siden, næste gang den kører
+  const skabeloner = () => [...document.querySelectorAll("template[data-u]")].map((t) => JSON.parse(t.dataset.u));
+  const hentByt = () => (skabeloner().length ? fetch("api/byttet.php").then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : Promise.resolve({}));
+  let byt = hentByt(); const byttet = async () => { const l = skabeloner(), t = nu(); return JSON.stringify(udgaveNu(medByt(l, await byt), t)) !== JSON.stringify(udgaveNu(l, t)); };
   const mit = () => ({ emner: profil?.emner || [], ord: profil?.ord || [], udvalg: profil?.foelger || [] });
   const tegnOm = async () => {
-    const d = await hent(), D = { idag: d.idag, emner: d.emner, videre: d.videre }, t = nu(), u = filter === "alt" ? udgaveNu(d.udgaver, t) : null, f = forside(d.sager, d.moeder, valg, d.idag, { udgave: u, hoeringer: d.hoeringer, skift: filter === "mit" ? skiftSiden(d.nyest, t) : 0 });
+    const [d, b] = await Promise.all([hent(), byt]), paa = new Set(d.sager.map((s) => s.i)), D = { idag: d.idag, emner: d.emner, videre: d.videre }, t = nu(), u = filter === "alt" ? udgaveNu(medByt(d.udgaver, b, (i) => paa.has(i)), t) : null, f = forside(d.sager, d.moeder, valg, d.idag, { udgave: u, hoeringer: d.hoeringer, skift: filter === "mit" ? skiftSiden(d.nyest, t) : 0 });
     $("#av-top").innerHTML = toppen(f, { ...D, idag: t.slice(0, 10) }, nye); $("#av-rest").innerHTML = resten(f, D, nye); $("#av-fast").hidden = filter !== "alt" && filter !== "mit";
     return f;
   };
@@ -149,9 +163,10 @@ export async function start() {
   const linjen = () => { const her = nu().slice(0, 10), n = window.svUdg?.(); $("#av-linje").textContent = langDag(her, her) + (n && n.fra.slice(0, 10) === her ? ` · ${n.navn}` : ""); }; linjen();
   // Står siden åben, når en ny udgave begynder, skifter den, næste gang man ser på den
   let set = window.svUdg?.()?.fra;
-  document.addEventListener("visibilitychange", () => { if (document.hidden || (filter !== "alt" && filter !== "mit")) return; window.svUdgave?.(); const n = window.svUdg?.()?.fra; if (n === set) return; set = n; if (!H.classList.contains("inde")) linjen(); if (data) tegnOm().catch(() => {}); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden || (filter !== "alt" && filter !== "mit")) return; window.svUdgave?.(); const n = window.svUdg?.()?.fra; if (n === set) return; set = n; if (!H.classList.contains("inde")) linjen(); byt = hentByt(); (data ? Promise.resolve(true) : byttet()).then((ja) => ja && tegnOm()).catch(() => {}); });
+  byttet().then((ja) => ja && tegnOm()).catch(() => { /* så bliver robottens valg stående */ });
   let inde = false; try { inde = !!localStorage.getItem("sv-inde"); } catch { /* uden lager: logget ud */ }
-  if (!inde) return;
+  if (!inde || window.name === "sv-proeve") return; // Redaktionens "Se forsiden" viser den, som alle ser den
   const svar = await fetch("api/mig.php", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!svar) return;
   H.classList.add("inde"); profil = svar.profil || {};

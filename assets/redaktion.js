@@ -83,6 +83,64 @@
   // Hos den enkelte læser står kilden, som den blev gemt ("www.google.com", "min-avis|pakke=pro")
   const kilde = (k) => { k = String(k).split("|")[0].trim(); const g = /(^|\.)google\./.test(k) ? "google" : /(^|\.)facebook\.com$|^fb(-del)?$/.test(k) ? "facebook" : k === "mm" ? "mail" : k; return KILDER[g] || (/^stregen/.test(g) ? `Filmen (${g})` : g); };
 
+  // ---------- Forsiden: de næste udgaver ----------
+  // Robotten lægger udgaverne tre dage frem (avis/udgaver.mjs). Her kan de to øverste sager byttes, til udgaven begynder.
+  // F: { basis, byt, version, valg, sager, idag }. byt er hele sættet; "foer" er robottens valg, så det kan sættes tilbage
+  let A = null, F = null;
+  const BYTIKON = ikon("M7.500 4.500 4 8l3.500 3.500M4 8h13M16.500 12.500 20 16l-3.500 3.500M20 16H7"), FELT = { top: "Øverst", ny: "Nummer 2" };
+  const hentFil = async (f) => { const r = await fetch(`../assets/${f}`, { cache: "no-cache" }).catch(() => null); if (!r?.ok) throw new Error("Avisen kunne ikke hentes. Prøv igen om lidt."); return r.json(); };
+  const hentForside = async () => {
+    const [a, u, d, s] = await Promise.all([import("./avisen.js"), hentFil("udgaver.json"), hentFil("avis.json"), api("admin/udgaver.php")]);
+    A = a; F = { basis: u.udgaver, sager: new Map(d.sager.map((x) => [x.i, x])), idag: d.idag, ...s };
+  };
+  const udgaver = () => A.medByt(F.basis, F.byt, (i) => F.sager.has(i));
+  const klok = (fra) => `kl. ${+fra.slice(11, 13)}`;
+  const dagNavn = (d) => { const x = A.dageFra(d, idag()); return x === 0 ? "I dag" : x === 1 ? "I morgen" : stort(langDag(d)); };
+  const naarKort = (fra) => { const x = dagNavn(fra.slice(0, 10)); return `${x.startsWith("I ") ? x.toLowerCase() : som(fra.slice(0, 10), { weekday: "long" })} ${klok(fra)}`; };
+  const erByttet = (fra, f) => { const r = F.byt[fra]; return !!r?.[f] && r[f] !== r.foer?.[f]; };
+  const sagen = (s, over, meta, attr, mere = "") => { const i = `${s?.b ? `<img src="../${esc(s.b)}" width="76" height="76" loading="lazy" alt="">` : '<i class="r-uden"></i>'}<span>${over ? `<small>${over}</small>` : ""}<b>${esc(s ? A.sat(s.t) : "Vælg en sag")}</b>${meta ? `<small>${meta}</small>` : ""}</span>`;
+    return attr ? `<li><button class="r-sag" type="button" ${attr}>${i}${mere}</button></li>` : `<li><div class="r-sag r-fast">${i}</div></li>`; };
+  const sagMeta = (s) => (s ? esc(`${s.o} ${A.kortDag(s.d, F.idag)}`) : "");
+  function visForside() {
+    const t = A.danskTid(), alle = udgaver(), nu = A.udgaveNu(alle, t), dage = new Map();
+    for (const u of alle.filter((x) => x.fra > t)) dage.set(u.fra.slice(0, 10), [...(dage.get(u.fra.slice(0, 10)) || []), u]);
+    const kort = (u, fast) => `<article class="r-udg"><div class="r-udg-h"><h3>${stort(klok(u.fra))}<small>${esc(u.navn)}</small></h3><button class="r-link" type="button" data-g="forside" data-fra="${u.fra}" aria-label="Se forsiden ${naarKort(u.fra)}">Se forsiden</button></div><ul class="r-l">${["top", "ny"].map((f) => {
+      const s = F.sager.get(u[f]); return !s && fast ? "" : sagen(s, FELT[f] + (erByttet(u.fra, f) ? ' · <span class="r-merke" style="display:inline">Byttet af dig</span>' : ""), sagMeta(s), fast ? "" : `data-g="byt" data-fra="${u.fra}" data-f="${f}"`, BYTIKON); }).join("")}</ul></article>`;
+    $("#udgaver").innerHTML = (nu ? `<h2 class="a-afsnit">På forsiden nu</h2>${kort(nu, true)}` : "")
+      + ([...dage].map(([d, l]) => `<div class="r-afsnit"><h2 class="a-afsnit">${dagNavn(d)}</h2>${l.map((u) => kort(u)).join("")}</div>`).join("") || '<p class="r-graa" style="padding-top:28px">Der er ingen nye udgaver endnu. De kommer, når robotten har kørt.</p>');
+  }
+  // Hvor en sag står i de udgaver, der kommer, og de sager, der har stået der før: en sag er kun ny én gang
+  const pladser = () => { const t = A.danskTid(), paa = new Map(), brugt = new Set(); for (const u of udgaver()) for (const f of ["top", "ny"]) if (u[f]) u.fra > t ? paa.set(u[f], { fra: u.fra, f }) : brugt.add(u[f]); return { paa, brugt }; };
+  let B = null; // det, der byttes: { fra, f }
+  function visByt(fra, f) {
+    B = { fra, f }; const o = erByttet(fra, f) ? F.byt[fra].foer?.[f] : null, s = o && F.sager.get(o);
+    ark("byt", f === "top" ? "Byt tophistorien" : "Byt nummer 2", `<p class="r-graa">${stort(naarKort(fra))}</p>${s ? `<h3>Robottens valg</h3><ul class="r-l">${sagen(s, "", sagMeta(s), `data-g="byt-til" data-id="${esc(o)}"`)}</ul>` : ""}`
+      + `<div class="r-soeg" style="margin-top:20px"><label class="a-skjult" for="byt-soeg">Søg i alle sager</label>${ikon("M10.500 17.500a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.700 15.700 20.500 20.500")}<input id="byt-soeg" type="search" placeholder="Søg i alle sager" autocomplete="off"></div><ul class="r-l" id="byt-liste" style="margin-top:8px"></ul>`);
+    visKandidater();
+  }
+  function visKandidater() {
+    const { fra, f } = B, q = $("#byt-soeg").value.trim().toLowerCase().split(/\s+/).filter(Boolean), { paa, brugt } = pladser(), nu = F.sager.get(udgaver().find((u) => u.fra === fra)?.[f]);
+    // Kan sagen ikke bruges her, siger rækken hvorfor. Uden søgning vises kun dem, der kan
+    const nej = (s) => { const p = paa.get(s.i); return f === "top" && !s.b ? "Har intet billede" : brugt.has(s.i) ? "Har været på forsiden" : p && (!nu || (p.f === "top" && !nu.b)) ? `Står øverst ${naarKort(p.fra)}` : ""; };
+    const l = (q.length ? [...F.sager.values()].filter((s) => s.s !== "kommer" && q.every((o) => `${s.t} ${s.u} ${s.x}`.toLowerCase().includes(o))).sort((a, b) => (a.d < b.d ? 1 : -1)) : F.valg.map((i) => F.sager.get(i)).filter((s) => s && !nej(s))).filter((s) => s !== nu);
+    const ledige = [...l.filter((s) => !paa.has(s.i)), ...l.filter((s) => paa.has(s.i))].slice(0, 40);
+    $("#byt-liste").innerHTML = ledige.map((s) => { const n = nej(s), p = paa.get(s.i); return sagen(s, "", n ? esc(n) : sagMeta(s) + (p ? ` · <span class="r-merke" style="display:inline">Bytter plads med ${naarKort(p.fra)}</span>` : ""), `data-g="byt-til" data-id="${esc(s.i)}"${n ? " disabled" : ""}`); }).join("") || `<li class="r-graa" style="padding:20px 0">${q.length ? "Ingen sager passer til søgningen" : "Der er ingen flere sager lige nu"}</li>`;
+  }
+  async function bytTil(id) {
+    const { fra, f } = B, ny = structuredClone(F.byt), gl = udgaver().find((u) => u.fra === fra)?.[f], p = pladser().paa.get(id);
+    const saet = (fra, f, id) => {
+      const r = (ny[fra] ||= {}), b = F.basis.find((u) => u.fra === fra)?.[f], foer = r.foer?.[f] ?? b;
+      // Har robotten allerede bygget byttet ind, skal dens gamle valg skrives; ellers er det nok at fjerne byttet
+      if (id === foer && id === b) { delete r[f]; if (r.foer) delete r.foer[f]; } else { r[f] = id; if (foer) (r.foer ||= {})[f] = foer; }
+      if (!r.top && !r.ny) delete ny[fra];
+    };
+    saet(fra, f, id); if (p && gl) saet(p.fra, p.f, gl);
+    try { Object.assign(F, await api("admin/udgaver.php", { handling: "gem", byt: ny, version: F.version })); }
+    catch (e) { if (e.status === 409) { await hentForside(); visForside(); luk(); } throw e; }
+    luk(); visForside(); $(`#udgaver [data-fra="${fra}"][data-f="${f}"]`)?.focus({ preventScroll: true });
+    besked(p && gl ? `Byttet. Den gamle sag står nu ${naarKort(p.fra)}` : "Byttet");
+  }
+
   // ---------- Læsere ----------
   // Kommunerne er skrevet frit ("Kbh", "Københavns Kommune"), så søgningen på København skal også finde dem
   const soegetekst = (a) => `${a.email} ${a.kommuner} ${/\b(kbh|cph|k(ø|oe|o)benhavns?)\b/i.test(a.kommuner) ? "københavn" : ""} ${a.rolle}`.toLowerCase();
@@ -234,6 +292,8 @@
   // ---------- Handlinger ----------
   const status = async (id, handling, mere, tekst) => { await api("admin/status.php", { id: +id, handling, ...mere }); besked(tekst); await Promise.all([hentLaesere(), hentOverblik()]); };
   const G = {
+    byt: (k) => visByt(k.dataset.fra, k.dataset.f), "byt-til": (k) => bytTil(k.dataset.id),
+    forside: (k) => ark("forside", stort(naarKort(k.dataset.fra)), `<iframe class="r-ramme" style="margin-top:4px;height:min(74dvh,760px)" name="sv-proeve" title="Forsiden" src="../index.html?udgave=${k.dataset.fra}"></iframe>`),
     luk, start: async () => { await api("admin/start.php"); $("#login-besked").textContent = "Har redaktionens e-mail ingen konto endnu, er der sendt en invitation til den."; },
     "avis-gammel": () => besked("Skriv til Claude i samtalen Sagsvagt, så bliver robotten tjekket."),
     pause: visPause, mandag: () => visUgen(), feedback: visFeedback, fotos: visFotos,
@@ -307,6 +367,7 @@
   });
   document.addEventListener("input", (e) => {
     if (e.target.id === "soeg") { laengde = 40; visLaesere(); }
+    if (e.target.id === "byt-soeg") visKandidater();
     if (e.target.closest("#laeser-form")) { const a = L.find((x) => +x.id === +e.target.form.dataset.id); $("#f-gem").hidden = $("#f-email").value.trim() === a.email && $("#f-kommuner").value.trim() === a.kommuner; }
   });
   document.addEventListener("change", (e) => {
@@ -315,12 +376,13 @@
   });
 
   // ---------- Fanerne og login ----------
-  const FANER = ["idag", "laesere", "mails", "mere"];
+  const FANER = ["idag", "forsiden", "laesere", "mails", "mere"];
   function visFane() {
     const f = FANER.includes(location.hash.slice(1)) ? location.hash.slice(1) : "idag";
     for (const x of FANER) $(`#v-${x}`).hidden = x !== f;
     for (const a of $("#faner").querySelectorAll("a")) a.hash === `#${f}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     luk(); scrollTo(0, 0);
+    if (f === "forsiden") { if (!F) $("#udgaver").innerHTML = henter; hentForside().then(visForside).catch((e) => { if (!F) $("#udgaver").innerHTML = ""; fejl(e); }); }
     // Status på de små mails hentes først, når fanen åbnes
     if (f === "mails" && !P) Promise.allSettled([api("admin/push.php", { handling: "status" }), api("admin/spoergeskema.php", { handling: "status" }), tip({})]).then(([p, s]) => { P = p.value || null; S = s.value || null; visMails(); });
   }
@@ -334,6 +396,6 @@
   }
   // Kommer man tilbage til siden efter en pause, er tallene friske
   let sidst = Date.now();
-  document.addEventListener("visibilitychange", () => { if (document.hidden || $("#faner").hidden || Date.now() - sidst < 6e4) return; sidst = Date.now(); Promise.all([hentOverblik(), hentLaesere(), hentPause()]).catch(() => {}); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden || $("#faner").hidden || Date.now() - sidst < 6e4) return; sidst = Date.now(); Promise.all([hentOverblik(), hentLaesere(), hentPause(), ...(F && !$("#v-forsiden").hidden && !hvad ? [hentForside().then(visForside)] : [])]).catch(() => {}); });
   ind().catch((e) => visLogin(e.status === 401 || e.status === 403 ? "" : "Serveren svarer ikke. Prøv igen om lidt."));
 })();
