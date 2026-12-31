@@ -23,18 +23,18 @@ html body { padding-left: 0; } aside.gm { display: none !important; }
 .tm nav a, .tm .tm-op, .tm .tm-log, .tm .tm-nat, .tm .tm-profil { box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px; border: 0; border-radius: 99px; background: none; color: var(--tm-tekst); font: 600 15px/1 var(--tm-skrift); letter-spacing: normal; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .tm nav a[aria-current], .tm .tm-profil[aria-current], .tm .tm-profil[aria-expanded="true"] { background: var(--tm-flade); }
 .tm .tm-op { margin-left: 4px; background: var(--tm-tekst); color: var(--tm-bund); }
-@media (hover: hover) { .tm nav a:hover, .tm .tm-log:hover, .tm .tm-nat:hover, .tm .tm-profil:hover { background: var(--tm-flade); } .tm .tm-op:hover { opacity: .86; } }
+@media (hover: hover) { .tm nav a:hover, .tm .tm-log:hover, .tm .tm-profil:hover { background: var(--tm-flade); } .tm .tm-op:hover { opacity: .86; } }
 .tm a:focus-visible, .tm button:focus-visible, .tm-tilbage:focus-visible { outline: 3px solid var(--tm-tekst); outline-offset: 2px; }
-.tm-nat .ikon, .tm-tilbage .ikon { display: block; flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.tm-tilbage .ikon { display: block; flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .tm:not(.ude) :is(.tm-op, .tm-log, .tm-nat), .tm.tm.ude :is(.tm-profil, .kun-ind) { display: none; }
-.tm .tm-nat { justify-content: center; width: 44px; padding: 0; } .tm nav { margin-right: 8px; } .tm .tm-profil { padding: 0 14px 0 6px; }
+.tm .tm-nat { justify-content: center; padding: 0 8px; } .tm nav { margin-right: 8px; } .tm .tm-profil { padding: 0 14px 0 6px; }
 /* Forbogstavet: det samme i bjælken, i telefonens faner og i arket */
 .mig-av { box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--tm-tekst); color: var(--tm-bund); font: 700 14px/1 var(--tm-skrift); }
 .mig-av.tom::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
 .tm-tilbage:not([hidden]) { box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; max-width: calc(1120px + 2 * var(--tm-kant)); min-height: 44px; margin: 0 auto; padding: 0 var(--tm-kant); color: var(--tm-svag); font: 600 15px/1 var(--tm-skrift); text-decoration: none; }
 .tm-tilbage .ikon { margin-left: -6px; } .tm-tilbage:hover { color: var(--tm-tekst); }
 @media (max-width: 999px) { .tm nav, .tm-profil { display: none !important; } .tm .tm-log { padding: 0 10px; } .tm { position: relative; } .tm-ind { min-height: 60px; } html { scroll-padding-top: 16px; } }
-@media (max-width: 399px) { .tm.tm .tm-nat { display: none; } }
+@media (max-width: 479px) { .tm.tm .tm-nat { display: none; } } /* der er ikke plads på telefonen; på avisens forside står den ud for København (.av-nat) */
 @media (max-width: 379px) { .tm.tm :is(.tm-log, .tm-op) { font-size: 14px; } .tm.tm .tm-log { padding: 0 6px; } .tm.tm .tm-op { margin-left: 0; padding: 0 12px; } } /* bredere skrifter end iPhonens (Android, Linux) skal også kunne være der */
 @media (max-width: 359px) { .tm-ind { gap: 0; } .tm.tm .tm-op { padding: 0 10px; } .tm-logo.tm-logo img { height: 24px; } }
 @media print { .tm, .tm-tilbage { display: none !important; } }
@@ -60,10 +60,14 @@ html body { padding-left: 0; } aside.gm { display: none !important; }
 .gm-mig .gm-p .ikon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; color: var(--muted, var(--graa, #56535A)); }
 .gm-mig .gm-p small { margin-left: auto; font: 600 13px var(--rund, system-ui, sans-serif); color: var(--muted, var(--graa, #56535A)); white-space: nowrap; }
 .gm-mig .gm-streg { flex: none; height: 1px; margin: 6px 12px; background: var(--a-kant, var(--kant, rgba(14,15,20,.08))); }
-.gm-mig .vippe { margin-left: auto; position: relative; width: 38px; height: 22px; flex: none; border-radius: 999px; background: color-mix(in srgb, var(--nat, var(--tekst, #0E0F14)) 16%, transparent); transition: background .2s; }
-.gm-mig .vippe::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #FCFBF8; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s; }
-.gm-mig [aria-pressed="true"] .vippe { background: var(--vin, #8A2430); }
-.gm-mig [aria-pressed="true"] .vippe::after { transform: translateX(16px); }
+/* Kontakten mellem lys og mørk: en lille himmel over havnen, tegnet af assets/doegn.js. Til den er hentet, står himlens farver */
+.doegn { box-sizing: border-box; position: relative; display: block; flex: none; width: 66px; height: 28px; overflow: hidden; border-radius: 99px; background: linear-gradient(#7FA6D0, #F9ECD4 75%, #A4BCCE 76%); isolation: isolate; }
+[data-tema="nat"] .doegn { background: linear-gradient(#080A16, #2A2F63 75%, #0E1226 76%); }
+.doegn canvas { display: block; width: 100%; height: 100%; } .doegn::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tm-tekst) 18%, transparent); }
+.gm-mig .doegn { width: 84px; height: 35px; margin-left: auto; margin-right: -4px; }
+/* Solnedgangen over siden, mens den skifter */
+.doegn-slor { position: fixed; inset: 0; z-index: 2147483000; opacity: 0; pointer-events: none; background: linear-gradient(#35245A, #93293C 46%, #D9603C 82%, #F0A255); }
+@media print { .doegn-slor { display: none; } }
 .gm-mig .mig-fod { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 12px 6px; font: 600 13px var(--rund, system-ui, sans-serif); }
 .mig-fod a { color: var(--muted, var(--graa, #56535A)); text-decoration: none; padding: 6px 0; }
 .mig-fod a:hover { color: var(--nat, var(--tekst, #0E0F14)); }
@@ -115,7 +119,7 @@ button.gm-p { width: 100%; border: 0; background: none; cursor: pointer; text-al
   .gm-bund .ikon { width: 22px; height: 22px; }
   .gm-mig { bottom: calc(env(safe-area-inset-bottom, 0px) + 60px); max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 60px - 16px); }
 }
-@media (prefers-reduced-motion: reduce) { .gm-mig { animation: none; } .gm-faner a, .gm-menu, .gm-mig .vippe, .gm-mig .vippe::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gm-mig { animation: none; } .gm-faner a, .gm-menu { transition: none; } }
 [data-tema="nat"] .gm-faner { box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), inset 0 1px 0 rgba(255,255,255,.06), 0 12px 34px rgba(0,0,0,.5); }
 [data-tema="nat"] .gm-mig { box-shadow: inset 0 0 0 1px var(--a-kant, var(--kant)), 0 30px 80px rgba(0,0,0,.6); }
 [data-tema="nat"] .gm-slor { background: rgba(0,0,0,.55); }

@@ -22,6 +22,29 @@ export function fristTekst(frist, idag) {
   const n = dageFra(frist, idag);
   return n <= 0 ? "Svar senest i dag" : n === 1 ? "Svar senest i morgen" : `Svar senest ${helDag(frist, idag)}`;
 }
+// ---------- Udgaverne (avis/udgaver.mjs) ----------
+export const TIDER = { alle: [6, 11, 16, 20], stille: [8, 13, 19] };
+const PAASKE = {};
+/** Påskedag (Gauss' regel i Butchers form) */
+function paaske(aar) {
+  if (PAASKE[aar]) return PAASKE[aar];
+  const a = aar % 19, b = Math.floor(aar / 100), c = aar % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  return (PAASKE[aar] = `${aar}-${String(Math.floor(n / 31)).padStart(2, "0")}-${String((n % 31) + 1).padStart(2, "0")}`);
+}
+/** Weekend, helligdage og dagene fra juleaften til nytår: tre udgaver i stedet for fire */
+export function stilleDag(dag) {
+  const u = new Date(tid(dag)).getUTCDay(), md = dag.slice(5); if (u === 0 || u === 6 || md >= "12-24" || md === "01-01" || md === "06-05") return true;
+  return [-3, -2, 1, 39, 50].includes(dageFra(dag, paaske(+dag.slice(0, 4))));
+}
+/** Klokken i Danmark, "2027-01-01T08:00" */
+export const danskTid = (d = new Date()) => d.toLocaleString("sv-SE", { timeZone: "Europe/Copenhagen" }).replace(" ", "T").slice(0, 16);
+export const udgaveNu = (udgaver, nu) => (udgaver || []).filter((u) => u.fra <= nu).at(-1) || null;
+/** Hvor mange skift, der har været siden dagen efter det nyeste møde. "Til dig" går videre i sine egne sager med det */
+export function skiftSiden(dag, nu) {
+  let n = 0; for (let d = plus(dag, 1), i = 0; d <= nu.slice(0, 10) && i < 60; d = plus(d, 1), i++) n += (stilleDag(d) ? TIDER.stille : TIDER.alle).filter((t) => `${d}T${String(t).padStart(2, "0")}:00` <= nu).length;
+  return Math.max(0, n - 1);
+}
+
 /** Tal og enhed holder sammen, og et kort ord står ikke alene på sidste linje (Typografi.swift) */
 export function sat(tekst) {
   let t = String(tekst || "").replace(/ - /g, " – ")
@@ -39,8 +62,9 @@ const klar = (t) => ` ${String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu
 /** Ordet står som et ord eller som begyndelsen på et ("parkering" findes i "parkeringspladser") */
 const harOrd = (tekst, ord) => tekst.includes(` ${klar(ord).trim()}`);
 export const tomt = (v) => !v || !(v.emner?.length || v.ord?.length || v.udvalg?.length);
-/** valg: { emner, ord, udvalg }. Uden valg er det hele kommunen */
-export function forside(sager, moeder, valg, idag) {
+/** valg: { emner, ord, udvalg }. Uden valg er det hele kommunen, og så bestemmer udgaven toppen. skift: "Til dig" går to sager frem ved hvert skift.
+    hoeringer: de høringer, en udgave kan pege på */
+export function forside(sager, moeder, valg, idag, { udgave = null, skift = 0, hoeringer = [] } = {}) {
   const alt = tomt(valg), emner = new Set(valg?.emner || []), ord = valg?.ord || [], udvalg = new Set(valg?.udvalg || []), traef = new Map();
   const mine = sager.filter((s) => {
     if (alt) return true;
@@ -55,13 +79,18 @@ export function forside(sager, moeder, valg, idag) {
   const ens = new Map(); for (const s of mine) { const g = ens.get(s.n); if (!g || nyest(s, g) < 0) ens.set(s.n, s); }
   const alle = [...ens.values()].sort(nyest), holdt = alle.filter((s) => s.s !== "kommer"), nyeste = holdt[0]?.d || idag, graense = plus(nyeste < idag ? nyeste : idag, -28);
   const aktuelle = holdt.filter((s) => s.d >= graense), efter = aktuelle.map((s) => [s, vaegt(s)]).sort((a, b) => b[1] - a[1] || nyest(a[0], b[0])).map(([s]) => s);
-  const top = efter[0], resten = efter.slice(1), andre = resten.filter((s) => s.u !== top?.u).slice(0, 2), naeste = [...andre, ...resten.filter((s) => !andre.includes(s))].slice(0, 3);
+  if (skift && !alt) { const l = efter.splice(0, 16), n = (2 * skift) % Math.max(1, l.length); efter.unshift(...l.slice(n), ...l.slice(0, n)); }
+  const lagt = alt && udgave && sager.find((s) => s.i === udgave.top);
+  const top = lagt || efter[0], resten = efter.filter((s) => s !== top), andre = resten.filter((s) => s.u !== top?.u).slice(0, 2), valgte = [...andre, ...resten.filter((s) => !andre.includes(s))].slice(0, 3);
+  const hoering = lagt && udgave.hoering && hoeringer.find((h) => h.url === udgave.hoering);
+  const naeste = lagt ? [udgave.ny, udgave.tredje, udgave.hoering, udgave.forrige].map((i) => i && (hoering && i === udgave.hoering ? { i, w: i, t: hoering.titel, frist: hoering.frist, E: [] } : sager.find((s) => s.i === i))).filter((s, i, l) => s && s !== lagt && l.indexOf(s) === i) : [];
+  for (const s of valgte) if (naeste.length < 3 && !naeste.includes(s)) naeste.push(s);
   const brugt = new Set([top, ...naeste].filter(Boolean).map((s) => s.i));
   const uenige = aktuelle.filter((s) => !brugt.has(s.i) && s.h && Math.min(s.h[0], s.h[1]) * 10 >= s.h[0] + s.h[1]).slice(0, 3); for (const s of uenige) brugt.add(s.i);
-  const besluttet = aktuelle.filter((s) => !brugt.has(s.i) && afgjort(s)).slice(0, 6), grupper = new Map();
+  const flere = aktuelle.filter((s) => !brugt.has(s.i) && afgjort(s)), besluttet = flere.slice(0, 6), grupper = new Map();
   for (const s of mine) if (s.s === "kommer" && s.d >= idag) { const n = `${s.d}|${s.u}`; grupper.set(n, [...(grupper.get(n) || []), s]); }
   const paaVej = [...grupper.values()].map((l) => ({ d: l[0].d, u: l[0].u, sager: l.sort((a, b) => vaegt(b) - vaegt(a) || nyest(a, b)), url: moeder.find((m) => m.dato === l[0].d && m.u === l[0].u)?.side || "" })).sort((a, b) => (a.d !== b.d ? (a.d < b.d ? -1 : 1) : a.u.localeCompare(b.u, "da")));
-  return { top, naeste, paaVej, uenige, besluttet, alle, erTom: !top && !paaVej.length };
+  return { top, naeste, paaVej, uenige, besluttet, reserve: flere.slice(6, 10), alle, erTom: !top && !paaVej.length };
 }
 /** Det senere trin af en sag, man har gemt (fx i Borgerrepræsentationen) */
 export const nytISag = (gemt, sager) => sager.filter((s) => s.d > gemt.d && s.n === gemt.n).sort((a, b) => (a.d < b.d ? 1 : -1))[0];
@@ -73,10 +102,12 @@ const linje = (s, dele) => `<span class="a-meta">${tegn(s)}<span class="a-dele">
 const emnet = (s, D) => { const n = D.emner[(s.T || [])[0] || (s.E || [])[0]]; return n ? `<span class="a-emne">${esc(n)}</span>` : ""; };
 const pil = (D) => `<svg class="a-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="${D.videre}"/></svg>`;
 export const overskrift = (t, href, D, id = "") => `<h2 class="a-afsnit"${id ? ` id="${id}"` : ""}>${href ? `<a href="${href}">${esc(t)}${pil(D)}</a>` : esc(t)}</h2>`;
+/** "Vedtaget 17. dec.", og om en sag, der ikke er afgjort endnu, "Afgøres i dag" eller "Afgøres i morgen" */
+const datoen = (s, D) => { const n = s.s === "kommer" ? dageFra(s.d, D.idag) : 9; return n === 0 ? "Afgøres i dag" : n === 1 ? "Afgøres i morgen" : `${s.o} ${kortDag(s.d, D.idag)}`; };
 const ny = (s, nye) => (nye?.has(s.i) ? "Ny" : "");
 /** Avisens egne tegninger findes også i 1920, så de er skarpe på skærme med dobbelt opløsning (avis/tegninger.mjs) */
 const stor = (b) => (/\/tegninger\/.*-960\.jpg$/.test(b) ? ` srcset="${esc(b)} 960w, ${esc(b.replace("-960.", "-1920."))} 1920w" sizes="(max-width:899px) calc(100vw - 40px), 612px"` : "");
-const raekke = (s, D, { nye, status = false } = {}) => `<li><a class="a-sag" href="${esc(s.w)}"><span>${emnet(s, D)}<span class="a-raekke">${esc(sat(s.t))}</span>${linje(s, [ny(s, nye), status || (s.o !== "Besluttet" && s.o !== "På vej") ? `${s.o} ${kortDag(s.d, D.idag)}` : kortDag(s.d, D.idag), s.u])}</span>${s.b ? `<img src="${esc(s.b)}" width="76" height="76" loading="lazy" alt="">` : ""}</a></li>`;
+const raekke = (s, D, { nye, status = false, skjult = false } = {}) => s.frist ? `<li><a class="a-sag" href="${esc(s.w)}" rel="noopener"><span><span class="a-emne">Høring</span><span class="a-raekke">${esc(sat(s.t))}</span><span class="a-meta"><span class="a-dele"><span>${fristTekst(s.frist, D.idag)}</span></span></span></span></a></li>` : `<li${skjult ? " hidden" : ""}><a class="a-sag" href="${esc(s.w)}"><span>${emnet(s, D)}<span class="a-raekke">${esc(sat(s.t))}</span>${linje(s, [ny(s, nye), status || (s.o !== "Besluttet" && s.o !== "På vej") ? datoen(s, D) : kortDag(s.d, D.idag), s.u])}</span>${s.b ? `<img src="${esc(s.b)}" width="76" height="76" loading="lazy" alt="">` : ""}</a></li>`;
 const liste = (l, D, v) => `<ul class="a-sager">${l.map((s) => raekke(s, D, v)).join("")}</ul>`;
 const prikker = (n, k) => `<i class="${k}" style="--r:${Math.ceil(n / 10)}">${"<b></b>".repeat(n)}</i>`;
 const stemmer = ([ja, nej, ordet]) => `<span class="av-stemmer" role="img" aria-label="${ja} ${ordet === "for" ? "stemte for" : ordet}. ${nej} stemte imod."><span><span><b>${ja}</b> ${ordet}</span>${prikker(ja, "ja")}</span><span><span><b>${nej}</b> imod</span>${prikker(nej, "nej")}</span></span>`;
@@ -91,8 +122,8 @@ export function toppen(f, D, nye) {
 export function resten(f, D, nye) {
   const dele = [];
   if (f.paaVej.length) dele.push(`<section class="av-vej">${overskrift("På vej", "moeder.html#kommende", D)}<ul class="av-moeder">${f.paaVej.slice(0, 4).map((m) => `<li><a href="${esc(m.sager.length === 1 ? m.sager[0].w : m.url || m.sager[0].w)}"><span class="av-dag"><b>${+m.d.slice(8)}</b>${maaned(m.d).slice(0, 3)}</span><span><span class="a-raekke">${esc(sat(m.sager[0].t))}</span><span class="a-meta"><span class="a-dele"><span>${esc(m.u)}</span>${m.sager.length > 1 ? `<span>${m.sager.length} sager</span>` : ""}</span></span></span></a></li>`).join("")}</ul></section>`);
-  if (f.uenige.length) dele.push(`<section class="av-nej">${overskrift("Her var de uenige", "partier.html", D)}<ul class="av-uenige">${f.uenige.map((s) => `<li><a href="${esc(s.w)}"><span class="a-raekke">${esc(sat(s.t))}</span>${linje(s, [`${s.o} ${kortDag(s.d, D.idag)}`, s.u])}${stemmer(s.h)}</a></li>`).join("")}</ul></section>`);
-  if (f.besluttet.length) dele.push(`<section>${overskrift("Besluttet", "moeder.html#seneste", D)}${liste(f.besluttet, D, { nye })}</section>`);
+  if (f.uenige.length) dele.push(`<section class="av-nej">${overskrift("Her var de uenige", "partier.html", D)}<ul class="av-uenige" data-n="3">${f.uenige.map((s) => `<li><a href="${esc(s.w)}"><span class="a-raekke">${esc(sat(s.t))}</span>${linje(s, [`${s.o} ${kortDag(s.d, D.idag)}`, s.u])}${stemmer(s.h)}</a></li>`).join("")}</ul></section>`);
+  if (f.besluttet.length) dele.push(`<section>${overskrift("Besluttet", "moeder.html#seneste", D)}<ul class="a-sager" data-n="6">${f.besluttet.map((s) => raekke(s, D, { nye })).join("")}${(f.reserve || []).map((s) => raekke(s, D, { nye, skjult: true })).join("")}</ul></section>`);
   return dele.join("\n") + (f.erTom ? "" : `<p class="av-slut"><img src="assets/landing/maerke.svg" width="36" height="44" alt="">Det var avisen.</p>`);
 }
 export const nytIDine = (l, D) => (l.length ? `<section class="av-dine">${overskrift("Nyt i dine sager", "min/#sager", D)}${liste(l.slice(0, 3), D, { status: true })}</section>` : "");
@@ -100,12 +131,12 @@ export const hilsen = (time) => (time >= 5 && time < 10 ? "Godmorgen" : time >= 
 
 // ---------- I browseren ----------
 export async function start() {
-  const $ = (s) => document.querySelector(s), piller = $("#av-emner"), H = document.documentElement; let data, profil = null, valg = null, nye = new Set(), filter = "alt";
+  const $ = (s) => document.querySelector(s), nu = window.svNu || danskTid, piller = $("#av-emner"), H = document.documentElement; let data, profil = null, valg = null, nye = new Set(), filter = "alt";
   const hent = async () => (data ||= await fetch("assets/avis.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
   const mit = () => ({ emner: profil?.emner || [], ord: profil?.ord || [], udvalg: profil?.foelger || [] });
   const tegnOm = async () => {
-    const d = await hent(), D = { idag: d.idag, emner: d.emner, videre: d.videre }, f = forside(d.sager, d.moeder, valg, d.idag);
-    $("#av-top").innerHTML = toppen(f, D, nye); $("#av-rest").innerHTML = resten(f, D, nye); $("#av-fast").hidden = filter !== "alt" && filter !== "mit";
+    const d = await hent(), D = { idag: d.idag, emner: d.emner, videre: d.videre }, t = nu(), u = filter === "alt" ? udgaveNu(d.udgaver, t) : null, f = forside(d.sager, d.moeder, valg, d.idag, { udgave: u, hoeringer: d.hoeringer, skift: filter === "mit" ? skiftSiden(d.nyest, t) : 0 });
+    $("#av-top").innerHTML = toppen(f, { ...D, idag: t.slice(0, 10) }, nye); $("#av-rest").innerHTML = resten(f, D, nye); $("#av-fast").hidden = filter !== "alt" && filter !== "mit";
     return f;
   };
   const vaelg = async (id) => {
@@ -115,7 +146,10 @@ export async function start() {
   };
   piller.addEventListener("click", (e) => { const a = e.target.closest("a[data-e]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); vaelg(a.dataset.e); a.scrollIntoView({ inline: "center", block: "nearest" }); });
   // Siden er bygget af robotten; dagen er læserens
-  const nu = new Date(), her = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, "0")}-${String(nu.getDate()).padStart(2, "0")}`; $("#av-linje").textContent = langDag(her, her);
+  const linjen = () => { const her = nu().slice(0, 10), n = window.svUdg?.(); $("#av-linje").textContent = langDag(her, her) + (n && n.fra.slice(0, 10) === her ? ` · ${n.navn}` : ""); }; linjen();
+  // Står siden åben, når en ny udgave begynder, skifter den, næste gang man ser på den
+  let set = window.svUdg?.()?.fra;
+  document.addEventListener("visibilitychange", () => { if (document.hidden || (filter !== "alt" && filter !== "mit")) return; window.svUdgave?.(); const n = window.svUdg?.()?.fra; if (n === set) return; set = n; if (!H.classList.contains("inde")) linjen(); if (data) tegnOm().catch(() => {}); });
   let inde = false; try { inde = !!localStorage.getItem("sv-inde"); } catch { /* uden lager: logget ud */ }
   if (!inde) return;
   const svar = await fetch("api/mig.php", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

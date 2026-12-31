@@ -65,7 +65,8 @@ export const IKON = {
 for (const n of ["avis", "naer", "foelger", "profil", "soeg", "kalender", "tale"]) IKON[`a-${n}`] = `<path d="${IKONER[n]}"/>`;
 export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 // Browseren gemmer stilarket i en time (.htaccess). Mærket er filens indhold, så en ny menu aldrig vises med det gamle stilark
-const GLASBUND_V = createHash("sha256").update(readFileSync(new URL("../assets/glasbund.css", import.meta.url))).digest("hex").slice(0, 8);
+const maerke = (f) => createHash("sha256").update(readFileSync(new URL(`../assets/${f}`, import.meta.url))).digest("hex").slice(0, 8);
+const GLASBUND_V = maerke("glasbund.css"), DOEGN_V = maerke("doegn.js");
 // Én menu på hele avisen (Asger 27/12-2026: "Det skal være en rød tråd imellem hele avisen, så man altid kan komme frem og tilbage. Trykker
 // man på sagsvagt logoet, skal man helt tilbage på landingpage"). Før havde forsiden sin menu øverst, sagerne et panel i siden og Min avis
 // sin egen. Nu står den samme bjælke øverst alle steder og bliver stående, når man ruller. På telefonen står fanerne i glasbjælken nederst med
@@ -94,7 +95,7 @@ export function glasMenu({ rod = "", aktiv = "", k = null, did = () => "", esc =
   const bjaelke = `<header class="tm" id="tm"><div class="tm-ind">
   <a class="tm-logo" href="${rod || "./"}" aria-label="Sagsvagt, forsiden"><img class="tm-l" src="${rod}assets/sagsvagt-ord-lys.svg" width="116" height="30" alt=""><img class="tm-m" src="${rod}assets/sagsvagt-ord-moerk.svg" width="116" height="30" alt=""></a>
   <nav aria-label="Hovedmenu">${oeverst.map(([href, navn, ids, kl]) => `<a${kl ? ` class="${kl}"` : ""} href="${href}"${did(ids)}${tændt(ids)}>${navn}</a>`).join("")}</nav>
-  ${nat ? `<button class="tm-nat" type="button" data-nat aria-label="Nattilstand" aria-pressed="false">${ikon("maane")}</button>` : ""}<a class="tm-log" href="${rod}min/">Log ind</a><a class="tm-op" href="${rod}vagt.html?fra=forside#tilmeld">Skriv dig op</a>
+  ${nat ? `<button class="tm-nat" type="button" data-nat aria-label="Nattilstand" aria-pressed="false"><span class="doegn"></span></button>` : ""}<a class="tm-log" href="${rod}min/">Log ind</a><a class="tm-op" href="${rod}vagt.html?fra=forside#tilmeld">Skriv dig op</a>
   ${migKnap("tm-profil", `${AV}<span data-hvem-navn>Profil</span>`)}
 </div></header>
 <a class="tm-tilbage" id="tm-tilbage" href="${rod}index.html" hidden><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Tilbage</a>
@@ -114,7 +115,7 @@ addEventListener("hashchange",function(){if(!history.state||history.state.tm==nu
 var hjemme=false;try{hjemme=!!document.referrer&&new URL(document.referrer).origin===location.origin&&document.referrer.split("#")[0]!==location.href.split("#")[0]}catch(e){}
 t.addEventListener("click",function(e){if(hjemme&&history.length>1+n()&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();history.go(-1-n())}})})();</script>
 `;
-  return `<link rel="stylesheet" href="${rod}assets/glasbund.css?v=${GLASBUND_V}">
+  return `<link rel="stylesheet" href="${rod}assets/glasbund.css?v=${GLASBUND_V}">${nat ? `<script src="${rod}assets/doegn.js?v=${DOEGN_V}" defer></script>` : ""}
 ${top ? bjaelke : ""}<div class="gm-bund">
   <nav class="gm-faner" aria-label="Faner">
     ${faner.slice(0, 2).map(fane).join("\n    ")}
@@ -133,7 +134,7 @@ if(u)document.addEventListener("DOMContentLoaded",function(){var m=g.querySelect
   ${m(k ? `kommune/${k.slug}/moeder.html` : "moeder.html", "Møder", "moeder", "", " mig-mob")}
   ${m("min/#indstillinger", "Indstillinger", "juster")}${AABNING.aabne === "alle" || AABNING.aabne.length > 1 ? `
   ${m("kommune/", "Kommune", "sted", `${esc(k?.navn || "København")} · Skift`)}` : ""}${nat ? `
-  <button class="gm-p" id="nat" type="button" data-nat aria-pressed="false">${ikon("maane")}Nattilstand<span class="vippe" aria-hidden="true"></span></button>` : ""}
+  <button class="gm-p" id="nat" type="button" data-nat aria-pressed="false">${ikon("maane")}Nattilstand<span class="doegn"></span></button>` : ""}
   ${mere}<button class="gm-p" id="logud" type="button">${ikon("logud")}Log ud</button>
   <div class="gm-streg"></div>
   <p class="mig-fod"><a href="${rod}om.html">Om Sagsvagt</a><a href="${rod}priser.html">Priser</a>${naarAaben(`<a href="${rod}erhverv.html">Erhverv</a>`)}<a href="${rod}privatliv.html">Privatliv</a></p>
@@ -147,7 +148,7 @@ function s(o,f){a.hidden=!o;r.classList.toggle("gm-ark",o);k.forEach(function(b)
 k.forEach(function(b){b.onclick=function(e){e.stopPropagation();s(a.hidden,b)}});a.luk=function(){sid=null;s(false)};
 document.addEventListener("click",function(e){if(!a.hidden&&(!a.contains(e.target)||e.target.closest("a")))s(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!a.hidden)s(false)});
-document.querySelectorAll("[data-nat]").forEach(function(n){${TEMA_KNAP}});
+function nk(){document.querySelectorAll("[data-nat]").forEach(function(n){${TEMA_KNAP}})}nk();document.addEventListener("DOMContentLoaded",nk);
 /* Log ud: browseren glemmer det med det samme, så menuen skifter, også hvis nettet er væk */
 var ud=document.getElementById("logud");if(ud)ud.onclick=function(){try{localStorage.removeItem("sv-inde");localStorage.removeItem("sv-hvem");sessionStorage.removeItem("sv-konto")}catch(e){}
 fetch(${JSON.stringify(rod || "./")}+"api/logud.php",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-Sagsvagt":"api"},body:"{}"}).catch(function(){}).then(function(){location.href=${JSON.stringify(rod || "./")}+"index.html"})};
