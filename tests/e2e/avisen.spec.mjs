@@ -1277,7 +1277,11 @@ test("en knap uden egen farve arver sidens farve og skrift på forsiden, sektors
 // Asger 22/12-2026: "avisen når man er logget ind … tag også lidt inspiration fra de vi allerede har bygget fra appen".
 // Hilsenen er appens natkort: kommune og dato, hilsen med fornavn og tre tal. Ingen forklarende tekst.
 test("logget ind: hilsenen står øverst med kommune, dato, fornavn og tallene for ens emner", async ({ page }) => {
-  await samletForside(page);
+  // Faste tal: 17 dage efter byrådets sidste møde før jul er der ingen afgørelser at tælle i de rigtige data (fundet 1/1-2027)
+  const TAL = [[0, ["trafik"]], [0, ["bolig", "klima"]], [0, ["kultur"]], [1, ["byggeri"]], [1, ["skole"]]];
+  const side = readFileSync(new URL("../../avis/forside-samlet.html", import.meta.url), "utf8"), medTal = side.replace(/([ ,]HT=)\[.*?\](?=[,;]\w|;)/, (_, v) => v + JSON.stringify(TAL));
+  expect(medTal).toContain("HT=" + JSON.stringify(TAL));
+  await page.route((u) => u.pathname === (APPAVIS ? "/index.html" : NY), (x) => x.fulfill({ contentType: "text/html; charset=utf-8", body: medTal }));
   await page.clock.setFixedTime(new Date("2026-12-22T08:30:00"));
   const profil = { navn: "Asger Test", emner: ["trafik", "byggeri", "bolig"], kommuner: ["København"], gemte: ["a", "b", "c"] };
   await page.route("**/api/mig.php*", (r) => r.fulfill({ json: { email: "t@example.test", profil, admin: false } }));
@@ -1287,9 +1291,9 @@ test("logget ind: hilsenen står øverst med kommune, dato, fornavn og tallene f
   await expect(h.locator("[data-hilsen-dato]")).toHaveText("tirsdag 22. december");
   await expect(h.locator("[data-hilsen-kommune]")).toHaveText("København");
   await expect(h.locator("[data-hilsen-kommune]")).toHaveAttribute("href", `${KDIR}/koebenhavn.html`);
-  // Tallene: besluttet inden for 14 dage om de tre emner (mindst én, og færre end for alle emner), og de gemte sager
-  const besluttet = +(await h.locator('[data-tal="besluttet"]').textContent());
-  expect(besluttet).toBeGreaterThan(0);
+  // Tallene: besluttet inden for 14 dage om de tre emner (færre end for alle emner), på vej, og de gemte sager
+  await expect(h.locator('[data-tal="besluttet"]')).toHaveText("2");
+  await expect(h.locator('[data-tal="paa-vej"]')).toHaveText("1");
   await expect(h.locator('[data-tal="gemte"]')).toHaveText("3");
   await expect(h.locator(".gemte a")).toHaveAttribute("href", "min/index.html#gemte");
   // Hilsenen står over Fem ting i dag, er mørk i begge tilstande, og intet stikker ud til siden
@@ -1301,11 +1305,12 @@ test("logget ind: hilsenen står øverst med kommune, dato, fornavn og tallene f
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(await h.locator("p, li:visible").count()).toBeLessThanOrEqual(5); // kun kommune/dato, hilsen og tal
-  // Uden emner tæller tallet alle emner, så det er mindst lige så stort
+  // Uden emner tæller tallet alle emner
   profil.emner = [];
   await page.reload();
   await expect(h.locator("[data-hilsen-h]")).toHaveText("Godmorgen, Asger");
-  expect(+(await h.locator('[data-tal="besluttet"]').textContent())).toBeGreaterThanOrEqual(besluttet);
+  await expect(h.locator('[data-tal="besluttet"]')).toHaveText("3");
+  await expect(h.locator('[data-tal="paa-vej"]')).toHaveText("2");
 });
 
 test("logget ind i en anden kommune: forsiden, hilsenen og tallene er ens egen kommunes, ikke Københavns", async ({ page }) => {
