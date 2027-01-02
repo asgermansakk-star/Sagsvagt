@@ -523,7 +523,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
     // Varslets overskrift er kort: "Ny sag fra Aarhus." eller "3 nye sager fra Aarhus og Odense."
     $foerste = $varsel ? ($antalNyt === 1 ? 'Ny sag' : "$antalNyt nye sager") : ($dele ? mm_stor(array_values($dele)[0]) : 'Ugens sager');
     $preheader = ($sag1($vigtige) ?? $sag1($nye) ?? $sag1($kommer) ?? $udbud[0]['titel'] ?? $intro);
-    $html = mm_mail_top($emne, $preheader, $ugenr, $uge, MM_MAIL . 'logo.png')
+    $html = mm_mail_top($emne, $preheader, $ugenr, $uge, true)
         . '<tr><td align="center" style="padding:12px 28px 0;">'
         . '<h1 style="margin:0;font:800 34px/1.12 ' . $F . ';color:' . $C['nat'] . ';">' . ($varsel ? $e($foerste) . ($hvor ? '<br>fra ' . $e($hvor) : '') : 'God morgen.<br>' . $e($foerste)) . '.</h1>'
         . '<p style="margin:14px 0 0;font:600 13px/1.5 ' . $F . ';color:' . $C['muted'] . ';">' . $e(implode(' · ', array_filter([ER_PRODUKTER[$kunde['produkt']] ?? 'Tidlige signaler', $varsel ? '' : $hvor, $kunde['firma']]))) . '</p>'
@@ -538,7 +538,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
         . '<p style="margin:14px 0 0;font:14px/1.55 ' . $F . ';color:' . $C['brod'] . ';">Filtrér, eksportér til regneark og markér, hvad der er relevant for jer.</p></td></tr>'
         . '<tr><td style="padding:34px 0 0;font-size:0;line-height:0;"><img src="' . MM_MAIL . 'boelge-rosen.png" width="600" height="70" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>'
         . '<tr><td align="center" style="padding:18px 32px 30px;font:12px/1.6 ' . $F . ';color:' . $C['muted'] . ';">'
-        . '<img src="' . MM_MAIL . 'ikon.png" width="32" height="32" alt="" style="display:block;border:0;margin:0 auto 14px;">'
+        . '<img src="' . MM_MAIL . 'erhverv-ikon.png" width="32" height="32" alt="" style="display:block;border:0;margin:0 auto 14px;">'
         . 'Til ' . $e($kunde['firma']) . '. Sagerne er fra kommunernes egne dagsordener og referater; Sagsvagt refererer kort og linker til kilden. Svar på mailen, hvis noget mangler.<br>'
         . $link('mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Sagsvagt Erhverv'), 'Skriv til os') . $link($afmeld, 'Stop mailene') . $link($site . 'privatliv.html', 'Privatliv')
         . '<br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</td></tr>'

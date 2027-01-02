@@ -17,9 +17,9 @@ test("erhverv: hver side har ét <main>, beskrivelse, canonical og delebillede",
     assert.equal((h.match(/<main[\s>]/g) || []).length, 1, s + ": præcis ét <main>");
     assert.match(h, /<meta name="description" content="[^"]{20,}"/, s + ": description");
     assert.match(h, /<link rel="canonical" href="https:\/\/sagsvagt\.dk\/[^"]+"/, s + ": canonical");
-    assert.match(h, /<meta property="og:image" content="https:\/\/sagsvagt\.dk\/assets\/erhverv\/og-erhverv\.jpg"/, s + ": og:image");
+    assert.match(h, /<meta property="og:image" content="https:\/\/sagsvagt\.dk\/assets\/erhverv\/og-erhverv-b1\.jpg"/, s + ": og:image");
   }
-  const og = statSync(new URL("assets/erhverv/og-erhverv.jpg", ROD));
+  const og = statSync(new URL("assets/erhverv/og-erhverv-b1.jpg", ROD));
   assert.ok(og.size > 20000 && og.size < 400000, "delebilledet findes og er under 400 KB");
 });
 

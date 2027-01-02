@@ -253,10 +253,11 @@ function mm_vaelg_niveauer(array $niveauer, array $emner, array $ord, array $kom
 // ---------- Top og bund ----------
 // Designet er farveblokke (Asger 30/11: "pænere opdelinger, eventuelt med blokfarver"): et hoved i Blæk, hver sektion som sin
 // egen blok med et farvet bånd (Vin for besluttet, Indigo for det, der kommer, Grafit for bydelen) og lige hårstreger mellem sagerne.
-// Toppen: det lyse logo og ugen på Blæk. Blæk, Vin, Indigo og Grafit farves ikke om i mørk tilstand. $logo bruges ikke længere
-// (hovedet er altid mørkt), men står der stadig, så kaldene er uændrede.
-function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, string $logo = ''): string {
+// Toppen: det lyse logo og ugen på Blæk. Blæk, Vin, Indigo og Grafit farves ikke om i mørk tilstand.
+// Erhverv har sit eget ordmærke i toppen, alle andre mails avisens
+function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, bool $erhverv = false): string {
     $C = MM_C; $S = MM_SANS;
+    $navn = $erhverv ? 'erhverv-navn-kalk.png" width="121" height="42" alt="Sagsvagt Erhverv"' : 'navn-kalk.png" width="120" height="26" alt="Sagsvagt"';
     return "<!doctype html>\n"
       . '<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><meta name="x-apple-disable-message-reformatting"><meta name="format-detection" content="telephone=no, date=no, address=no"><title>' . mm_esc($emne) . '</title>' . MM_MOERK_CSS . "</head>\n"
       . "<body style=\"margin:0;padding:0;background:{$C['kalk']};\">\n"
@@ -264,7 +265,7 @@ function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, st
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalk']}\" style=\"background:{$C['kalk']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
       . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
       . "<tr><td bgcolor=\"{$C['blaek']}\" style=\"background:{$C['blaek']};border-radius:16px 16px 0 0;padding:28px 28px 0;\">\n"
-      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'navn-kalk.png" width="120" height="26" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
+      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . $navn . ' style="display:block;border:0;"></a>' . "\n"
       . "  <p style=\"margin:22px 0 0;font:600 13px/1.4 {$S};color:{$C['lyng']};\">Uge {$uge}, " . mm_esc(mm_dato($idag, true)) . "</p>\n"
       . "</td></tr>\n";
 }

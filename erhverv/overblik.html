@@ -12,11 +12,12 @@
 <meta property="og:title" content="Overblik – Sagsvagt Erhverv">
 <meta property="og:description" content="Ugen i jeres kommuner på ét kort: nye sager, møder, beløb og de sager, der er fanget før vedtagelsen.">
 <meta property="og:url" content="https://sagsvagt.dk/erhverv/overblik.html">
-<meta property="og:image" content="https://sagsvagt.dk/assets/erhverv/og-erhverv.jpg">
+<meta property="og:image" content="https://sagsvagt.dk/assets/erhverv/og-erhverv-b1.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E0F14">
+<link rel="icon" href="../assets/erhverv/ikon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../assets/erhverv/ikon-180.png">
 <link rel="stylesheet" href="../assets/fonts/montserrat.css">
 <style>
 /* Kundens overblik: natkortet over kundens kommuner er scenen; sagerne står som nåle på kortet, og tallene ligger som papirkort ovenpå.
@@ -44,7 +45,7 @@ h1,h2,h3,p{margin:0}a{color:var(--indigo);text-underline-offset:3px}button{font:
 .bar>a{display:flex;align-items:center;min-height:44px;margin:-11px 0;border-radius:8px}
 .bar>a:focus-visible,.eks a:focus-visible{outline:3px solid var(--rosen);outline-offset:2px}
 .bar img{width:auto;height:22px;display:block;margin-left:-4px} /* logofilen har 4 px luft om mærket */
-.bar .prod{font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--rosen)}
+.bar .prod{position:relative;top:-2px;font:700 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--rosen)}
 .bar .hoejre{margin-left:auto;display:flex;align-items:center;gap:12px}
 .glas{background:rgba(14,15,20,.58);border:1px solid rgba(230,223,211,.14);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 .mrk{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 14px 7px 8px;font:600 12.5px var(--sans)}
@@ -265,7 +266,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
   .scene{min-height:0;overflow:visible;background:var(--kalk)}.scene::after{display:none}
   .kort{padding:16px}
   .kortflade-ramme{position:relative;height:440px;overflow:hidden;background:var(--nat);isolation:isolate}
-  .bar .prod{display:none}
+  .bar .prod{display:none}.bar img{height:36px;margin-left:0}
   .lag{max-width:none;top:64px;left:16px;right:0;flex-wrap:nowrap;overflow-x:auto;padding-right:16px;scrollbar-width:none}
   .lag::-webkit-scrollbar{display:none}.lag button{flex:none}
   .bar{padding:14px 16px}.bar .eks{padding:4px}.bar .eks span,.bar .eks:not([hidden])~.mrk{display:none}.mrk small{display:none}
@@ -287,7 +288,7 @@ dialog.bestil::backdrop{background:rgba(14,15,20,.6)}
   <div class="kortflade-ramme">
     <div class="kortflade" id="kortflade" role="img" aria-label="Kort over jeres kommuner"></div>
     <div class="bar">
-      <a href="../erhverv.html"><img src="../assets/sagsvagt-vandret-kalk.svg" alt="Sagsvagt" width="71" height="22"></a>
+      <a href="../erhverv.html"><picture><source media="(max-width:900px)" srcset="../assets/erhverv/navn-kalk.svg" width="105" height="36"><img src="../assets/erhverv/navn-linje-kalk.svg" alt="Sagsvagt Erhverv" width="167" height="22"></picture></a>
       <span class="prod" id="prod"></span>
       <div class="hoejre">
         <span class="eks glas" id="eks" hidden></span>

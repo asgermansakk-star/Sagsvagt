@@ -68,7 +68,7 @@ function tip_mail(array $r, string $kommuneNavn, array $tips, int $andre, string
     $kommuneSide = $slug === 'koebenhavn' ? MM_SITE : MM_SITE . "kommune/$slug/";
     $stop = tip_stop_link((int)$r['id']);
     $lnk = fn($href, $tekst) => '<a href="' . $e($href) . "\" style=\"display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:{$C['indigo']};\">{$tekst}</a>";
-    $html = mm_mail_top($emne, ($tips[0]['kt'] ?? $tips[0]['t']) . ($n > 1 ? ' og ' . ($n - 1) . ($n === 2 ? ' tip mere' : ' tips mere') : '') . '.', mm_ugenr($idag), $idag, MM_MAIL . 'logo.png')
+    $html = mm_mail_top($emne, ($tips[0]['kt'] ?? $tips[0]['t']) . ($n > 1 ? ' og ' . ($n - 1) . ($n === 2 ? ' tip mere' : ' tips mere') : '') . '.', mm_ugenr($idag), $idag)
       . "<tr><td align=\"center\" style=\"padding:12px 28px 0;\">\n"
       . "  <h1 style=\"margin:0;font:800 34px/1.12 {$S};color:{$C['nat']};\">" . ($n === 1 ? 'Nyt tip' : "$n nye tips") . '<br>fra ' . $e($kommuneNavn) . ".</h1>\n"
       . "  <p style=\"margin:14px 0 0;font:600 13px/1.5 {$S};color:{$C['muted']};\">Lige kommet på kommunens hjemmeside · Til " . $e($r['navn']) . "</p>\n"
