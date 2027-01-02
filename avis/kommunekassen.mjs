@@ -253,7 +253,7 @@ export function kassesiden(k, sager) {
 <title>Kommunekassen – Sagsvagt</title><meta name="description" content="${esc(BESKRIVELSE)}">
 <link rel="canonical" href="${SITE}kommunekassen.html"><meta property="og:type" content="website"><meta property="og:title" content="Kommunekassen – Sagsvagt"><meta property="og:description" content="${esc(BESKRIVELSE)}"><meta property="og:url" content="${SITE}kommunekassen.html"><meta property="og:image" content="${SITE}assets/og-billede.jpg"><meta property="og:locale" content="da_DK">
 ${TEMA}
-<link rel="icon" href="assets/landing/maerke.svg"><link rel="stylesheet" href="assets/app.css"><style>${STIL}
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/app.css"><style>${STIL}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>
 ${glasMenu({ rod: "", esc })}
@@ -267,7 +267,7 @@ ${kasse("ind", "Dér kommer pengene fra")}</div>
 ${k.ud.map((c) => detalje(c, "ud", `${c.lister.map(liste).join("")}${c.sager.length ? `<h3 class="a-afsnit">Nye sager</h3>${sagsliste(c.sager.map((id) => sagen.get(id)).filter(Boolean))}` : ""}`)).join("\n")}
 ${k.ind.map((c) => detalje(c, "ind", c.id === "virksomheder" ? virksomheder : "")).join("\n")}</div></div>
 <section class="a-w kk-om"><h2 class="a-afsnit">Om tallene</h2>${k.om.map((t) => `<p class="kk-note">${esc(t)}</p>`).join("")}<p class="kilder">${k.kilder.map((x) => `<a href="${esc(x.url)}">${esc(x.navn)}</a>`).join("")}</p></section></main>
-<footer class="a-w a-fod"><img class="maerke" src="assets/landing/maerke.svg" width="36" height="44" alt=""><p>Sagsvagt bygger på kommunens egne tal, dagsordener og referater. <a href="privatliv.html" style="text-decoration:underline">Privatliv</a></p></footer>
+<footer class="a-w a-fod"><img class="maerke" src="assets/landing/ikon.svg" width="40" height="40" alt=""><p>Sagsvagt bygger på kommunens egne tal, dagsordener og referater. <a href="privatliv.html" style="text-decoration:underline">Privatliv</a></p></footer>
 <script>${KLIK}</script></body></html>
 `;
 }

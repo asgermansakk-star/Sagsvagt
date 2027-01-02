@@ -264,7 +264,7 @@ function mm_mail_top(string $emne, string $preheader, int $uge, string $idag, st
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['kalk']}\" style=\"background:{$C['kalk']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
       . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
       . "<tr><td bgcolor=\"{$C['blaek']}\" style=\"background:{$C['blaek']};border-radius:16px 16px 0 0;padding:28px 28px 0;\">\n"
-      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
+      . '  <a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . MM_MAIL . 'navn-kalk.png" width="120" height="26" alt="Sagsvagt" style="display:block;border:0;"></a>' . "\n"
       . "  <p style=\"margin:22px 0 0;font:600 13px/1.4 {$S};color:{$C['lyng']};\">Uge {$uge}, " . mm_esc(mm_dato($idag, true)) . "</p>\n"
       . "</td></tr>\n";
 }
@@ -293,7 +293,7 @@ function mm_mail_bund(string $modtager, string $afmeld = ''): string {
     $C = MM_C; $S = MM_SANS;
     $link = fn($href, $tekst) => '<a href="' . $href . "\" style=\"display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:{$C['indigo']};\">{$tekst}</a>";
     return "<tr><td align=\"center\" style=\"padding:30px 32px 30px;font:12px/1.6 {$S};color:{$C['muted']};\">\n"
-      . '  <img src="' . MM_MAIL . "symbol.png\" width=\"23\" height=\"28\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
+      . '  <img src="' . MM_MAIL . "ikon.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
       . "  Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>\n"
       . '  Sendt til ' . ($modtager !== '' ? mm_esc($modtager) : 'dig') . ", fordi du er skrevet op til Sagsvagt.\n"
       . "  <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->\n"
@@ -415,7 +415,7 @@ function mm_nat_top(string $emne, string $preheader, int $uge, string $idag, str
       . "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"{$C['nat']}\" style=\"background:{$C['nat']};\"><tr><td align=\"center\" style=\"padding:24px 12px 40px;\">\n"
       . "<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">\n"
       . "<tr><td bgcolor=\"{$C['blaek']}\" background=\"{$bg}\" style=\"background:{$C['blaek']} url({$bg}) center/cover no-repeat;border-radius:22px 6px;padding:28px 28px 30px;\">\n"
-      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . $M . 'logo-hvid.png" width="132" height="41" alt="Sagsvagt" style="display:block;border:0;"></a></td>'
+      . '  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td valign="middle"><a href="' . MM_SITE . '" style="text-decoration:none;"><img src="' . $M . 'navn-kalk.png" width="120" height="26" alt="Sagsvagt" style="display:block;border:0;"></a></td>'
       . "<td align=\"right\" valign=\"middle\" style=\"font:600 12px/1.45 {$S};color:{$C['lyng']};\">Uge {$uge}<br>" . mm_esc(mm_stor(mm_dato($idag, true))) . "</td></tr></table>\n"
       . ($kort !== '' ? '  <img src="' . $M . "kommunekort/{$kort}.jpg\" width=\"544\" height=\"199\" alt=\"Kort over kommunen\" style=\"display:block;width:100%;max-width:544px;height:auto;border:0;border-radius:14px 4px;margin:24px 0 0;\">\n" : '');
 }
@@ -468,7 +468,7 @@ function mm_nat_bund(string $modtager, string $afmeld = ''): string {
     $C = MM_C; $S = MM_SANS; $N = MM_N;
     $link = fn($href, $tekst) => '<a href="' . $href . "\" style=\"display:inline-block;padding:12px 9px;line-height:20px;font-weight:600;color:{$C['rosen']};\">{$tekst}</a>";
     return "<tr><td align=\"center\" style=\"padding:34px 32px 30px;font:12px/1.6 {$S};color:{$N['mu']};\">\n"
-      . '  <img src="' . MM_MAIL . "symbol.png\" width=\"23\" height=\"28\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
+      . '  <img src="' . MM_MAIL . "ikon.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
       . "  Sagsvagt er partineutral og bygger på kommunernes egne dagsordener og referater.<br>\n"
       . '  Sendt til ' . ($modtager !== '' ? mm_esc($modtager) : 'dig') . ", fordi du er skrevet op til Sagsvagt.\n"
       . "  <!-- Linkene på deres egen linje med luft, så de er nemme at ramme med en finger -->\n"

@@ -37,7 +37,7 @@ export async function bygSkoler() {
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Hold byrådsmøde i klassen – Sagsvagt</title><meta name="description" content="Tag en rigtig sag op på tavlen, lad klassen stemme, og se, hvad København gjorde.">
 ${TEMA}
-<link rel="icon" href="assets/landing/maerke.svg"><link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/lancering.css"><link rel="stylesheet" href="assets/skoler.css">
+<link rel="icon" href="favicon.ico" sizes="48x48"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/lancering.css"><link rel="stylesheet" href="assets/skoler.css">
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>
 ${hoved("", "./", [["Lindeby 2040", "#lindeby"], ["Forløb", "#forloeb"], ["Til timen", "#timen"], ["Book et besøg", "#forloeb"]])}
@@ -64,7 +64,7 @@ ${S.map((s, i) => `<article class="sag" data-s="${i}"${i ? " hidden" : ""}>
 
 <section class="a-w del" id="timen"><h2 class="a-titel">Klar til timen</h2>${raekker([["Sådan styres din kommune, 1–2 lektioner fra 8. klasse", SD + "skoler.html"], ["Elevsiden", SD + "elev.html"], ["Skriv et høringssvar", SD + "hoeringssvar.html"], ["Skriv til en politiker", SD + "skriv-til-politiker.html"], ["Søg aktindsigt", SD + "aktindsigt.html"]])}
 <div class="regler"><div><b>Ingen partier</b>Vi støtter ingen partier, kandidater eller holdninger.</div><div><b>Ens for alle gæster</b>To partier, samme spørgsmål og samme taletid.</div><div><b>Intet gemmes</b>Klassens stemmer bliver på tavlen og er væk, når siden lukkes.</div></div></section></main>
-<footer class="a-w a-fod"><img class="maerke" src="assets/landing/maerke.svg" width="36" height="44" alt=""><p>Forløb og spil hører til Sæt Dagsordenen, Sagsvagts projekt til skoler. Sagerne er fra Københavns Kommunes egne referater, og argumenterne er kortet ned med hjælp fra AI. <a href="privatliv.html">Privatliv</a><br>CVR 46841514. <a href="mailto:kontakt@saetdagsordenen.dk">kontakt@saetdagsordenen.dk</a></p></footer>
+<footer class="a-w a-fod"><img class="maerke" src="assets/landing/ikon.svg" width="40" height="40" alt=""><p>Forløb og spil hører til Sæt Dagsordenen, Sagsvagts projekt til skoler. Sagerne er fra Københavns Kommunes egne referater, og argumenterne er kortet ned med hjælp fra AI. <a href="privatliv.html">Privatliv</a><br>CVR 46841514. <a href="mailto:kontakt@saetdagsordenen.dk">kontakt@saetdagsordenen.dk</a></p></footer>
 <script src="assets/skoler.js" defer></script></body></html>
 `;
   await writeFile(join(ROD, "skoler.html"), side); return side.length;

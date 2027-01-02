@@ -62,7 +62,7 @@ export const hovedet = ({ titel, beskrivelse, sti, jsonld, rod = "../", stil = "
 <title>${esc(titel)}</title><meta name="description" content="${esc(beskrivelse)}">
 <link rel="canonical" href="${SITE}${sti}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(titel)}"><meta property="og:description" content="${esc(beskrivelse)}"><meta property="og:url" content="${SITE}${sti}"><meta property="og:image" content="${SITE}assets/og-billede.jpg"><meta property="og:locale" content="da_DK">
 ${TEMA}<script>try{localStorage.getItem("sv-inde")&&document.documentElement.classList.add("inde")}catch(e){}</script>
-<link rel="icon" href="${rod}assets/landing/maerke.svg"><link rel="stylesheet" href="${rod}assets/app.css"><style>${STIL}${stil}
+<link rel="icon" href="${rod}favicon.ico" sizes="48x48"><link rel="icon" href="${rod}favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${rod}assets/app.css"><style>${STIL}${stil}
 </style><style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
 </head><body class="a-side"><a class="a-spring" href="#indhold">Spring til indholdet</a>
@@ -71,7 +71,7 @@ ${glasMenu({ rod, aktiv: /^emne\//.test(sti) ? "emne" : "", esc })}
 // Er man logget ind, fører hovedet til Min avis, og knappen til tilmeldingen er væk. assets/konto.js sender ?fra= videre til tilmeldingen
 const inde = (rod) => `<script>try{if(localStorage.getItem("sv-inde")){var k=document.querySelector(".em-mail");if(k)k.remove()}}catch(e){}</script><script src="${rod}assets/konto.js" defer></script>`;
 export const bund = (mere = "", rod = "../") => `</main>
-<footer class="a-w a-fod"><img class="maerke" src="${rod}assets/landing/maerke.svg" width="36" height="44" alt="">${mere}<nav aria-label="Om Sagsvagt"><a href="${rod}oversigt.html">Alle sider</a>${VIS_PRESSE ? `<a href="${rod}presse.html">Presse</a>` : ""}<a href="${rod}om.html">Om Sagsvagt</a></nav><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI. <a href="${rod}privatliv.html" style="text-decoration:underline">Privatliv</a></p></footer>${inde(rod)}</body></html>
+<footer class="a-w a-fod"><img class="maerke" src="${rod}assets/landing/ikon.svg" width="40" height="40" alt="">${mere}<nav aria-label="Om Sagsvagt"><a href="${rod}oversigt.html">Alle sider</a>${VIS_PRESSE ? `<a href="${rod}presse.html">Presse</a>` : ""}<a href="${rod}om.html">Om Sagsvagt</a></nav><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Overskrifterne er skrevet med hjælp fra AI. <a href="${rod}privatliv.html" style="text-decoration:underline">Privatliv</a></p></footer>${inde(rod)}</body></html>
 `;
 const kilde = (x) => `<p class="em-kilde">${x.sag ? `<a href="../${esc(x.sag.url)}">Sagen fra ${langDag(x.sag.dato)}</a>` : `<a href="${esc(x.link)}" rel="noopener">${esc(x.linknavn)}</a>`}</p>`;
 const liste = (l) => sagsliste(l.slice(0, VIST), "../") + (l.length > VIST ? `<details class="em-flere"><summary class="a-knap stille">Vis alle ${l.length}</summary>${sagsliste(l.slice(VIST), "../")}</details>` : "");

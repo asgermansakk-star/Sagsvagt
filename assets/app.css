@@ -63,7 +63,7 @@ body.a-side{margin:0;background:var(--bund);color:var(--blaek);font:400 17px/1.5
 .a-raekker .a-ikon{width:18px;height:18px;color:var(--daempet)}
 
 /* Bunden */
-.a-fod{padding-block:56px 64px;font-size:13px;line-height:1.6;color:var(--daempet)}.a-fod .maerke{width:36px;height:44px;margin-bottom:20px}
+.a-fod{padding-block:56px 64px;font-size:13px;line-height:1.6;color:var(--daempet)}.a-fod .maerke{width:40px;height:40px;margin-bottom:20px}
 .a-fod nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:12px;font-size:15px;color:var(--blaek)}.a-fod nav a{display:flex;align-items:center;min-height:44px}
 @media(prefers-reduced-motion:no-preference){html:has(.a-side){scroll-behavior:smooth}}
 

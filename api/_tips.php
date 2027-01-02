@@ -78,7 +78,7 @@ function tip_mail(array $r, string $kommuneNavn, array $tips, int $andre, string
       . ($andre > 0 ? "<tr><td align=\"center\" style=\"padding:22px 28px 0;font:14px/1.55 {$S};color:{$C['brod']};\">Og {$andre} " . ($andre === 1 ? 'anden ny sag' : 'andre nye sager') . ' uden en tydelig grund. ' . $pil($kommuneSide, 'Se ' . $kommuneNavn . ' på Sagsvagt') . '</td></tr>' : '')
       . '<tr><td style="padding:34px 0 0;font-size:0;line-height:0;"><img src="' . MM_MAIL . "boelge-rosen.png\" width=\"600\" height=\"70\" alt=\"\" style=\"display:block;width:100%;height:auto;border:0;\"></td></tr>\n"
       . "<tr><td align=\"center\" style=\"padding:18px 32px 30px;font:12px/1.6 {$S};color:{$C['muted']};\">\n"
-      . '  <img src="' . MM_MAIL . "symbol.png\" width=\"23\" height=\"28\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
+      . '  <img src="' . MM_MAIL . "ikon.png\" width=\"32\" height=\"32\" alt=\"\" style=\"display:block;border:0;margin:0 auto 14px;\">\n"
       . '  Til ' . $e($r['navn']) . ' efter aftale. Ikke til offentliggørelse. Sagerne er fundet automatisk i ' . $e($kommuneNavn) . " Kommunes egne dagsordener og referater; tal, datoer og navne står i kommunens dokument. Grundene er Sagsvagts læsning af teksten, ikke en vurdering af, hvad der er en historie. Bilag er ikke gengivet.<br>\n"
       . '  ' . $lnk('mailto:' . MM_REDAKTION . '?subject=' . rawurlencode("Tipalarm for $kommuneNavn"), 'Skriv til os') . $lnk($stop, 'Stop tipalarmen') . $lnk(MM_SITE . 'privatliv.html', 'Privatliv') . "\n"
       . "  <br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S\n"

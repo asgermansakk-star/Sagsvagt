@@ -74,7 +74,7 @@ export async function bygLanding(idag = process.env.IDAG || new Date().toISOStri
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${LANDING ? LIVE_HOVED : '<meta name="robots" content="noindex">'}
 <title>Sagsvagt – avisen om din by</title><meta name="description" content="${BESKRIVELSE}">${LANDING ? deling + ld : ""}
 ${TEMA}
-<link rel="icon" href="../assets/landing/maerke.svg"><link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="../assets/lancering.css"><link rel="stylesheet" href="../assets/telefon.css"><link rel="stylesheet" href="../assets/gadesoeg.css"><script src="../assets/gadesoeg.js" defer></script>
+<link rel="icon" href="../favicon.ico" sizes="48x48"><link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="../assets/lancering.css"><link rel="stylesheet" href="../assets/telefon.css"><link rel="stylesheet" href="../assets/gadesoeg.css"><script src="../assets/gadesoeg.js" defer></script>
 <style>
 /* Ét sammenhængende billede: metrolinjen går ned gennem alle afsnit. Hvert afsnit har sit eget stykke, og stykkerne mødes i samme punkt */
 main{overflow-x:clip}.stop{position:relative}.lj{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.lj path{fill:none;stroke:#fff;stroke-width:7px;stroke-linecap:round;vector-effect:non-scaling-stroke}.lj .bred{display:none}
@@ -137,7 +137,7 @@ ${ERHVERV_AABEN ? `<section class="nat erhverv" id="erhverv"><div class="gader">
 
 <section class="stop ende">${linje(6, "M50 0 V100")}<div class="a-w"><img class="ikonet" src="../assets/landing/ikon-avis.png" width="148" height="148" loading="lazy" alt=""><h2>${apps.avis ? "Få avisen<br>på din iPhone" : "Snart på<br>din iPhone"}</h2><a class="a-knap" href="${apps.avis ? esc(apps.avis) : "../index.html"}">${apps.avis ? "Hent appen" : "Læs dagens avis"}</a></div></section>
 <section class="a-w">${raekker([["Til skoler: Hold byrådsmøde i klassen", "../skoler.html"], ["Bjarvik: pengene bag byen", "../bjarvik.html"], ["Sager på din egen hjemmeside", "../boks.html"], ...(VIS_SHOP ? [["Din by på væggen", "../shop/"]] : []), ["Priser", "../priser.html"], ["Om Sagsvagt", "../om.html"]])}</section></main>
-<footer class="a-w a-fod"><img class="maerke" src="../assets/landing/maerke.svg" width="36" height="44" alt=""><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Resuméer og overskrifter er skrevet med hjælp fra AI. <a href="../privatliv.html" style="text-decoration:underline">Privatliv</a><br>CVR 46841514. Kort © OpenStreetMap/ODbL</p></footer>
+<footer class="a-w a-fod"><img class="maerke" src="../assets/landing/ikon.svg" width="40" height="40" alt=""><p>Sagsvagt bygger på kommunens egne dagsordener og referater. Resuméer og overskrifter er skrevet med hjælp fra AI. <a href="../privatliv.html" style="text-decoration:underline">Privatliv</a><br>CVR 46841514. Kort © OpenStreetMap/ODbL</p></footer>
 </body></html>
 `;
   if (LANDING) { // i roden: samme side med stier uden ../

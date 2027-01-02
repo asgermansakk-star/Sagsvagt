@@ -538,7 +538,7 @@ function er_mail_til(array $kunde, string $uge, ?array $varsel = null): ?array {
         . '<p style="margin:14px 0 0;font:14px/1.55 ' . $F . ';color:' . $C['brod'] . ';">Filtrér, eksportér til regneark og markér, hvad der er relevant for jer.</p></td></tr>'
         . '<tr><td style="padding:34px 0 0;font-size:0;line-height:0;"><img src="' . MM_MAIL . 'boelge-rosen.png" width="600" height="70" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>'
         . '<tr><td align="center" style="padding:18px 32px 30px;font:12px/1.6 ' . $F . ';color:' . $C['muted'] . ';">'
-        . '<img src="' . MM_MAIL . 'symbol.png" width="23" height="28" alt="" style="display:block;border:0;margin:0 auto 14px;">'
+        . '<img src="' . MM_MAIL . 'ikon.png" width="32" height="32" alt="" style="display:block;border:0;margin:0 auto 14px;">'
         . 'Til ' . $e($kunde['firma']) . '. Sagerne er fra kommunernes egne dagsordener og referater; Sagsvagt refererer kort og linker til kilden. Svar på mailen, hvis noget mangler.<br>'
         . $link('mailto:' . MM_REDAKTION . '?subject=' . rawurlencode('Sagsvagt Erhverv'), 'Skriv til os') . $link($afmeld, 'Stop mailene') . $link($site . 'privatliv.html', 'Privatliv')
         . '<br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S</td></tr>'

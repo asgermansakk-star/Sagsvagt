@@ -267,7 +267,7 @@ function listeMail({ k, til, fra, vurderet, top }) {
     + (andre > 0 ? `<tr><td align="center" style="padding:22px 28px 0;font:14px/1.55 ${S};color:${C.brod};">Og ${andre} andre sager i perioden. ${pil(kommuneSide, `Se ${k.navn} på Sagsvagt`)}</td></tr>` : "")
     + `<tr><td style="padding:34px 0 0;font-size:0;line-height:0;"><img src="${MAIL}boelge-rosen.png" width="600" height="70" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
 <tr><td align="center" style="padding:18px 32px 30px;font:12px/1.6 ${S};color:${C.muted};">
-  <img src="${MAIL}symbol.png" width="23" height="28" alt="" style="display:block;border:0;margin:0 auto 14px;">
+  <img src="${MAIL}ikon.png" width="32" height="32" alt="" style="display:block;border:0;margin:0 auto 14px;">
   Til redaktionen og efter aftale. Ikke til offentliggørelse. Sagerne er fundet automatisk i ${esc(k.navn)} Kommunes egne dagsordener og referater; tal, datoer og navne står i kommunens dokument. Grundene er Sagsvagts læsning af teksten, ikke en vurdering af, hvad der er en historie. Bilag er ikke gengivet.<br>
   ${link2(`mailto:mansa@sagsvagt.dk?subject=${encodeURIComponent(`Tiplisten for ${k.navn}`)}`, "Skriv til os")}${link2(`mailto:mansa@sagsvagt.dk?subject=${encodeURIComponent(`Stop tiplisten for ${k.navn}`)}`, "Stop tiplisten")}${link2(`${SITE}privatliv.html`, "Privatliv")}
   <br>Sagsvagt · CVR 46841514 · Ørestads Boulevard 59C, 2. 226, 2300 København S

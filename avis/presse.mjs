@@ -40,7 +40,7 @@ export function pressetal({ sager, hoeringer, hentet, idag, erLokaludvalg }) {
 }
 
 export const KREDIT = "Kilde: Sagsvagt, ud fra oplysninger fra Københavns Kommune";
-const LOGOER = [["Til lys baggrund", "sagsvagt-lys", "lys"], ["Til mørk baggrund", "sagsvagt-moerk", "moerk"], ["Mærket", "sagsvagt-maerke", "lys"]];
+const LOGOER = [["Til lys baggrund", "sagsvagt-lys", "lys"], ["Til mørk baggrund", "sagsvagt-moerk", "moerk"], ["Ikonet", "sagsvagt-ikon", "lys"]];
 const STIL = `
 .pr-tal{display:grid;grid-template-columns:minmax(0,1fr);padding-top:20px}.pr-tal>li{padding:24px 0 14px}.pr-tal>li+li{border-top:1px solid var(--streg)}
 .pr-tal b{display:block;margin-left:-.03em;font:700 clamp(56px,9vw,88px)/1 var(--a-serif);letter-spacing:-.025em;font-variant-numeric:lining-nums}.pr-tal p{max-width:44ch;margin-top:12px;text-wrap:pretty}.pr-tal .a-meta{display:block;margin-top:8px;text-wrap:balance}
@@ -58,7 +58,7 @@ export function presseside(tal) {
   return `${hovedet({ ...e, jsonld, rod: "", stil: STIL })}<div class="a-w em"><h1 class="a-titel">Presse</h1>
 ${tal.length ? `<ul class="pr-tal">${tal.map((x) => `<li><b>${esc(x.tal)}</b><p>${esc(holdt(x.tekst))}</p><span class="a-meta">${esc(holdt(x.kilde))}</span><a href="${esc(x.href)}">${esc(x.link)}${appIkon("videre")}</a></li>`).join("")}</ul>` : ""}
 <section class="pr-del">${overskrift("Skriv kilden sådan")}<p class="pr-kredit">${KREDIT}</p></section>
-<section class="pr-del">${overskrift("Logo")}<ul class="pr-logo">${LOGOER.map(([t, f, flade]) => `<li><div class="flise ${flade}${f.endsWith("maerke") ? " hoej" : ""}"><img src="assets/presse/${f}.svg" alt="" loading="lazy"></div><p><span>${t}</span><a href="assets/presse/${f}.svg" download aria-label="${t} som SVG">SVG</a><a href="assets/presse/${f}.png" download aria-label="${t} som PNG">PNG</a></p></li>`).join("")}</ul></section>
+<section class="pr-del">${overskrift("Logo")}<ul class="pr-logo">${LOGOER.map(([t, f, flade]) => `<li><div class="flise ${flade}${f.endsWith("ikon") ? " hoej" : ""}"><img src="assets/presse/${f}.svg" alt="" loading="lazy"></div><p><span>${t}</span><a href="assets/presse/${f}.svg" download aria-label="${t} som SVG">SVG</a><a href="assets/presse/${f}.png" download aria-label="${t} som PNG">PNG</a></p></li>`).join("")}</ul></section>
 <section class="pr-del">${overskrift("Kontakt")}<a class="a-knap" href="mailto:mansa@sagsvagt.dk">mansa@sagsvagt.dk</a></section></div>${bund("", "")}`;
 }
 export async function bygPresse(data) { const tal = pressetal(data); await writeFile(join(ROD, "presse.html"), presseside(tal)); return tal; }
