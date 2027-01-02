@@ -1,7 +1,7 @@
 # Billedliste til næste fototur
 
 Sager, som hverken Asgers fotos eller et tjekket frit billede passer til; de har et kort over stedet i stedet.
-Laves af avis/byg.mjs (avis/billedvalg.mjs) ved hver kørsel, 2027-01-01. Når et sted er fotograferet: læg fotoet i
+Laves af avis/byg.mjs (avis/billedvalg.mjs) ved hver kørsel, 2027-01-02. Når et sted er fotograferet: læg fotoet i
 assets/fotos/sted/ og stednavnet under "steder" i identitet/fotos-sagsvagt.json.
 
 172 steder · 3319 sager
